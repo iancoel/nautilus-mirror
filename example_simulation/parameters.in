@@ -12,7 +12,7 @@
 !*          Switches         *
 !*****************************
 
-preliminary_test = 1 ! Will or will not do comprehensive tests before the simulation. Switch it off when lauching thousands or simulations
+preliminary_test = 0 ! Will or will not do comprehensive tests before the simulation. Switch it off when lauching thousands or simulations
 is_structure_evolution = 0 ! If 1, physical structure properties evolve with time, values come from structure_evolution.dat file that must exists
 grain_temperature_type = fixed ! fixed, gas, table or computed
 ! fixed: Tgrain = initial_dust_temperature. ;
