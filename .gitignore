@@ -39,3 +39,4 @@ example_simulation/*.reaction
 example_simulation/*.percentage
 example_simulation/selected_output.dat
 example_simulation/selected_output.in
+html/
