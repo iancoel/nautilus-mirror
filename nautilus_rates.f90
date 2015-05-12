@@ -1,5 +1,3 @@
-! POUR LE MOMENT NE MARCHE PAS EN 1D
-
 program nautilus_rates
 
 use numerical_types
@@ -19,7 +17,9 @@ character(len=80) :: rate_format, time_format !< string to store specific format
 
 ! /!\ Variable names with _out are variable that already exist in the nautilus code, but here they are arrays, one value per output.
 
-real(double_precision), dimension(:,:,:), allocatable :: abundances_out !< abundances_out over time for each species. (nb_outputs, nb_species)
+real(double_precision), dimension(:,:,:), allocatable :: abundances_out !< abundances_out over time for each species. (spatial_resolution,nb_outputs, nb_species)
+
+real(double_precision), dimension(:,:), allocatable :: densities_spec_out !< species densities over time for each species. (nb_outputs, nb_species)
 
 real(double_precision), dimension(:), allocatable :: time
 real(double_precision), dimension(:,:), allocatable :: gas_temperature_out
@@ -29,10 +29,15 @@ real(double_precision), dimension(:,:), allocatable :: visual_extinction_out !< 
 real(double_precision), dimension(:), allocatable :: zeta
 
 ! For rates
-real(double_precision), allocatable, dimension(:,:) :: reaction_rates_out ! (nb_outputs, nb_reactions)
+real(double_precision), allocatable, dimension(:,:,:) :: reaction_rates_out ! (spatial_resolution,nb_outputs, nb_reactions)
 
 ! Output of the code
 real(double_precision), allocatable, dimension(:,:) :: reaction_fluxes
+
+! User asked values
+logical :: change_space = .true. !< If true, ask the user for a value
+logical :: wrong_1D !< Flags for while loops when asking the user something
+integer :: user_1D_id !< designed spatial id by the user
 
 ! Initialise all variables from the global_variables module. Only some of them are used here.
 call initialisation()
@@ -64,10 +69,36 @@ allocate(zeta(nb_outputs))
 
 allocate(abundances_out(nb_outputs, nb_species+1, spatial_resolution)) ! We create an extra species that will always have an abundance of 1
 
-allocate(reaction_rates_out(nb_outputs, nb_reactions))
+allocate(densities_spec_out(nb_outputs, nb_species+1)) ! We create an extra species that will always have an abundance of 1
+
+allocate(reaction_rates_out(spatial_resolution,nb_outputs, nb_reactions))
 
 ! Outputs
 allocate(reaction_fluxes(nb_outputs, nb_reactions))
+
+! What spatial point ?
+40 if (change_space) then
+if (spatial_resolution.ne.1) then
+wrong_1D = .true.
+do while (wrong_1D)
+write(*,'(a,i0,a)') 'Select the spatial point (from 1 to ', spatial_resolution, '):'
+read(*,*) user_1D_id
+
+
+if ((user_1D_id.gt.spatial_resolution).or.(user_1D_id.lt.0)) then
+write(*,'(a,i0)') "Choose spatial point between 1 and ", spatial_resolution
+else
+wrong_1D = .false.
+endif
+enddo
+else
+! Default value if only one point
+write(*,*) "We are in 0D, skipping spatial point choosing"
+user_1D_id = 1
+endif
+change_space = .false.
+endif
+
 
 ! The next write will be written in the same line
 write(*,'(a)', advance='no') 'Reading unformatted outputs...'
@@ -85,15 +116,23 @@ do output=1,nb_outputs
   write(filename_output, '(a,i0.6,a)') 'rates.',output,'.out'
 
   open(10, file=filename_output, status='old', form='unformatted')
-  read(10) reaction_rates_out(output,1:nb_reactions)
+read(10) reaction_rates_out(1:spatial_resolution,output,1:nb_reactions)
   close(10)
+
 enddo
 ! achar(13) is carriage return '\r'. Allow to go back to the beginning of the line
 write(*,'(a,a)') achar(13), 'Reading unformatted outputs... Done'
 
-! For non existing reactants (whose index is 'nb_species+1') in reactions, we create a new species whose abundance is always 1, so that we can calculate the fluxes 
+! transforming abundances to densities
+do output=1,nb_outputs
+do i=1,nb_species
+densities_spec_out(output, i) = abundances_out(output, i,user_1D_id)*density(user_1D_id,output)
+enddo
+enddo
+
+! For non existing reactants (whose index is 'nb_species+1') in reactions, we create a new species whose abundance is always 1, so that we can calculate the fluxes
 !! more easily.
-abundances_out(1:nb_outputs, nb_species+1, 1:spatial_resolution) = 1.d0
+densities_spec_out(1:nb_outputs, nb_species+1) = 1.d0
 
 ! We replace blanck species by 'XXX' for the outputs constrains
 do reaction=1,nb_reactions
@@ -109,9 +148,9 @@ do output=1, nb_outputs
   do reaction=1, nb_reactions
     tmp = 1.d0
     do i=1, MAX_REACTANTS
-      tmp = tmp * abundances_out(output, REACTION_COMPOUNDS_ID(i, reaction), 1)
+      tmp = tmp * densities_spec_out(output, REACTION_COMPOUNDS_ID(i, reaction))
     enddo
-    reaction_fluxes(output, reaction) = reaction_rates_out(output, reaction) * tmp
+    reaction_fluxes(output, reaction) = reaction_rates_out(user_1D_id,output, reaction) * tmp
   enddo
 enddo
 
@@ -138,7 +177,7 @@ open(10, file='rate_coefficients.out')
 ! The first line list time for each column of flux
 write(10, time_format) 'Time (year)', time(1:nb_outputs)*3.17e-8
 do reaction=1, nb_reactions
-write(10,rate_format) REACTION_COMPOUNDS_NAMES(1:MAX_COMPOUNDS, reaction), reaction_rates_out(1:nb_outputs, reaction), &
+write(10,rate_format) REACTION_COMPOUNDS_NAMES(1:MAX_COMPOUNDS, reaction), reaction_rates_out(user_1D_id,1:nb_outputs, reaction), &
 REACTION_ID(reaction), REACTION_TYPE(reaction)
 enddo
 close(10)
