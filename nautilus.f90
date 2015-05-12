@@ -257,6 +257,8 @@ do output_idx=1, NB_OUTPUTS
       itol=itol, atol=atol, itask=itask, iopt=iopt, mf=mf, & ! Inputs
       istate=istate) ! Output
 
+      reaction_rates_1D(x_i,1:nb_reactions)=reaction_rates(1:nb_reactions)
+
       if (istate.eq.-3) stop
     enddo
 

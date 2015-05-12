@@ -1,3 +1,5 @@
+! POUR LE MOMENT NE MARCHE PAS EN 1D
+
 program nautilus_rates
 
 use numerical_types

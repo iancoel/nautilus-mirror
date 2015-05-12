@@ -28,7 +28,7 @@ real(double_precision), dimension(:,:), allocatable :: visual_extinction_out !< 
 real(double_precision), dimension(:), allocatable :: zeta
 
 ! For rates
-real(double_precision), allocatable, dimension(:,:) :: reaction_rates_out ! (nb_outputs, nb_reactions)
+real(double_precision), allocatable, dimension(:,:,:) :: reaction_rates_out ! (spatial_reesolution,nb_outputs, nb_reactions)
 
 ! For storing info about production and destruction reaction of a given species through time
 integer :: major_prod_size = 512 ! Default minimum size of some arrays
@@ -96,7 +96,7 @@ allocate(zeta(nb_outputs))
 
 allocate(abundances_out(nb_outputs, nb_species+1, spatial_resolution)) ! We create an extra species that will always have an abundance of 1
 
-allocate(reaction_rates_out(nb_outputs, nb_reactions))
+allocate(reaction_rates_out(spatial_resolution,nb_outputs, nb_reactions))
 
 ! Outputs
 allocate(destructions(nb_reactions))
@@ -120,7 +120,7 @@ do output=1,nb_outputs
   write(filename_output, '(a,i0.6,a)') 'rates.',output,'.out'
 
   open(10, file=filename_output, status='old', form='unformatted')
-  read(10) reaction_rates_out(output,1:nb_reactions)
+read(10) reaction_rates_out(1:spatial_resolution,output,1:nb_reactions)
   close(10)
 enddo
 ! achar(13) is carriage return '\r'. Allow to go back to the beginning of the line
@@ -214,7 +214,7 @@ do output_id=1, nb_outputs
           tmp = tmp * abundances_out(output_id, REACTION_COMPOUNDS_ID(i, reaction), 1) * density(user_1D_id, output_ID)
         endif
       enddo
-      destructions(reaction) = reaction_rates_out(output_id, reaction) * tmp
+      destructions(reaction) = reaction_rates_out(user_1D_id,output_id, reaction) * tmp
     endif
     
     if (any(REACTION_COMPOUNDS_ID(MAX_REACTANTS+1:MAX_COMPOUNDS, reaction).eq.user_species_id)) then
@@ -225,7 +225,7 @@ do output_id=1, nb_outputs
           tmp = tmp * abundances_out(output_id, REACTION_COMPOUNDS_ID(i, reaction), 1) * density(user_1D_id, output_ID)
         endif
       enddo
-      productions(reaction) = reaction_rates_out(output_id, reaction) * tmp
+      productions(reaction) = reaction_rates_out(user_1D_id,output_id, reaction) * tmp
     endif
   enddo
     
