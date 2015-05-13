@@ -550,7 +550,7 @@ allocate(NH2_z(spatial_resolution))
 NH2_z(1:spatial_resolution) = 0.d0
 
 allocate(NN2_z(spatial_resolution))
-NH2_z(1:spatial_resolution) = 0.d0
+NN2_z(1:spatial_resolution) = 0.d0
 
 allocate(NCO_z(spatial_resolution))
 NCO_z(1:spatial_resolution) = 0.d0
