@@ -376,37 +376,17 @@ If one does not start the file with time = 0 yr, then the physical conditions of
 At 100 yr, the model will change the physical conditions and will use log(n)=5 and log(T)=1.5 to compute the chemical composition. But in the output, the physical parameters that will be written at 100 yr will be log(n)=4.3 and log(T)=1.0 because those are the ones that have been used to compute the chemical composition. 
 
 \begin{attention}
-See \refsec{sec:1D} for incompatibilities
+See \refsec{sec:1D} for incompatibilities.
 \end{attention}
 
 \subsection{1D simulations}\label{sec:1D}
 You can make simulation in 1D:
 \begin{verbatim}
-structure_type = 1D_disk_z
+structure_type = 1D_diff or 1D_no_diff
 \end{verbatim}
-You have to choose between 1D with diffusion (\verb|1D_disk_z|) and 1D without species diffusion (\verb|1D_no_diff|).
+You have to choose between 1D with diffusion (\verb|1D_diff|) and 1D without species diffusion (\verb|1D_no_diff|). {\bf BE CAREFUL THAT THE 1D\_DIFF DOES NOT WORK FOR THE MOMENT.}
 
-
-Then you must define the total number of spatial points:
-\begin{verbatim}
-1D_sample = 10
-\end{verbatim}
-and the altitude of the farthest point (in AU):
-\begin{verbatim}
-z_max =  1.000E+01
-\end{verbatim}
-
-Spatial points will then be linearly and equally spaced. 
-
-Diffusion of the structure is not done in the code. Only diffusion of the species abundances is done. Diffusion is expected to 
-be in the z direction, assuming the structure is a disk. Other structures are possible but need to be implemented as other 
-values for the parameter \gras[parameter!structure\_type]{structure\_type} This allow you to use any sort of model or diffusion 
-process. You only have to provide a data sample of the spatial points and evolution of the different values. To fix one 
-parameter, you only have to put the same value in the corresponding column.
-
-To disable diffusion in 1D
-
-You have to define the structure in a data file \gras[input file!1D\_evolution.dat]{1D\_evolution.dat} where you define gas density, gas temperature, visual extinction and diffusion coefficient. For instance:
+The 1D physical structure is read in the input file \gras[input file!1D\_evolution.dat]{1D\_evolution.dat} where you define gas density, gas temperature, visual extinction and diffusion coefficient with the units indicated below. Format of the file:
 \begin{verbatim}
 ! Distance [AU] ; Gas density [part/cm^3] ; Gas Temperature [K] ; 
 ! Visual Extinction [mag] ; Diffusion coefficient [cm^2/s]
@@ -416,13 +396,35 @@ You have to define the structure in a data file \gras[input file!1D\_evolution.d
 6.        150.           10.        15.         1e14
 \end{verbatim}
 
-The spatial points in the data file doesn't necessarily need to match the one in the code. We will interpolate linearly to reconstruct the values at the spatial points defined in the code. One can simply put extremal values and the code will create the one in-between. 
+The format of spacing between numbers does not need to be respected. In the input {\bf parameter.in} file, you have to specify the number of lines by changing the parameter: {\bf spatial\_resolution}. The spatial points do not have to be equally spaced. The code uses the physical structure provided and does not interpolate or extrapolate. This will not work with the diffusion. To allow for the computation of self-shielding (see sections~\ref{sec:self_shield} and 3.6), the structure should start from the nearest point of the UV source. 
 
-The dust temperature is ruled by \gras[parameter!grain\_temperature\_type]{grain\_temperature\_type} (see \refsec{sec:dust_temp} for more details), even if \textbf{table} is not allowed here since 1D and time evolution of the structure are incompatible.
+The dust temperature is ruled by \gras[parameter!grain\_temperature\_type]{grain\_temperature\_type} (see \refsec{sec:dust_temp} for more details). For the moment, only the option to read the dust temperatures in the 1D\_static.dat file. This should be done in the future. 
+
+
+
+{\it Comment added by Christophe that needs to be modified when we take care of this: Diffusion of the structure is not done in the code. Only diffusion of the species abundances is done. Diffusion is expected to  be in the z direction, assuming the structure is a disk. Other structures are possible but need to be implemented as other 
+values for the parameter \gras[parameter!structure\_type]{structure\_type} This allow you to use any sort of model or diffusion 
+process. You only have to provide a data sample of the spatial points and evolution of the different values. To fix one 
+parameter, you only have to put the same value in the corresponding column.}
+
+
 
 \begin{attention}
 1D simulations are not compatible with time evolution read from a data file (see \refsec{sec:time_structure}). You must choose one or the other.
 \end{attention}
+
+\subsection{Self-shielding}\label{sec:self_shield}
+
+UV photons are absorbed by dust grains at all wavelengths. Some species can also significantly absorbe at specific wavelength and then decrease the their own photodissociation rates and even the ones of others. This is what we call self-shielding \citep[see for instance][]{1988ApJ...334..771V}. How is it taken into account in Nautilus?\\
+
+
+In the code, the following self-shielding approximations are provided: H$_2$ and CO self-shielding from \citet{1996A&A...311..690L}, CO  self-shielding from \citet{2009A&A...503..323V}, and N$_2$ self-shielding from \citet{2013A&A...555A..14L}. In the prescription by \citet{1996A&A...311..690L}, the H$_2$ self-shielding depends on the H$_2$ column densities whereas the one for CO depends on the H$_2$ and CO column densities as well as the visual extinction. For \citet{2009A&A...503..323V}, the CO self-shielding depends on the CO and H$_2$ column densities whereas for \citet{2013A&A...555A..14L}, the N$_2$ self-shielding depends on H$_2$ and N$_2$ column densities. \\
+
+
+In 0D and for the first point of the 1D structure (the nearest point from the UV source), the photodissociation rates are computed depending on the local abundances and visual extinction provided in the file {\bf parameters.in}. The species column densities are computed at each output times by the formula: $$\rm N_i = \frac{A_v}{5.34x10^{-22}} X_i$$ $\rm N_i$ is the species column density in cm$^{-2}$, $\rm A_v$ is the visual extinction, $5.34x10^{-22}$ is the factor of conversion of visual extinction to total H column density \citep[in cm$^2$, see for instance[]{1989MNRAS.237.1019W}, and $\rm X_i$ is the local abundance of the species.\\
+
+
+For the other points of the 1D structure, the species column densities between the UV source and the considered point is computed. For each spatial point x, the column densities $\rm N_i$ are computed using: $$\rm N_i(x) = N_i(x-1) + n_H(x) * (d(x) - d(x-1)) * X_i(x)$$ with $\rm n_H(x)$ the H density at the point x (in cm$^{-3}$, d the distance in cm read in the {\bf 1D\_static.dat} file (so d(x) - d(x-1) is the size of your cell), and $\rm  X_i(x)$ the abundance of your species at the point x. 
 
 \subsection{Grain temperature}\label{sec:dust_temp}
 You have four ways of defining grain temperature in the code. The parameter \gras[parameter!grain\_temperature\_type]{grain\_temperature\_type} can have the following values:
