@@ -27,3 +27,5 @@ CO         CH4+                   CH3        HCO+                               
 rather than:
 CH4+       CO                     HCO+       CH3                                           1.000E+00  7.600E-10  0.280E+00 0.00e+00 0.00e+00 logn  4  -9999   9999  5
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Reactions have been added to both the gas-phase and the surface networks to include the reactions from Ruaud et al. (2014). 
