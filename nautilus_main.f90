@@ -48,13 +48,6 @@ contains
 
   integer :: i, k
 
-  ! Prevent too low abundances
-  do i=1,nb_species
-    if (temp_abundances(i).le.1.d-99) then
-      temp_abundances(i) = 1.d-99
-    endif
-  enddo
-
   ! --- Conserve electrons
   CHASUM=0.d0
   do I=1,nb_species

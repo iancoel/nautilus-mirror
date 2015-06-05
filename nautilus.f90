@@ -264,6 +264,14 @@ do output_idx=1, NB_OUTPUTS
 
     call write_H2_CO_col_dens(index=output_idx)
 
+    ! Prevent too low abundances
+    do i=1,nb_species
+    if (abundances(i,x_i).le.1.d-99) then
+    abundances(i,x_i) = 1.d-99
+    endif
+    enddo
+!    where(abundances <= 1.d-99) abundances=1.d-99
+
     if (spatial_resolution.eq.1) then
       call check_conservation(abundances(1:nb_species, 1))
     endif
