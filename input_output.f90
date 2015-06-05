@@ -929,7 +929,7 @@ abundances(1:nb_species, 1:spatial_resolution) = MINIMUM_INITIAL_ABUNDANCE
 ! Initial abundance for one species is assumed to be the same throughout the 1D structure initially
 do i=1,nb_species
   do j=1,nb_lines
-    if (species_name(i).EQ.temp_names(j)) then
+    if ((species_name(i).EQ.temp_names(j)).AND.(temp_abundances(j).NE.0.D0)) then
       abundances(i,1:spatial_resolution)=temp_abundances(j)
     endif
   enddo
