@@ -260,9 +260,6 @@ do output_idx=1, NB_OUTPUTS
       reaction_rates_1D(x_i,1:nb_reactions)=reaction_rates(1:nb_reactions)
 
       if (istate.eq.-3) stop
-    enddo
-
-    call write_H2_CO_col_dens(index=output_idx)
 
     ! Prevent too low abundances
     do i=1,nb_species
@@ -270,7 +267,12 @@ do output_idx=1, NB_OUTPUTS
     abundances(i,x_i) = 1.d-99
     endif
     enddo
-!    where(abundances <= 1.d-99) abundances=1.d-99
+    !    where(abundances <= 1.d-99) abundances=1.d-99
+
+    enddo
+
+    call write_H2_CO_col_dens(index=output_idx)
+
 
     if (spatial_resolution.eq.1) then
       call check_conservation(abundances(1:nb_species, 1))
