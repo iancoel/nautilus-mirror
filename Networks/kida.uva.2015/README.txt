@@ -28,4 +28,13 @@ rather than:
 CH4+       CO                     HCO+       CH3                                           1.000E+00  7.600E-10  0.280E+00 0.00e+00 0.00e+00 logn  4  -9999   9999  5
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-Reactions have been added to both the gas-phase and the surface networks to include the reactions from Ruaud et al. (2014). 
+Reactions have been added to both the gas-phase and the surface networks to include the reactions from Ruaud et al. (2014).
+
+July 2, 2015: 
+Correction of the T range for:
+O          OH                     H          O2                                            3.500e-11  0.000e+00  0.000e+00 1.29e+00 0.00e+00 logn  4     51    149  3  2126 2  2
+Because it was not complementary to the next value.
+Removing the reactions:
+!JH         JCH3CHO                JCH3OCH2                                                 1.000E+00  0.000E+00  0.000E+00 0.00E+00 0.00E+00   NA 21  -9999   9999  0 10040 1  1
+!JH         JCH3CHO                CH3OCH2                                                  1.000E+00  0.000E+00  0.000E+00 0.00E+00 0.00E+00   NA 21  -9999   9999  0 10041 1  1
+Because the products are not correct (JC advice)
