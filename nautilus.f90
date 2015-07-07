@@ -239,7 +239,7 @@ do output_idx=1, NB_OUTPUTS
 
       else
 
-          grid_cell_size = grid_sample(x_i) - grid_sample(x_i-1)
+          grid_cell_size = abs(grid_sample(x_i) - grid_sample(x_i-1))
 
           NH_z(x_i) = NH_z(x_i-1) + actual_gas_density * grid_cell_size * abundances(indH, x_i)
           NH2_z(x_i) = NH2_z(x_i-1) + actual_gas_density * grid_cell_size * abundances(indH2, x_i)
