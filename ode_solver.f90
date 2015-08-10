@@ -1142,15 +1142,6 @@ ENDDO
       IMOD1=0
       IMOD2=0
       BARR=1.0d0
-      ! --------- Calculate activation energy barrier multiplier
-      if (ACTIVATION_ENERGY(J).GE.1.0D-40) then
-        ACTIV = ACTIVATION_ENERGY(J) / actual_dust_temp
-        ! ------------ Choose fastest of classical or tunnelling
-        if (ACTIV.GT.SURF_REACT_PROBA(J)) then
-          ACTIV = SURF_REACT_PROBA(J)
-        endif
-        BARR=EXP(-ACTIV)
-      endif
 
       ! --------- Thermal hopping diffusion method
       DIFFUSION_RATE_1(J)=THERMAL_HOPING_RATE(reactant_1_idx(J))
@@ -1161,6 +1152,17 @@ ENDDO
       if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH2) IMOD1=2
       if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH)  IMOD2=1
       if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH2) IMOD2=2
+
+      ! --------- Calculate activation energy barrier multiplier
+      if (ACTIVATION_ENERGY(J).GE.1.0D-40) then
+          ACTIV = ACTIVATION_ENERGY(J) / actual_dust_temp
+          ! ------------ Choose fastest of classical or tunnelling only if one of the reactants
+          !              is H or H2
+          if ((ACTIV.GT.SURF_REACT_PROBA(J).AND.IMOD1+IMOD2.NE.0) then
+               ACTIV = SURF_REACT_PROBA(J)
+          endif
+          BARR=EXP(-ACTIV)
+      endif
 
       ! --------- QM for JH,JH2 only - others are too heavy
       if (IMOD1+IMOD2.NE.0) then
