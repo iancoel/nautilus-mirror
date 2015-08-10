@@ -1158,7 +1158,7 @@ ENDDO
           ACTIV = ACTIVATION_ENERGY(J) / actual_dust_temp
           ! ------------ Choose fastest of classical or tunnelling only if one of the reactants
           !              is H or H2
-          if ((ACTIV.GT.SURF_REACT_PROBA(J).AND.IMOD1+IMOD2.NE.0) then
+          if ((ACTIV.GT.SURF_REACT_PROBA(J)).AND.(IMOD1+IMOD2.NE.0)) then
                ACTIV = SURF_REACT_PROBA(J)
           endif
           BARR=EXP(-ACTIV)
