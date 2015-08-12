@@ -816,7 +816,8 @@ end subroutine get_temporal_derivatives
          THERMAL_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/actual_dust_temp)/nb_sites_per_grain
          CR_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/CR_PEAK_GRAIN_TEMP)/nb_sites_per_grain * &
          (CR_IONISATION_RATE / 1.3D-17) * FE_IONISATION_RATE * CR_PEAK_DURATION
-         if (is_crid.NE.0) THERMAL_HOPING_RATE(K)=THERMAL_HOPING_RATE(K)+CR_HOPING_RATE(K)
+         if (is_crid.NE.0) THERMAL_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/actual_dust_temp) &
+                           /nb_sites_per_grain + CR_HOPING_RATE(K)
       enddo
 
     ! ====== Rxn ITYPE 17
@@ -962,7 +963,7 @@ ENDDO
   SUMLAY = XNDTOT*GTODN/nb_sites_per_grain
   UVCR = 1.300d-17 / CR_IONISATION_RATE
 
-  ! Density/Av-dependent==================================================
+! Density/Av-dependent==================================================
   !
   ! VW 02/07 the treatment for the H2 and CO photodissociation was corrected
   ! for larger and smaller values of H2, CO column densities and Av not in the 
@@ -1189,7 +1190,6 @@ ENDDO
     !enddo
 
 
-
     ! ====== Rxn ITYPE 14
     ! ITYPE 14: Grain surface reactions
     do J=type_id_start(14),type_id_stop(14)
@@ -1199,7 +1199,7 @@ ENDDO
 
       ! --------- Thermal hopping diffusion method
       DIFFUSION_RATE_1(J)=THERMAL_HOPING_RATE(reactant_1_idx(J))
-      DIFFUSION_RATE_2(J)=THERMAL_HOPING_RATE(reactant_2_idx(J))
+     DIFFUSION_RATE_2(J)=THERMAL_HOPING_RATE(reactant_2_idx(J))
 
       ! --------- Check for JH,JH2
       if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH)  IMOD1=1
@@ -1304,6 +1304,7 @@ ENDDO
         ! ------------ Modify rates (DIFFUSION_RATE_1 & DIFFUSION_RATE_2) according to their own evap/acc rates
         YMOD1=Y(reactant_1_idx(J))
         YMOD2=Y(reactant_2_idx(J))
+
         call modify_specific_rates(J,IMOD1,IMOD2,BARR,YMOD1,YMOD2)
       endif
 
@@ -1396,7 +1397,7 @@ ENDDO
   EVAP_OVER_ACC_RATIO_1(J) = 0.d0
   EVAP_OVER_ACC_RATIO_2(J) = 0.d0
 
-  ! --- Check value of x = t_acc/t_evap
+ ! --- Check value of x = t_acc/t_evap
   ! EVAPORATION_RATES = 1/t_evap
   ! ACCRETION_RATES = 1/t_acc
   if (ACCRETION_RATES(reactant_1_idx(J)).GT.0.d0) then

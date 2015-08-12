@@ -477,6 +477,12 @@ reaction_rates_1D(1:spatial_resolution,1:nb_reactions) = 0.d0
 allocate(DIFFUSION_RATE_1(nb_reactions))
 DIFFUSION_RATE_1(1:nb_reactions) = 0.d0
 
+allocate(DIFFUSION_RATE_2(nb_reactions))
+DIFFUSION_RATE_2(1:nb_reactions) = 0.d0
+
+allocate(EVAP_OVER_ACC_RATIO_1(nb_reactions))
+EVAP_OVER_ACC_RATIO_1(1:nb_reactions) = 0.d0
+
 allocate(EVAP_OVER_ACC_RATIO_2(nb_reactions))
 EVAP_OVER_ACC_RATIO_2(1:nb_reactions) = 0.d0
 
