@@ -642,7 +642,7 @@ if (isDefined) then
   end do
   
   ! Convert distances from AU to cm
-  !tmp_grid(1:nb_values) = tmp_grid(1:nb_values) * AU
+  tmp_grid(1:nb_values) = tmp_grid(1:nb_values) * AU
 
   grid_sample(1:nb_values) = tmp_grid(1:nb_values)
   H_number_density(1:nb_values) = tmp_density(1:nb_values)
