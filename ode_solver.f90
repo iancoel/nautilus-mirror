@@ -1140,6 +1140,9 @@ ENDDO
          IF(REACTION_COMPOUNDS_NAMES(1,J) == "O          " .AND.REACTION_COMPOUNDS_NAMES(4,J) == "JO         ") &
             ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))*(1.0D+00-abCO/XNDTOT)
       ENDIF
+
+      ! in the case of ITYPE 99, reactant_2_idx(J) is not the second reactant of the reaction but the result of the 
+      ! adsorption
       ACCRETION_RATES(reactant_2_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))
       reaction_rates(J) = RATE_A(J) * branching_ratio(J) * ACCRETION_RATES(reactant_1_idx(J)) / Y(reactant_1_idx(J)) / GTODN
     enddo
@@ -1199,7 +1202,7 @@ ENDDO
 
       ! --------- Thermal hopping diffusion method
       DIFFUSION_RATE_1(J)=THERMAL_HOPING_RATE(reactant_1_idx(J))
-     DIFFUSION_RATE_2(J)=THERMAL_HOPING_RATE(reactant_2_idx(J))
+      DIFFUSION_RATE_2(J)=THERMAL_HOPING_RATE(reactant_2_idx(J))
 
       ! --------- Check for JH,JH2
       if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH)  IMOD1=1
@@ -1397,6 +1400,17 @@ ENDDO
   EVAP_OVER_ACC_RATIO_1(J) = 0.d0
   EVAP_OVER_ACC_RATIO_2(J) = 0.d0
 
+
+!if ((species_name(reactant_1_idx(J)).EQ.'JH         ').AND.(species_name(reactant_2_idx(J)).EQ.'JC         ')) then
+!write(*,*) 'ACCRETION_RATES of H (in modified rates)',ACCRETION_RATES(reactant_1_idx(J))
+!write(*,*) 'ACCRETION_RATES of C (in modified rates)',ACCRETION_RATES(reactant_2_idx(J))
+!write(*,*) 'Activation barrier',BARR
+!write(*,*) 'EVAPORATION_RATES of H (in modified rates)',EVAPORATION_RATES_TEMPO(reactant_1_idx(J))
+!write(*,*) 'EVAPORATION_RATES of C (in modified rates)',EVAPORATION_RATES_TEMPO(reactant_2_idx(J))
+!write(*,*) 'DIFFUSION RATES of H (before modified rates)',DIFFUSION_RATE_1(J)
+!write(*,*) 'DIFFUSION RATES of C (before modified rates)',DIFFUSION_RATE_2(J)
+!endif
+
  ! --- Check value of x = t_acc/t_evap
   ! EVAPORATION_RATES = 1/t_evap
   ! ACCRETION_RATES = 1/t_acc
@@ -1470,7 +1484,7 @@ ENDDO
 
   endif
 
-  return
+return
   end subroutine modify_specific_rates
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
