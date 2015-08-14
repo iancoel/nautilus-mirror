@@ -36,7 +36,7 @@
 ! Uses the OSU chemical network
 ! Updated from gg_osu_2006v1d by RTG/VW
 ! Rate equations from Hasegawa & Herbst (1992)
-! Modified rates following Caselli et al. (1998)
+! Modified rates following Stantcheva et al. (2001)
 ! Stiff solver for sparse Jacobians: LSODES/ODEPACK (Hindmarsh 1983)
 ! Turbulent mixing implemented through first order operator splitting
 ! 
