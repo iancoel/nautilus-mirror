@@ -572,6 +572,7 @@ end subroutine get_temporal_derivatives
   T300 = actual_gas_temp / 300.d0
   TI = 1.0d00 / actual_gas_temp
   TSQ = SQRT(actual_gas_temp)
+  EVAPORATION_RATES_H2=0.D0
 
   ! ====== Rxn ITYPE 0
   ! ITYPE 0: Gas phase reactions with GRAINS =) 
@@ -791,6 +792,8 @@ end subroutine get_temporal_derivatives
       reaction_rates(J)=RATE_A(J)*branching_ratio(J)*VIBRATION_FREQUENCY(reactant_1_idx(J))*EXP(-BINDING_ENERGY(reactant_1_idx(J))/&
                         actual_dust_temp)
       EVAPORATION_RATES(reactant_1_idx(J))=EVAPORATION_RATES(reactant_1_idx(J))+reaction_rates(J)
+      if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_H2=RATE_A(J)*branching_ratio(J)*&
+            VIBRATION_FREQUENCY(reactant_1_idx(J))*EXP(-23.D0/actual_dust_temp)
     enddo
 
     ! ========= Rxn ITYPE 16
@@ -800,6 +803,10 @@ end subroutine get_temporal_derivatives
       * VIBRATION_FREQUENCY(reactant_1_idx(J)) * FE_IONISATION_RATE * CR_PEAK_DURATION &
       * EXP(-BINDING_ENERGY(reactant_1_idx(J)) / CR_PEAK_GRAIN_TEMP)
       EVAPORATION_RATES(reactant_1_idx(J))=EVAPORATION_RATES(reactant_1_idx(J))+reaction_rates(J)
+      if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_H2=EVAPORATION_RATES_H2+RATE_A(J) * branching_ratio(J) * &
+          ((CR_IONISATION_RATE + X_IONISATION_RATE) / 1.3D-17) * VIBRATION_FREQUENCY(reactant_1_idx(J)) * &
+          FE_IONISATION_RATE * CR_PEAK_DURATION * EXP(-23.D0 / CR_PEAK_GRAIN_TEMP)
+
     enddo
 
 
@@ -900,6 +907,7 @@ end subroutine get_temporal_derivatives
   real(double_precision) :: ACTIVCR !< [no unit] ratio between the energy barrier (in K) and the peak temperature of the grain when hit by a cosmic ray
   real(double_precision) :: BARRCR !< TODO description/units ???
   real(double_precision) :: DIFFCR !< TODO description/units ???
+  real(double_precision) :: PROBH2H2 ! probability for the encounter desorption process.
   real(double_precision) :: TETABIS,TETABIS1,TETABIS2,TETABIS3
   real(double_precision) :: T300, TI, TSQ
   real(double_precision) :: YMOD1, YMOD2
@@ -938,7 +946,8 @@ end subroutine get_temporal_derivatives
   TI=1.0d00/actual_gas_temp
   TSQ=SQRT(actual_gas_temp)
 
-EVAPORATION_RATES_TEMPO(:) = 0.D0
+  EVAPORATION_RATES_TEMPO(:) = 0.D0
+  EVAPORATION_RATES_TEMPO_H2 = 0.D0
 
   ! Sum of all abundances on grain surfaces
   XNDTOT = sum(Y(nb_gaseous_species+1:nb_species))
@@ -1164,6 +1173,7 @@ ENDDO
             if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
             if (is_photodesorb.Eq.0) reaction_rates(J) = 0.D0
             EVAPORATION_RATES_TEMPO(reactant_1_idx(J))=EVAPORATION_RATES(reactant_1_idx(J))+reaction_rates(J)
+            if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_TEMPO_H2=EVAPORATION_RATES_H2+reaction_rates(J)
         enddo
     endif
 
@@ -1179,6 +1189,7 @@ ENDDO
             if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
             if (is_photodesorb.Eq.0) reaction_rates(J) = 0.D0
             EVAPORATION_RATES_TEMPO(reactant_1_idx(J))=EVAPORATION_RATES_TEMPO(reactant_1_idx(J))+reaction_rates(J)
+      if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_TEMPO_H2=EVAPORATION_RATES_H2+reaction_rates(J)
         enddo
     endif
 
@@ -1316,14 +1327,17 @@ ENDDO
       reaction_rates(J) = RATE_A(J) * branching_ratio(J) * BARR * DIFF * GTODN / actual_gas_density
 
       ! H2 formation by LH mechanism is turned off when the ad hoc formation of H2 is activated
-      IF ((reaction_compounds_names(1,J).EQ.'JH         ').AND.(reaction_compounds_names(2,J).EQ.'JH         ')) then
+      IF ((reaction_compounds_names(1,J).EQ.YJH).AND.(reaction_compounds_names(2,J).EQ.YJH)) then
          IF(IS_H2_ADHOC_FORM.eq.1) reaction_rates(J) = 0.0D+00
       ENDIF
 
       ! "Encounter desorption" process for JH2 (Hincelin et al. 2014,A&A)
       ! The reaction JH2+JH2->JH2+H2 must be in the grain_reactions.in file to be accounted
-      if ((reaction_compounds_names(1,J).EQ.'JH2        ').AND.(reaction_compounds_names(2,J).EQ.'JH2        ')) then
-         reaction_rates(J)=reaction_rates(J)/(1.D0+(EXP((2.3D+01-diff_binding_ratio*2.3D+01)/actual_dust_temp)))
+      if ((reaction_compounds_names(1,J).EQ.YJH2).AND.(reaction_compounds_names(2,J).EQ.YJH2)) then
+         PROBH2H2=EVAPORATION_RATES_TEMPO_H2/(VIBRATION_FREQUENCY(reactant_1_idx(J))*EXP(-diff_binding_ratio*2.3D+01/&
+                  actual_dust_temp)+ EVAPORATION_RATES_TEMPO_H2)
+         reaction_rates(J)=reaction_rates(J)*PROBH2H2
+!         reaction_rates(J)=reaction_rates(J)/(1.D0+(EXP((2.3D+01-diff_binding_ratio*2.3D+01)/actual_dust_temp)))
       endif
 
       ! reaction_rates(J)=0.D0

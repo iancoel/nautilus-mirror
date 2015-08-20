@@ -47,6 +47,10 @@ real(double_precision), parameter :: YEAR = 3.15576d7 !< one year in seconds
 real(double_precision), parameter :: AU = 1.49597871d13 !< Astronomical unit in cm (mean earth-sun distance)
 
 real(double_precision) :: RELATIVE_TOLERANCE !< relative tolerance parameter (scalar) of DLSODES (of the ODEPACK package to solve ODE's)
+real(double_precision) :: EVAPORATION_RATES_H2 !< evaporation rate for H2 [s-1]. We sum all
+!! the processes that are not time dependent. This is used for the encounter desorption process
+real(double_precision) :: EVAPORATION_RATES_TEMPO_H2 !< dim(nb_species) evaporation rate.Here we add to EVAPORATION_RATES_H2
+!! the time depedent processes.
 
 ! Name of key species
 character(len=11) :: YH     = 'H          ' !< Gas phase Hydrogen
