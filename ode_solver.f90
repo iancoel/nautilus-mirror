@@ -1189,7 +1189,9 @@ ENDDO
             if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
             if (is_photodesorb.Eq.0) reaction_rates(J) = 0.D0
             EVAPORATION_RATES_TEMPO(reactant_1_idx(J))=EVAPORATION_RATES_TEMPO(reactant_1_idx(J))+reaction_rates(J)
-      if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_TEMPO_H2=EVAPORATION_RATES_H2+reaction_rates(J)
+      if (species_name(reactant_1_idx(J)).EQ.YJH2) then
+            EVAPORATION_RATES_TEMPO_H2=EVAPORATION_RATES_H2+1.D30*reaction_rates(J)
+      endif
         enddo
     endif
 
@@ -1333,11 +1335,11 @@ ENDDO
 
       ! "Encounter desorption" process for JH2 (Hincelin et al. 2014,A&A)
       ! The reaction JH2+JH2->JH2+H2 must be in the grain_reactions.in file to be accounted
+      ! in practice the dominant processes are really the thermal hoping and thermal desorption of H2.
       if ((reaction_compounds_names(1,J).EQ.YJH2).AND.(reaction_compounds_names(2,J).EQ.YJH2)) then
          PROBH2H2=EVAPORATION_RATES_TEMPO_H2/(VIBRATION_FREQUENCY(reactant_1_idx(J))*EXP(-diff_binding_ratio*2.3D+01/&
-                  actual_dust_temp)+ EVAPORATION_RATES_TEMPO_H2)
+                  actual_dust_temp)/nb_sites_per_grain+ EVAPORATION_RATES_TEMPO_H2)
          reaction_rates(J)=reaction_rates(J)*PROBH2H2
-!         reaction_rates(J)=reaction_rates(J)/(1.D0+(EXP((2.3D+01-diff_binding_ratio*2.3D+01)/actual_dust_temp)))
       endif
 
       ! reaction_rates(J)=0.D0
