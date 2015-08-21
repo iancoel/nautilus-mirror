@@ -604,11 +604,6 @@ end subroutine get_temporal_derivatives
   do J=type_id_start(1),type_id_stop(1)
     reaction_rates(J) = RATE_A(J) * (CR_IONISATION_RATE + X_IONISATION_RATE)
   enddo
-  
-  ! ITYPE 2: Photodissoc/ionisation with UV induced by cosmic rays
-  do J=type_id_start(2),type_id_stop(2)
-    reaction_rates(J) = RATE_A(J) * (CR_IONISATION_RATE + X_IONISATION_RATE)
-  enddo
 
   ! ====== Rxns ITYPE 4 - 8
   ! Bimolecular gas phase reactions - several possible formula 
@@ -827,19 +822,6 @@ end subroutine get_temporal_derivatives
                            /nb_sites_per_grain + CR_HOPING_RATE(K)
       enddo
 
-    ! ====== Rxn ITYPE 17
-    ! ITYPE 17: Photodissociations by Cosmic rays on grain surfaces
-    ! Add X-rays in case X_IONISATION_RATE is not 0
-    do J=type_id_start(17),type_id_stop(17)
-      reaction_rates(J)=RATE_A(J)*(CR_IONISATION_RATE + X_IONISATION_RATE)
-    enddo
-
-    ! ====== Rxn ITYPE 18
-    ! ITYPE 18: Photodissociations by Cosmic rays on grain surfaces
-    do J=type_id_start(18),type_id_stop(18)
-      reaction_rates(J)=RATE_A(J)*(CR_IONISATION_RATE+X_IONISATION_RATE)
-    enddo
-
     ! ========= Rxn ITYPE 31
     ! compute k for JC-X->JCX and JCH-X->JCHX
     ! Choose fastest between thermal hooping and tunneling (0.4 < a < 0.5 Angstrom)
@@ -978,6 +960,15 @@ ENDDO
   ! for larger and smaller values of H2, CO column densities and Av not in the 
   ! data tables. I also added the choice of using this approximation in parameters.in
   !
+
+  ! ITYPE 2: Photodissoc/ionisation with UV induced by cosmic rays
+  ! Now it takes into account the abundance of H2 but it still assumes that the
+  ! albedo of the grains is 0.5, hence the 0.5 in the equation. Check Wakelam et al. (2012)
+  ! to understand the formula. This is now time dependent.
+  do J=type_id_start(2),type_id_stop(2)
+      reaction_rates(J) = RATE_A(J) * (CR_IONISATION_RATE + X_IONISATION_RATE)*Y(INDH2)/0.5D0
+  enddo
+
   !
   ! ====== Rxn ITYPE 3
   ! ITYPE 3: Gas phase photodissociations/ionisations by UV
@@ -1194,6 +1185,21 @@ ENDDO
       endif
         enddo
     endif
+
+   ! ====== Rxn ITYPE 17
+   ! ITYPE 17: Photodissociations by Cosmic rays on grain surfaces
+   ! Add X-rays in case X_IONISATION_RATE is not 0. THIS DOES NOT WORK YET
+   ! changed similarly to the gas-phase equivalent
+   do J=type_id_start(17),type_id_stop(17)
+      reaction_rates(J)=RATE_A(J)*(CR_IONISATION_RATE + X_IONISATION_RATE)*Y(INDH2)/0.5D0
+   enddo
+
+   ! ====== Rxn ITYPE 18
+   ! ITYPE 18: Photodissociations by Cosmic rays on grain surfaces
+   ! changed similarly to the gas-phase equivalent
+   do J=type_id_start(18),type_id_stop(18)
+      reaction_rates(J)=RATE_A(J)*(CR_IONISATION_RATE+X_IONISATION_RATE)*Y(INDH2)/0.5D0
+   enddo
 
     ! Useful for testing
     ! To disable some reaction types
