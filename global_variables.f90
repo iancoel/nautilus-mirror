@@ -47,6 +47,10 @@ real(double_precision), parameter :: YEAR = 3.15576d7 !< one year in seconds
 real(double_precision), parameter :: AU = 1.49597871d13 !< Astronomical unit in cm (mean earth-sun distance)
 
 real(double_precision) :: RELATIVE_TOLERANCE !< relative tolerance parameter (scalar) of DLSODES (of the ODEPACK package to solve ODE's)
+real(double_precision) :: EVAPORATION_RATES_H2 !< evaporation rate for H2 [s-1]. We sum all
+!! the processes that are not time dependent. This is used for the encounter desorption process
+real(double_precision) :: EVAPORATION_RATES_TEMPO_H2 !< dim(nb_species) evaporation rate.Here we add to EVAPORATION_RATES_H2
+!! the time depedent processes.
 
 ! Name of key species
 character(len=11) :: YH     = 'H          ' !< Gas phase Hydrogen
@@ -86,8 +90,10 @@ real(double_precision), allocatable, dimension(:) :: THERMAL_HOPING_RATE !< dim(
 real(double_precision), allocatable, dimension(:) :: CR_HOPING_RATE !< dim(nb_species) Diffusion rate by thermal hopping due to cosmic rays heating [s-1]:
 !! 1/time required for an adsorbed particle to sweep over a number of sites equivalent to the whole grain surface
 real(double_precision), allocatable, dimension(:) :: ACCRETION_RATES !< dim(nb_species) Accretion rate for a given species onto the grain surface [s-1]
-real(double_precision), allocatable, dimension(:) :: EVAPORATION_RATES !< dim(nb_species) evaporation rate for a given species [s-1]
-real(double_precision), allocatable, dimension(:) :: EVAPORATION_RATESCR !< dim(nb_species) evaporation rate  due to cosmic rays for a given species [s-1]
+real(double_precision), allocatable, dimension(:) :: EVAPORATION_RATES !< dim(nb_species) evaporation rate for a given species [s-1]. We sum all
+!! the processes that are not time dependent.
+real(double_precision), allocatable, dimension(:) :: EVAPORATION_RATES_TEMPO !< dim(nb_species) evaporation rate.Here we add to EVAPORATION_RATES
+!! the time depedent processes.
 real(double_precision), allocatable, dimension(:) :: BINDING_ENERGY !< dim(nb_species) [K] Binding energy of a species to the surface (specific to each species). Parameter read in the file surface_parameters.in
 real(double_precision), allocatable, dimension(:) :: DIFFUSION_BARRIER !< dim(nb_species) [K] Potential energy barrier between adjacent surface potential energy wells. 
 !! It is usually a fraction of the binding energy. This parameter is used to compute the rate for thermal hopping and the diffusion 
@@ -138,13 +144,7 @@ real(double_precision), allocatable, dimension(:) :: DIFFUSION_RATE_1 !< dim(nb_
 real(double_precision), allocatable, dimension(:) :: DIFFUSION_RATE_2 !< dim(nb_reactions) [s-1] Diffusion rates used to compute the
 !! grain reaction rate for reactant 2. It is equal to either the diffusion rate by thermal hopping or the diffusion rate by quantum 
 !! tunneling.
-real(double_precision), allocatable, dimension(:) :: CR_DIFFUSION_RATE_1 !< dim(nb_reactions) [s-1] Diffusion rates used to compute 
-!! the grain reaction rate by cosmic rays heating for reactant 1. Used for reaction_type=21. Can be equal to CR_HOPING_RATE if its 
-!! the fastest rate, or equal to TUNNELING_RATE_TYPE_2 if tunneling diffusion is faster (e.g. when grains are not heated)
-real(double_precision), allocatable, dimension(:) :: CR_DIFFUSION_RATE_2 !< dim(nb_reactions) [s-1] Diffusion rates used to compute 
-!! the grain reaction rate by cosmic rays heating for reactant 2. Used for reaction_type=21. Can be equal to CR_HOPING_RATE if its 
-!! the fastest rate, or equal to TUNNELING_RATE_TYPE_2 if tunneling diffusion is faster (e.g. when grains are not heated)
-real(double_precision), allocatable, dimension(:) :: EVAP_OVER_ACC_RATIO_1 !< dim(nb_reactions) EVAPORATION_RATES/ACCRETION_RATES 
+real(double_precision), allocatable, dimension(:) :: EVAP_OVER_ACC_RATIO_1 !< dim(nb_reactions) EVAPORATION_RATES/ACCRETION_RATES
 !! for reactant 1. This parameter is used in the modified rate subroutine.
 real(double_precision), allocatable, dimension(:) :: EVAP_OVER_ACC_RATIO_2 !< dim(nb_reactions) EVAPORATION_RATES/ACCRETION_RATES 
 !! for reactant 2. This parameter is used in the modified rate subroutine.
@@ -418,6 +418,7 @@ allocate(THERMAL_HOPING_RATE(nb_species))
 THERMAL_HOPING_RATE(1:nb_species) = 0.d0
 
 allocate(CR_HOPING_RATE(nb_species))
+CR_HOPING_RATE(1:nb_species) = 0.d0
 
 allocate(ACCRETION_RATES(nb_species))
 ACCRETION_RATES(1:nb_species) = 0.d0
@@ -425,8 +426,8 @@ ACCRETION_RATES(1:nb_species) = 0.d0
 allocate(EVAPORATION_RATES(nb_species))
 EVAPORATION_RATES(1:nb_species) = 0.d0
 
-allocate(EVAPORATION_RATEScr(nb_species))
-EVAPORATION_RATEScr(1:nb_species) = 0.d0
+allocate(EVAPORATION_RATES_TEMPO(nb_species))
+EVAPORATION_RATES_TEMPO(1:nb_species) = 0.d0
 
 allocate(BINDING_ENERGY(nb_species))
 BINDING_ENERGY(1:nb_species) = 0.d0
@@ -480,11 +481,9 @@ reaction_rates_1D(1:spatial_resolution,1:nb_reactions) = 0.d0
 allocate(DIFFUSION_RATE_1(nb_reactions))
 DIFFUSION_RATE_1(1:nb_reactions) = 0.d0
 
-allocate(CR_DIFFUSION_RATE_1(nb_reactions))
 allocate(DIFFUSION_RATE_2(nb_reactions))
 DIFFUSION_RATE_2(1:nb_reactions) = 0.d0
 
-allocate(CR_DIFFUSION_RATE_2(nb_reactions))
 allocate(EVAP_OVER_ACC_RATIO_1(nb_reactions))
 EVAP_OVER_ACC_RATIO_1(1:nb_reactions) = 0.d0
 

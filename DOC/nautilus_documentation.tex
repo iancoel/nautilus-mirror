@@ -49,13 +49,14 @@
 
 \section{TODO}
 \begin{itemize}
-\item More details on \verb|grain_tunneling_diffusion| flag need to be added by someone who understand it
-\item More details on \verb|modify_rate_flag| flag need to be added by someone who understand it
-\item More details on \verb|conservation_type| flag need to be added by someone who understand it.
-\item idem for \verb|is_absorption|
+%\item More details on \verb|grain_tunneling_diffusion| flag need to be added by someone who understand it
+%\item More details on \verb|modify_rate_flag| flag need to be added by someone who understand it
+%\item More details on \verb|conservation_type| flag need to be added by someone who understand it.
+%\item idem for \verb|is_absorption|
 \item Reference for cosmic ray ionization rate standard value?
 \item What is the reference UV flux? Paper describing it?
-\item X ionization rate set to 0, is it normal?
+\item Create again a Doxygen documentation on the web site
+%\item X ionization rate set to 0, is it normal?
 \end{itemize}
 
 \section{Starting with Nautilus}\label{sec:starting}
@@ -71,7 +72,8 @@ Output files are presented in \refsec{sec:output-files}. Simulations information
 
 \refsec{sec:graphic-display} explain what are the Python scripts you can use to plot useful information (mainly abundances) of your simulations (single plot or comparison between several runs).
 
-One last section \refsec{sec:advanced} present technical specifications of the code and how to maintain it. For developers who wants more detailed explanations about the code, please refer to the Doxygen documentation, available in the Git repository at \url{http://nautilus.googlecode.com/git/html/index.html} or in the \textbf{html} repository of any local Git clone.
+One last section \refsec{sec:advanced} present technical specifications of the code and how to maintain it. 
+%For developers who wants more detailed explanations about the code, please refer to the Doxygen documentation, available in the Git repository at \url{http://nautilus.googlecode.com/git/html/index.html} or in the \textbf{html} repository of any local Git clone.
 
 \subsection{Generic informations}
 \subsubsection{Python scripts help}\label{sec:python-help}
@@ -93,7 +95,7 @@ I assume you only want to use it, without ever putting on the distant repository
 
 In the parent directory where you want to put a \textbf{nautilus} folder containing the Git repository, type:
 \begin{verbatim}
-git clone https://code.google.com/p/nautilus/
+git clone https://git.framasoft.org/Wakelam/nautilus.git
 \end{verbatim}
 
 Be sure to run once in a while the command to get distant \gras[update]{updates} if they exists:
@@ -248,6 +250,8 @@ and 2 parameter files for species present in a given phase (gas or grain) reacti
 
 \gras[input file!surface\_parameters.in]{surface\_parameters.in} provides parameters for species on the surfaces: masses, binding energies, etc. 
 
+In the directory \gras[Networks], there are several versions of these input files that have been updated over the time. 
+
 \subsection{Usefull tools}
 \subsubsection{Cleaning a simulation folder}
 The script \gras{nautilus-clean.sh} helps you delete all output files to have a clean simulation folder.
@@ -398,7 +402,7 @@ The 1D physical structure is read in the input file \gras[input file!1D\_evoluti
 
 The format of spacing between numbers does not need to be respected. In the input {\bf parameter.in} file, you have to specify the number of lines by changing the parameter: {\bf spatial\_resolution}. The spatial points do not have to be equally spaced. The code uses the physical structure provided and does not interpolate or extrapolate. This will not work with the diffusion. To allow for the computation of self-shielding (see sections~\ref{sec:self_shield} and 3.6), the structure should start from the nearest point of the UV source. 
 
-The dust temperature is ruled by \gras[parameter!grain\_temperature\_type]{grain\_temperature\_type} (see \refsec{sec:dust_temp} for more details). For the moment, only the option to read the dust temperatures in the 1D\_static.dat file. This should be done in the future. 
+The dust temperature is ruled by \gras[parameter!grain\_temperature\_type]{grain\_temperature\_type} (see \refsec{sec:dust_temp} for more details). For the moment, the option to read the dust temperatures in the 1D\_static.dat file is not allowed. This should be done in the future. 
 
 
 
@@ -503,7 +507,7 @@ You have four ways of defining grain temperature in the code. The parameter \gra
    \end{verbatim}\index{parameter!grain\_tunneling\_diffusion}
    Different types are:
    \begin{itemize}
-   \item[0] : Thermal for H, \molecule{H_2}
+   \item[0] : Thermal for H, \molecule{H_2} \citep{1992ApJS...82..167H}
    \item[1] : Quantum tunneling diffusion rate [\unit{s^{-1}}] \citep{1976RvMP...48..513W}
    \item[2] : Quantum tunneling diffusion rate [\unit{s^{-1}}] \citep{1992ApJS...82..167H}
    \item[3] : Choose fastest
@@ -516,10 +520,14 @@ You have four ways of defining grain temperature in the code. The parameter \gra
    Different types are:
    \begin{itemize}
    \item[-1] : H+H only
-   \item[1] : modify H
-   \item[2] : modify H,\molecule{H_2}
-   \item[3] : modify all
+   \item[1] : modify only H
+   \item[2] : modify H and \molecule{H_2}
+   \item[3] : modify all atoms
    \end{itemize}
+
+\begin{remarque}
+ The modified rates have been proposed by \citet{1998ApJ...495..309C} to take into account the discrete nature of interstellar grains in the accretion limit case (when we have less than one mean species on the grains). \citet{2001A&A...375..673S} proposed a simplification of the modified rates and this is what is included in the code. For surface reactions with any activation barrier, the following test is done: if the diffusion rate is larger than both the accretion and evaporation rates then the diffusion rate is set to the maximum rate between accretion and evaporation of this species. For reactions with activation barrier (which are by definition slow rates), the following is done: if the rate coefficient of the reaction is larger than the evaporation and accretion rates of both species then the rate coefficient is set to the larger between the accretion and evaporation of either species. The reference is supposed to be \citet{2002P&SS...50.1257C}. 
+ \end{remarque}
 
    \item[$\bullet$] To choose whether or not we can modify some abundances (this doesn't work in 1D, because of diffusion !):
    \begin{verbatim}
@@ -528,14 +536,17 @@ You have four ways of defining grain temperature in the code. The parameter \gra
    Different types are:
    \begin{itemize}
    \item[0] : Only electrons conserved
-   \item[1] : element \#1 conserved
-   \item[2] : element \#1 and \#2 conserved
-   \item[n] : element \#1\dots\#n conserved
+   \item[1] : element \#1 conserved + electrons
+   \item[2] : element \#1 and \#2 conserved + electrons
+   \item[n] : element \#1\dots\#n conserved + electrons
    \end{itemize}
 \end{itemize}
 
+\begin{remarque}
+This is was added to assure the conservation of charges and elements during the calculations. I guess this was included in the past because of numerical problems. the test that is done is simply to change the abundance of electrons or atoms according to the sum of charges and/or elements (over all species). CHECK WHAT ARE ELEMENTS 1 AND 2. In practice, the default value for this switch is 0.
+ \end{remarque}
+ 
 \subsection{Gas parameters}
-
 
 \begin{verbatim}
 initial_gas_density =  2.000E+04
@@ -571,7 +582,7 @@ cosmic ray ionization rate in $\unit{s^{-1}}$. A standard value is $1.3\cdot 10^
 \begin{verbatim}
 x_ionisation_rate =  0.000E+00
 \end{verbatim}\index{parameter!x\_ionisation\_rate}
-Ionisation rate due to X-rays in $\unit{s^{-1}}$.
+Ionisation rate due to X-rays in $\unit{s^{-1}}$. {\bf This is not yet used in the code.}
 
 \begin{verbatim}
 uv_flux =  1.000E+00
@@ -705,7 +716,7 @@ Only one reaction for each of the two types (10 and 11).
 \item[\textbf{16}] Evaporation induced by cosmic-ray stocastic heating
 \item[\textbf{17-18}] Photodissociations by Cosmic rays induced UV photons on grain surfaces
 \item[\textbf{19-20}] Photodissociations by UV photons on grain surfaces
-\item[\textbf{21}] Grain surface reactions speedup by cosmic-ray heating (CRID)
+%\item[\textbf{21}] Grain surface reactions speedup by cosmic-ray heating (CRID)
 \item[\textbf{66}] Photodesorption by external UV
 \item[\textbf{67}] Photodesorption by UV induced by cosmic rays
 \item[\textbf{98}] storage of $\molecule{H_2S}$ under a refractory form (commented in the code)
@@ -724,6 +735,7 @@ Output files are:
 \item \gras[output file!elemental\_abundances.out]{elemental\_abundances.out}: The prime elements abundances and mass at the beginning of the simulation. A \textbf{*.tmp} version display the same infos, but at the last output.
 \item \gras[output file!abundances.*.out]{abundances.*.out}: In binary format (unformatted), abundances of all species, each file for a different output time. \gras[binary!nautilus\_outputs]{nautilus\_outputs} read theses files to generate ASCII files (see \refsec{sec:abundances} for more details).
 \item \gras[output file!rates.*.out]{rates.*.out}: In binary format (unformatted), rates of all reactions, each file for a different output time. \gras[binary!nautilus\_rates]{nautilus\_rates} and \gras[binary!nautilus\_major\_reactions]{nautilus\_major\_reactions} analyse theses files.
+\item \gras[output file!col\_dens.*.out]{col\_dens.*.out}: In ascii format, column densities of H, H$_2$, CO and N$_2$ at each time step used for the self-shielding. 
 \item \gras[output file!abundances.tmp]{abundances.tmp}: The abundances of all species at the last output in ASCII.
 \end{itemize}
 
