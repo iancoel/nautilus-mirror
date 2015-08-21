@@ -1035,6 +1035,8 @@ ENDDO
       ! --- Self shielding of CO from Visser et al. (2009) ---
       elseif(is_absorption_co.eq.2) then
          int = 1.0D+00
+         if (nco .gt. nco_co(47)) nco = nco_co(47) ! nco = max(nco_co) if greater than max(nco_co)
+         if (nh2 .gt. nh2_co(42)) nh2 = nh2_co(42) ! nh2 = max(nh2_co) if greater than max(nh2_co)
          DO l=1,46
             IF((nco_co(l).le.nco).AND.(nco_co(l+1).ge.nco)) THEN
              DO m=1,41
@@ -1076,6 +1078,8 @@ ENDDO
     ! ====== N2 self-shielding
     if ((REACTION_COMPOUNDS_NAMES(1,J).EQ.YN2).and.(is_absorption_n2.eq.1)) then
        int = 1.0D+00
+       if (nn2 .gt. nn2_n2(46)) nn2 = nn2_n2(46) ! nn2 = max(nn2_n2) if greater than max(nn2_n2)
+       if (nh2 .gt. nh2_n2(46)) nh2 = nn2_n2(46) ! nh2 = max(nh2_n2) if greater than max(nh2_n2)
        DO l=1,45
           IF((nn2_n2(l).le.nn2).AND.(nn2_n2(l+1).ge.nn2)) THEN
            DO m=1,45
