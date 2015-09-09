@@ -490,7 +490,10 @@ if (isDefined) then
       
       case('vib_to_dissip_freq_ratio', 'ARRK') ! The old name is kept for compatibility reasons
         read(value, '(e12.6)') VIB_TO_DISSIP_FREQ_RATIO
-      
+
+     case('ED_H2')
+     read(value, '(e12.6)') ED_H2
+
       ! Outputs
       case('nb_outputs')
         read(value, '(i4)') NB_OUTPUTS
@@ -528,12 +531,6 @@ end if
 
 START_TIME = START_TIME * YEAR
 STOP_TIME = STOP_TIME * YEAR
-
-if ((GRAIN_TEMPERATURE_TYPE.eq.'table').and.(IS_STRUCTURE_EVOLUTION.eq.0)) then
-  write(Error_unit,*) 'Error: Grain temperature cannot be read from "structure_evolution.dat" if the &
-                      &"IS_STRUCTURE_EVOLUTION" flag is not activated'
-  call exit(8)
-endif
 
 if ((STRUCTURE_TYPE.eq.'0D').and.(spatial_resolution.ne.1)) then
   write(Error_unit,'(a,i0,a)') 'Error: In 0D, we must have one point (spatial_resolution=',spatial_resolution,')'
@@ -596,10 +593,11 @@ use global_variables
   &before the simulation. Switch it off when lauching thousands or simulations'
   write(10,'(a,i0,a)') 'is_structure_evolution = ', IS_STRUCTURE_EVOLUTION, ' ! If 1, physical structure properties evolve with &
                         &time, values come from structure_evolution.dat file that must exists'
-  write(10,'(a,a,a)') 'grain_temperature_type = ', trim(GRAIN_TEMPERATURE_TYPE), ' ! fixed, gas, table or computed'
+  write(10,'(a,a,a)') 'grain_temperature_type = ', trim(GRAIN_TEMPERATURE_TYPE), ' ! fixed, gas, table_evolv, table_1D or computed'
   write(10,'(a)') '! fixed: Tgrain = initial_dust_temperature. ;'
   write(10,'(a)') '! gas: Tgrain = Tgas ; '
-  write(10,'(a)') '! table: Tgrain is interpolated from structure_evolution.dat data file (5th optional column) ; '
+  write(10,'(a)') '! table_evolv: Tgrain is interpolated from structure_evolution.dat data file (5th optional column) ; '
+  write(10,'(a)') '! table_1D: Tgrain is read in the 1D_static. dat file (5th column) ; '
   write(10,'(a)') '! computed: calculated from uv_flux and visual extinction by radiative equilibrium'
   write(10,'(a,i0,a)') 'is_grain_reactions = ', IS_GRAIN_REACTIONS, ' ! Accretion, grain surface reactions'
   write(10,'(a,i0,a)') 'is_h2_adhoc_form = ', IS_H2_ADHOC_FORM, ' ! Ad hoc formation of H2 on grain surfaces (1=activated)'
@@ -651,7 +649,7 @@ use global_variables
   write(10,'(a,es10.3e2,a)') 'grain_density = ', GRAIN_DENSITY, ' ! mass density of grain material'
   write(10,'(a,es10.3e2,a)') 'grain_radius = ', grain_radius, ' ! grain radius [cm]'
   write(10,'(a,es10.3e2,a)') 'diffusion_barrier_thickness = ', DIFFUSION_BARRIER_THICKNESS, ' ! Barrier thickness [cm]'
-  write(10,'(a,es10.3e2,a)') 'surface_site_density = ', SURFACE_SITE_DENSITY, ' ! site density [cm-2]'
+  write(10,'(a,es10.3e2,a)') 'surface_site_density = ', SURFACE_SITE_DENSITY, ' ! site density on one grain [cm-2]'
   write(10,'(a,es10.3e2,a)') 'diff_binding_ratio = ', DIFF_BINDING_RATIO, &
                              ' ! Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known'
   write(10,'(a,es10.3e2,a)') 'chemical_barrier_thickness = ', CHEMICAL_BARRIER_THICKNESS, &
@@ -664,6 +662,8 @@ use global_variables
                              ' ! [no unit] The ratio of the surface-molecule bond frequency to the frequency at'
   write(10,'(a)') '!! which energy is lost to the grain surface. Used for the RRK (Rice Ramsperger-Kessel) desorption mechanism'
   write(10,'(a)') '!! (see Garrod el al. 2007 for more). Assumed to be 1% by default.'
+  write(10,'(a,es10.3e2,a)') 'ED_H2 = ', ED_H2, &
+                            ' ! H2 binding energy over itself. Used for the desorption encounter mechanism. in K. '
   write(10,'(a)') ""
   write(10,'(a)') "!*****************************"
   write(10,'(a)') "!*  Integration and Outputs  *"

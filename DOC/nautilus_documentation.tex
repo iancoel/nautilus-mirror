@@ -390,20 +390,19 @@ structure_type = 1D_diff or 1D_no_diff
 \end{verbatim}
 You have to choose between 1D with diffusion (\verb|1D_diff|) and 1D without species diffusion (\verb|1D_no_diff|). {\bf BE CAREFUL THAT THE 1D\_DIFF DOES NOT WORK FOR THE MOMENT.}
 
-The 1D physical structure is read in the input file \gras[input file!1D\_evolution.dat]{1D\_evolution.dat} where you define gas density, gas temperature, visual extinction and diffusion coefficient with the units indicated below. Format of the file:
+The 1D physical structure is read in the input file \gras[input file!1D\_static.dat]{1D\_static.dat} where you define gas density, gas temperature, visual extinction, diffusion coefficient and the dust temperature with the units indicated below. Format of the file:
 \begin{verbatim}
 ! Distance [AU] ; Gas density [part/cm^3] ; Gas Temperature [K] ; 
-! Visual Extinction [mag] ; Diffusion coefficient [cm^2/s]
-0.        150.           10.        15.         1e14
-2.        150.           10.        15.         1e14
-4.        300.           15.        20.         1e14
-6.        150.           10.        15.         1e14
+! Visual Extinction [mag] ; Diffusion coefficient [cm^2/s] ; Dust Temperature [K]
+0.        150.           10.        15.         1e14        15. 
+2.        150.           10.        15.         1e14        15. 
+4.        300.           15.        20.         1e14        15. 
+6.        150.           10.        15.         1e14        15. 
 \end{verbatim}
 
 The format of spacing between numbers does not need to be respected. In the input {\bf parameter.in} file, you have to specify the number of lines by changing the parameter: {\bf spatial\_resolution}. The spatial points do not have to be equally spaced. The code uses the physical structure provided and does not interpolate or extrapolate. This will not work with the diffusion. To allow for the computation of self-shielding (see sections~\ref{sec:self_shield} and 3.6), the structure should start from the nearest point of the UV source. 
 
-The dust temperature is ruled by \gras[parameter!grain\_temperature\_type]{grain\_temperature\_type} (see \refsec{sec:dust_temp} for more details). For the moment, the option to read the dust temperatures in the 1D\_static.dat file is not allowed. This should be done in the future. 
-
+The dust temperature is ruled by \gras[parameter!grain\_temperature\_type]{grain\_temperature\_type} (see \refsec{sec:dust_temp} for more details). If something else than table\_1D is set, then the dust temperature read in 1D\_static.dat is overwritten. Table\_evolv is not compatible with this mode. 
 
 
 {\it Comment added by Christophe that needs to be modified when we take care of this: Diffusion of the structure is not done in the code. Only diffusion of the species abundances is done. Diffusion is expected to  be in the z direction, assuming the structure is a disk. Other structures are possible but need to be implemented as other 
@@ -436,7 +435,8 @@ You have four ways of defining grain temperature in the code. The parameter \gra
 \item[\textbf{fixed}] The grain temperature is fixed throughout the simulation. \gras[parameter!initial\_dust\_temperature]{initial\_dust\_temperature} defines this fixed value ;
 \item[\textbf{gas}] The grain temperature is equal to the gas temperature, no matter what.
 \item[\textbf{computed}] The grain temperature is calculated following an energy equilibrium with the gas in the structure
-\item[\textbf{table}] The grain temperature is interpolated from the 5-th column of the  \gras[input file!structure\_evolution.dat]{structure\_evolution.dat} file. \gras[parameter!is\_structure\_evolution]{is\_structure\_evolution} must be set to $1$.
+\item[\textbf{table\_evolv}] The grain temperature is interpolated from the 5-th column of the  \gras[input file!structure\_evolution.dat]{structure\_evolution.dat} file. \gras[parameter!is\_structure\_evolution]{is\_structure\_evolution} must be set to $1$.
+\item[\textbf{table\_1D}] The grain temperature is read in the 1D\_static.dat file for 1D structures (the 5-th column).
 \end{itemize}
 
 \subsection{Switches}

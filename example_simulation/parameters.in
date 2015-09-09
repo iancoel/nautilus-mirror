@@ -14,10 +14,11 @@
 
 preliminary_test = 0 ! Will or will not do comprehensive tests before the simulation. Switch it off when lauching thousands or simulations
 is_structure_evolution = 0 ! If 1, physical structure properties evolve with time, values come from structure_evolution.dat file that must exists
-grain_temperature_type = fixed ! fixed, gas, table or computed
+grain_temperature_type = fixed ! fixed, gas, table_evolv, table_1D, or computed
 ! fixed: Tgrain = initial_dust_temperature. ;
 ! gas: Tgrain = Tgas ; 
-! table: Tgrain is interpolated from structure_evolution.dat data file (5th optional column) ; 
+! table_evolv: Tgrain is interpolated from structure_evolution.dat data file (5th optional column) ;
+! table_1D: Tgrain is read in the 1D_static. dat file (5th column) ; 
 ! computed: calculated from uv_flux and visual extinction by radiative equilibrium
 is_grain_reactions = 1 ! Accretion, grain surface reactions
 is_h2_adhoc_form = 0 ! Ad hoc formation of H2 on grain surfaces (1=activated)
@@ -72,6 +73,7 @@ Fe_ionisation_rate =  3.000E-14 ! (cosmic) Fe-ion--grain encounter [s-1 grain-1]
 vib_to_dissip_freq_ratio =  1.000E-02 ! [no unit] The ratio of the surface-molecule bond frequency to the frequency at
 !! which energy is lost to the grain surface. Used for the RRK (Rice Ramsperger-Kessel) desorption mechanism
 !! (see Garrod el al. 2007 for more). Assumed to be 1% by default.
+ED_H2 = 2.300E+01 ! H2 binding energy over itself. Used for the desorption encounter mechanism. in K.
 
 !*****************************
 !*  Integration and Outputs  *

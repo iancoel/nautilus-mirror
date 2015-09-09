@@ -49,8 +49,9 @@ real(double_precision), parameter :: AU = 1.49597871d13 !< Astronomical unit in 
 real(double_precision) :: RELATIVE_TOLERANCE !< relative tolerance parameter (scalar) of DLSODES (of the ODEPACK package to solve ODE's)
 real(double_precision) :: EVAPORATION_RATES_H2 !< evaporation rate for H2 [s-1]. We sum all
 !! the processes that are not time dependent. This is used for the encounter desorption process
-real(double_precision) :: EVAPORATION_RATES_TEMPO_H2 !< dim(nb_species) evaporation rate.Here we add to EVAPORATION_RATES_H2
+real(double_precision) :: EVAPORATION_RATES_TEMPO_H2 !< evaporation rate.Here we add to EVAPORATION_RATES_H2
 !! the time depedent processes.
+real(double_precision) :: ED_H2 !< Binding energy of H2 over itself
 
 ! Name of key species
 character(len=11) :: YH     = 'H          ' !< Gas phase Hydrogen
@@ -167,7 +168,7 @@ real(double_precision) :: UV_FLUX !< Scale factor for the UV flux, in unit of th
 real(double_precision) :: DIFFUSION_BARRIER_THICKNESS !< [cm] thickness of the barrier that a surface species need to cross while 
 !! undergoing quantum tunneling to diffuse from one surface site to another. This is used in the formalism by Hasegawa et al. (1992)
 !! , see equation 10 of their paper (parameter a).
-real(double_precision) :: SURFACE_SITE_DENSITY !< density of sites at the surface of the grains [cm-2]
+real(double_precision) :: SURFACE_SITE_DENSITY !< density of sites at the surface of each grain [cm-2]
 real(double_precision) :: nb_sites_per_grain !< Number of site per grain (site density * surface of the grain)
 real(double_precision) :: CHEMICAL_BARRIER_THICKNESS !< [cm] Parameter used to compute the probability for a surface reaction with 
 !! activation energy to occur through quantum tunneling. This is the thickness of the energy barrier. See equation 6 from 
@@ -194,6 +195,7 @@ real(double_precision), dimension(:), allocatable :: gas_temperature !< dim(spat
 real(double_precision), dimension(:), allocatable :: visual_extinction !< dim(spatial_resolution) visual extinction [mag] of the molecular cloud (or other astronomical object). 
 !! It's the magnitude attenuation, difference from the absolute magnitude of the object and its apparent magnitude
 real(double_precision), dimension(:), allocatable :: dust_temperature !< dim(spatial_resolution) current dust temperature [K]
+real(double_precision), dimension(:), allocatable :: tmp_grain_temperature !< Grain temperature [K]
 real(double_precision), dimension(:), allocatable :: H_number_density !< dim(spatial_resolution) [part/cm^3] Total H number density (both H and H2), representing the total gas density
 real(double_precision), dimension(:), allocatable :: diffusion_coefficient !< dim(spatial_resolution) [cm^2/s] Diffusion coefficient for a 1D case
 real(double_precision), dimension(:), allocatable :: NH_z !< dim(spatial_resolution) [cm^-2] H2 column density for a 1D case
@@ -206,16 +208,17 @@ integer, parameter :: MAX_NUMBER_REACTION_TYPE=100 !< Max number of various reac
 integer, dimension(0:MAX_NUMBER_REACTION_TYPE-1) :: type_id_start !< list of id start for each reaction type given their type number
 integer, dimension(0:MAX_NUMBER_REACTION_TYPE-1) :: type_id_stop !< list of id stop for each reaction type given their type number
 
-character(len=80) :: GRAIN_TEMPERATURE_TYPE = 'fixed' !< ('gas', 'computed', 'table', 'fixed') How the grain temperature is computed in the code
+character(len=80) :: GRAIN_TEMPERATURE_TYPE = 'fixed' !< ('gas', 'computed', 'table_evolv', 'table_1D', 'fixed') How the grain temperature is computed in the code
 procedure(get_grain_temperature_interface), pointer :: get_grain_temperature !< Pointer toward the routine that will calculate grain temperature
 
 abstract interface 
-  subroutine get_grain_temperature_interface(time, gas_temperature, av, grain_temperature)
+  subroutine get_grain_temperature_interface(space,time, gas_temperature, av, grain_temperature)
   import
   
   implicit none
 
   ! Inputs
+  integer, intent(in) :: space !<[in] current spatial point in 1D
   real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
   real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
   real(double_precision), intent(in) :: av !<[in] visual extinction [mag]

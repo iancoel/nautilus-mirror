@@ -627,8 +627,11 @@ select case(GRAIN_TEMPERATURE_TYPE)
   case('fixed') !Tgrain = initial_Tgrain
     get_grain_temperature => get_grain_temperature_fixed
 
-  case('table') ! Tgrain read from a table
-    get_grain_temperature => get_grain_temperature_table
+  case('table_evolv') ! Tgrain read from a table
+    get_grain_temperature => get_grain_temperature_table_evolv
+
+  case('table_1D') ! Tgrain read from a table
+    get_grain_temperature => get_grain_temperature_table_1D
 
   case('gas') ! Tgrain = Tgas
     get_grain_temperature => get_grain_temperature_gas
@@ -638,7 +641,7 @@ select case(GRAIN_TEMPERATURE_TYPE)
     
   case default
     write(error_unit,*) 'The GRAIN_TEMPERATURE_TYPE="', GRAIN_TEMPERATURE_TYPE,'" cannot be found.'
-    write(error_unit,*) 'Values possible : fixed, table, gas, computed'
+    write(error_unit,*) 'Values possible : fixed, table_evolv, table_1D, gas, computed'
     write(error_unit, '(a)') 'Error in subroutine initialisation.' 
     call exit(10)
 end select
@@ -711,7 +714,7 @@ enddo
 ! Compute the grain abundance
 GTODN = (4.d0 * PI * GRAIN_DENSITY * grain_radius * grain_radius * grain_radius) / (3.d0 * initial_dtg_mass_ratio * AMU)
 
-abundances(INDGRAIN,1:spatial_resolution) = 1.0 / GTODN ! TODO do we must divide by spatial_resolution in the 1D case???
+abundances(INDGRAIN,1:spatial_resolution) = 1.0 / GTODN
 
 !Compute the initial abundance of electrons
 ! this is particularly needed for 1D simulations since the subroutine check_conservation is not done in 1D
@@ -740,7 +743,7 @@ if (spatial_resolution.eq.1) then
                               gas_temperature=gas_temperature(1)) ! Outputs
 endif
 
-call get_grain_temperature(time=current_time, gas_temperature=gas_temperature(1), Av=visual_extinction(1), & ! Inputs
+call get_grain_temperature(space=1,time=current_time, gas_temperature=gas_temperature(1), Av=visual_extinction(1), & ! Inputs
       grain_temperature=dust_temperature(1)) ! Outputs
 
 ! We can't add input variables in dlsodes called routines, so we must store the values as global variables

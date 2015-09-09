@@ -788,7 +788,7 @@ end subroutine get_temporal_derivatives
                         actual_dust_temp)
       EVAPORATION_RATES(reactant_1_idx(J))=EVAPORATION_RATES(reactant_1_idx(J))+reaction_rates(J)
       if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_H2=RATE_A(J)*branching_ratio(J)*&
-            VIBRATION_FREQUENCY(reactant_1_idx(J))*EXP(-23.D0/actual_dust_temp)
+            VIBRATION_FREQUENCY(reactant_1_idx(J))*EXP(-ED_H2/actual_dust_temp)
     enddo
 
     ! ========= Rxn ITYPE 16
@@ -800,7 +800,7 @@ end subroutine get_temporal_derivatives
       EVAPORATION_RATES(reactant_1_idx(J))=EVAPORATION_RATES(reactant_1_idx(J))+reaction_rates(J)
       if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_H2=EVAPORATION_RATES_H2+RATE_A(J) * branching_ratio(J) * &
           ((CR_IONISATION_RATE + X_IONISATION_RATE) / 1.3D-17) * VIBRATION_FREQUENCY(reactant_1_idx(J)) * &
-          FE_IONISATION_RATE * CR_PEAK_DURATION * EXP(-23.D0 / CR_PEAK_GRAIN_TEMP)
+          FE_IONISATION_RATE * CR_PEAK_DURATION * EXP(-ED_H2 / CR_PEAK_GRAIN_TEMP)
 
     enddo
 
@@ -1347,7 +1347,7 @@ ENDDO
       ! The reaction JH2+JH2->JH2+H2 must be in the grain_reactions.in file to be accounted
       ! in practice the dominant processes are really the thermal hoping and thermal desorption of H2.
       if ((reaction_compounds_names(1,J).EQ.YJH2).AND.(reaction_compounds_names(2,J).EQ.YJH2)) then
-         PROBH2H2=EVAPORATION_RATES_TEMPO_H2/(VIBRATION_FREQUENCY(reactant_1_idx(J))*EXP(-diff_binding_ratio*2.3D+01/&
+         PROBH2H2=EVAPORATION_RATES_TEMPO_H2/(VIBRATION_FREQUENCY(reactant_1_idx(J))*EXP(-diff_binding_ratio*ED_H2/&
                   actual_dust_temp)/nb_sites_per_grain+ EVAPORATION_RATES_TEMPO_H2)
          reaction_rates(J)=reaction_rates(J)*PROBH2H2
       endif

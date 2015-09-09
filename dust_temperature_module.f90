@@ -232,11 +232,12 @@ contains
 !! Visual_extinction.
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_grain_temperature_computed(time, gas_temperature, av, grain_temperature)
+subroutine get_grain_temperature_computed(space, time, gas_temperature, av, grain_temperature)
 
 implicit none
 
 ! Inputs
+integer, intent(in) :: space ![in] current spatial point for 1D
 real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
 real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
 real(double_precision), intent(in) :: av !<[in] visual extinction [mag]

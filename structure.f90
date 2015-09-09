@@ -236,11 +236,12 @@ end subroutine get_structure_properties_fixed
 !! the gas temperature
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_grain_temperature_gas(time, gas_temperature, av, grain_temperature)
+subroutine get_grain_temperature_gas(space,time, gas_temperature, av, grain_temperature)
 
   implicit none
 
   ! Inputs
+  integer, intent(in) :: space !<[in] current spatial point in 1D.
   real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
   real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
   real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
@@ -265,11 +266,12 @@ end subroutine get_grain_temperature_gas
 !! dust temperature
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_grain_temperature_fixed(time, gas_temperature, av, grain_temperature)
+subroutine get_grain_temperature_fixed(space,time, gas_temperature, av, grain_temperature)
 
   implicit none
 
   ! Inputs
+  integer, intent(in) :: space !<[in] current spatial point in 1D.
   real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
   real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
   real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
@@ -284,6 +286,36 @@ subroutine get_grain_temperature_fixed(time, gas_temperature, av, grain_temperat
 end subroutine get_grain_temperature_fixed
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+!> @author
+!> Valentine Wakelam
+!
+!> @date 2015
+!
+! DESCRIPTION:
+!> @brief Routine to get the grain temperature from the table in 1D static case
+!
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+subroutine get_grain_temperature_table_1D(space, time, gas_temperature, av, grain_temperature)
+
+implicit none
+
+! Inputs
+integer, intent(in) :: space !<[in] current spatial point in 1D.
+real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
+real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
+real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+
+! Outputs
+real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
+!------------------------------------------------------------------------------
+
+grain_temperature = tmp_grain_temperature(space)
+!grain_temperature = 10.D0
+
+return
+end subroutine get_grain_temperature_table_1D
+
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !> @author 
 !> Christophe Cossou
 !
@@ -294,11 +326,12 @@ end subroutine get_grain_temperature_fixed
 !! the data read in structure_evolution.dat
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_grain_temperature_table(time, gas_temperature, av, grain_temperature)
+subroutine get_grain_temperature_table_evolv(space, time, gas_temperature, av, grain_temperature)
 
   implicit none
 
   ! Inputs
+  integer, intent(in) :: space !<[in] current spatial point in 1D.
   real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
   real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
   real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
@@ -315,7 +348,7 @@ subroutine get_grain_temperature_table(time, gas_temperature, av, grain_temperat
    grain_temperature = 10.0d0**structure_log_dust_temperature(closest_low_id)
     
   return
-end subroutine get_grain_temperature_table
+end subroutine get_grain_temperature_table_evolv
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !> @author 
@@ -560,8 +593,10 @@ integer :: error !< to store the state of a read instruction
 real(double_precision), dimension(:), allocatable :: tmp_grid !< Distance [cm] /!\ But read column is in AU
 real(double_precision), dimension(:), allocatable :: tmp_density !< Gas density [g/cm^3]
 real(double_precision), dimension(:), allocatable :: tmp_gas_temperature !< Gas temperature [K]
+!real(double_precision), dimension(:), allocatable :: tmp_grain_temperature !< Grain temperature [K]
 real(double_precision), dimension(:), allocatable :: tmp_av !< Visual extinction [mag]
 real(double_precision), dimension(:), allocatable :: tmp_kappa !< Diffusion coefficient [cm^2/s]
+
 integer :: closest_low_id, nb_values
 real(double_precision) :: x1, x2, y1, y2
 
@@ -591,12 +626,14 @@ if (isDefined) then
     deallocate(tmp_grid)
     deallocate(tmp_density)
     deallocate(tmp_gas_temperature)
+    deallocate(tmp_grain_temperature)
     deallocate(tmp_av)
     deallocate(tmp_kappa)
   end if
   allocate(tmp_grid(nb_values))
   allocate(tmp_density(nb_values))
   allocate(tmp_gas_temperature(nb_values))
+  allocate(tmp_grain_temperature(nb_values))
   allocate(tmp_av(nb_values))
   allocate(tmp_kappa(nb_values))
 
@@ -637,7 +674,8 @@ if (isDefined) then
     
     if(line(1:1).ne.comment_character) then
       i = i + 1
-      read(line, *, iostat=error) tmp_grid(i), tmp_density(i), tmp_gas_temperature(i), tmp_av(i), tmp_kappa(i)
+      read(line, *, iostat=error) tmp_grid(i), tmp_density(i), tmp_gas_temperature(i), tmp_av(i),&
+           tmp_kappa(i), tmp_grain_temperature(i)
     end if
   end do
   
