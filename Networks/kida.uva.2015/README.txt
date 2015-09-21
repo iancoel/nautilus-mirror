@@ -39,4 +39,7 @@ Removing the reactions:
 !JH         JCH3CHO                CH3OCH2                                                  1.000E+00  0.000E+00  0.000E+00 0.00E+00 0.00E+00   NA 21  -9999   9999  0 10041 1  1
 Because the products are not correct (JC advice)
 
-August 20, 2015: All reactions for ITYPE 21 (previously CRID reactions) have been removed. They are not necessary anymore.
+August 20, 2015: All reactions for ITYPE 21 (previously CRID reactions) have been removed. They are not necessary anymore. VW
+
+
+Sepetmber 21, 2015 Changing the binding energy of atomic O on Porous water ice from He et al. (2015). VW
