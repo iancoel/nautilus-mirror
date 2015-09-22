@@ -487,6 +487,7 @@ real(double_precision), intent(out), dimension(nb_species) :: YDOT !<[out] deriv
 ! Locals
 integer :: no_species
 real(double_precision), dimension(nb_species+1) :: YD2
+real(double_precision), dimension(nb_species+1) :: YDTMP
 integer :: i
 integer :: reactant1_idx, reactant2_idx, reactant3_idx, product1_idx, product2_idx, product3_idx, product4_idx, product5_idx
 real(double_precision) :: rate
@@ -498,6 +499,7 @@ no_species = nb_species + 1
 
 ydot(1:nb_species) = 0.d0
 yd2(1:nb_species) = 0.d0
+YDTMP(1:nb_species) = 0.d0
 
 ! The differential equations are calculated in a loop here
 do I=1,nb_reactions
@@ -533,10 +535,33 @@ do I=1,nb_reactions
   YD2(reactant1_idx) = YD2(reactant1_idx) - RATE
   YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
   YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
+  
+  ! Used to compute the net rate of change in the total surface material
+  IF ((is_3_phase.eq.1).and.(REACTION_TYPE(i).ne.40).and.(REACTION_TYPE(i).ne.41)) THEN
+     YDTMP(product1_idx) = YDTMP(product1_idx) + RATE
+     YDTMP(product2_idx) = YDTMP(product2_idx) + RATE
+     YDTMP(product3_idx) = YDTMP(product3_idx) + RATE
+     YDTMP(product4_idx) = YDTMP(product4_idx) + RATE
+     YDTMP(product5_idx) = YDTMP(product5_idx) + RATE
+
+     YDTMP(reactant1_idx) = YDTMP(reactant1_idx) - RATE
+     YDTMP(reactant2_idx) = YDTMP(reactant2_idx) - RATE
+     YDTMP(reactant3_idx) = YDTMP(reactant3_idx) - RATE
+  ENDIF
+  
 enddo   
 
 YDOT(1:nb_species) = YD2(1:nb_species)
 
+! Compute the net rate of change in the total surface material
+rate_tot = 0.0D+00
+DO i = nb_gaseous_species+1,nb_species
+   IF((species_name(i)(1:1).ne.'K').and.(species_name(i)(1:1).ne.'J')) THEN
+      PRINT*, "Problem in the computation of rate_tot in get_temporal_derivatives..."
+      stop
+   ENDIF
+   IF(species_name(i)(1:1).eq.'J') rate_tot = rate_tot + YDTMP(i)
+ENDDO
 
 return
 end subroutine get_temporal_derivatives
@@ -952,9 +977,13 @@ end subroutine get_temporal_derivatives
   integer :: IMOD1 !< modify rate flag for reactant 1
   integer :: IMOD2 !< modify rate flag for reactant 2 
   integer :: j, l, m
-  REAL(double_precision) :: XNDTOT !< Sum of all abundances on grain surfaces
-                                   !! Used to compute the photodesorption by FUV photons
-                                   !! proposed by Hassel,G and following Oberg mesurments
+  
+  REAL(double_precision) :: ab_tot  !< Sum of all abundances on grain (surface+mantle)
+  REAL(double_precision) :: ab_surf !< Sum of all abundances on grain surface
+  REAL(double_precision) :: ab_mant !< Sum of all abundances on grain mantle
+  real(double_precision) :: ab_lay  !< Abundance in 1 layer
+  REAL(double_precision) :: alpha_3_phase
+  
   REAL(double_precision) :: MLAY   !< Number of layers from which species can desorb
   REAL(double_precision) :: SUMLAY !< Total number of layers on the grain surface
   REAL(double_precision) :: UVCR   !< Scaling factor for CR generated UV
@@ -987,27 +1016,35 @@ end subroutine get_temporal_derivatives
   EVAPORATION_RATES_TEMPO(:) = 0.D0
   EVAPORATION_RATES_TEMPO_H2 = 0.D0
 
-  ! Sum of all abundances on grain surfaces
-  XNDTOT = sum(Y(nb_gaseous_species+1:nb_species))
-
-  abCO   = 0.0D+00
-  abH2O  = 0.0D+00
-  abNH3  = 0.0D+00
-  abCH4  = 0.0D+00
+  ab_tot  = 0.0D+00
+  ab_surf = 0.0D+00
+  ab_mant = 0.0D+00
+  abCO    = 0.0D+00
+  abH2O   = 0.0D+00
+  abNH3   = 0.0D+00
+  abCH4   = 0.0D+00
   abCH3OH  = 0.0D+00
   DO J = nb_gaseous_species+1,nb_species
-     IF(species_name(J)(:1).NE.'J          ') PRINT*, "Warning: sum of all the species present on ", &
-                                                    & "grain surface include gas-phase species"
-     IF(species_name(J).EQ.'JCO        ') abCO  = Y(J)
-     IF(species_name(J).EQ.'JH2O       ') abH2O = Y(J)
-     IF(species_name(J).EQ.'JNH3       ') abNH3 = Y(J)
-     IF(species_name(J).EQ.'JCO2       ') abCO2 = Y(J)
-     IF(species_name(J).EQ.'JCH4       ') abCH4 = Y(J)
-     IF(species_name(J).EQ.'JCH3OH     ') abCH3OH = Y(J)
-ENDDO
+     IF(Y(J).ge.1.0D-99) THEN
+       ab_tot = ab_tot + Y(j)
+       IF (species_name(j)(1:1).eq."J") ab_surf = ab_surf + Y(j)
+       IF (species_name(j)(1:1).eq."K") ab_mant = ab_mant + Y(j)
+       IF(species_name(J).EQ.'JCO        ') abCO  = Y(J)
+       IF(species_name(J).EQ.'JH2O       ') abH2O = Y(J)
+       IF(species_name(J).EQ.'JNH3       ') abNH3 = Y(J)
+       IF(species_name(J).EQ.'JCO2       ') abCO2 = Y(J)
+       IF(species_name(J).EQ.'JCH4       ') abCH4 = Y(J)
+       IF(species_name(J).EQ.'JCH3OH     ') abCH3OH = Y(J)
+     ENDIF
+  ENDDO
+
+  ab_lay = nb_sites_per_grain/GTODN
 
   MLAY = 5.d0
-  SUMLAY = XNDTOT*GTODN/nb_sites_per_grain
+  SUMLAY = ab_tot*GTODN/nb_sites_per_grain
+  sumlaysurf = ab_surf*GTODN/nb_sites_per_grain
+  sumlaymant = ab_mant*GTODN/nb_sites_per_grain
+  
   UVCR = 1.300d-17 / CR_IONISATION_RATE
 
   !------------------------------------------------------------
@@ -1213,14 +1250,35 @@ ENDDO
     ENDIF
     ! When Eley-Rideal and complex induced reaction are activated we must be carreful on how accretions rate are computed
     IF(is_er_cir.ne.0) THEN
-       IF(REACTION_COMPOUNDS_NAMES(1,J) == "C          " .AND.REACTION_COMPOUNDS_NAMES(4,J) == "JC         ") &
-          ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J)) * &
-                                              (1.0D+00-(abH2O+abCO2+abNH3+abCH3OH+abCH4)/XNDTOT)
-       IF(REACTION_COMPOUNDS_NAMES(1,J) == "CH         " .AND.REACTION_COMPOUNDS_NAMES(4,J) == "JCH        ") &
-          ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J)) * &
-                                               (1.0D+00-(abH2O+abNH3+abCH3OH)/XNDTOT)
-       IF(REACTION_COMPOUNDS_NAMES(1,J) == "O          " .AND.REACTION_COMPOUNDS_NAMES(4,J) == "JO         ") &
-          ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))*(1.0D+00-abCO/XNDTOT)
+
+       IF(REACTION_COMPOUNDS_NAMES(1,J) == "C          " .AND.REACTION_COMPOUNDS_NAMES(4,J) == "JC         ") THEN
+          IF(ab_surf.le.ab_lay) THEN
+             ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J)) * &
+                                                 (1.0D+00-(abH2O+abCO2+abNH3+abCH3OH+abCH4)/ab_lay)
+          ELSE
+             ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J)) * &
+                                                 (1.0D+00-(abH2O+abCO2+abNH3+abCH3OH+abCH4)/ab_surf)
+          ENDIF
+       ENDIF
+
+       IF(REACTION_COMPOUNDS_NAMES(1,J) == "CH         " .AND.REACTION_COMPOUNDS_NAMES(4,J) == "JCH        ") THEN
+          IF(ab_surf.le.ab_lay) THEN
+             ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J)) * &
+                                                  (1.0D+00-(abH2O+abNH3+abCH3OH)/ab_lay)
+          ELSE
+             ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J)) * &
+                                                  (1.0D+00-(abH2O+abNH3+abCH3OH)/ab_surf)
+          ENDIF
+       ENDIF
+
+       IF(REACTION_COMPOUNDS_NAMES(1,J) == "O          " .AND.REACTION_COMPOUNDS_NAMES(4,J) == "JO         ") THEN
+          IF(ab_surf.le.ab_lay) THEN
+             ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))*(1.0D+00-abCO/ab_lay)
+          ELSE
+             ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))*(1.0D+00-abCO/ab_surf)
+          ENDIF
+       ENDIF
+
     ENDIF
 
     ! in the case of ITYPE 99, reactant_2_idx(J) is not the second reactant of the reaction but the result of the 
@@ -1361,6 +1419,9 @@ ENDDO
       endif
     endif
 
+    ! Modified rate have sense only for surface species
+    IF(any(REACTION_COMPOUNDS_NAMES(:,j)(1:1).eq."J")) THEN
+    
     ! --------- Modify according to MODIFY_RATE_FLAG switch:
     if (MODIFY_RATE_FLAG.NE.0) then
       ! ------------ if H+H->H2 is only modified rxn:
@@ -1409,10 +1470,17 @@ ENDDO
 
       call modify_specific_rates(J,IMOD1,IMOD2,BARR,YMOD1,YMOD2)
     endif
+    endif
 
     DIFF = DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J)
 
     reaction_rates(J) = RATE_A(J) * branching_ratio(J) * BARR * DIFF * GTODN / actual_gas_density
+    
+    ! If the number of mantle layer is > 1, we consider that t(diff) (the time required by a species to 
+    ! scan the entire grain sites) is given by the Number of sites on a layer time the number of layer time t(hop)
+    IF(any(REACTION_COMPOUNDS_NAMES(:,j)(1:1).eq."K").and.sumlaymant.gt.1.0d0) THEN
+      reaction_rates(J) = reaction_rates(J) / sumlaymant
+    ENDIF
 
     ! H2 formation by LH mechanism is turned off when the ad hoc formation of H2 is activated
     IF ((reaction_compounds_names(1,J).EQ.YJH).AND.(reaction_compounds_names(2,J).EQ.YJH)) then
@@ -1423,7 +1491,7 @@ ENDDO
     ! The reaction JH2+JH2->JH2+H2 must be in the grain_reactions.in file to be accounted
     ! in practice the dominant processes are really the thermal hoping and thermal desorption of H2.
     if ((reaction_compounds_names(1,J).EQ.YJH2).AND.(reaction_compounds_names(2,J).EQ.YJH2)) then
-       PROBH2H2=EVAPORATION_RATES_TEMPO_H2/(VIBRATION_FREQUENCY(reactant_1_idx(J))*EXP(-diff_binding_ratio*ED_H2/&
+       PROBH2H2=EVAPORATION_RATES_TEMPO_H2/(VIBRATION_FREQUENCY(reactant_1_idx(J))*EXP(-diff_binding_ratio_surf*ED_H2/&
                 actual_dust_temp)/nb_sites_per_grain+ EVAPORATION_RATES_TEMPO_H2)
        reaction_rates(J)=reaction_rates(J)*PROBH2H2
     endif
@@ -1453,11 +1521,83 @@ ENDDO
   IF(type_id_start(30).ne.0) THEN
 
      DO J=type_id_start(30),type_id_stop(30)
-        reaction_rates(J)=RATE_A(J)*branching_ratio(J)*ACC_RATES_PREFACTOR(reactant_1_idx(J))*TSQ/GTODN/XNDTOT
+        IF(ab_surf.le.ab_lay) THEN
+           reaction_rates(J)=RATE_A(J)*branching_ratio(J)*ACC_RATES_PREFACTOR(reactant_1_idx(J))*TSQ/GTODN/ab_lay
+        ELSE
+           reaction_rates(J)=RATE_A(J)*branching_ratio(J)*ACC_RATES_PREFACTOR(reactant_1_idx(J))*TSQ/GTODN/ab_surf
+        ENDIF
         IF(is_er_cir.eq.0) reaction_rates(J) = 0.0d+00
      ENDDO
 
   ENDIF
+  
+  !-------------------------------------------------------------
+  !  (40-41) 3 phase model
+  !          - 40 : Surface to Mantle
+  !          - 41 : Mantle to Surface
+  !  The mantle to surface reactions need to be calculated first
+  !  for the swapping rates
+  !-------------------------------------------------------------
+
+  if ((is_3_phase.eq.1).and.(type_id_start(40).NE.0).AND.(type_id_start(41).NE.0)) then
+
+    !rate_tot_mant_surf = 0.d0
+    !rate_tot_surf_mant = 0.d0
+
+
+    ! Mantle to Surface
+    do J=type_id_start(41),type_id_stop(41)
+
+       alpha_3_phase = sumlaysurf
+       alpha_3_phase = alpha_3_phase / nb_active_lay
+
+       if(rate_tot.le.0.0D+00) then
+
+          ! From Garrod & Pauly 2011
+          alpha_3_phase = sumlaymant / sumlaysurf
+          IF(alpha_3_phase.ge.1.0d0) alpha_3_phase = 1.0d0
+
+          reaction_rates(j) = -  alpha_3_phase * rate_tot/ ab_mant
+       else
+          reaction_rates(j) = MINIMUM_RATE_COEFFICIENT
+       endif
+
+       ! The swapping rates are added to the rate here
+       !rate_mant_to_surf = y(reactant_1_idx(J))*THERMAL_HOPING_RATE(reactant_1_idx(J))
+       ! --- Based on Garrod 2013 (I don't really understande the multiplicative factor sumlaysurf here...)
+       !if(sumlaysurf.le.sumlaymant) rate_mant_to_surf = rate_mant_to_surf * sumlaysurf / sumlaymant
+       !if(sumlaymant.ge.1.0d0) rate_mant_to_surf = rate_mant_to_surf / sumlaymant
+
+       !rate_tot_mant_surf = rate_tot_mant_surf + rate_mant_to_surf
+       !rate_mant_to_surf = rate_mant_to_surf / y(reactant_1_idx(J))
+       !PRINT*, REACTION_COMPOUNDS_NAMES(:,j),reaction_rates(j),rate_mant_to_surf
+       !reaction_rates(j) = reaction_rates(j) + rate_mant_to_surf
+
+    enddo
+
+
+    ! Surface to Mantle
+    do J=type_id_start(40),type_id_stop(40)
+
+       alpha_3_phase = sumlaysurf
+       alpha_3_phase = alpha_3_phase / nb_active_lay
+
+       if(rate_tot.gt.0.0D+00) then
+          reaction_rates(j) = alpha_3_phase * rate_tot/ ab_surf
+       else
+          reaction_rates(j) = MINIMUM_RATE_COEFFICIENT
+       endif
+
+       ! The swapping rates are added to the rate here
+       !rate_surf_to_mant = y(reactant_1_idx(J)) * rate_tot_mant_surf / ab_surf
+       !rate_tot_surf_mant = rate_tot_surf_mant + rate_surf_to_mant
+       !rate_surf_to_mant = rate_surf_to_mant / y(reactant_1_idx(J))
+       !PRINT*, REACTION_COMPOUNDS_NAMES(:,j),reaction_rates(j),rate_surf_to_mant,rate_tot_surf_mant,rate_tot_mant_surf
+       !reaction_rates(j) = reaction_rates(j) + rate_surf_to_mant
+
+    enddo
+
+  endif
 
   endif
 

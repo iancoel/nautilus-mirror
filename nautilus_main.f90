@@ -216,7 +216,7 @@ if (IS_TEST.eq.1) then
 
   ! Test if all species whose index is 'grain' type, are effectively "on-grain" species
   do i = nb_gaseous_species+1,nb_species
-    if(species_name(i)(:1).NE.'J          ') then
+    if((species_name(i)(:1).NE.'J          ').and.(species_name(i)(:1).NE.'K          ')) then
       write(Error_unit, *) 'Error: Species number ',i,' (',trim(species_name(i)),' is expected to be a grain species but is not'
       call exit(13)
     endif
@@ -442,6 +442,22 @@ if (IS_TEST.eq.1) then
       call exit(18)
     endif
     
+    ! Check that each gas species has a grain equivalent (K+name)
+    tmp_name = 'K'//trim(species_name(species))
+
+    no_grain_equivalent = .true.
+    do i = nb_gaseous_species+1,nb_species
+       if (species_name(i).eq.tmp_name) then
+          no_grain_equivalent = .false.
+       endif
+    enddo
+
+    if (no_grain_equivalent) then
+       write(Error_Unit,'(4a)') 'Error: The species ',trim(species_name(species)), ' has no grain equivalent : ',trim(tmp_name)
+       call exit(18)
+    endif
+
+    
     ! Check that each gas neutral species has an ITYPE=99 reaction
     no_itype = .true. !<There is no itype 99 reaction while we do not find a reactant of one reaction witht he correct ID
     do reaction=type_id_start(99),type_id_stop(99)
@@ -458,6 +474,9 @@ if (IS_TEST.eq.1) then
   
   ! Check surface species
   do species=nb_gaseous_species+1,nb_species
+    
+    ! Mantle species cannot desorb. They must be transferred to the surface before desorbing.
+    if(species_name(species)(1:1).ne.'K') then
     
     ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
     no_itype = .true. !< There is no itype 15 reaction while we do not find a reactant of one reaction with the correct ID
@@ -510,6 +529,9 @@ if (IS_TEST.eq.1) then
       write(Error_Unit,'(4a)') 'Error: The species ',trim(species_name(species)), ' has no desorption reaction (ITYPE=67)'
       call exit(20)
     endif
+    
+    endif
+    
   enddo
   
   ! Check reactions id indexes (if they overlap, or miss some indexes)
@@ -812,7 +834,8 @@ do J=1,nb_species
   enddo
   ! ------ Check for atomic species
   if ((KSUM.EQ.1).AND.(SPECIES_CHARGE(J).EQ.0).AND.&
-  (species_name(J)(:1).NE.'J          ').AND.(species_name(J)(:1).NE.'X          ')) then
+     (species_name(J)(:1).NE.'J          ').AND.(species_name(J)(:1).NE.'K          ').AND.&
+     (species_name(J)(:1).NE.'X          ')) then
     if (ILAB.GT.NB_PRIME_ELEMENTS) then
       write(Error_unit, *) '***More fundamental elements than NB_PRIME_ELEMENTS***'
       call exit(3)
@@ -1063,8 +1086,12 @@ end subroutine index_datas
           DIFFUSION_BARRIER(I)=REA2(J)
           GAP_ENERGY_BANDS(I)=REA3(J)
           FORMATION_ENTHALPY(I)=REA4(J)
-          if ((species_name(I).NE.YJH).AND.(species_name(I).NE.YJH2).AND.(DIFF_BINDING_RATIO.GE.0.d0)) then
-            DIFFUSION_BARRIER(I)=DIFF_BINDING_RATIO*BINDING_ENERGY(I)
+          if ((species_name(I).NE.YJH).AND.(species_name(I).NE.YJH2).AND.&
+              (DIFF_BINDING_RATIO_SURF.GE.0.d0).AND.(species_name(i)(1:1).eq."J")) then
+                 DIFFUSION_BARRIER(I)=DIFF_BINDING_RATIO_SURF*BINDING_ENERGY(I)
+          elseif ((species_name(I).NE.YKH).AND.(species_name(I).NE.YKH2).AND.&
+                  (DIFF_BINDING_RATIO_MANT.GE.0.d0).AND.(species_name(i)(1:1).eq."K")) then
+                 DIFFUSION_BARRIER(I)=DIFF_BINDING_RATIO_MANT*BINDING_ENERGY(I)
           endif
         endif
       enddo
@@ -1076,18 +1103,25 @@ end subroutine index_datas
     ! if we have the good reaction
     do I=1,nb_reactions
       ACTIVATION_ENERGY(I)=0.d0
+      
       do J=1,NEA
-        if (REACTION_COMPOUNDS_NAMES(MAX_REACTANTS+1,I)(:1).EQ.'J') then
+        if ((REACTION_COMPOUNDS_NAMES(MAX_REACTANTS+1,I)(:1).EQ.'J').OR.&
+            (REACTION_COMPOUNDS_NAMES(MAX_REACTANTS+1,I)(:1).EQ.'K')) then
+            
           if (all(REACTION_COMPOUNDS_NAMES(1:MAX_COMPOUNDS,I).EQ.GSread(1:MAX_COMPOUNDS,J))) then
             ACTIVATION_ENERGY(I) = REA5(J)
           endif
+          
         else
+        
           if (all((REACTION_COMPOUNDS_NAMES(1:MAX_REACTANTS,I).EQ.GSread(1:MAX_REACTANTS,J))).AND.&
           (all(REACTION_COMPOUNDS_NAMES(MAX_REACTANTS+1:MAX_COMPOUNDS,I).EQ.GSread(MAX_REACTANTS+1:MAX_COMPOUNDS,J)(2:)))) then
             ACTIVATION_ENERGY(I) = REA5(J)
           endif
+          
         endif
       enddo
+      
       !IF(REACTION_COMPOUNDS_NAMES(4,i) == 'JO2H       ') write(*,*)  REACTION_COMPOUNDS_NAMES(:,i), ACTIVATION_ENERGY(i)
     enddo
 
@@ -1135,7 +1169,8 @@ end subroutine index_datas
                   (REACTION_COMPOUNDS_NAMES(2,J).EQ.REACTION_COMPOUNDS_NAMES(2,K))).OR.&
                  ((REACTION_COMPOUNDS_NAMES(2,J).EQ.REACTION_COMPOUNDS_NAMES(1,K)).AND.&
                   (REACTION_COMPOUNDS_NAMES(1,J).EQ.REACTION_COMPOUNDS_NAMES(2,K)))) then
-                if (REACTION_COMPOUNDS_NAMES(4,K)(:1).EQ.'J          ') NPATH=NPATH+1
+                if (REACTION_COMPOUNDS_NAMES(4,K)(:1).EQ.'J          '.OR.&
+                    REACTION_COMPOUNDS_NAMES(4,K)(:1).EQ.'K          ') NPATH=NPATH+1
              endif
            endif
         enddo
@@ -1313,7 +1348,8 @@ end subroutine index_datas
     if (NEVAP.EQ.0) EVFRAC=0.d0
     if (DHFSUM.LE.0.d0) EVFRAC=0.d0
 
-    if (REACTION_COMPOUNDS_NAMES(4,J)(:1).EQ.'J          ') then
+    if ((REACTION_COMPOUNDS_NAMES(4,J)(:1).EQ.'J          ').OR.&
+        (REACTION_COMPOUNDS_NAMES(4,J)(:1).EQ.'K          ')) then
       EVFRAC=1.0d0-EVFRAC
     endif
 

@@ -64,6 +64,8 @@ character(len=11) :: YHEP   = 'He+        ' !< Gas phase Helium+
 character(len=11) :: YE     = 'e-         ' !< Gas phase electrons
 character(len=11) :: YGRAIN = 'GRAIN0     ' !< Grain
 character(len=11) :: YCO    = 'CO         ' !< Gas phase CO
+character(len=11) :: YKH    = 'KH         ' !< Hydrogen on grains
+character(len=11) :: YKH2   = 'KH2        ' !< Dihydrogen on grains
 
 integer :: INDCO !< Index corresponding to CO in nb_species length arrays
 integer :: INDN2 !< Index corresponding to N2 in nb_species length arrays
@@ -73,6 +75,11 @@ integer :: INDHE !< Index corresponding to He in nb_species length arrays
 integer :: INDEL !< Index corresponding to e- in nb_species length arrays
 integer :: INDGRAIN !< Index corresponding to GRAIN0 in nb_species length arrays
 
+! 3 phase model
+REAL(double_precision) :: sumlaysurf !< Total number of layers on the grain surface
+REAL(double_precision) :: sumlaymant !< Total number of layers on the grain mantle
+real(double_precision) :: rate_tot
+real(double_precision) :: nb_active_lay = 1.0D+00
 
 ! Arrays about prime elements
 real(double_precision), allocatable, dimension(:) :: INITIAL_ELEMENTAL_ABUNDANCE !< dim(NB_PRIME_ELEMENTS) Store abundances 
@@ -177,7 +184,8 @@ real(double_precision) :: CR_PEAK_GRAIN_TEMP !< Peak grain temperature when stru
 real(double_precision) :: CR_PEAK_DURATION !< Peak duration [s] of CR_PEAK_GRAIN_TEMP
 real(double_precision) :: FE_IONISATION_RATE !< (cosmic) Fe-ion--grain encounter [s-1 grain-1] (for 0.1 micron grain) 
 !! For cosmic photo desorptions, only Fe-ions are efficient to heat grains. 
-real(double_precision) :: DIFF_BINDING_RATIO !< [no unit] Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known
+real(double_precision) :: DIFF_BINDING_RATIO_SURF !< [no unit] Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known for surface species
+real(double_precision) :: DIFF_BINDING_RATIO_MANT !< [no unit] Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known for mantle species
 real(double_precision) :: START_TIME !< Start time of the simulation [s]
 real(double_precision) :: STOP_TIME !< Stop time of the simulation [s]
 real(double_precision) :: current_time !< Global current time of the simulation [s]
@@ -230,6 +238,7 @@ abstract interface
   end subroutine get_grain_temperature_interface
 end interface
 
+integer :: is_3_phase !< Flag for 3 phase model. 1:Activated, 0:2 phase model
 integer :: IS_TEST = 1!< 1:True, 0:False. To thoroughly test reactions and stuff before running the code. This can take a few seconds
 !! so you might switch it off when running several simulations with the exact same chemical network.
 integer :: IS_GRAIN_REACTIONS !< Accretion, grain surface reactions
@@ -593,7 +602,7 @@ integer :: i
 nb_gaseous_species = 0
 nb_surface_species = 0
 do i=1,nb_species
-  if (species_name(i)(1:1).eq.'J') then
+  if ((species_name(i)(1:1).eq.'J').or.(species_name(i)(1:1).eq.'K')) then
     nb_surface_species = nb_surface_species + 1
   else
     nb_gaseous_species = nb_gaseous_species + 1

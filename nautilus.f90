@@ -269,6 +269,19 @@ do output_idx=1, NB_OUTPUTS
     endif
     enddo
     !    where(abundances <= 1.d-99) abundances=1.d-99
+    
+    WRITE(*,'(a,4x,i4,4x,a)'), " ---- Spatial point = ",x_i,"----"
+    WRITE(*,'(2x,a)') "Physical parameters :"
+    WRITE(*,'(4x,a19,ES13.6,1x,a6,4x,a19,ES13.6,1x,a6)'), "Density = ",actual_gas_density,"[cm-3]","Av = ",actual_av,"[mag]"
+    WRITE(*,'(4x,a19,ES13.6,1x,a6,4x,a19,ES13.6,1x,a6)'), "Tgas = ",actual_gas_temp,"[K]","Tdust = ",actual_dust_temp,"[K]"
+    IF(is_3_phase.eq.0) THEN
+      WRITE(*,'(2x,a)') "2 phase model (Rq. Nb. mant. layer should be equal to 0.00):"
+    ELSE
+      WRITE(*,'(2x,a,f5.2,a)') "3 phase model (Nb. surf. layer should never be >",nb_active_lay,"):"
+    ENDIF
+    WRITE(*,'(4x,a19,F9.3,11x,a19,F9.3)'), "Nb. surf. layer = ",sumlaysurf,"Nb. tot.  layer = ",sumlaysurf + sumlaymant
+    WRITE(*,'(4x,a19,F9.3)'), "Nb. mant. layer = ", sumlaymant
+    WRITE(*,'(a)') " "
 
     enddo
 

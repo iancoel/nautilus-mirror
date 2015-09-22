@@ -382,7 +382,10 @@ if (isDefined) then
       case('relative_tolerance', 'RTOL') ! The old name is kept for compatibility reasons
         read(value, '(e12.6)') RELATIVE_TOLERANCE
       
-      !Switches
+      !Switches      
+      case('is_3_phase')
+        read(value, '(i2)') is_3_phase
+
       case('is_grain_reactions', 'IDUST') ! The old name is kept for compatibility reasons
         read(value, '(i2)') IS_GRAIN_REACTIONS
 
@@ -472,9 +475,12 @@ if (isDefined) then
       
       case('surface_site_density', 'SNS') ! The old name is kept for compatibility reasons
         read(value, '(e12.6)') SURFACE_SITE_DENSITY
+        
+      case('diff_binding_ratio_surf')
+        read(value, '(e12.6)') DIFF_BINDING_RATIO_SURF
       
-      case('diff_binding_ratio', 'EBFAC') ! The old name is kept for compatibility reasons
-        read(value, '(e12.6)') DIFF_BINDING_RATIO
+      case('diff_binding_ratio_mant')
+        read(value, '(e12.6)') DIFF_BINDING_RATIO_MANT
       
       case('chemical_barrier_thickness', 'ACT') ! The old name is kept for compatibility reasons
         read(value, '(e12.6)') CHEMICAL_BARRIER_THICKNESS
@@ -586,6 +592,12 @@ use global_variables
   write(10,'(a)') "!# bigger than that, even on line with a parameter to read."
   write(10,'(a)') ""
   write(10,'(a)') "!*****************************"
+  write(10,'(a)') "!*   Switch 2/3 phase model  *"
+  write(10,'(a)') "!*****************************"
+  write(10,'(a)') ""
+  write(10,'(a,i0,a)') 'is_3_phase = ', is_3_phase, ' ! 0: 2 phase, 1: 3 phase'
+  write(10,'(a)') ""
+  write(10,'(a)') "!*****************************"
   write(10,'(a)') "!*          Switches         *"
   write(10,'(a)') "!*****************************"
   write(10,'(a)') ""
@@ -650,8 +662,10 @@ use global_variables
   write(10,'(a,es10.3e2,a)') 'grain_radius = ', grain_radius, ' ! grain radius [cm]'
   write(10,'(a,es10.3e2,a)') 'diffusion_barrier_thickness = ', DIFFUSION_BARRIER_THICKNESS, ' ! Barrier thickness [cm]'
   write(10,'(a,es10.3e2,a)') 'surface_site_density = ', SURFACE_SITE_DENSITY, ' ! site density on one grain [cm-2]'
-  write(10,'(a,es10.3e2,a)') 'diff_binding_ratio = ', DIFF_BINDING_RATIO, &
-                             ' ! Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known'
+  write(10,'(a,es10.3e2,a)') 'diff_binding_ratio_surf = ', DIFF_BINDING_RATIO_SURF, &
+                             ' ! Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known (surface species)'
+  write(10,'(a,es10.3e2,a)') 'diff_binding_ratio_mant = ', DIFF_BINDING_RATIO_MANT, &
+                             ' ! Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known  (mantle species)'
   write(10,'(a,es10.3e2,a)') 'chemical_barrier_thickness = ', CHEMICAL_BARRIER_THICKNESS, &
                              ' ! grain reaction activation energy barrier width. [cm]'
   write(10,'(a,es10.3e2,a)') 'cr_peak_grain_temp = ', CR_PEAK_GRAIN_TEMP, ' ! peak grain temperature [K] (CR heating)'
