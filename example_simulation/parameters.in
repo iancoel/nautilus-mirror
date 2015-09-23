@@ -64,8 +64,8 @@ uv_flux =  1.000E+00 ! Scale factor for the UV flux, in unit of the reference fl
 initial_dust_temperature =  1.000E+01 ! initial dust temperature [K] when grain_temperature_type=fixed
 initial_dtg_mass_ratio =  1.000E-02 ! dust-to-gas ratio by mass
 sticking_coeff_neutral =  1.000E+00 ! sticking coeff for neutral species
-sticking_coeff_positive =  5.000E-01 ! sticking coeff for positive species
-sticking_coeff_negative =  8.000E-01 ! sticking coeff for negative species
+sticking_coeff_positive =  0.000E+00 ! sticking coeff for positive species
+sticking_coeff_negative =  0.000E+00 ! sticking coeff for negative species
 grain_density =  3.000E+00 ! mass density of grain material
 grain_radius =  1.000E-05 ! grain radius [cm]
 diffusion_barrier_thickness =  1.000E-08 ! Barrier thickness [cm]
