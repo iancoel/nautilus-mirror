@@ -58,6 +58,65 @@ JCH-H2O                           -> JCH2OH                                     
 JCH-CH3OH                         -> JCH3OCH2                                                3.00e+03  Ruaud et al. (2015)
 JH         JH2CCO                 -> JCH3CO                                                  1.72e+03  Ruaud et al. (2015) (Michael et al. 1979)
 JOH        JCO                    -> JHOCO                                                   1.50e+02  Ruaud et al. (2015)
+KCH4       KCCH                   -> KC2H2      KCH3                                         2.50e+02   Mitchell 84          
+KH         KC2H6                  -> KC2H5      KH2                                          4.89E+03   TranFaradSco 65,2116  
+KH         KC2H2                  -> KC2H3                                                   1.21e+03   C=_C triple bond HASE  
+KH         KC2H4                  -> KC2H5                                                   7.50e+02   C=C  double bond HASE  
+KH         Kc-C3H2                -> KCH3CCH                                                 1.21e+03   C=_C triple bond       
+KH         Kl-C3H2                -> KCH3CCH                                                 1.21e+03   C=_C triple bond       
+KH         KC4H2                  -> KCH3C3                                                  1.21e+03   C=_C bond HASE         
+KH         KC4H2                  -> KC4H3                                                   1.21E+03   C=_C bond HASE          
+KH         KC5H2                  -> KC5H3                                                   1.21E+03   C=_C bond HASE          
+KH         KC6H2                  -> KC6H3                                                   1.21E+03   C=_C bond HASE          
+KH         KC7H2                  -> KC7H3                                                   1.21E+03   C=_C bond HASE          
+KH         KC8H2                  -> KC8H3                                                   1.21E+03   C=_C bond HASE         
+KH         KC9H2                  -> KC9H3                                                   1.21E+03   C=_C bond HASE         
+KH         KCH4                   -> KCH3       KH2                                          5.94e+03   JChPhy 50,5076 (1969)
+KH         KCO                    -> KHCO                                                    2.50e+03   WOON priv commun -DPR
+KH         KCS                    -> KHCS                                                    1.00e+03      EH                
+KH         KH2CO                  -> KCH2OH                                                  5.40E+03   Ruaud et al. (2015) (WOON priv commun -DPR :2.50E+03)
+KH         KH2CO                  -> KCH3O                                                   2.20E+03   Ruaud et al. (2015)
+KH         KH2CO                  -> KHCO       KH2                                          1.74E+03   Ruaud et al. (2015) 
+KH         KHOOH                  -> KH2O       KOH                                          1.40e+03   TH                   
+KH         KHOOH                  -> KO2H       KH2                                          1.90e+03   M84                  
+KH         KH2S                   -> KH2        KHS                                          8.60e+02   TH 8.60E+02 1.35E+03 
+KH         KHC2O                  -> KH2CCO                                                  0.         AR                    
+KH         KHNO                   -> KNO        KH2                                          1.50e+03   M84,Origin=Igl&Silk  
+KH         KO2                    -> KO2H                                                    1.20e+03   TH                   
+KH         KO3                    -> KO2        KOH                                          4.50e+02   TH                   
+KH2        KC                     -> KCH2                                                    2.50e+03  92Summer. Exoth.      
+KH2        KC2                    -> KCCH       KH                                           4.20e+03  Our test              
+KH2        KCCH                   -> KC2H2      KH                                           4.20e+03                        
+KH2        KC3                    -> KC3H       KH                                           4.20e+03                        
+KH2        KC3H                   -> Kc-C3H2    KH                                           4.20e+03                        
+KH2        KC3H                   -> Kl-C3H2    KH                                           4.20e+03                        
+KH2        KC4                    -> KC4H       KH                                           4.20e+03                        
+KH2        KC4H                   -> KC4H2      KH                                           4.20e+03                        
+KH2        KC5                    -> KC5H       KH                                           4.20e+03                        
+KH2        KC5H                   -> KC5H2      KH                                           4.20e+03                        
+KH2        KC6                    -> KC6H       KH                                           4.20e+03                        
+KH2        KC6H                   -> KC6H2      KH                                           4.20e+03                        
+KH2        KC7                    -> KC7H       KH                                           4.20e+03                        
+KH2        KC7H                   -> KHC7H      KH                                           4.20e+03                        
+KH2        KC8                    -> KC8H       KH                                           4.20e+03                        
+KH2        KC8H                   -> KC8H2      KH                                           4.20e+03                        
+KH2        KC9                    -> KC9H       KH                                           4.20e+03                        
+KH2        KC9H                   -> KC9H2      KH                                           4.20e+03                        
+KH2        KCH2                   -> KCH3       KH                                           3.53e+03  NSRDS-NBS67 Westley 80
+KH2        KCH3                   -> KCH4       KH                                           6.44e+03  JChPhy 50,5076 (1969) 
+KH2        KCN                    -> KHCN       KH                                           2.07e+03  M84 and 1988 UMIST    
+KH2        KNH2                   -> KNH3       KH                                           6.30e+03  M84                   
+KH2        KOH                    -> KH2O       KH                                           2.10e+03  JPhyChRefDat,13,1259  
+KO         KCO                    -> KCO2                                                    1.00e+03   d'Hendecourt etal    
+KOH        KCO                    -> KCO2       KH                                           1.50e+02  Ruaud et al. (2015) (Eric/Chun gas rates: 8.00E+01)
+KH         KCO                    -> KHOC                                                    1.00e+03      EH      eliminated
+KC-H2O                            -> KH2CO                                                   6.60e+03  Ruaud et al. (2015)
+KC-CH3OH                          -> KCH3OCH                                                 7.40e+03  Ruaud et al. (2015)
+KC-NH3                            -> KCH2NH                                                  1.43e+04  Ruaud et al. (2015)
+KCH-H2O                           -> KCH2OH                                                  4.00e+03  Ruaud et al. (2015)
+KCH-CH3OH                         -> KCH3OCH2                                                3.00e+03  Ruaud et al. (2015)
+KH         KH2CCO                 -> KCH3CO                                                  1.72e+03  Ruaud et al. (2015) (Michael et al. 1979)
+KOH        KCO                    -> KHOCO                                                   1.50e+02  Ruaud et al. (2015)
 
 !Activiation barrier below are not considered because doubtful (from previous verion of the code - 
 !should be checked)

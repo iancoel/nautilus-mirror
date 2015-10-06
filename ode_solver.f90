@@ -997,6 +997,9 @@ end subroutine get_temporal_derivatives
   real(double_precision) :: abCH3OH !< CH3OH abundance on grains surface
   real(double_precision) :: abCO    !< CO abundance on grains surface
 
+  real(double_precision) :: prob_reac, prob_deso, prob_diff
+  real(double_precision) :: rate_tot_mant_surf, rate_tot_surf_mant,rate_mant_to_surf, rate_surf_to_mant
+
   ! For the bilinear interpolation of the shielding function of CO and N2
   real(double_precision) :: int
   real(double_precision) :: denom
@@ -1040,7 +1043,7 @@ end subroutine get_temporal_derivatives
 
   ab_lay = nb_sites_per_grain/GTODN
 
-  MLAY = 5.d0
+  MLAY = 2.d0
   SUMLAY = ab_tot*GTODN/nb_sites_per_grain
   sumlaysurf = ab_surf*GTODN/nb_sites_per_grain
   sumlaymant = ab_mant*GTODN/nb_sites_per_grain
@@ -1298,7 +1301,7 @@ end subroutine get_temporal_derivatives
           !---- Used for all species
           reaction_rates(J) = RATE_A(J) / SURFACE_SITE_DENSITY * UV_FLUX * 1.d8 * EXP(-2. * actual_av)
           !---- Specific cases
-          call photodesorption_special_cases(J,SUMLAY)
+          !call photodesorption_special_cases(J,SUMLAY)
           !---- If there is more than MLAY on the grain surface, then we take into account that only
           !     the upper layers can photodesorb: this is done by assigning a reducing factor to the rate coefficient
           if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
@@ -1317,7 +1320,7 @@ end subroutine get_temporal_derivatives
       do J = type_id_start(67),type_id_stop(67)
           !---- Used for all species
           reaction_rates(J) = RATE_A(J) / SURFACE_SITE_DENSITY * 1.d4 * UVCR
-          call photodesorption_special_cases(J,SUMLAY)
+          !call photodesorption_special_cases(J,SUMLAY)
           !---- If there is more than MLAY on the grain surface, then we take into account that only
           !     the upper layers can photodesorb: this is done by assigning a reducing factor to the rate coefficient
           if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
@@ -1368,15 +1371,15 @@ end subroutine get_temporal_derivatives
     if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH2) IMOD2=2
 
     ! --------- Calculate activation energy barrier multiplier
-    if (ACTIVATION_ENERGY(J).GE.1.0D-40) then
-        ACTIV = ACTIVATION_ENERGY(J) / actual_dust_temp
-        ! ------------ Choose fastest of classical or tunnelling only if one of the reactants
-        !              is H or H2
-        if ((ACTIV.GT.SURF_REACT_PROBA(J)).AND.(IMOD1+IMOD2.NE.0)) then
-             ACTIV = SURF_REACT_PROBA(J)
-        endif
-        BARR=EXP(-ACTIV)
-    endif
+    !if (ACTIVATION_ENERGY(J).GE.1.0D-40) then
+    !    ACTIV = ACTIVATION_ENERGY(J) / actual_dust_temp
+    !    ! ------------ Choose fastest of classical or tunnelling only if one of the reactants
+    !    !              is H or H2
+    !    if ((ACTIV.GT.SURF_REACT_PROBA(J)).AND.(IMOD1+IMOD2.NE.0)) then
+    !         ACTIV = SURF_REACT_PROBA(J)
+    !    endif
+    !    BARR=EXP(-ACTIV)
+    !endif
 
     ! --------- QM for JH,JH2 only - others are too heavy
     if (IMOD1+IMOD2.NE.0) then
@@ -1419,9 +1422,32 @@ end subroutine get_temporal_derivatives
       endif
     endif
 
+    BARR=1.0d0
+    ! --------- Calculate activation energy barrier multiplier
+    if (ACTIVATION_ENERGY(J).GE.1.0D-40) then
+        ACTIV = ACTIVATION_ENERGY(J) / actual_dust_temp
+        ! ------------ Choose fastest of classical or tunnelling
+        if (ACTIV.GT.SURF_REACT_PROBA(J)) then
+            ACTIV = SURF_REACT_PROBA(J)
+        endif
+        BARR=EXP(-ACTIV)
+        if(is_reac_diff==1) then
+           prob_reac = max(VIBRATION_FREQUENCY(reactant_1_idx(J)),VIBRATION_FREQUENCY(reactant_2_idx(J))) * &
+                       EXP(-ACTIV)
+           prob_deso = EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) + &
+                       EVAPORATION_RATES_TEMPO(reactant_2_idx(J))
+           IF(ANY(REACTION_COMPOUNDS_NAMES(:,j)(1:1).eq.'K')) prob_deso = 0.0D+00
+           prob_diff = (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J)) * nb_sites_per_grain
+
+           !PRINT*,REACTION_COMPOUNDS_NAMES(:,J), ACTIVATION_ENERGY(J), prob_reac/(prob_reac+prob_deso+prob_diff), barr
+           barr = prob_reac+prob_deso+prob_diff
+           barr = prob_reac / barr
+        endif
+    endif
+
     ! Modified rate have sense only for surface species
     IF(any(REACTION_COMPOUNDS_NAMES(:,j)(1:1).eq."J")) THEN
-    
+
     ! --------- Modify according to MODIFY_RATE_FLAG switch:
     if (MODIFY_RATE_FLAG.NE.0) then
       ! ------------ if H+H->H2 is only modified rxn:
@@ -1541,8 +1567,8 @@ end subroutine get_temporal_derivatives
 
   if ((is_3_phase.eq.1).and.(type_id_start(40).NE.0).AND.(type_id_start(41).NE.0)) then
 
-    !rate_tot_mant_surf = 0.d0
-    !rate_tot_surf_mant = 0.d0
+    rate_tot_mant_surf = 0.d0
+    rate_tot_surf_mant = 0.d0
 
 
     ! Mantle to Surface
@@ -1563,15 +1589,17 @@ end subroutine get_temporal_derivatives
        endif
 
        ! The swapping rates are added to the rate here
-       !rate_mant_to_surf = y(reactant_1_idx(J))*THERMAL_HOPING_RATE(reactant_1_idx(J))
-       ! --- Based on Garrod 2013 (I don't really understande the multiplicative factor sumlaysurf here...)
-       !if(sumlaysurf.le.sumlaymant) rate_mant_to_surf = rate_mant_to_surf * sumlaysurf / sumlaymant
-       !if(sumlaymant.ge.1.0d0) rate_mant_to_surf = rate_mant_to_surf / sumlaymant
+       if (y(reactant_1_idx(J)).gt.1.0d-99) THEN
+         rate_mant_to_surf = y(reactant_1_idx(J))*THERMAL_HOPING_RATE(reactant_1_idx(J))
+         ! --- Based on Garrod 2013 (I don't really understande the multiplicative factor sumlaysurf here...)
+         !if(sumlaysurf.le.sumlaymant) rate_mant_to_surf = rate_mant_to_surf * sumlaysurf / sumlaymant
+         if(sumlaymant.ge.1.0d0) rate_mant_to_surf = rate_mant_to_surf / sumlaymant
 
-       !rate_tot_mant_surf = rate_tot_mant_surf + rate_mant_to_surf
-       !rate_mant_to_surf = rate_mant_to_surf / y(reactant_1_idx(J))
-       !PRINT*, REACTION_COMPOUNDS_NAMES(:,j),reaction_rates(j),rate_mant_to_surf
-       !reaction_rates(j) = reaction_rates(j) + rate_mant_to_surf
+         rate_tot_mant_surf = rate_tot_mant_surf + rate_mant_to_surf
+         rate_mant_to_surf = rate_mant_to_surf / y(reactant_1_idx(J))
+         !PRINT*, REACTION_COMPOUNDS_NAMES(:,j),reaction_rates(j),rate_mant_to_surf
+       ENDIF
+       reaction_rates(j) = reaction_rates(j) + rate_mant_to_surf
 
     enddo
 
@@ -1589,11 +1617,13 @@ end subroutine get_temporal_derivatives
        endif
 
        ! The swapping rates are added to the rate here
-       !rate_surf_to_mant = y(reactant_1_idx(J)) * rate_tot_mant_surf / ab_surf
-       !rate_tot_surf_mant = rate_tot_surf_mant + rate_surf_to_mant
-       !rate_surf_to_mant = rate_surf_to_mant / y(reactant_1_idx(J))
-       !PRINT*, REACTION_COMPOUNDS_NAMES(:,j),reaction_rates(j),rate_surf_to_mant,rate_tot_surf_mant,rate_tot_mant_surf
-       !reaction_rates(j) = reaction_rates(j) + rate_surf_to_mant
+       if (y(reactant_1_idx(J)).gt.1.0d-99) THEN
+         rate_surf_to_mant = y(reactant_1_idx(J)) * rate_tot_mant_surf / ab_surf
+         rate_tot_surf_mant = rate_tot_surf_mant + rate_surf_to_mant
+         rate_surf_to_mant = rate_surf_to_mant / y(reactant_1_idx(J))
+         !PRINT*, REACTION_COMPOUNDS_NAMES(:,j),reaction_rates(j),rate_surf_to_mant,rate_tot_surf_mant,rate_tot_mant_surf
+       ENDIF
+       reaction_rates(j) = reaction_rates(j) + rate_surf_to_mant
 
     enddo
 

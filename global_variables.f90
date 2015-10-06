@@ -79,7 +79,7 @@ integer :: INDGRAIN !< Index corresponding to GRAIN0 in nb_species length arrays
 REAL(double_precision) :: sumlaysurf !< Total number of layers on the grain surface
 REAL(double_precision) :: sumlaymant !< Total number of layers on the grain mantle
 real(double_precision) :: rate_tot
-real(double_precision) :: nb_active_lay = 1.0D+00
+real(double_precision) :: nb_active_lay = 2.0D+00
 
 ! Arrays about prime elements
 real(double_precision), allocatable, dimension(:) :: INITIAL_ELEMENTAL_ABUNDANCE !< dim(NB_PRIME_ELEMENTS) Store abundances 
@@ -252,6 +252,7 @@ integer :: is_absorption_n2 !< N2 self-shielding from Li et al. (2013) (1=activa
 integer :: is_photodesorb !< photodesorption processes flag (desactivated = 0)
 integer :: is_crid !< CRID (cosmic rays induced diffusion) mechanism flag (desactivated = 0)
 integer :: is_er_cir !< Eley-Rideal and complex induced reaction mechanisms flag (desactivated = 0)
+integer :: is_reac_diff = 1 !< Flag for the reaction-diffusion competition
 
 ! About IS_STRUCTURE_EVOLUTION, describing the evolution of the physical structure properties with time
 integer :: IS_STRUCTURE_EVOLUTION = 0 !< if 1, physical structure properties evolve with time. They come from structure_evolution.dat file, containing
