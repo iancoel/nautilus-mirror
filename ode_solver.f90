@@ -1370,17 +1370,6 @@ end subroutine get_temporal_derivatives
     if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH)  IMOD2=1
     if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH2) IMOD2=2
 
-    ! --------- Calculate activation energy barrier multiplier
-    !if (ACTIVATION_ENERGY(J).GE.1.0D-40) then
-    !    ACTIV = ACTIVATION_ENERGY(J) / actual_dust_temp
-    !    ! ------------ Choose fastest of classical or tunnelling only if one of the reactants
-    !    !              is H or H2
-    !    if ((ACTIV.GT.SURF_REACT_PROBA(J)).AND.(IMOD1+IMOD2.NE.0)) then
-    !         ACTIV = SURF_REACT_PROBA(J)
-    !    endif
-    !    BARR=EXP(-ACTIV)
-    !endif
-
     ! --------- QM for JH,JH2 only - others are too heavy
     if (IMOD1+IMOD2.NE.0) then
       ! ------------ QM1 - Tunnelling (if it's faster than thermal)
@@ -1439,9 +1428,9 @@ end subroutine get_temporal_derivatives
            IF(ANY(REACTION_COMPOUNDS_NAMES(:,j)(1:1).eq.'K')) prob_deso = 0.0D+00
            prob_diff = (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J)) * nb_sites_per_grain
 
-           !PRINT*,REACTION_COMPOUNDS_NAMES(:,J), ACTIVATION_ENERGY(J), prob_reac/(prob_reac+prob_deso+prob_diff), barr
            barr = prob_reac+prob_deso+prob_diff
            barr = prob_reac / barr
+
         endif
     endif
 
@@ -1565,7 +1554,7 @@ end subroutine get_temporal_derivatives
   !  for the swapping rates
   !-------------------------------------------------------------
 
-  if ((is_3_phase.eq.1).and.(type_id_start(40).NE.0).AND.(type_id_start(41).NE.0)) then
+  if ((type_id_start(40).NE.0).AND.(type_id_start(41).NE.0)) then
 
     rate_tot_mant_surf = 0.d0
     rate_tot_surf_mant = 0.d0
@@ -1601,6 +1590,8 @@ end subroutine get_temporal_derivatives
        ENDIF
        reaction_rates(j) = reaction_rates(j) + rate_mant_to_surf
 
+       if (is_3_phase.eq.0) reaction_rates(j) = 0.0d0
+
     enddo
 
 
@@ -1624,6 +1615,8 @@ end subroutine get_temporal_derivatives
          !PRINT*, REACTION_COMPOUNDS_NAMES(:,j),reaction_rates(j),rate_surf_to_mant,rate_tot_surf_mant,rate_tot_mant_surf
        ENDIF
        reaction_rates(j) = reaction_rates(j) + rate_surf_to_mant
+
+       if (is_3_phase.eq.0) reaction_rates(j) = 0.0d0
 
     enddo
 
