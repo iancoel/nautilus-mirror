@@ -42,4 +42,5 @@ Because the products are not correct (JC advice)
 August 20, 2015: All reactions for ITYPE 21 (previously CRID reactions) have been removed. They are not necessary anymore. VW
 
 
-Sepetmber 21, 2015 Changing the binding energy of atomic O on Porous water ice from He et al. (2015). VW
+September 21, 2015 Changing the binding energy of atomic O on Porous water ice from He et al. (2015). VW
+October 23, 2015: Corrections of some species names in activation_barrier and removal of one reaction (that was there twice) in the grain surface network. VW
