@@ -1586,8 +1586,10 @@ end subroutine get_temporal_derivatives
 
          rate_tot_mant_surf = rate_tot_mant_surf + rate_mant_to_surf
          rate_mant_to_surf = rate_mant_to_surf / y(reactant_1_idx(J))
-         !PRINT*, REACTION_COMPOUNDS_NAMES(:,j),reaction_rates(j),rate_mant_to_surf
+       ELSE
+         rate_tot_mant_surf = 0.0d0
        ENDIF
+
        reaction_rates(j) = reaction_rates(j) + rate_mant_to_surf
 
        if (is_3_phase.eq.0) reaction_rates(j) = 0.0d0
@@ -1612,8 +1614,10 @@ end subroutine get_temporal_derivatives
          rate_surf_to_mant = y(reactant_1_idx(J)) * rate_tot_mant_surf / ab_surf
          rate_tot_surf_mant = rate_tot_surf_mant + rate_surf_to_mant
          rate_surf_to_mant = rate_surf_to_mant / y(reactant_1_idx(J))
-         !PRINT*, REACTION_COMPOUNDS_NAMES(:,j),reaction_rates(j),rate_surf_to_mant,rate_tot_surf_mant,rate_tot_mant_surf
+       ELSE
+         rate_surf_to_mant = 0.0d0
        ENDIF
+
        reaction_rates(j) = reaction_rates(j) + rate_surf_to_mant
 
        if (is_3_phase.eq.0) reaction_rates(j) = 0.0d0
