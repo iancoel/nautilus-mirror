@@ -1587,7 +1587,7 @@ end subroutine get_temporal_derivatives
          rate_tot_mant_surf = rate_tot_mant_surf + rate_mant_to_surf
          rate_mant_to_surf = rate_mant_to_surf / y(reactant_1_idx(J))
        ELSE
-         rate_tot_mant_surf = 0.0d0
+         rate_mant_to_surf = 0.0d0
        ENDIF
 
        reaction_rates(j) = reaction_rates(j) + rate_mant_to_surf
