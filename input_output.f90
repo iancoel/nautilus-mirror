@@ -386,6 +386,9 @@ if (isDefined) then
       case('is_3_phase')
         read(value, '(i2)') is_3_phase
 
+      case('is_dust_1D')
+        read(value, '(i2)') is_dust_1D
+
       case('is_grain_reactions', 'IDUST') ! The old name is kept for compatibility reasons
         read(value, '(i2)') IS_GRAIN_REACTIONS
 
@@ -611,6 +614,8 @@ use global_variables
   write(10,'(a)') '! table_evolv: Tgrain is interpolated from structure_evolution.dat data file (5th optional column) ; '
   write(10,'(a)') '! table_1D: Tgrain is read in the 1D_static. dat file (5th column) ; '
   write(10,'(a)') '! computed: calculated from uv_flux and visual extinction by radiative equilibrium'
+  write(10,'(a,i0,a)') 'is_dust_1D = ', is_dust_1D, ' ! Reading the grain abundance and the NH/AV factor in the 1D_static.dat file & 
+                      &(mostly for disks)'
   write(10,'(a,i0,a)') 'is_grain_reactions = ', IS_GRAIN_REACTIONS, ' ! Accretion, grain surface reactions'
   write(10,'(a,i0,a)') 'is_h2_adhoc_form = ', IS_H2_ADHOC_FORM, ' ! Ad hoc formation of H2 on grain surfaces (1=activated)'
   write(10,'(a,i0,a)') 'is_absorption_h2 = ', is_absorption_h2, ' ! H2 self-shielding from Lee & Herbst (1996) (1=activated)'

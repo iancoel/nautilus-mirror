@@ -74,6 +74,7 @@ integer :: INDH  !< Index corresponding to H in nb_species length arrays
 integer :: INDHE !< Index corresponding to He in nb_species length arrays
 integer :: INDEL !< Index corresponding to e- in nb_species length arrays
 integer :: INDGRAIN !< Index corresponding to GRAIN0 in nb_species length arrays
+integer :: INDGRAIN_MINUS !< Index corresponding to GRAIN- in nb_species length arrays
 
 ! 3 phase model
 REAL(double_precision) :: sumlaysurf !< Total number of layers on the grain surface
@@ -93,6 +94,7 @@ character(len=11), allocatable, dimension(:) :: species_name !< dim(nb_species)
 integer, allocatable, dimension(:,:) :: species_composition !< dim(NB_PRIME_ELEMENTS,nb_species) number of atom of each element composition the given species.
 real(double_precision), allocatable, dimension(:,:) :: abundances !< dim(nb_species,spatial_resolution) Species abundances (relative to H) [number ratio]
 real(double_precision), allocatable, dimension(:) :: SPECIES_MASS !< dim(nb_species) Species mass [a.m.u]
+real(double_precision), allocatable, dimension(:) :: STICK_SPEC !< dim(nb_species) Species sticking probability
 real(double_precision), allocatable, dimension(:) :: THERMAL_HOPING_RATE !< dim(nb_species) Diffusion rate by thermal hopping [s-1]:
 !! 1/time required for an adsorbed particle to sweep over a number of sites equivalent to the whole grain surface 
 real(double_precision), allocatable, dimension(:) :: CR_HOPING_RATE !< dim(nb_species) Diffusion rate by thermal hopping due to cosmic rays heating [s-1]:
@@ -206,6 +208,9 @@ real(double_precision), dimension(:), allocatable :: dust_temperature !< dim(spa
 real(double_precision), dimension(:), allocatable :: tmp_grain_temperature !< Grain temperature [K]
 real(double_precision), dimension(:), allocatable :: H_number_density !< dim(spatial_resolution) [part/cm^3] Total H number density (both H and H2), representing the total gas density
 real(double_precision), dimension(:), allocatable :: diffusion_coefficient !< dim(spatial_resolution) [cm^2/s] Diffusion coefficient for a 1D case
+real(double_precision), dimension(:), allocatable :: dust_ab_1D !< dim(spatial_resolution) [no unit] abundance of grains read in the 1D_static.dat file, mostly for disk application
+real(double_precision), dimension(:), allocatable :: AV_NH_1D !< dim(spatial_resolution) [??] conversion factor of AV to NH read the 1D_static.dat file, mostly for disk application (depends on the gas-to-dust mass ratio and the grain sizes)
+real(double_precision), dimension(:), allocatable :: grain_radius_1D !< dim(spatial_resolution) [cm] grain sizes in 1D read the 1D_static.dat file, mostly for disk application (depends on the gas-to-dust mass ratio and the grain sizes)
 real(double_precision), dimension(:), allocatable :: NH_z !< dim(spatial_resolution) [cm^-2] H2 column density for a 1D case
 real(double_precision), dimension(:), allocatable :: NH2_z !< dim(spatial_resolution) [cm^-2] H2 column density for a 1D case
 real(double_precision), dimension(:), allocatable :: NCO_z !< dim(spatial_resolution) [cm^-2] CO column density for a 1D case
@@ -241,6 +246,7 @@ end interface
 integer :: is_3_phase !< Flag for 3 phase model. 1:Activated, 0:2 phase model
 integer :: IS_TEST = 1!< 1:True, 0:False. To thoroughly test reactions and stuff before running the code. This can take a few seconds
 !! so you might switch it off when running several simulations with the exact same chemical network.
+integer :: is_dust_1D !< ! Reading the grain abundance and the NH/AV factor in the 1D_static.dat file (mostly for disks)
 integer :: IS_GRAIN_REACTIONS !< Accretion, grain surface reactions
 integer :: IS_H2_ADHOC_FORM !< Ad hoc formation of H2 on grain surfaces (1=activated)
 integer :: GRAIN_TUNNELING_DIFFUSION !< How grain tunneling diffusion is handled
@@ -426,6 +432,9 @@ abundances(1:nb_species, 1:spatial_resolution) = 0.d0
 allocate(SPECIES_MASS(nb_species))
 SPECIES_MASS(1:nb_species) = 0.d0
 
+allocate(STICK_SPEC(nb_species))
+STICK_SPEC(1:nb_species) = 0.d0
+
 allocate(THERMAL_HOPING_RATE(nb_species))
 THERMAL_HOPING_RATE(1:nb_species) = 0.d0
 
@@ -553,6 +562,15 @@ H_number_density(1:spatial_resolution) = 0.d0
 
 allocate(diffusion_coefficient(spatial_resolution))
 diffusion_coefficient(1:spatial_resolution) = 0.d0
+
+allocate(dust_ab_1D(spatial_resolution))
+dust_ab_1D(1:spatial_resolution) = 0.d0
+
+allocate(AV_NH_1D(spatial_resolution))
+AV_NH_1D(1:spatial_resolution) = 0.d0
+
+allocate(grain_radius_1D(spatial_resolution))
+grain_radius_1D(1:spatial_resolution) = 0.d0
 
 allocate(NH_z(spatial_resolution))
 NH_z(1:spatial_resolution) = 0.d0

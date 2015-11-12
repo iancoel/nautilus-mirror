@@ -26,6 +26,7 @@ grain_temperature_type = fixed ! fixed, gas, table_evolv, table_1D or computed
 ! table_evolv: Tgrain is interpolated from structure_evolution.dat data file (5th optional column) ; 
 ! table_1D: Tgrain is read in the 1D_static. dat file (5th column) ; 
 ! computed: calculated from uv_flux and visual extinction by radiative equilibrium
+is_dust_1D = 1 ! Reading the grain abundance and the NH/AV factor in the 1D_static.dat file (mostly for disks)
 is_grain_reactions = 1 ! Accretion, grain surface reactions
 is_h2_adhoc_form = 0 ! Ad hoc formation of H2 on grain surfaces (1=activated)
 is_absorption_h2 = 1 ! H2 self-shielding from Lee & Herbst (1996) (1=activated)

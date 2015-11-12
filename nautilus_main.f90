@@ -624,7 +624,7 @@ call read_element_in()
 ! Get various size needed for allocatable arrays
 call get_array_sizes()
 
-! Read simulation parameters. Need to reed it before initializing arrays because some of the arrays sizes are carved into it.
+! Read simulation parameters. Need to read it before initializing arrays because some of the arrays sizes are carved into it.
 call read_parameters_in()
 
 ! Initialize structure evolution
@@ -737,6 +737,14 @@ enddo
 GTODN = (4.d0 * PI * GRAIN_DENSITY * grain_radius * grain_radius * grain_radius) / (3.d0 * initial_dtg_mass_ratio * AMU)
 
 abundances(INDGRAIN,1:spatial_resolution) = 1.0 / GTODN
+
+if (is_dust_1D.eq.1) then
+    do i=1,spatial_resolution
+        abundances(INDGRAIN,i)=dust_ab_1D(i)
+        abundances(INDGRAIN_MINUS,i)=0.D0
+    enddo
+endif
+
 
 !Compute the initial abundance of electrons
 ! this is particularly needed for 1D simulations since the subroutine check_conservation is not done in 1D
@@ -914,6 +922,7 @@ do i=1,nb_species
   if (species_name(i).eq.YHE) INDHE=i
   if (species_name(i).eq.YN2) INDN2=i
   if (species_name(i).eq.YGRAIN) INDGRAIN=i
+  if (species_name(i).eq.'GRAIN-     ') INDGRAIN_MINUS=i
 enddo
 
 ! Compute nb_sites_per_grain = number of sites per grain
@@ -992,7 +1001,8 @@ end subroutine index_datas
       !         if (species_name(I).EQ.'H2+')    STICK=0.d0
 
       if (I.GT.nb_gaseous_species) STICK=0.d0
-      ACC_RATES_PREFACTOR(I)=COND*STICK/SQRT(SPECIES_MASS(I))
+       STICK_SPEC(i)=STICK
+!      ACC_RATES_PREFACTOR(I)=COND*STICK/SQRT(SPECIES_MASS(I))
     enddo
 
 
@@ -1137,11 +1147,14 @@ end subroutine index_datas
         VIBRATION_FREQUENCY(I)=SQRT(2.0d0*K_B/PI/PI/AMU * SURFACE_SITE_DENSITY*BINDING_ENERGY(I)/SMA)
         ! --------- Set quantum rates
         if (GAP_ENERGY_BANDS(I).GE.1.0D-38) then
-          TUNNELING_RATE_TYPE_1(I)=GAP_ENERGY_BANDS(I)*K_B/4.0d0/H_BARRE/nb_sites_per_grain
+!          TUNNELING_RATE_TYPE_1(I)=GAP_ENERGY_BANDS(I)*K_B/4.0d0/H_BARRE/nb_sites_per_grain
+          TUNNELING_RATE_TYPE_1(I)=GAP_ENERGY_BANDS(I)*K_B/4.0d0/H_BARRE
         else
           TUNNELING_RATE_TYPE_1(I)=0.d0
         endif
-        TUNNELING_RATE_TYPE_2(I) = VIBRATION_FREQUENCY(I) / nb_sites_per_grain * &
+!        TUNNELING_RATE_TYPE_2(I) = VIBRATION_FREQUENCY(I) / nb_sites_per_grain * &
+!                 EXP(-2.0d0*DIFFUSION_BARRIER_THICKNESS/H_BARRE*SQRT(2.0d0*AMU*SMA*K_B*DIFFUSION_BARRIER(I)))
+        TUNNELING_RATE_TYPE_2(I) = VIBRATION_FREQUENCY(I) * &
                  EXP(-2.0d0*DIFFUSION_BARRIER_THICKNESS/H_BARRE*SQRT(2.0d0*AMU*SMA*K_B*DIFFUSION_BARRIER(I)))
       endif
     enddo
@@ -1359,6 +1372,7 @@ end subroutine index_datas
     REDMAS = SMASS(reactant_1_idx(J)) * SMASS(reactant_2_idx(J)) / (SMASS(reactant_1_idx(J)) + SMASS(reactant_2_idx(J)))
     SURF_REACT_PROBA(J) = 2.0d0 * CHEMICAL_BARRIER_THICKNESS/H_BARRE * SQRT(2.0d0*AMU*REDMAS*K_B*ACTIVATION_ENERGY(J))
   endif
+
 
   ! === ITYPE 16 - C.R. DESORPTION
   if (REACTION_TYPE(J).EQ.16) then
