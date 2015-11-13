@@ -208,7 +208,7 @@ real(double_precision), dimension(:), allocatable :: dust_temperature !< dim(spa
 real(double_precision), dimension(:), allocatable :: tmp_grain_temperature !< Grain temperature [K]
 real(double_precision), dimension(:), allocatable :: H_number_density !< dim(spatial_resolution) [part/cm^3] Total H number density (both H and H2), representing the total gas density
 real(double_precision), dimension(:), allocatable :: diffusion_coefficient !< dim(spatial_resolution) [cm^2/s] Diffusion coefficient for a 1D case
-real(double_precision), dimension(:), allocatable :: dust_ab_1D !< dim(spatial_resolution) [no unit] abundance of grains read in the 1D_static.dat file, mostly for disk application
+real(double_precision), dimension(:), allocatable :: GTODN_1D !< dim(spatial_resolution) [no unit] Gas to dust density number ratio read in the 1D_static.dat file, mostly for disk application
 real(double_precision), dimension(:), allocatable :: AV_NH_1D !< dim(spatial_resolution) [??] conversion factor of AV to NH read the 1D_static.dat file, mostly for disk application (depends on the gas-to-dust mass ratio and the grain sizes)
 real(double_precision), dimension(:), allocatable :: grain_radius_1D !< dim(spatial_resolution) [cm] grain sizes in 1D read the 1D_static.dat file, mostly for disk application (depends on the gas-to-dust mass ratio and the grain sizes)
 real(double_precision), dimension(:), allocatable :: NH_z !< dim(spatial_resolution) [cm^-2] H2 column density for a 1D case
@@ -563,8 +563,8 @@ H_number_density(1:spatial_resolution) = 0.d0
 allocate(diffusion_coefficient(spatial_resolution))
 diffusion_coefficient(1:spatial_resolution) = 0.d0
 
-allocate(dust_ab_1D(spatial_resolution))
-dust_ab_1D(1:spatial_resolution) = 0.d0
+allocate(GTODN_1D(spatial_resolution))
+GTODN_1D(1:spatial_resolution) = 0.d0
 
 allocate(AV_NH_1D(spatial_resolution))
 AV_NH_1D(1:spatial_resolution) = 0.d0

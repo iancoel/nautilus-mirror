@@ -219,11 +219,14 @@ do output_idx=1, NB_OUTPUTS
 
         ! For the case of is_dust_1D, some grain parameters are changed according to the spatial point:
         IF (is_dust_1D.eq.1) THEN
-            GTODN=1/(abundances(INDGRAIN,x_i)+abundances(INDGRAIN_MINUS,x_i))
+            GTODN=GTODN_1D(x_i)
+write(*,*) 'GTODN2',GTODN
             grain_radius=grain_radius_1D(x_i)
             SPECIES_MASS(INDGRAIN)=4.0*PI*grain_radius*grain_radius*grain_radius*GRAIN_DENSITY/3.0/AMU
             SPECIES_MASS(INDGRAIN_MINUS)=4.0*PI*grain_radius*grain_radius*grain_radius*GRAIN_DENSITY/3.0/AMU
+ write(*,*) 'species mass',SPECIES_MASS(INDGRAIN),SPECIES_MASS(INDGRAIN_MINUS)
             nb_sites_per_grain = SURFACE_SITE_DENSITY*4.d0*PI*grain_radius**2
+write(*,*) 'nb sites',nb_sites_per_grain
             !       COND=PI*grain_radius*grain_radius*SQRT(8.0d0*K_B/PI/AMU)
             AV_NH_ratio=AV_NH_1D(x_i)
         endif

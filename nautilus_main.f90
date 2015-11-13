@@ -740,7 +740,7 @@ abundances(INDGRAIN,1:spatial_resolution) = 1.0 / GTODN
 
 if (is_dust_1D.eq.1) then
     do i=1,spatial_resolution
-        abundances(INDGRAIN,i)=dust_ab_1D(i)
+        abundances(INDGRAIN,i)=1/GTODN_1D(i)
         abundances(INDGRAIN_MINUS,i)=0.D0
     enddo
 endif
