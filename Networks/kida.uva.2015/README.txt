@@ -44,3 +44,4 @@ August 20, 2015: All reactions for ITYPE 21 (previously CRID reactions) have bee
 
 September 21, 2015 Changing the binding energy of atomic O on Porous water ice from He et al. (2015). VW
 October 23, 2015: Corrections of some species names in activation_barrier and removal of one reaction (that was there twice) in the grain surface network. VW
+November 13, 2015: The surface species K for the bulk have been added. VW/MR
