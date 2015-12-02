@@ -1068,9 +1068,6 @@ end subroutine index_datas
         
         if (line.ne.'') then
           i = i + 1
-!~           write(*,*) "i=",i
-!~           write(*,*) line_format
-!~           write(*,*) line
           read(line, line_format) (GSread(L,i),L=1,MAX_COMPOUNDS),REA5(i)
         
         end if
@@ -1105,8 +1102,7 @@ end subroutine index_datas
           endif
         endif
       enddo
-      !IF(species_name(I) == 'JN2O2      ') write(*,*) BINDING_ENERGY(I)
-    enddo
+     enddo
 
     ! For each reaction, we search if there is an activation energy defined for it.
     ! the "all()" function can compare array element by element to ensure that everything is equal one by one. usefull to find 
@@ -1132,7 +1128,6 @@ end subroutine index_datas
         endif
       enddo
       
-      !IF(REACTION_COMPOUNDS_NAMES(4,i) == 'JO2H       ') write(*,*)  REACTION_COMPOUNDS_NAMES(:,i), ACTIVATION_ENERGY(i)
     enddo
 
     ! Set up constants, quantum rate info===================================

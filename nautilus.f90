@@ -220,14 +220,10 @@ do output_idx=1, NB_OUTPUTS
         ! For the case of is_dust_1D, some grain parameters are changed according to the spatial point:
         IF (is_dust_1D.eq.1) THEN
             GTODN=GTODN_1D(x_i)
-write(*,*) 'GTODN2',GTODN
             grain_radius=grain_radius_1D(x_i)
             SPECIES_MASS(INDGRAIN)=4.0*PI*grain_radius*grain_radius*grain_radius*GRAIN_DENSITY/3.0/AMU
             SPECIES_MASS(INDGRAIN_MINUS)=4.0*PI*grain_radius*grain_radius*grain_radius*GRAIN_DENSITY/3.0/AMU
- write(*,*) 'species mass',SPECIES_MASS(INDGRAIN),SPECIES_MASS(INDGRAIN_MINUS)
-            nb_sites_per_grain = SURFACE_SITE_DENSITY*4.d0*PI*grain_radius**2
-write(*,*) 'nb sites',nb_sites_per_grain
-            !       COND=PI*grain_radius*grain_radius*SQRT(8.0d0*K_B/PI/AMU)
+             nb_sites_per_grain = SURFACE_SITE_DENSITY*4.d0*PI*grain_radius**2
             AV_NH_ratio=AV_NH_1D(x_i)
         endif
 
@@ -272,11 +268,6 @@ write(*,*) 'nb sites',nb_sites_per_grain
       call integrate_chemical_scheme(delta_t=output_timestep, temp_abundances=abundances(1:nb_species, x_i),& ! Inputs
       itol=itol, atol=atol, itask=itask, iopt=iopt, mf=mf, & ! Inputs
       istate=istate) ! Output
-
-!do i=1,nb_reactions
-!write(*,*) i,reaction_rates(i)
-!enddo
-!stop
 
       reaction_rates_1D(x_i,1:nb_reactions)=reaction_rates(1:nb_reactions)
 
