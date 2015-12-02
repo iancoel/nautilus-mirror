@@ -596,6 +596,9 @@ real(double_precision), dimension(:), allocatable :: tmp_gas_temperature !< Gas 
 !real(double_precision), dimension(:), allocatable :: tmp_grain_temperature !< Grain temperature [K]
 real(double_precision), dimension(:), allocatable :: tmp_av !< Visual extinction [mag]
 real(double_precision), dimension(:), allocatable :: tmp_kappa !< Diffusion coefficient [cm^2/s]
+real(double_precision), dimension(:), allocatable :: tmp_GTODN_1D !< Abundance of dust [no unit]
+real(double_precision), dimension(:), allocatable :: tmp_grain_radius_1D !< Abundance of dust [no unit]
+real(double_precision), dimension(:), allocatable :: tmp_AV_NH_1D  !< AV to NH conversion factor [??]
 
 integer :: closest_low_id, nb_values
 real(double_precision) :: x1, x2, y1, y2
@@ -629,6 +632,9 @@ if (isDefined) then
     deallocate(tmp_grain_temperature)
     deallocate(tmp_av)
     deallocate(tmp_kappa)
+    deallocate(tmp_GTODN_1D)
+    deallocate(tmp_grain_radius_1D)
+    deallocate(tmp_AV_NH_1D)
   end if
   allocate(tmp_grid(nb_values))
   allocate(tmp_density(nb_values))
@@ -636,6 +642,9 @@ if (isDefined) then
   allocate(tmp_grain_temperature(nb_values))
   allocate(tmp_av(nb_values))
   allocate(tmp_kappa(nb_values))
+  allocate(tmp_GTODN_1D(nb_values))
+  allocate(tmp_grain_radius_1D(nb_values))
+  allocate(tmp_AV_NH_1D(nb_values))
 
   if (allocated(grid_sample)) then
     deallocate(grid_sample)
@@ -643,6 +652,9 @@ if (isDefined) then
     deallocate(gas_temperature)
     deallocate(visual_extinction)
     deallocate(diffusion_coefficient)
+    deallocate(GTODN_1D)
+    deallocate(grain_radius_1D)
+    deallocate(AV_NH_1D)
     deallocate(NH_z)
     deallocate(NH2_z)
     deallocate(NN2_z)
@@ -653,6 +665,9 @@ if (isDefined) then
   allocate(gas_temperature(nb_values))
   allocate(visual_extinction(nb_values))
   allocate(diffusion_coefficient(nb_values))
+  allocate(GTODN_1D(nb_values))
+  allocate(grain_radius_1D(nb_values))
+  allocate(AV_NH_1D(nb_values))
   allocate(NH_z(nb_values))
   allocate(NH2_z(nb_values))
   allocate(NN2_z(nb_values))
@@ -675,7 +690,7 @@ if (isDefined) then
     if(line(1:1).ne.comment_character) then
       i = i + 1
       read(line, *, iostat=error) tmp_grid(i), tmp_density(i), tmp_gas_temperature(i), tmp_av(i),&
-           tmp_kappa(i), tmp_grain_temperature(i)
+           tmp_kappa(i), tmp_grain_temperature(i),tmp_GTODN_1D(i),tmp_AV_NH_1D(i),tmp_grain_radius_1D(i)
     end if
   end do
   
@@ -687,6 +702,9 @@ if (isDefined) then
   gas_temperature(1:nb_values) = tmp_gas_temperature(1:nb_values)
   visual_extinction(1:nb_values) = tmp_av(1:nb_values)
   diffusion_coefficient(1:nb_values) = tmp_kappa(1:nb_values)
+  GTODN_1D(1:nb_values)=tmp_GTODN_1D(1:nb_values)
+  grain_radius_1D(1:nb_values)=tmp_grain_radius_1D(1:nb_values)
+  AV_NH_1D(1:nb_values)=tmp_AV_NH_1D(1:nb_values)
 
 else
   write (Error_Unit,*) 'Error: The file "',trim(filename),'" does not exist.'

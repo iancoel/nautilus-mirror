@@ -217,6 +217,16 @@ do output_idx=1, NB_OUTPUTS
 
     do x_i=1,spatial_resolution
 
+        ! For the case of is_dust_1D, some grain parameters are changed according to the spatial point:
+        IF (is_dust_1D.eq.1) THEN
+            GTODN=GTODN_1D(x_i)
+            grain_radius=grain_radius_1D(x_i)
+            SPECIES_MASS(INDGRAIN)=4.0*PI*grain_radius*grain_radius*grain_radius*GRAIN_DENSITY/3.0/AMU
+            SPECIES_MASS(INDGRAIN_MINUS)=4.0*PI*grain_radius*grain_radius*grain_radius*GRAIN_DENSITY/3.0/AMU
+             nb_sites_per_grain = SURFACE_SITE_DENSITY*4.d0*PI*grain_radius**2
+            AV_NH_ratio=AV_NH_1D(x_i)
+        endif
+
       call get_grain_temperature(space=x_i,time=current_time, gas_temperature=gas_temperature(x_i), &
             av=visual_extinction(x_i), & ! inputs
             grain_temperature=dust_temperature(x_i)) ! Outputs
@@ -227,7 +237,8 @@ do output_idx=1, NB_OUTPUTS
       actual_av = visual_extinction(x_i)
       actual_gas_density = H_number_density(x_i)
 
-      IF((actual_dust_temp.gt.15.0d+00).and.(is_er_cir.eq.1)) THEN
+
+      IF ((actual_dust_temp.gt.15.0d+00).and.(is_er_cir.eq.1)) THEN
         PRINT*, "Warning the temperature range is above the validity domain of the complex induced reaction mechanism..."
       endif
 
