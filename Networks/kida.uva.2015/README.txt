@@ -45,3 +45,41 @@ August 20, 2015: All reactions for ITYPE 21 (previously CRID reactions) have bee
 September 21, 2015 Changing the binding energy of atomic O on Porous water ice from He et al. (2015). VW
 October 23, 2015: Corrections of some species names in activation_barrier and removal of one reaction (that was there twice) in the grain surface network. VW
 November 13, 2015: The surface species K for the bulk have been added. VW/MR
+Dec 9, 2015: Many corrections by VW. I made an IDL procedure to run many tests on the data files to check for mistakes.
+In surface_parameters.in:
+JC7H2 had two binding energies
+JCH3O did not have a binding energy
+Removing many species from the file that did not exist in the network anymore:
+Species Jt-C3H2 does not exist
+Species JC3H5 does not exist
+Species JC3H7 does not exist
+Species JC3H8 does not exist
+Species JC4H5 does not exist
+Species JHOC does not exist
+Species JHON does not exist
+Species JNHNO does not exist
+Species JNH2NO does not exist
+Species JN2H does not exist
+Species JCNH2 does not exist
+Species JCH3N does not exist
+Species JCHNH2 does not exist
+Species JCHOH does not exist
+Species Kt-C3H2 does not exist
+Species KC3H5 does not exist
+Species KC3H7 does not exist
+Species KC3H8 does not exist
+Species KC4H5 does not exist
+Species KHOC does not exist
+Species KHON does not exist
+Species KNHNO does not exist
+Species KNH2NO does not exist
+Species KN2H does not exist
+Species KCNH2 does not exist
+Species KCH3N does not exist
+Species KCHNH2 does not exist
+Species KCHOH does not exist
+
+There was also a problem of format for the mass of some species.
+
+In the activation_energy file: changing the name of JHC7H for JC7H2. Removing a reaction with JHOC, which does not exist. Changing the name of JCH3OCH into JCH3CHO.
+In the grain_reaction file: there were a number of reactions that had the same id, which should not or were present two times (mostly for C2H6).
