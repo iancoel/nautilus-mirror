@@ -599,6 +599,8 @@ end subroutine get_temporal_derivatives
   TSQ = SQRT(actual_gas_temp)
   EVAPORATION_RATES_H2=0.D0
 
+   TUNNELING_RATE_TYPE_1(:)=TUNNELING_RATE_TYPE_1(:)/nb_sites_per_grain
+   TUNNELING_RATE_TYPE_2(:)=TUNNELING_RATE_TYPE_2(:)/nb_sites_per_grain
 
   !------------------------------------------------------------
   !
@@ -865,6 +867,9 @@ end subroutine get_temporal_derivatives
     reaction_rates(J) = RATE_A(J) * branching_ratio(J) * ((CR_IONISATION_RATE + X_IONISATION_RATE) / 1.3D-17) &
     * VIBRATION_FREQUENCY(reactant_1_idx(J)) * FE_IONISATION_RATE * CR_PEAK_DURATION &
     * EXP(-BINDING_ENERGY(reactant_1_idx(J)) / CR_PEAK_GRAIN_TEMP)
+
+    if (grain_radius.gt.1.D-4) reaction_rates(J)=0.D0
+
     EVAPORATION_RATES(reactant_1_idx(J))=EVAPORATION_RATES(reactant_1_idx(J))+reaction_rates(J)
     if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_H2=EVAPORATION_RATES_H2+RATE_A(J) * branching_ratio(J) * &
         ((CR_IONISATION_RATE + X_IONISATION_RATE) / 1.3D-17) * VIBRATION_FREQUENCY(reactant_1_idx(J)) * &
@@ -936,7 +941,6 @@ end subroutine get_temporal_derivatives
       branching_ratio(J)=0.d0
     enddo
   endif
-
 
   return
   end subroutine set_constant_rates
@@ -1018,6 +1022,13 @@ end subroutine get_temporal_derivatives
 
   EVAPORATION_RATES_TEMPO(:) = 0.D0
   EVAPORATION_RATES_TEMPO_H2 = 0.D0
+
+  cond=PI*grain_radius*grain_radius*SQRT(8.0d0*K_B/PI/AMU)
+
+  do J=1,nb_species
+      ACC_RATES_PREFACTOR(J)=COND*STICK_SPEC(J)/SQRT(SPECIES_MASS(J))
+  ENDDO
+
 
   ab_tot  = 0.0D+00
   ab_surf = 0.0D+00
@@ -1641,6 +1652,11 @@ end subroutine get_temporal_derivatives
 
   ! if rate acoefficients are too small, put them to 0
   where (reaction_rates.lt.MINIMUM_RATE_COEFFICIENT) reaction_rates = 0.d0
+
+!do j=1,nb_reactions
+!write(*,*) REACTION_COMPOUNDS_NAMES(1:MAX_COMPOUNDS,j), reaction_rates(j)
+!enddo
+!stop
 
     return
     end subroutine set_dependant_rates

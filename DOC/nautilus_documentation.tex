@@ -53,8 +53,8 @@
 %\item More details on \verb|modify_rate_flag| flag need to be added by someone who understand it
 %\item More details on \verb|conservation_type| flag need to be added by someone who understand it.
 %\item idem for \verb|is_absorption|
-\item Reference for cosmic ray ionization rate standard value?
-\item What is the reference UV flux? Paper describing it?
+%\item Reference for cosmic ray ionization rate standard value?
+%\item What is the reference UV flux? Paper describing it?
 \item Create again a Doxygen documentation on the web site
 %\item X ionization rate set to 0, is it normal?
 \end{itemize}
@@ -89,7 +89,7 @@ For all input files, the comment character is " !" and can be either at the begi
 \gras[input file!parameters.in]{parameters.in} is the main parameter file, and is rewritten by the code itself each and every time you run the code. 
 
 \subsection{Getting the Git repository}
-First, you need to get the Git repository from \gras{Googlecode} before actually using the code. 
+First, you need to get the Git repository from \gras{Framasoft} before actually using the code. 
 
 I assume you only want to use it, without ever putting on the distant repository anything. This way, you don't even need to have an account and a password. 
 
@@ -220,8 +220,6 @@ All the programs must be run in the directory of the nautilus simulation. First 
 Then \gras[binary!nautilus\_outputs]{nautilus\_outputs}. And then the two others if you want.
 \end{remarque}
 
-
-
 \subsection{Input files}\label{sec:input-files}
 All input files have the same \textbf{*.in} extension. An example simulation, containing all necessary input files is provided in the sub-folder \textbf{example\_simulation}.
 
@@ -263,6 +261,19 @@ nautilus-clean.sh
 
 \subsubsection{Installation script}
 The script \gras{configure\_nautilus.py} will configure the bash profile to add several shortcuts (You only have to run the command once). More details are available in \refsec{sec:installation}.
+
+\section{Two and three phases model}\label{23phase}
+
+Up to now, Nautilus was a 2 phase model only. It means that the surface chemistry was considered the same for all adsorbed species. The two phases where then: gas and grain surface. Maxime Ruaud has extended Nautilus to 3 phases: gas, surface and mantle using the same approach as \citet{1993MNRAS.263..589H}. The main differences are: 
+\begin{itemize}
+\item [-] Species can only adsorbe on and desorb from the surface. 
+\item [-] The surface is the two first monolayers.
+\item [-] Species can move slowly in the mantle and fast on the surface.
+\item [-] Species can swap from the surface to the mantle and conversely.
+\item [-] The competition between diffusion and reaction has been included (allowing for species to stay longer to react).
+\end{itemize}
+
+In the current version, only the surface is chemically active. A paper is in preparation. DO NOT USE THIS VERSION OF THE CODE YET SINCE THERE MAY STILL BE CHANGES. To have the 2 phases on the surface, a new kind of species has been added: KX species. The full model will be put online later.
 
 \section{Parameter file : parameters.in}\label{sec:parameters_in}\index{input file!parameters.in}
 For generic informations, see \refsec{sec:files_generic_info}.
@@ -306,6 +317,12 @@ For reaction with the same ID:
 \end{itemize}
 
 \subsection{Simulation parameters}
+
+\begin{verbatim}
+is_3_phase = 0 ! 0: 2 phase, 1: 3 phase
+\end{verbatim}\index{parameter!is_\3\_phase}
+This switch is used to switch from the 2 phase to the 3 phase mode (see section~\ref{23phase}).
+
 \begin{verbatim}
 start_time =  1.000E+00
 \end{verbatim}\index{parameter!start\_time}
@@ -391,19 +408,24 @@ structure_type = 1D_diff or 1D_no_diff
 You have to choose between 1D with diffusion (\verb|1D_diff|) and 1D without species diffusion (\verb|1D_no_diff|). {\bf BE CAREFUL THAT THE 1D\_DIFF DOES NOT WORK FOR THE MOMENT.}
 
 The 1D physical structure is read in the input file \gras[input file!1D\_static.dat]{1D\_static.dat} where you define gas density, gas temperature, visual extinction, diffusion coefficient and the dust temperature with the units indicated below. Format of the file:
-\begin{verbatim}
-! Distance [AU] ; Gas density [part/cm^3] ; Gas Temperature [K] ; 
-! Visual Extinction [mag] ; Diffusion coefficient [cm^2/s] ; Dust Temperature [K]
-0.        150.           10.        15.         1e14        15. 
-2.        150.           10.        15.         1e14        15. 
-4.        300.           15.        20.         1e14        15. 
-6.        150.           10.        15.         1e14        15. 
-\end{verbatim}
+{\footnotesize \begin{verbatim}
+! Distance [AU] ; H Gas density [part/cm^3] ; Gas Temperature [K] ; Visual Extinction [mag] ; 
+! Diffusion coefficient [cm^2/s] ; Dust Temperature [K] ; 1/abundance of grains ; AV/NH conversion factor ; 
+! radius of grains (cm)
+1.66096e+02   1.24576e+05   1.73205e+01   0.00000e+00   0.00000e+00   1.73205e+01   7.56765e+11   6.25000e-22   1.00000e-05
+1.63480e+02   1.41119e+05   1.73099e+01   3.45122e-03   0.00000e+00   1.73099e+01   7.56765e+11   6.25000e-22   1.00000e-05
+1.60865e+02   1.59773e+05   1.72782e+01   7.35865e-03   0.00000e+00   1.72782e+01   7.56765e+11   6.25000e-22   1.00000e-05
+1.58249e+02   1.80819e+05   1.72256e+01   1.17808e-02   0.00000e+00   1.72256e+01   7.56765e+11   6.25000e-22   1.00000e-05
+1.55633e+02   2.04581e+05   1.71523e+01   1.67840e-02   0.00000e+00   1.71523e+01   7.56765e+11   6.25000e-22   1.00000e-05
+1.53018e+02   2.31428e+05   1.70589e+01   2.24439e-02   0.00000e+00   1.70589e+01   7.56765e+11   6.25000e-22   1.00000e-05
+1.50402e+02   2.61783e+05   1.69459e+01   2.88461e-02   0.00000e+00   1.69459e+01   7.56765e+11   6.25000e-22   1.00000e-05
+\end{verbatim}}
 
-The format of spacing between numbers does not need to be respected. In the input {\bf parameter.in} file, you have to specify the number of lines by changing the parameter: {\bf spatial\_resolution}. The spatial points do not have to be equally spaced. The code uses the physical structure provided and does not interpolate or extrapolate. This will not work with the diffusion. To allow for the computation of self-shielding (see sections~\ref{sec:self_shield} and 3.6), the structure should start from the nearest point of the UV source. 
+The format of spacing between numbers does not need to be respected. In the input {\bf parameters.in} file, you have to specify the number of lines by changing the parameter: {\bf spatial\_resolution}. The spatial points do not have to be equally spaced. The code uses the physical structure provided and does not interpolate or extrapolate. This will not work with the diffusion. To allow for the computation of self-shielding (see sections~\ref{sec:self_shield} and 3.6), the structure should start from the nearest point of the UV source. 
 
 The dust temperature is ruled by \gras[parameter!grain\_temperature\_type]{grain\_temperature\_type} (see \refsec{sec:dust_temp} for more details). If something else than table\_1D is set, then the dust temperature read in 1D\_static.dat is overwritten. Table\_evolv is not compatible with this mode. 
 
+If the parameter is\_dust\_1D is set to one in the  input {\bf parameters.in} file, some of the grain parameters are read in \gras[input file!1D\_static.dat]{1D\_static.dat}. Column 6 gives the inverse of the abundance of grains. This is used by the code to compute the number density of grains at each spatial point. Column 7 give the AV to NH conversion factor (that can depend on the radius of grains and the gas to dust mass ratio). This is used in the code to convert the NH column density into AV for self-shielding. The last column gives the radius of the grains in cm. This option was introduced in the code to simulate different gas-to-dust mass ratios and different radius of grains for disk applications. If is\_dust\_1D is set to 0 then only one value for the gas-to-dust mass ratio and one size of grains is assumed for all the points and given in 1D\_static.dat.
 
 {\it Comment added by Christophe that needs to be modified when we take care of this: Diffusion of the structure is not done in the code. Only diffusion of the species abundances is done. Diffusion is expected to  be in the z direction, assuming the structure is a disk. Other structures are possible but need to be implemented as other 
 values for the parameter \gras[parameter!structure\_type]{structure\_type} This allow you to use any sort of model or diffusion 
@@ -526,7 +548,7 @@ You have four ways of defining grain temperature in the code. The parameter \gra
    \end{itemize}
 
 \begin{remarque}
- The modified rates have been proposed by \citet{1998ApJ...495..309C} to take into account the discrete nature of interstellar grains in the accretion limit case (when we have less than one mean species on the grains). \citet{2001A&A...375..673S} proposed a simplification of the modified rates and this is what is included in the code. For surface reactions with any activation barrier, the following test is done: if the diffusion rate is larger than both the accretion and evaporation rates then the diffusion rate is set to the maximum rate between accretion and evaporation of this species. For reactions with activation barrier (which are by definition slow rates), the following is done: if the rate coefficient of the reaction is larger than the evaporation and accretion rates of both species then the rate coefficient is set to the larger between the accretion and evaporation of either species. The reference is supposed to be \citet{2002P&SS...50.1257C}. 
+ The modified rates have been proposed by \citet{1998ApJ...495..309C} to take into account the discrete nature of interstellar grains in the accretion limit case (when we have less than one mean species on the grains). \citet{2001A&A...375..673S} proposed a simplification of the modified rates and this is what is included in the code. For surface reactions without any activation barrier, the following test is done: if the diffusion rate is larger than both the accretion and evaporation rates then the diffusion rate is set to the maximum rate between accretion and evaporation of this species. For reactions with activation barrier (which are by definition slow rates), the following is done: if the rate coefficient of the reaction is larger than the evaporation and accretion rates of both species then the rate coefficient is set to the larger between the accretion and evaporation of either species. The reference is supposed to be \citet{2002P&SS...50.1257C}. WE HAVE FOUND SOME PROBLEMS WITH THESE MODIFIED RATES. IT MAY BE BETTER TO USE NOTHING INSTEAD OF THESE MODIFIED RATES IN DENSE CONDITIONS. MORE WORK WILL HAVE TO BE DONE IN THE FUTURE.
  \end{remarque}
 
    \item[$\bullet$] To choose whether or not we can modify some abundances (this doesn't work in 1D, because of diffusion !):
@@ -551,18 +573,7 @@ This is was added to assure the conservation of charges and elements during the 
 \begin{verbatim}
 initial_gas_density =  2.000E+04
 \end{verbatim}\index{parameter!initial\_gas\_density}
-initial gas density in $\unit{particule/cm^{3}}$. Sometimes, there can be a confusion between two things. First, the gas density in particule per volume, and second, the proton density. We have:
-\begin{align*}
-n_\text{proton} &= n(\mathrm{H}) + 2\times n(\mathrm{H_2}) \sim 2\times n(\mathrm{H_2})\\
-n_\text{particule} &= n(\mathrm{H}) + \times n(\mathrm{H_2}) \sim n(\mathrm{H_2})
-\end{align*}
-
-We then have, assuming that the major reservoir for H is $\mathrm{H_2}$:
-\begin{align}
-n_\text{proton} &\simeq 2\times n_\text{particule}
-\end{align}
-
-Here, the gas density is $n_\text{particule}$.
+initial gas density in $\unit{particule/cm^{3}}$ is the total density of protons: $\rm n_H = n(H) + 2n(H_2)$.
 
 \begin{verbatim}
 initial_gas_temperature =  1.000E+01
@@ -636,9 +647,14 @@ surface_site_density =  1.500E+15
 density of sites at the surface of the grains in $\unit{number/cm^{2}}$.
 
 \begin{verbatim}
-diff_binding_ratio =  5.000E-01
-\end{verbatim}\index{parameter!diff\_binding\_ratio}
-Ratio (adimensioned) used to compute the DIFFUSION\_BARRIER from the BINDING\_ENERGY if not known
+diff_binding_ratio_surf =  5.000E-01
+\end{verbatim}\index{parameter!diff\_binding\_ratio\_surf}
+Ratio (adimensioned) used to compute the DIFFUSION\_BARRIER from the BINDING\_ENERGY if not known for surface species. For the 2 phase model, only this value is used. 
+
+\begin{verbatim}
+diff_binding_ratio_mant =  8.000E-01
+\end{verbatim}\index{parameter!diff\_binding\_ratio_mant}
+Ratio (adimensioned) used to compute the DIFFUSION\_BARRIER from the BINDING\_ENERGY if not known for mantle species. Used for the 3 phase model. 
 
 \begin{verbatim}
 chemical_barrier_thickness =  1.000E-08
@@ -665,6 +681,12 @@ vib_to_dissip_freq_ratio =  1.000E-02
 \end{verbatim}\index{parameter!vib\_to\_dissip\_freq\_ratio}
 (dimensionless) For the RRK (Rice Ramsperger-Kessel) desorption mechanism. Ratio of the vibration frequency (proper energy of a species when it is created on a grain) to the dissipation frequency (energy needed by the molecule to be evaporated from the grain surface). This ratio help to determine if a species evaporate after its formation on the grain surface. Since the dissipation frequency is usually unknown, this ratio is a free parameter. A common value is 1\%.
 
+\begin{verbatim}
+ED_H2 =  2.300E+01
+\end{verbatim}\index{parameter!ED\_H2}
+H2 binding energy over itself. Used for the desorption encounter mechanism. in K.
+
+
 \section{Chemical network}\index{chemical network}\label{sec:chemical-network}
 \subsection{Reaction files}
 The files concerned are : \gras[input file!gas\_reactions.in]{gas\_reactions.in}, \gras[input file!grain\_reactions.in]{grain\_reactions.in} and \gras[input file!activation\_energies.in]{activation\_energies.in}
@@ -678,7 +700,7 @@ The reaction displayed here is:
 \begin{align*}
 \mathrm{C^+} + \mathrm{CH_2OH} &\rightarrow \mathrm{CH_2}^+ + \mathrm{HCO}
 \end{align*}
-The temperature range is $T\in[10;280]\unit{K}$. The type of reaction is $4$. The ID of the reaction is $6098$. The formula used to compute reaction rate is $3$, with the 3 parameters $A=7.5\cdot 10^{-10}$, $B=-0.5$ and $C=0$. Other columns are ignored, as the "xxx" emphasize in the legend line associated.
+The temperature range is $T\in[10;280]\unit{K}$. The type of reaction is $4$. The ID of the reaction is $6098$. The formula used to compute reaction rate is $3$, with the 3 parameters $A=7.5\cdot 10^{-10}$, $B=-0.5$ and $C=0$. The corresponding formula can be found on the KIDA website (http://integration-kida.obs.u-bordeaux1.fr/help.html).  Other columns are ignored, as the "xxx" emphasize in the legend line associated. 
 
 \bigskip
 
@@ -717,11 +739,17 @@ Only one reaction for each of the two types (10 and 11).
 \item[\textbf{17-18}] Photodissociations by Cosmic rays induced UV photons on grain surfaces
 \item[\textbf{19-20}] Photodissociations by UV photons on grain surfaces
 %\item[\textbf{21}] Grain surface reactions speedup by cosmic-ray heating (CRID)
+\item[\textbf{30}] Eley-Rideal (low temperature)
+\item[\textbf{31}] Reactions of complexes: JX...Y -> JXY 
+\item[\textbf{40}] Swapping reactions J -> K
+\item[\textbf{41}] Swapping reactions K -> J
 \item[\textbf{66}] Photodesorption by external UV
 \item[\textbf{67}] Photodesorption by UV induced by cosmic rays
 \item[\textbf{98}] storage of $\molecule{H_2S}$ under a refractory form (commented in the code)
 \item[\textbf{99}] Adsorption on grains
 \end{itemize}
+
+For Photodissociations, there are two types for each process because: Photodissociations on the surfaces are based on their equivalent in the gas. In the can, there can be photoioniozations. We do not consider ions on the surfaces because grains are usually negatively charged so that any cation produced on the surface would recombine quickly. So for the equivalent of photoionizations on the surface would have the rates of photoionizations in the gas-phase but the products of the electronic recombination. ITYPES 18 and 20 are the grain equivalent of the gas-phase photoionizations. 
 
 \section{Outputs}\label{sec:output-files}
 \begin{attention}
