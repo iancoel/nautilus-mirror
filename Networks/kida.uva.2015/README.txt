@@ -83,3 +83,7 @@ There was also a problem of format for the mass of some species.
 
 In the activation_energy file: changing the name of JHC7H for JC7H2. Removing a reaction with JHOC, which does not exist. Changing the name of JCH3OCH into JCH3CHO.
 In the grain_reaction file: there were a number of reactions that had the same id, which should not or were present two times (mostly for C2H6).
+----------------------
+
+January 8th, 2016 VW
+Correcting some photo-evaporation rates (66 and 67) for which the yield in the grain_reactions file was set to 1 instead of 1e-3.
