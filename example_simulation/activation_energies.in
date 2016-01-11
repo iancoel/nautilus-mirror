@@ -46,6 +46,7 @@ JH2        JC9H                   -> JC9H2      JH                              
 JH2        JCH2                   -> JCH3       JH                                           3.53e+03  NSRDS-NBS67 Westley 80
 JH2        JCH3                   -> JCH4       JH                                           6.44e+03  JChPhy 50,5076 (1969)
 JH2        JCN                    -> JHCN       JH                                           2.07e+03  M84 and 1988 UMIST
+JH2        JCN                    -> JHNC       JH                                           2.07e+03
 JH2        JNH2                   -> JNH3       JH                                           6.30e+03  M84
 JH2        JOH                    -> JH2O       JH                                           2.10e+03  JPhyChRefDat,13,1259
 JO         JCO                    -> JCO2                                                    1.00e+03   d'Hendecourt etal
@@ -104,6 +105,7 @@ KH2        KC9H                   -> KC9H2      KH                              
 KH2        KCH2                   -> KCH3       KH                                           3.53e+03  NSRDS-NBS67 Westley 80
 KH2        KCH3                   -> KCH4       KH                                           6.44e+03  JChPhy 50,5076 (1969)
 KH2        KCN                    -> KHCN       KH                                           2.07e+03  M84 and 1988 UMIST
+KH2        KCN                    -> KHNC       KH                                           2.07e+03
 KH2        KNH2                   -> KNH3       KH                                           6.30e+03  M84
 KH2        KOH                    -> KH2O       KH                                           2.10e+03  JPhyChRefDat,13,1259
 KO         KCO                    -> KCO2                                                    1.00e+03   d'Hendecourt etal
