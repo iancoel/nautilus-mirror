@@ -13,4 +13,5 @@ Main difference with kida.uva.2015:
 
 --------------------------------
 
-test
+Jan 19 2016, VW
+Removing reaction JH2 + JCN -> JHNC because the barrier is very likely much larger for this one. Since we do not know, better removing it.
