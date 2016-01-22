@@ -87,6 +87,7 @@ dummyy(1:nb_species) = 1.d-5
 
 call set_constant_rates()
 call set_dependant_rates(dummyy)
+if(is_3_phase.eq.1) call set_dependant_rates_3phase(dummyy)
 
 do IDUMMY=1,nb_species
   call get_jacobian(n=dummy_n, t=dummy_t, y=dummyy,j=idummy,ian=dummy_ian, jan=dummy_jan, pdj=dummypdj)
@@ -207,7 +208,7 @@ do i=1,nb_reactions_using_species(j)
   
   ! if statements are written in a specific order to increase speed. The goal is to test first the most probable event, and 
   !! then always go to 'else' statement, not to test if we have already found our case. One, then two bodies reactions are the most 
-  !! abundants reactions. 
+  !! abundants reactions.
 
   ! One reactant only
   if (reactant2_idx.eq.no_species) then
@@ -421,6 +422,7 @@ integer, dimension(liw) :: JA !< List the non-zeros values. For each non-zeros v
 
 call set_constant_rates()
 call set_dependant_rates(Y)
+if(is_3_phase.eq.1) call set_dependant_rates_3phase(Y)
 
 ! Initialize work arrays
 
@@ -487,7 +489,7 @@ real(double_precision), intent(out), dimension(nb_species) :: YDOT !<[out] deriv
 ! Locals
 integer :: no_species
 real(double_precision), dimension(nb_species+1) :: YD2
-real(double_precision), dimension(nb_species+1) :: YDTMP
+real(double_precision), dimension(nb_species+1) :: YDTMP1,YDTMP2
 integer :: i
 integer :: reactant1_idx, reactant2_idx, reactant3_idx, product1_idx, product2_idx, product3_idx, product4_idx, product5_idx
 real(double_precision) :: rate
@@ -499,7 +501,8 @@ no_species = nb_species + 1
 
 ydot(1:nb_species) = 0.d0
 yd2(1:nb_species) = 0.d0
-YDTMP(1:nb_species) = 0.d0
+YDTMP1(1:nb_species) = 0.d0
+YDTMP2(1:nb_species) = 0.d0
 
 ! The differential equations are calculated in a loop here
 do I=1,nb_reactions
@@ -526,42 +529,104 @@ do I=1,nb_reactions
       RATE = reaction_rates(I)*Y(reactant1_idx) * Y(reactant2_idx) * Y(reactant3_idx) * actual_gas_density * actual_gas_density
     endif
   endif
-  YD2(product1_idx) = YD2(product1_idx) + RATE
-  YD2(product2_idx) = YD2(product2_idx) + RATE
-  YD2(product3_idx) = YD2(product3_idx) + RATE
-  YD2(product4_idx) = YD2(product4_idx) + RATE
-  YD2(product5_idx) = YD2(product5_idx) + RATE
-  
-  YD2(reactant1_idx) = YD2(reactant1_idx) - RATE
-  YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
-  YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
-  
+
   ! Used to compute the net rate of change in the total surface material
-  IF ((is_3_phase.eq.1).and.(REACTION_TYPE(i).ne.40).and.(REACTION_TYPE(i).ne.41)) THEN
-     YDTMP(product1_idx) = YDTMP(product1_idx) + RATE
-     YDTMP(product2_idx) = YDTMP(product2_idx) + RATE
-     YDTMP(product3_idx) = YDTMP(product3_idx) + RATE
-     YDTMP(product4_idx) = YDTMP(product4_idx) + RATE
-     YDTMP(product5_idx) = YDTMP(product5_idx) + RATE
+  IF ((REACTION_TYPE(i).ne.40).and.(REACTION_TYPE(i).ne.41)) THEN
+     YD2(product1_idx) = YD2(product1_idx) + RATE
+     YD2(product2_idx) = YD2(product2_idx) + RATE
+     YD2(product3_idx) = YD2(product3_idx) + RATE
+     YD2(product4_idx) = YD2(product4_idx) + RATE
+     YD2(product5_idx) = YD2(product5_idx) + RATE
 
-     YDTMP(reactant1_idx) = YDTMP(reactant1_idx) - RATE
-     YDTMP(reactant2_idx) = YDTMP(reactant2_idx) - RATE
-     YDTMP(reactant3_idx) = YDTMP(reactant3_idx) - RATE
+     YD2(reactant1_idx) = YD2(reactant1_idx) - RATE
+     YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
+     YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
+
+     YDTMP1(product1_idx) = YDTMP1(product1_idx) + RATE
+     YDTMP1(product2_idx) = YDTMP1(product2_idx) + RATE
+     YDTMP1(product3_idx) = YDTMP1(product3_idx) + RATE
+     YDTMP1(product4_idx) = YDTMP1(product4_idx) + RATE
+     YDTMP1(product5_idx) = YDTMP1(product5_idx) + RATE
+
+     YDTMP2(reactant1_idx) = YDTMP2(reactant1_idx) - RATE
+     YDTMP2(reactant2_idx) = YDTMP2(reactant2_idx) - RATE
+     YDTMP2(reactant3_idx) = YDTMP2(reactant3_idx) - RATE
+
   ENDIF
-  
-enddo   
 
-YDOT(1:nb_species) = YD2(1:nb_species)
+enddo
 
+IF(is_3_phase.eq.1) then
 ! Compute the net rate of change in the total surface material
-rate_tot = 0.0D+00
+rate_tot_acc = 0.0D+00
+rate_tot_des = 0.0D+00
 DO i = nb_gaseous_species+1,nb_species
    IF((species_name(i)(1:1).ne.'K').and.(species_name(i)(1:1).ne.'J')) THEN
       PRINT*, "Problem in the computation of rate_tot in get_temporal_derivatives..."
       stop
    ENDIF
-   IF(species_name(i)(1:1).eq.'J') rate_tot = rate_tot + YDTMP(i)
+   IF((species_name(i)(1:1).eq.'J')) THEN
+       rate_tot_acc = rate_tot_acc + YDTMP1(i)
+       rate_tot_des = rate_tot_des + YDTMP2(i)
+   ENDIF
 ENDDO
+
+rate_tot = rate_tot_acc + rate_tot_des
+
+call set_dependant_rates_3phase(Y)
+
+do i=type_id_start(40),type_id_stop(40)
+  reactant1_idx = REACTION_COMPOUNDS_ID(1, i)
+  reactant2_idx = REACTION_COMPOUNDS_ID(2, i)
+  reactant3_idx = REACTION_COMPOUNDS_ID(3, i)
+
+  product1_idx = REACTION_COMPOUNDS_ID(4, i)
+  product2_idx = REACTION_COMPOUNDS_ID(5, i)
+  product3_idx = REACTION_COMPOUNDS_ID(6, i)
+  product4_idx = REACTION_COMPOUNDS_ID(7, i)
+  product5_idx = REACTION_COMPOUNDS_ID(8, i)
+
+  RATE = reaction_rates(I) * Y(reactant1_idx)
+
+  YD2(product1_idx) = YD2(product1_idx) + RATE
+  YD2(product2_idx) = YD2(product2_idx) + RATE
+  YD2(product3_idx) = YD2(product3_idx) + RATE
+  YD2(product4_idx) = YD2(product4_idx) + RATE
+  YD2(product5_idx) = YD2(product5_idx) + RATE
+
+  YD2(reactant1_idx) = YD2(reactant1_idx) - RATE
+  YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
+  YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
+
+enddo
+
+do i=type_id_start(41),type_id_stop(41)
+  reactant1_idx = REACTION_COMPOUNDS_ID(1, i)
+  reactant2_idx = REACTION_COMPOUNDS_ID(2, i)
+  reactant3_idx = REACTION_COMPOUNDS_ID(3, i)
+
+  product1_idx = REACTION_COMPOUNDS_ID(4, i)
+  product2_idx = REACTION_COMPOUNDS_ID(5, i)
+  product3_idx = REACTION_COMPOUNDS_ID(6, i)
+  product4_idx = REACTION_COMPOUNDS_ID(7, i)
+  product5_idx = REACTION_COMPOUNDS_ID(8, i)
+
+  RATE = reaction_rates(I) * Y(reactant1_idx)
+
+  YD2(product1_idx) = YD2(product1_idx) + RATE
+  YD2(product2_idx) = YD2(product2_idx) + RATE
+  YD2(product3_idx) = YD2(product3_idx) + RATE
+  YD2(product4_idx) = YD2(product4_idx) + RATE
+  YD2(product5_idx) = YD2(product5_idx) + RATE
+
+  YD2(reactant1_idx) = YD2(reactant1_idx) - RATE
+  YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
+  YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
+
+enddo
+endif
+
+YDOT(1:nb_species) = YD2(1:nb_species)
 
 return
 end subroutine get_temporal_derivatives
@@ -986,7 +1051,8 @@ end subroutine get_temporal_derivatives
   REAL(double_precision) :: ab_surf !< Sum of all abundances on grain surface
   REAL(double_precision) :: ab_mant !< Sum of all abundances on grain mantle
   real(double_precision) :: ab_lay  !< Abundance in 1 layer
-  REAL(double_precision) :: alpha_3_phase
+  real(double_precision) :: sumlaysurf
+  real(double_precision) :: sumlaymant
   
   REAL(double_precision) :: MLAY   !< Number of layers from which species can desorb
   REAL(double_precision) :: SUMLAY !< Total number of layers on the grain surface
@@ -1002,7 +1068,6 @@ end subroutine get_temporal_derivatives
   real(double_precision) :: abCO    !< CO abundance on grains surface
 
   real(double_precision) :: prob_reac, prob_deso, prob_diff
-  real(double_precision) :: rate_tot_mant_surf, rate_tot_surf_mant,rate_mant_to_surf, rate_surf_to_mant
 
   ! For the bilinear interpolation of the shielding function of CO and N2
   real(double_precision) :: int
@@ -1039,7 +1104,6 @@ end subroutine get_temporal_derivatives
   abCH4   = 0.0D+00
   abCH3OH  = 0.0D+00
   DO J = nb_gaseous_species+1,nb_species
-     IF(Y(J).ge.1.0D-99) THEN
        ab_tot = ab_tot + Y(j)
        IF (species_name(j)(1:1).eq."J") ab_surf = ab_surf + Y(j)
        IF (species_name(j)(1:1).eq."K") ab_mant = ab_mant + Y(j)
@@ -1049,7 +1113,6 @@ end subroutine get_temporal_derivatives
        IF(species_name(J).EQ.'JCO2       ') abCO2 = Y(J)
        IF(species_name(J).EQ.'JCH4       ') abCH4 = Y(J)
        IF(species_name(J).EQ.'JCH3OH     ') abCH3OH = Y(J)
-     ENDIF
   ENDDO
 
   ab_lay = nb_sites_per_grain/GTODN
@@ -1556,86 +1619,6 @@ end subroutine get_temporal_derivatives
      ENDDO
 
   ENDIF
-  
-  !-------------------------------------------------------------
-  !  (40-41) 3 phase model
-  !          - 40 : Surface to Mantle
-  !          - 41 : Mantle to Surface
-  !  The mantle to surface reactions need to be calculated first
-  !  for the swapping rates
-  !-------------------------------------------------------------
-
-  if ((type_id_start(40).NE.0).AND.(type_id_start(41).NE.0)) then
-
-    rate_tot_mant_surf = 0.d0
-    rate_tot_surf_mant = 0.d0
-
-
-    ! Mantle to Surface
-    do J=type_id_start(41),type_id_stop(41)
-
-       alpha_3_phase = sumlaysurf
-       alpha_3_phase = alpha_3_phase / nb_active_lay
-
-       if(rate_tot.le.0.0D+00) then
-
-          ! From Garrod & Pauly 2011
-          alpha_3_phase = sumlaymant / sumlaysurf
-          IF(alpha_3_phase.ge.1.0d0) alpha_3_phase = 1.0d0
-
-          reaction_rates(j) = -  alpha_3_phase * rate_tot/ ab_mant
-       else
-          reaction_rates(j) = MINIMUM_RATE_COEFFICIENT
-       endif
-
-       ! The swapping rates are added to the rate here
-       if (y(reactant_1_idx(J)).gt.1.0d-99) THEN
-         rate_mant_to_surf = y(reactant_1_idx(J))*THERMAL_HOPING_RATE(reactant_1_idx(J))
-         ! --- Based on Garrod 2013 (I don't really understande the multiplicative factor sumlaysurf here...)
-         !if(sumlaysurf.le.sumlaymant) rate_mant_to_surf = rate_mant_to_surf * sumlaysurf / sumlaymant
-         if(sumlaymant.ge.1.0d0) rate_mant_to_surf = rate_mant_to_surf / sumlaymant
-
-         rate_tot_mant_surf = rate_tot_mant_surf + rate_mant_to_surf
-         rate_mant_to_surf = rate_mant_to_surf / y(reactant_1_idx(J))
-       ELSE
-         rate_mant_to_surf = 0.0d0
-       ENDIF
-
-       !reaction_rates(j) = reaction_rates(j) + rate_mant_to_surf
-
-       if (is_3_phase.eq.0) reaction_rates(j) = 0.0d0
-
-    enddo
-
-
-    ! Surface to Mantle
-    do J=type_id_start(40),type_id_stop(40)
-
-       alpha_3_phase = sumlaysurf
-       alpha_3_phase = alpha_3_phase / nb_active_lay
-
-       if(rate_tot.gt.0.0D+00) then
-          reaction_rates(j) = alpha_3_phase * rate_tot/ ab_surf
-       else
-          reaction_rates(j) = MINIMUM_RATE_COEFFICIENT
-       endif
-
-       ! The swapping rates are added to the rate here
-       if (y(reactant_1_idx(J)).gt.1.0d-99) THEN
-         rate_surf_to_mant = y(reactant_1_idx(J)) * rate_tot_mant_surf / ab_surf
-         rate_tot_surf_mant = rate_tot_surf_mant + rate_surf_to_mant
-         rate_surf_to_mant = rate_surf_to_mant / y(reactant_1_idx(J))
-       ELSE
-         rate_surf_to_mant = 0.0d0
-       ENDIF
-
-       !reaction_rates(j) = reaction_rates(j) + rate_surf_to_mant
-
-       if (is_3_phase.eq.0) reaction_rates(j) = 0.0d0
-
-    enddo
-
-  endif
 
   endif
 
@@ -1660,18 +1643,138 @@ end subroutine get_temporal_derivatives
 
     return
     end subroutine set_dependant_rates
-    
+
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author 
+!> @author
+!> Valentine Wakelam
+!
+!> @date 2012
+!
+! DESCRIPTION:
+!> @brief Set Reactions coefficient formally dependent on the abundances Y.
+!! Grain surface reactions, self shielding, etc...
+!
+! EVAPORATION_RATES_TEMPO was created because this subroutine is called several times
+! during the run of one model
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+subroutine set_dependant_rates_3phase(Y)
+
+  use global_variables
+
+  implicit none
+
+  real(double_precision), intent(in), dimension(nb_species) :: Y !< [in] abundances (relative to H) [number ratio]
+
+  REAL(double_precision) :: ab_surf !< Sum of all abundances on grain surface
+  REAL(double_precision) :: ab_mant !< Sum of all abundances on grain mantle
+  real(double_precision) :: ab_lay  !< Abundance in 1 layer
+
+  real(double_precision) :: sumlaysurf
+  real(double_precision) :: sumlaymant
+
+  real(double_precision) :: rate_tot_tmp1,rate_tot_tmp2
+
+  REAL(double_precision) :: alpha_3_phase
+  real(double_precision) :: rate_tot_mant_surf, rate_tot_surf_mant,rate_mant_to_surf, rate_surf_to_mant
+  integer :: j
+
+  ab_surf = 0.0d0
+  ab_mant = 0.0d0
+  DO J = nb_gaseous_species+1,nb_species
+     IF (species_name(j)(1:1).eq."J") ab_surf = ab_surf + Y(j)
+     IF (species_name(j)(1:1).eq."K") ab_mant = ab_mant + Y(j)
+  ENDDO
+
+  sumlaysurf = ab_surf*GTODN/nb_sites_per_grain
+  sumlaymant = ab_mant*GTODN/nb_sites_per_grain
+
+!-------------------------------------------------------------
+!  (40-41) 3 phase model
+!          - 40 : Surface to Mantle
+!          - 41 : Mantle to Surface
+!  The mantle to surface reactions need to be calculated first
+!  for the swapping rates
+!-------------------------------------------------------------
+
+  if ((type_id_start(40).NE.0).AND.(type_id_start(41).NE.0)) then
+
+     rate_tot_mant_surf = 0.d0
+     rate_tot_surf_mant = 0.d0
+
+     rate_tot_tmp1 = 0.0d0
+     rate_tot_tmp2 = 0.0d0
+
+     ! Mantle to Surface
+     do J=type_id_start(41),type_id_stop(41)
+
+        ! From Garrod & Pauly 2011
+        alpha_3_phase = ab_mant / ab_surf
+        IF(alpha_3_phase.ge.1.0d0) alpha_3_phase = 1.0d0
+
+        reaction_rates(j) = -  alpha_3_phase * rate_tot_des / ab_mant
+
+        ! The swapping rates are added to the rate here
+        !if (y(reactant_1_idx(J)).gt.1.0d-99) THEN
+           rate_mant_to_surf = y(reactant_1_idx(J))*THERMAL_HOPING_RATE(reactant_1_idx(J))
+           ! --- Based on Garrod 2013 (I don't really understande the multiplicative factor sumlaysurf here...)
+           !if(sumlaysurf.le.sumlaymant) rate_mant_to_surf = rate_mant_to_surf * sumlaysurf / sumlaymant
+           if(sumlaymant.ge.1.0d0) rate_mant_to_surf = rate_mant_to_surf / sumlaymant
+
+           rate_tot_mant_surf = rate_tot_mant_surf + rate_mant_to_surf
+           rate_mant_to_surf = rate_mant_to_surf / y(reactant_1_idx(J))
+        !ELSE
+        !   rate_mant_to_surf = 0.0d0
+        !ENDIF
+
+        reaction_rates(j) = reaction_rates(j) + rate_mant_to_surf
+
+        if (is_3_phase.eq.0) reaction_rates(j) = 0.0d0
+
+        rate_tot_tmp2 = rate_tot_tmp2 + reaction_rates(j)*y(reactant_1_idx(j))
+
+  enddo
+
+
+  ! Surface to Mantle
+  do J=type_id_start(40),type_id_stop(40)
+
+     alpha_3_phase = ab_surf*GTODN/nb_sites_per_grain
+     alpha_3_phase = alpha_3_phase / nb_active_lay
+
+     reaction_rates(j) = alpha_3_phase * rate_tot_acc / ab_surf
+
+     ! The swapping rates are added to the rate here
+     !if (y(reactant_1_idx(J)).gt.1.0d-99) THEN
+        rate_surf_to_mant = y(reactant_1_idx(J)) * rate_tot_mant_surf / ab_surf
+        rate_tot_surf_mant = rate_tot_surf_mant + rate_surf_to_mant
+        rate_surf_to_mant = rate_surf_to_mant / y(reactant_1_idx(J))
+     !ELSE
+     !   rate_surf_to_mant = 0.0d0
+     !ENDIF
+
+     reaction_rates(j) = reaction_rates(j) + rate_surf_to_mant
+
+     if (is_3_phase.eq.0) reaction_rates(j) = 0.0d0
+
+     rate_tot_tmp1 = rate_tot_tmp1 + reaction_rates(j)*y(reactant_1_idx(j))
+
+  enddo
+  !PRINT*, "Acc/Des  ", rate_tot_tmp1/rate_tot_tmp2, rate_tot_acc/rate_tot_des, sumlaysurf
+  endif
+  return
+end subroutine set_dependant_rates_3phase
+
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+!> @author
 !> Franck Hersant
 !
 !> @date 2003
 !
-! DESCRIPTION: 
+! DESCRIPTION:
 !> @brief Modify some reaction rates on the grain surface (itype=14) in
 !! various conditions. Test to estimates the fastest process and replace them.
 !
-! EVAPORATION_RATES contains all the processes of evaporation. If you add a 
+! EVAPORATION_RATES contains all the processes of evaporation. If you add a
 ! new process do not forget to add it to this table.
 ! DIFFUSION_RATE_1 and DIFFUSION_RATE_2 contains the CRID if the flag for CRID is 
 ! one in the parameter file.

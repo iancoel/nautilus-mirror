@@ -274,11 +274,18 @@ do output_idx=1, NB_OUTPUTS
       if (istate.eq.-3) stop
 
     ! Prevent too low abundances
+    sumlaysurfsave = 0.0d0
+    sumlaymantsave = 0.0d0
     do i=1,nb_species
     if (abundances(i,x_i).le.1.d-99) then
     abundances(i,x_i) = 1.d-99
     endif
+    if(species_name(i)(1:1).eq."J") sumlaysurfsave = sumlaysurfsave + abundances(i,x_i)
+    if(species_name(i)(1:1).eq."K") sumlaymantsave = sumlaymantsave + abundances(i,x_i)
     enddo
+
+    sumlaysurfsave = sumlaysurfsave * GTODN / nb_sites_per_grain
+    sumlaymantsave = sumlaymantsave * GTODN / nb_sites_per_grain
     !    where(abundances <= 1.d-99) abundances=1.d-99
     
     WRITE(*,'(a,4x,i4,4x,a)'), " ---- Spatial point = ",x_i,"----"
@@ -290,8 +297,8 @@ do output_idx=1, NB_OUTPUTS
     ELSE
       WRITE(*,'(2x,a,f5.2,a)') "3 phase model (Nb. surf. layer should never be >",nb_active_lay,"):"
     ENDIF
-    WRITE(*,'(4x,a19,F9.3,11x,a19,F9.3)'), "Nb. surf. layer = ",sumlaysurf,"Nb. tot.  layer = ",sumlaysurf + sumlaymant
-    WRITE(*,'(4x,a19,F9.3)'), "Nb. mant. layer = ", sumlaymant
+    WRITE(*,'(4x,a19,F9.3,11x,a19,F9.3)'), "Nb. surf. layer = ",sumlaysurfsave,"Nb. tot.  layer = ",sumlaysurfsave + sumlaymantsave
+    WRITE(*,'(4x,a19,F9.3)'), "Nb. mant. layer = ", sumlaymantsave
     WRITE(*,'(a)') " "
 
     enddo
