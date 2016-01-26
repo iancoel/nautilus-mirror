@@ -46,7 +46,6 @@ JH2        JC9H                   -> JC9H2      JH                              
 JH2        JCH2                   -> JCH3       JH                                           3.53e+03  NSRDS-NBS67 Westley 80
 JH2        JCH3                   -> JCH4       JH                                           6.44e+03  JChPhy 50,5076 (1969)
 JH2        JCN                    -> JHCN       JH                                           2.07e+03  M84 and 1988 UMIST
-JH2        JCN                    -> JHNC       JH                                           2.07e+03
 JH2        JNH2                   -> JNH3       JH                                           6.30e+03  M84
 JH2        JOH                    -> JH2O       JH                                           2.10e+03  JPhyChRefDat,13,1259
 JO         JCO                    -> JCO2                                                    1.00e+03   d'Hendecourt etal

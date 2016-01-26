@@ -623,7 +623,7 @@ use global_variables
                                                                   2: Visser et al. (2009)'
   write(10,'(a,i0,a)') 'is_absorption_n2 = ', is_absorption_n2, ' ! N2 self-shielding from Li et al. (2013) (1=activated)'
   write(10,'(a,i0,a)') 'is_photodesorb = ', is_photodesorb, &
-' ! Switch to turn on the photodesorption of ices (default yield is 1e-3)'
+' ! Switch to turn on the photodesorption of ices (default yield is 1e-4)'
   write(10,'(a,i0,a)') 'is_crid = ', is_crid, &
 ' ! Switch to turn on the CRID (cosmic rays induced diffusion) mechanism'
   write(10,'(a,i0,a)') 'is_er_cir = ', is_er_cir, &
