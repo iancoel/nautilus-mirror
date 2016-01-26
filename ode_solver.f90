@@ -1714,7 +1714,7 @@ subroutine set_dependant_rates_3phase(Y)
         reaction_rates(j) = -  alpha_3_phase * rate_tot_des / ab_mant
 
         ! The swapping rates are added to the rate here
-        !if (y(reactant_1_idx(J)).gt.1.0d-99) THEN
+        if (y(reactant_1_idx(J)).gt.1.0d-99) THEN
            rate_mant_to_surf = y(reactant_1_idx(J))*THERMAL_HOPING_RATE(reactant_1_idx(J))
            ! --- Based on Garrod 2013 (I don't really understande the multiplicative factor sumlaysurf here...)
            !if(sumlaysurf.le.sumlaymant) rate_mant_to_surf = rate_mant_to_surf * sumlaysurf / sumlaymant
@@ -1722,9 +1722,9 @@ subroutine set_dependant_rates_3phase(Y)
 
            rate_tot_mant_surf = rate_tot_mant_surf + rate_mant_to_surf
            rate_mant_to_surf = rate_mant_to_surf / y(reactant_1_idx(J))
-        !ELSE
-        !   rate_mant_to_surf = 0.0d0
-        !ENDIF
+        ELSE
+           rate_mant_to_surf = 0.0d0
+        ENDIF
 
         reaction_rates(j) = reaction_rates(j) + rate_mant_to_surf
 
@@ -1744,13 +1744,13 @@ subroutine set_dependant_rates_3phase(Y)
      reaction_rates(j) = alpha_3_phase * rate_tot_acc / ab_surf
 
      ! The swapping rates are added to the rate here
-     !if (y(reactant_1_idx(J)).gt.1.0d-99) THEN
+     if (y(reactant_1_idx(J)).gt.1.0d-99) THEN
         rate_surf_to_mant = y(reactant_1_idx(J)) * rate_tot_mant_surf / ab_surf
         rate_tot_surf_mant = rate_tot_surf_mant + rate_surf_to_mant
         rate_surf_to_mant = rate_surf_to_mant / y(reactant_1_idx(J))
-     !ELSE
-     !   rate_surf_to_mant = 0.0d0
-     !ENDIF
+     ELSE
+        rate_surf_to_mant = 0.0d0
+     ENDIF
 
      reaction_rates(j) = reaction_rates(j) + rate_surf_to_mant
 
