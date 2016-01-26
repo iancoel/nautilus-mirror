@@ -17,6 +17,8 @@ JH         JCS                    -> JHCS                                       
 JH         JH2CO                  -> JCH2OH                                                  5.40E+03   Ruaud et al. (2015) (WOON priv commun -DPR :2.50E+03)
 JH         JH2CO                  -> JCH3O                                                   2.20E+03   Ruaud et al. (2015)
 JH         JH2CO                  -> JHCO       JH2                                          1.74E+03   Ruaud et al. (2015)
+JH         JCH3OH                 -> JCH2OH     JH2                                          4.38E+03   Garrod 2013
+JH         JCH3OH                 -> JCH3O      JH2                                          6.64E+03   Garrod 2013
 JH         JHOOH                  -> JH2O       JOH                                          1.40e+03   TH
 JH         JHOOH                  -> JO2H       JH2                                          1.90e+03   M84
 JH         JH2S                   -> JH2        JHS                                          8.60e+02   TH 8.60E+02 1.35E+03
@@ -75,6 +77,8 @@ KH         KCS                    -> KHCS                                       
 KH         KH2CO                  -> KCH2OH                                                  5.40E+03   Ruaud et al. (2015) (WOON priv commun -DPR :2.50E+03)
 KH         KH2CO                  -> KCH3O                                                   2.20E+03   Ruaud et al. (2015)
 KH         KH2CO                  -> KHCO       KH2                                          1.74E+03   Ruaud et al. (2015)
+KH         KCH3OH                 -> KCH2OH     KH2                                          4.38E+03   Garrod 2013
+KH         KCH3OH                 -> KCH3O      KH2                                          6.64E+03   Garrod 2013
 KH         KHOOH                  -> KH2O       KOH                                          1.40e+03   TH
 KH         KHOOH                  -> KO2H       KH2                                          1.90e+03   M84
 KH         KH2S                   -> KH2        KHS                                          8.60e+02   TH 8.60E+02 1.35E+03

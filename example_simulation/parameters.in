@@ -36,7 +36,7 @@ is_photodesorb = 0 ! Switch to turn on the photodesorption of ices (default yiel
 is_crid = 0 ! Switch to turn on the CRID (cosmic rays induced diffusion) mechanism
 is_er_cir = 0 ! Switch to turn on Eley-Rideal and Complex Induced Reaction mechanisms (default=0: desactivated)
 grain_tunneling_diffusion = 0 ! 0=thermal; For H,H2: 1=QM1; 2=QM2; 3=choose fastest
-modify_rate_flag = 1 ! 1=modify H; 2=modify H,H2, 3=modify all, -1=H+H only
+modify_rate_flag = 0 ! 1=modify H; 2=modify H,H2, 3=modify all, -1=H+H only
 conservation_type = 0 ! 0=only e- conserved; 1=elem #1 conserved, 2=elem #1 & #2, etc
 
 !*****************************
@@ -72,7 +72,7 @@ grain_radius =  1.000E-05 ! grain radius [cm]
 diffusion_barrier_thickness =  1.000E-08 ! Barrier thickness [cm]
 surface_site_density =  1.500E+15 ! site density on one grain [cm-2]
 diff_binding_ratio_surf =  5.000E-01 ! Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known (surface species)
-diff_binding_ratio_mant =  7.000E-01 ! Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known  (mantle species)
+diff_binding_ratio_mant =  8.000E-01 ! Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known  (mantle species)
 chemical_barrier_thickness =  1.000E-08 ! grain reaction activation energy barrier width. [cm]
 cr_peak_grain_temp =  7.000E+01 ! peak grain temperature [K] (CR heating)
 cr_peak_duration =  1.000E-05 ! duration [s] of peak grain temperature
