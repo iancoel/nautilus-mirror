@@ -1373,7 +1373,7 @@ end subroutine index_datas
 
     branching_ratio(J)=branching_ratio(J)*EVFRAC
 
-    PRINT*,REACTION_COMPOUNDS_NAMES(:,J), EVFRAC*100.0d0,BINDING_ENERGY(N4)
+    !PRINT*,REACTION_COMPOUNDS_NAMES(:,J), EVFRAC*100.0d0,BINDING_ENERGY(N4)
 
     ! ------ Calculate quantum activation energy
     REDMAS = SMASS(reactant_1_idx(J)) * SMASS(reactant_2_idx(J)) / (SMASS(reactant_1_idx(J)) + SMASS(reactant_2_idx(J)))
