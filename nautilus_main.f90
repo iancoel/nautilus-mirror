@@ -1284,6 +1284,7 @@ end subroutine index_datas
       N5=0
       N6=0
       do I=nb_gaseous_species+1,nb_species
+        IF(species_name(i)(1:1).ne."K") then
         if (REACTION_COMPOUNDS_NAMES(4,J)(:1).EQ.'J          ') then
           if (REACTION_COMPOUNDS_NAMES(4,J).EQ.species_name(I)) N4=I
           if (REACTION_COMPOUNDS_NAMES(5,J).EQ.species_name(I)) N5=I
@@ -1294,6 +1295,7 @@ end subroutine index_datas
         if (REACTION_COMPOUNDS_NAMES(4,J).EQ.species_name(I)(2:)) N4=I
         if (REACTION_COMPOUNDS_NAMES(5,J).EQ.species_name(I)(2:)) N5=I
         if (REACTION_COMPOUNDS_NAMES(6,J).EQ.species_name(I)(2:)) N6=I
+      endif
       endif
     enddo
 
@@ -1316,12 +1318,20 @@ end subroutine index_datas
       ATOMS=ATOMS+species_composition(K,N4)
     enddo
 
-    SUM2=1.0d0-(SUM1/DHFSUM)
-    if (ATOMS.EQ.2) SUM2=SUM2**(3*ATOMS-5)
-    if (ATOMS.GT.2) SUM2=SUM2**(3*ATOMS-6)
-    !         SUM2=SUM2**(3*ATOMS-6)
-    SUM2=VIB_TO_DISSIP_FREQ_RATIO*SUM2
-    EVFRAC=SUM2/(1+SUM2)
+    ! Chemeical Desorption from Garrod et al. 2007
+    IF(is_chem_des==0) then
+      SUM2=1.0d0-(SUM1/DHFSUM)
+      if (ATOMS.EQ.2) SUM2=SUM2**(3*ATOMS-5)
+      if (ATOMS.GT.2) SUM2=SUM2**(3*ATOMS-6)
+      !         SUM2=SUM2**(3*ATOMS-6)
+      SUM2=VIB_TO_DISSIP_FREQ_RATIO*SUM2
+      EVFRAC=SUM2/(1+SUM2)
+
+    ! Chemeical Desorption from Minissale et al. 2016
+    ELSEif(is_chem_des==1) then
+      SUM1 = 0.2d0 * DHFSUM / 3.0d0 / ATOMS
+      EVFRAC = exp(-BINDING_ENERGY(N4)/SUM1)
+    ENDIF
 
     !        V.W. Jul 2006 f=evfrac=0.009 for H2O (Kroes & Anderson 2006) 
     !         if (REACTION_COMPOUNDS_NAMES(4,J).EQ.'H2O     ') then
@@ -1362,6 +1372,8 @@ end subroutine index_datas
     endif
 
     branching_ratio(J)=branching_ratio(J)*EVFRAC
+
+    PRINT*,REACTION_COMPOUNDS_NAMES(:,J), EVFRAC*100.0d0,BINDING_ENERGY(N4)
 
     ! ------ Calculate quantum activation energy
     REDMAS = SMASS(reactant_1_idx(J)) * SMASS(reactant_2_idx(J)) / (SMASS(reactant_1_idx(J)) + SMASS(reactant_2_idx(J)))
