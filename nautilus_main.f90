@@ -228,6 +228,10 @@ if (IS_TEST.eq.1) then
 
   write(12, *) ' ### CHECK ### if all species have production AND destruction reactions'
   do species=1,nb_species
+
+    ! We do not check when the species is a mantle species and the 3-phase is not activated
+    if((is_3_phase.eq.0).and.(species_name(species)(1:1).eq."K")) cycle
+
     ! This way of doing things is not the fastest, but it is the only convenient way to calculate the number of 
     ! reactions involving one species without counting twice the same reaction when for instance, we have H + H -> H2
     
@@ -417,6 +421,7 @@ if (IS_TEST.eq.1) then
   
   ! Check gas neutral species
   do species=1,nb_gaseous_species
+
     ! We are only interested in neutral species
     if (SPECIES_CHARGE(species).ne.0) then
       cycle
@@ -443,6 +448,7 @@ if (IS_TEST.eq.1) then
     endif
     
     ! Check that each gas species has a grain equivalent (K+name)
+    if(is_3_phase.ne.0) then
     tmp_name = 'K'//trim(species_name(species))
 
     no_grain_equivalent = .true.
@@ -456,7 +462,7 @@ if (IS_TEST.eq.1) then
        write(Error_Unit,'(4a)') 'Error: The species ',trim(species_name(species)), ' has no grain equivalent : ',trim(tmp_name)
        call exit(18)
     endif
-
+    endif
     
     ! Check that each gas neutral species has an ITYPE=99 reaction
     no_itype = .true. !<There is no itype 99 reaction while we do not find a reactant of one reaction witht he correct ID
