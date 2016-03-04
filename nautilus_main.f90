@@ -1203,7 +1203,7 @@ end subroutine index_datas
                   branching_ratio(J)=branching_ratio(J)*0.01d+00
                IF(REACTION_COMPOUNDS_NAMES(4,J) == "JH2O       " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "CH         ") &
                   branching_ratio(J)=branching_ratio(J)*0.01d+00
-               PRINT*, REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+               !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
             ENDIF
          ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JC-CH3OH   " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") THEN
             IF(is_er_cir==1) THEN
@@ -1213,7 +1213,7 @@ end subroutine index_datas
                   branching_ratio(J)=branching_ratio(J)*0.01d+00
                IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCH3OH     " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "CH         ") &
                   branching_ratio(J)=branching_ratio(J)*0.01d+00
-               PRINT*, REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+               !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
             ENDIF
          ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JC-CO2     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") THEN
             IF(is_er_cir==1) THEN
@@ -1225,7 +1225,7 @@ end subroutine index_datas
                   branching_ratio(J)=branching_ratio(J)*0.01d+00
                IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCO2       " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "CH         ") &
                   branching_ratio(J)=branching_ratio(J)*0.01d+00
-               PRINT*, REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+               !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
             ENDIF
          ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JC-NH3     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") THEN
             IF(is_er_cir==1) THEN
@@ -1235,7 +1235,7 @@ end subroutine index_datas
                   branching_ratio(J)=branching_ratio(J)*0.01d+00
                IF(REACTION_COMPOUNDS_NAMES(4,J) == "JNH3       " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "CH         ") &
                   branching_ratio(J)=branching_ratio(J)*0.01d+00
-               PRINT*, REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+               !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
             ENDIF
          ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JO-CO      ") THEN
             IF(is_er_cir==1) THEN
@@ -1247,8 +1247,9 @@ end subroutine index_datas
                   branching_ratio(J)=branching_ratio(J)*0.20d+00
                IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCO        " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "OH         ") &
                   branching_ratio(J)=branching_ratio(J)*0.01d+00
-               PRINT*, REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+               !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
             ENDIF
+         !Added by Thomas VIDAL (26/02/16) HNCS and HNCO network developed by JC Loison
          ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHOCO      ") THEN
             IF(REACTION_COMPOUNDS_NAMES(4,J) == "JHCOOH     " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "HCOOH      ") &
                branching_ratio(J)=branching_ratio(J)*0.10d+00
@@ -1256,12 +1257,45 @@ end subroutine index_datas
                branching_ratio(J)=branching_ratio(J)*0.70d+00
             IF(REACTION_COMPOUNDS_NAMES(4,J) == "JH2O        " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JCO        ") &
                branching_ratio(J)=branching_ratio(J)*0.20d+00
-            PRINT*, REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JN         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHCO       ") THEN
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JHNCO      " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "HNCO        ") &
+               branching_ratio(J)=branching_ratio(J)*0.80d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JHOCN      " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "HOCN        ") &
+               branching_ratio(J)=branching_ratio(J)*0.20d+00
+            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JNH2CS     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") THEN
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JNH2CHS    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "NH2CHS      ") &
+               branching_ratio(J)=branching_ratio(J)*0.50d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JNH3       " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JCS        ") &
+               branching_ratio(J)=branching_ratio(J)*0.30d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JHNCS      " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JH2        ") &
+               branching_ratio(J)=branching_ratio(J)*0.20d+00
+            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JO         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHCS       ") THEN
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JOCS       " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JH         ") &
+               branching_ratio(J)=branching_ratio(J)*0.60d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCO        " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JHS        ") &
+               branching_ratio(J)=branching_ratio(J)*0.40d+00
+            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JS         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHCO       ") THEN
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JOCS       " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JH         ") &
+               branching_ratio(J)=branching_ratio(J)*0.60d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCO        " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JHS        ") &
+               branching_ratio(J)=branching_ratio(J)*0.40d+00
+            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JNH2CO     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") THEN
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JNH2CHO    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "NH2CHO      ") &
+               branching_ratio(J)=branching_ratio(J)*0.50d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JNH3       " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JCO        ") &
+               branching_ratio(J)=branching_ratio(J)*0.30d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JHNCO      " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JH2        ") &
+               branching_ratio(J)=branching_ratio(J)*0.20d+00
+            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
          else
             branching_ratio(J)=branching_ratio(J)/dble(NPATH)
          endif
       endif
-
       ! ------ Factor of 2 for same species reactions
       if (reactant_1_idx(J).EQ.reactant_2_idx(J)) branching_ratio(J)=branching_ratio(J)/2.0d0
 
@@ -1379,7 +1413,30 @@ end subroutine index_datas
 
     branching_ratio(J)=branching_ratio(J)*EVFRAC
 
-    !PRINT*,REACTION_COMPOUNDS_NAMES(:,J), EVFRAC*100.0d0,BINDING_ENERGY(N4)
+    IF(is_er_cir==1) THEN
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JC-H2O     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
+       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JC-CH3OH   " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
+       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JC-CO2     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
+       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JC-NH3     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
+       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JO-CO      ") &
+       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    ENDIF
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHOCO      ") &
+       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JN         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHCO       ") &
+       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JNH2CS     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
+       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JO         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHCS       ") &
+       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JS         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHCO       ") &
+       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JNH2CO     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
+       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
 
     ! ------ Calculate quantum activation energy
     REDMAS = SMASS(reactant_1_idx(J)) * SMASS(reactant_2_idx(J)) / (SMASS(reactant_1_idx(J)) + SMASS(reactant_2_idx(J)))
