@@ -658,14 +658,12 @@ end subroutine get_temporal_derivatives
   real(double_precision), dimension(10) :: distmin, distmax
   real(double_precision) :: activ
   real(double_precision) :: barr
+  real(double_precision) :: tunneling_rate
 
   T300 = actual_gas_temp / 300.d0
   TI = 1.0d00 / actual_gas_temp
   TSQ = SQRT(actual_gas_temp)
   EVAPORATION_RATES_H2=0.D0
-
-   TUNNELING_RATE_TYPE_1(:)=TUNNELING_RATE_TYPE_1(:)/nb_sites_per_grain
-   TUNNELING_RATE_TYPE_2(:)=TUNNELING_RATE_TYPE_2(:)/nb_sites_per_grain
 
   !------------------------------------------------------------
   !
@@ -976,6 +974,7 @@ end subroutine get_temporal_derivatives
 
   IF(type_id_start(31).ne.0) THEN
      DO J=type_id_start(31),type_id_stop(31)
+        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
         BARR=1.0d0
         ! --------- Calculate activation energy barrier multiplier
         if(ACTIVATION_ENERGY(J).GE.1.0D-40) then
@@ -984,8 +983,8 @@ end subroutine get_temporal_derivatives
            if (ACTIV.GT.SURF_REACT_PROBA(J)) ACTIV=SURF_REACT_PROBA(J)
            BARR=EXP(-ACTIV)
         endif
-        IF(TUNNELING_RATE_TYPE_2(reactant_1_idx(J)).GT.THERMAL_HOPING_RATE(reactant_1_idx(J))) THEN
-           reaction_rates(J)=RATE_A(J)*branching_ratio(J)*TUNNELING_RATE_TYPE_2(reactant_1_idx(J))*BARR
+        IF(tunneling_rate.GT.THERMAL_HOPING_RATE(reactant_1_idx(J))) THEN
+           reaction_rates(J)=RATE_A(J)*branching_ratio(J)*tunneling_rate * BARR
         ELSE
            reaction_rates(J)=RATE_A(J)*branching_ratio(J)*THERMAL_HOPING_RATE(reactant_1_idx(J))*BARR
         ENDIF
@@ -1046,6 +1045,7 @@ end subroutine get_temporal_derivatives
   integer :: IMOD1 !< modify rate flag for reactant 1
   integer :: IMOD2 !< modify rate flag for reactant 2 
   integer :: j, l, m
+  real(double_precision) :: tunneling_rate
   
   REAL(double_precision) :: ab_tot  !< Sum of all abundances on grain (surface+mantle)
   REAL(double_precision) :: ab_surf !< Sum of all abundances on grain surface
@@ -1441,49 +1441,70 @@ end subroutine get_temporal_derivatives
     ! --------- Check for JH,JH2
     if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH)  IMOD1=1
     if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH2) IMOD1=2
+    if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJO)  IMOD1=3
     if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH)  IMOD2=1
     if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH2) IMOD2=2
+    if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJO)  IMOD2=3
 
     ! --------- QM for JH,JH2 only - others are too heavy
     if (IMOD1+IMOD2.NE.0) then
       ! ------------ QM1 - Tunnelling (if it's faster than thermal)
       if (GRAIN_TUNNELING_DIFFUSION.EQ.1) then
-        if ((IMOD1.NE.0).AND.(TUNNELING_RATE_TYPE_1(reactant_1_idx(J)).GT.DIFFUSION_RATE_1(J))) then
-          DIFFUSION_RATE_1(J)=TUNNELING_RATE_TYPE_1(reactant_1_idx(J))
+        tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_1_idx(J))/nb_sites_per_grain
+        if ((IMOD1.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_1(J))) then
+          DIFFUSION_RATE_1(J)=tunneling_rate
         endif
-        if ((IMOD2.NE.0).AND.(TUNNELING_RATE_TYPE_1(reactant_2_idx(J)).GT.DIFFUSION_RATE_2(J))) then
-          DIFFUSION_RATE_2(J)=TUNNELING_RATE_TYPE_1(reactant_2_idx(J))
+        tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_2_idx(J))/nb_sites_per_grain
+        if ((IMOD2.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_2(J))) then
+          DIFFUSION_RATE_2(J)=tunneling_rate
         endif
       endif
       ! ------------ QM2 - Tunnelling: use estimated width of lowest energy band (if it's faster than thermal)
       if (GRAIN_TUNNELING_DIFFUSION.EQ.2) then
-        if ((IMOD1.NE.0).AND.(TUNNELING_RATE_TYPE_2(reactant_1_idx(J)).GT.DIFFUSION_RATE_1(J))) then
-          DIFFUSION_RATE_1(J)=TUNNELING_RATE_TYPE_2(reactant_1_idx(J))
+        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
+        if ((IMOD1.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_1(J))) then
+          DIFFUSION_RATE_1(J)=tunneling_rate
         endif
-        if ((IMOD2.NE.0).AND.(TUNNELING_RATE_TYPE_2(reactant_2_idx(J)).GT.DIFFUSION_RATE_2(J))) then
-          DIFFUSION_RATE_2(J)=TUNNELING_RATE_TYPE_2(reactant_2_idx(J))
+        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
+        if ((IMOD2.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_2(J))) then
+          DIFFUSION_RATE_2(J)=tunneling_rate
         endif
       endif
       ! ------------ QM3 - Fastest out of thermal, QM1, QM2 rates
       if (GRAIN_TUNNELING_DIFFUSION.EQ.3) then
         if (IMOD1.NE.0) then
-          if (TUNNELING_RATE_TYPE_1(reactant_1_idx(J)).GT.DIFFUSION_RATE_1(J)) then
-            DIFFUSION_RATE_1(J) = TUNNELING_RATE_TYPE_1(reactant_1_idx(J))
+          tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_1_idx(J))/nb_sites_per_grain
+          if (tunneling_rate.GT.DIFFUSION_RATE_1(J)) then
+            DIFFUSION_RATE_1(J) = tunneling_rate
           endif
-          if (TUNNELING_RATE_TYPE_2(reactant_1_idx(J)).GT.DIFFUSION_RATE_1(J)) then
-            DIFFUSION_RATE_1(J) = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))
+          tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
+          if (tunneling_rate.GT.DIFFUSION_RATE_1(J)) then
+            DIFFUSION_RATE_1(J) = tunneling_rate
           endif
         endif
         if (IMOD2.NE.0) then
-          if (TUNNELING_RATE_TYPE_1(reactant_2_idx(J)).GT.DIFFUSION_RATE_2(J))  then
-            DIFFUSION_RATE_2(J) = TUNNELING_RATE_TYPE_1(reactant_2_idx(J))
+          tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_2_idx(J))/nb_sites_per_grain
+          if (tunneling_rate.GT.DIFFUSION_RATE_2(J))  then
+            DIFFUSION_RATE_2(J) = tunneling_rate
           endif
-          if (TUNNELING_RATE_TYPE_2(reactant_2_idx(J)).GT.DIFFUSION_RATE_2(J))  then
-            DIFFUSION_RATE_2(J) = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))
+          tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
+          if (tunneling_rate.GT.DIFFUSION_RATE_2(J))  then
+            DIFFUSION_RATE_2(J) = tunneling_rate
           endif
         endif
       endif
-    endif
+     ! ------------ QM2 - Tunnelling: use estimated width of lowest energy band (if it's faster than thermal)
+      if (GRAIN_TUNNELING_DIFFUSION.EQ.4) then
+        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
+        if ((IMOD1.eq.3).AND.(tunneling_rate.GT.DIFFUSION_RATE_1(J))) then
+          DIFFUSION_RATE_1(J)=tunneling_rate
+        endif
+        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
+        if ((IMOD1.eq.3).AND.(tunneling_rate.GT.DIFFUSION_RATE_2(J))) then
+          DIFFUSION_RATE_2(J)=tunneling_rate
+        endif
+      endif
+     endif
 
     BARR=1.0d0
     ! --------- Calculate activation energy barrier multiplier

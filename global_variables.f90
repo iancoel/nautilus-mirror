@@ -59,6 +59,7 @@ character(len=11) :: YN2    = 'N2         ' !< Gas phase N2
 character(len=11) :: YJH    = 'JH         ' !< Hydrogen on grains
 character(len=11) :: YH2    = 'H2         ' !< Gas phase Dihydrogen
 character(len=11) :: YJH2   = 'JH2        ' !< Dihydrogen on grains
+character(len=11) :: YJO    = 'JO         ' !< Oxygen on grains
 character(len=11) :: YHE    = 'He         ' !< Gas phase Helium
 character(len=11) :: YHEP   = 'He+        ' !< Gas phase Helium+
 character(len=11) :: YE     = 'e-         ' !< Gas phase electrons
