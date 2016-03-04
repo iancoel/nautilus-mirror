@@ -97,9 +97,9 @@ if (isDefined) then
   structure_log_Av(1:structure_sample) = 0.d0
   
   if (read_dust) then
-    if (GRAIN_TEMPERATURE_TYPE.ne.'table') then
+    if ((GRAIN_TEMPERATURE_TYPE.ne.'table_evolv').and.(GRAIN_TEMPERATURE_TYPE.ne.'table_1D')) then
       write(Error_unit, *) 'Error: The grain temperature column exist'
-      write(Error_unit, *) 'in structure_evolution.dat but '
+      write(Error_unit, *) 'in structure_evolution.dat or 1D_static.dat but '
       write(Error_unit, *) 'GRAIN_TEMPERATURE_TYPE = ',trim(GRAIN_TEMPERATURE_TYPE)
       call exit(10)
     endif
