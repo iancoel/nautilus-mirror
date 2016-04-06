@@ -253,10 +253,8 @@ integer :: etat ! flag
 
 
 !----
-! Grain mixing: 
-!  - 70% of graphite
-!  - 30% of silicate
-Qabs = 0.7*Qabs_gr + 0.3*Qabs_si
+! We use Qabs for silicates
+Qabs = Qabs_si
 
 !----
 ! Compute the incident radiation filed in term of specific
