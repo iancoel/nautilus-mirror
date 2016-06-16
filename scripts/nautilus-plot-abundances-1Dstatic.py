@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-# Script that show abundances Vs time in log-log for a given list of species
+# Script that show abundances Vs position in log-log for a given list of species
 
 import os, pdb
 import numpy as np
@@ -16,20 +16,20 @@ AB_FOLDER = 'ab' # Name of the sub-folder containing abundances informations for
 OUTPUT_EXTENSION = 'pdf' # default value in bitmap, because vectoriel can take time and space if there is a lot of data
 
 # By default, 1, but represent the column containing abundances in each file. 
-## If one, this is either the first 1D point, or the only one, if this is not a 1D simulation
 index_time = 1
 
 species_name = None
 
 isProblem = False
-problem_message = """AIM : Display in log-log the evolution of abundances for a set of species.
+problem_message = """AIM : Display in log-log the spatial distribution
+of abundances for a set of species.
 The script must be launched in a folder that contain a simulation.
 
 The script can take various arguments :
 (no spaces between the key and the values, only separated by '=')
- * xmax=1.e6 : the end of the output [year]
- * xmin=5e5 : the beginning of the output [year]
- * x=%d : index of the desired spatial point
+ * xmax=20 : the end of the output [a.u.]
+ * xmin=5000 : the beginning of the output [a.u.]
+ * t=%d : index of the desired time point
  * species=CO,H20 : the list of species we want to display /!\ no space !
  * ext=%s : The extension for the output files
  * help : display a little help message on HOW to use various options.
