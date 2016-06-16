@@ -144,7 +144,7 @@ plot_ab.xaxis.set_major_formatter(timeFormat)
 plot_ab.legend(loc="best")
 
 
-nom_fichier_plot = "abundances"
+nom_fichier_plot = "abundances_1Dstatic_timeidx_{}".format(int(index_time))
 fig.savefig('%s.%s' % (nom_fichier_plot, OUTPUT_EXTENSION), format=OUTPUT_EXTENSION)
 
 #~ pdb.set_trace()
