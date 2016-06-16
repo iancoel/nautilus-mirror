@@ -17,7 +17,7 @@ OUTPUT_EXTENSION = 'pdf' # default value in bitmap, because vectoriel can take t
 
 # By default, 1, but represent the column containing abundances in each file. 
 ## If one, this is either the first 1D point, or the only one, if this is not a 1D simulation
-index_1D = 1
+index_time = 1
 
 species_name = None
 
@@ -27,8 +27,8 @@ The script must be launched in a folder that contain a simulation.
 
 The script can take various arguments :
 (no spaces between the key and the values, only separated by '=')
- * tmax=1.e6 : the end of the output [year]
- * tmin=5e5 : the beginning of the output [year]
+ * xmax=1.e6 : the end of the output [year]
+ * xmin=5e5 : the beginning of the output [year]
  * x=%d : index of the desired spatial point
  * species=CO,H20 : the list of species we want to display /!\ no space !
  * ext=%s : The extension for the output files
@@ -36,7 +36,7 @@ The script can take various arguments :
 
 EXAMPLE:
  > nautilus-plot-abundances.py species=CO,H20,C2H6
- > nautilus-plot-abundances.py species=CO,H20 tmin=1. tmax=1e6""" % (index_1D, OUTPUT_EXTENSION)
+ > nautilus-plot-abundances.py species=CO,H20 xmin=1. xmax=1e6""" % (index_time, OUTPUT_EXTENSION)
 
 
 value_message = "/!\ Warning: %s does not need any value, but you defined '%s=%s' ; value ignored."
@@ -48,12 +48,12 @@ for arg in sys.argv[1:]:
   except:
     key = arg
     value = None
-  if (key == 'tmin'):
-    t_min = float(value)
-  elif (key == 'tmax'):
-    t_max = float(value)
-  elif (key == 'x'):
-    index_1D = int(value)
+  if (key == 'xmin'):
+    x_min = float(value)
+  elif (key == 'xmax'):
+    x_max = float(value)
+  elif (key == 't'):
+    index_time = int(value)
   elif (key == 'ext'):
     OUTPUT_EXTENSION = value
   elif (key == 'species'):
@@ -76,7 +76,7 @@ if isProblem:
 ####################
 # We declare arrays to store read informations
 ####################
-ref_time = [] # time in years
+ref_pos = [] # position in a.u.
 abundances = {} # Array containing Species abundances (relative to H) [number ratio].
 
 # For each species, we read the corresponding file and store its values
@@ -87,25 +87,36 @@ for name in species_name:
     raise NameError("The file %s doesn't exists in %s/" % (filename, AB_FOLDER))
   
   try:
-    (ref_time, tmp_abundance) = np.loadtxt(filePath, skiprows=1, usecols=(0,index_1D), dtype=float, unpack=True)
+    tmp = np.loadtxt(filePath, skiprows=1, dtype=float, unpack=True)[:,index_time]
+    time_value = tmp[0]
+    tmp_abundance = tmp[1:]
   except IndexError:
-    print("Spatial point out of bounds. Please lower your value of 'x'.")
+    print("Spatial point out of bounds. Please lower your value of 't'.")
+    exit()
+  
+  filename = "%s.ab" % 'space'
+  filePath = os.path.join(AB_FOLDER,filename)
+  if (not(os.path.isfile(filePath))):
+    raise NameError("The file %s doesn't exists in %s/" % (filename, AB_FOLDER))
+  
+  try:
+    ref_pos = np.loadtxt(filePath, skiprows=1, dtype=float, unpack=True)
+  except IndexError:
+    print("Spatial point out of bounds. Please lower your value of 't'.")
     exit()
   
   abundances[name] = tmp_abundance
 
 
-# We get the index for the t_max value
-if not('t_max' in locals()):
-  t_max = ref_time[-1]
+# We get the index for the x_max value
+if not('x_max' in locals()):
+  x_max = ref_pos[-1]
 
-# We get the index for the t_min value
-if not('t_min' in locals()):
-  t_min = ref_time[0]
+# We get the index for the x_min value
+if not('x_min' in locals()):
+  x_min = ref_pos[0]
   
-
-point_selection = (ref_time >= t_min) & (ref_time <= t_max)
-
+point_selection = (ref_pos >= x_min) & (ref_pos <= x_max)
 
 # We generate a list of colors
 #~ colors = [ '#'+li for li in autiwa.colorList(nb_planete)]
@@ -120,10 +131,11 @@ plot_ab = fig.add_subplot(1, 1, 1)
 plot = plot_ab.loglog
 
 for species in species_name:
-  plot(ref_time[point_selection], abundances[species][point_selection], label=species)
+  plot(ref_pos[point_selection], abundances[species][point_selection], label=species)
 
-plot_ab.set_xlabel("Time [years]")
+plot_ab.set_xlabel("Position [a.u.]")
 plot_ab.set_ylabel("Abundance")
+plot_ab.set_title("Time= {:5.3e} yr".format(time_value))
 plot_ab.grid(True)
 
 timeFormat = FormatStrFormatter("%.3g")
