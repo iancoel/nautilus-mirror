@@ -1438,7 +1438,7 @@ end subroutine get_temporal_derivatives
     DIFFUSION_RATE_1(J)=THERMAL_HOPING_RATE(reactant_1_idx(J))
     DIFFUSION_RATE_2(J)=THERMAL_HOPING_RATE(reactant_2_idx(J))
 
-    ! --------- Check for JH,JH2
+    ! --------- Check for JH,JH2, and JO
     if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH)  IMOD1=1
     if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH2) IMOD1=2
     if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJO)  IMOD1=3
@@ -1493,7 +1493,7 @@ end subroutine get_temporal_derivatives
           endif
         endif
       endif
-     ! ------------ QM2 - Tunnelling: use estimated width of lowest energy band (if it's faster than thermal)
+     ! ------------ QM2 - Tunnelling - case of atomic oxygen O : use estimated width of lowest energy band (if it's faster than thermal)
       if (GRAIN_TUNNELING_DIFFUSION.EQ.4) then
         tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
         if ((IMOD1.eq.3).AND.(tunneling_rate.GT.DIFFUSION_RATE_1(J))) then

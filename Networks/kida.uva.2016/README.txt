@@ -15,3 +15,6 @@ Main difference with kida.uva.2015:
 
 Jan 19 2016, VW
 Removing reaction JH2 + JCN -> JHNC because the barrier is very likely much larger for this one. Since we do not know, better removing it.
+
+April 19 2016, VW
+Changing some references for the ED and Eb. Also, now the diffusion barrier for H2 is computed as for the other species using the fraction of ED provided in the parameter file.
