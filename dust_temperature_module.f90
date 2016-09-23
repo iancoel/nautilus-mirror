@@ -346,17 +346,6 @@ integer :: i
 ! --- Convert the specific intensity into specific energy density
 Uin = 4.0 * pi * Iin / SPEED_OF_LIGHT
 
-! --- Test: Compute the integrated energy density
-Utest=0.d0
-do i = 1, nb_wavelengths
-   if(x(i).ge.911.0 .AND. x(i).le. 2460.0) Utest(i) = Uin(i)
-enddo
-
-call trap_int(nb_wavelengths, x, Utest, test)
-
-call trap_int(nb_wavelengths, x, Uin, test)
-!---
-
 ! --- Compute the heating rate by absorption of radiation
 call trap_int(nb_wavelengths, x, Uin*Q, sigmabs)
 dustabs = sigmabs * pi * grain_radius**2 * SPEED_OF_LIGHT
@@ -462,8 +451,8 @@ implicit none
 real(double_precision), intent(in) :: x !<[in] Wavelength (Angstrom)
 
 get_starlight_flux =  1.0d-14*get_black_body_flux(x, 7500.d0) &
-       + 1.0d-13*get_black_body_flux(x, 4000.d0) &
-       + 4.0d-13*get_black_body_flux(x, 3000.d0)
+       + 1.65d-13*get_black_body_flux(x, 4000.d0) &
+       + 7.0d-13*get_black_body_flux(x, 3000.d0)
 
 end function get_starlight_flux
 

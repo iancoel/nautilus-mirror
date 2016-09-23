@@ -12,7 +12,7 @@
 !*   Switch 2/3 phase model  *
 !*****************************
 
-is_3_phase = 0 ! 0: 2 phase, 1: 3 phase
+is_3_phase = 1 ! 0: 2 phase, 1: 3 phase
 
 !*****************************
 !*          Switches         *
@@ -71,7 +71,7 @@ grain_density =  3.000E+00 ! mass density of grain material
 grain_radius =  1.000E-05 ! grain radius [cm]
 diffusion_barrier_thickness =  1.000E-08 ! Barrier thickness [cm]
 surface_site_density =  1.500E+15 ! site density on one grain [cm-2]
-diff_binding_ratio_surf =  5.000E-01 ! Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known (surface species)
+diff_binding_ratio_surf =  4.000E-01 ! Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known (surface species)
 diff_binding_ratio_mant =  8.000E-01 ! Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known  (mantle species)
 chemical_barrier_thickness =  1.000E-08 ! grain reaction activation energy barrier width. [cm]
 cr_peak_grain_temp =  7.000E+01 ! peak grain temperature [K] (CR heating)
