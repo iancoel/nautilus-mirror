@@ -1,9 +1,9 @@
 ! Spec        m/mH  ED(K) Eb(K) dEb(K)                           dHf(kcal/mol)
-JH            1   650.  230. 3.0E+01 Herma, Ebfac=50%         *  +51.63
+JH            1   650.  230. 3.0E+01 Al-Halabi & van Dishoeck   *  +51.63
 !JH             1   350.  175. 3.0E+01 TA H2Oice, Ebfac=50%     *  +51.63
 !JH             1   350.  287. 3.0E+01 TA H2Oice, Eb Katz       *  +51.63
 !JH             1   373.  287. 3.0E+01 Katz et al. 1999         *  +51.63
-JH2           2   440.  220. 0.0e+00 Herma, Ebfac=50%         *    0.00
+JH2           2   440.    0. 0.0e+00 Cuppen 2007                *    0.00
 !JH2             2   315.  158. 0.0e+00 Katz, Ebfac=50%          *    0.00
 !JH2             2   500.  347. 0.0e+00                          *    0.00
 !JH2             2   315.  135. 0.0e+00 Katz et al. 1999         *    0.00
@@ -232,8 +232,8 @@ JHCOCO       57  2050.    0. 0.0e+00 Ruaud et al. (2015)      * +21.75
 JHCOCHO      58  2050.    0. 0.0e+00 Ruaud et al. (2015)      *  -56.67
 JHOCO        45  2000.    0. 0.0e+00 Ruaud et al. (2015)      *  -51.9     /* Baulch 2005
 JCH3O        31  5084.    0. 0.0e+00 CH2OH                    *    4.25
-KH            1   650.  455. 3.0E+01 Ebfac=80%                *  +51.63
-KH2           2   440.  300. 0.0e+00 Ebfac=80%                *    0.00
+KH            1   650.  455. 3.0E+01 Al-Halabi & van Dishoeck *  +51.63
+KH2           2   440.    0. 0.0e+00 Ebfac=80%                *    0.00
 KHe           4   100.    0. 1.2e-01 T&H(p248), dEb=WT(Ar)    *    0.00
 KC           12  4000.    0. 7.5e-04 Ruaud et al. (2015)      * +170.00
 KC-CH3OH     12  8400.    0. 7.5e-04 Ruaud et al. (2015)      * +170.00

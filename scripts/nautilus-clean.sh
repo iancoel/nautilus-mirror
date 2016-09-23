@@ -8,6 +8,9 @@ function clean {
     rm ab/*
     rmdir ab
     rm struct/*
+    rm *.percentage
+    rm *.reaction
+    rm *.pdf
     rmdir struct
     # To delete the stderr and stdout of a bash scheduler of the server. 
     # The last "." is very important, in order to avoid suppression of the submission script itself.

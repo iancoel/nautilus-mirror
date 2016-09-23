@@ -1099,10 +1099,15 @@ end subroutine index_datas
           DIFFUSION_BARRIER(I)=REA2(J)
           GAP_ENERGY_BANDS(I)=REA3(J)
           FORMATION_ENTHALPY(I)=REA4(J)
-          if ((species_name(I).NE.YJH).AND.(species_name(I).NE.YJH2).AND.&
+
+! VW April 2016  Changing this in order to compute the H2 diffusion barrier the same way as for the other 
+! species since we do not have any idea of its real value contrary to H.
+!          if ((species_name(I).NE.YJH).AND.(species_name(I).NE.YJH2).AND.&
+          if ((species_name(I).NE.YJH).AND.&
               (DIFF_BINDING_RATIO_SURF.GE.0.d0).AND.(species_name(i)(1:1).eq."J")) then
                  DIFFUSION_BARRIER(I)=DIFF_BINDING_RATIO_SURF*BINDING_ENERGY(I)
-          elseif ((species_name(I).NE.YKH).AND.(species_name(I).NE.YKH2).AND.&
+!          elseif ((species_name(I).NE.YKH).AND.(species_name(I).NE.YKH2).AND.&
+          elseif ((species_name(I).NE.YKH).AND.&
                   (DIFF_BINDING_RATIO_MANT.GE.0.d0).AND.(species_name(i)(1:1).eq."K")) then
                  DIFFUSION_BARRIER(I)=DIFF_BINDING_RATIO_MANT*BINDING_ENERGY(I)
           endif
@@ -1292,7 +1297,56 @@ end subroutine index_datas
             IF(REACTION_COMPOUNDS_NAMES(4,J) == "JHNCO      " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JH2        ") &
                branching_ratio(J)=branching_ratio(J)*0.20d+00
             !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-         else
+          !Added by Valentine Wakelam for C3Hx (july 2016)
+        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JC3        ") THEN
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jl-C3H     " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "l-C3H      ") &
+                branching_ratio(J)=branching_ratio(J)*0.40d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H     " .OR. REACTION_COMPOUNDS_NAMES(5,J) == "c-C3H      ") &
+                branching_ratio(J)=branching_ratio(J)*0.60d+00
+            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "Jl-C3H     ") THEN
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jl-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "l-C3H2     ") &
+                branching_ratio(J)=branching_ratio(J)*0.20d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(5,J) == "c-C3H2     ") &
+                branching_ratio(J)=branching_ratio(J)*0.80d+00
+            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "Jc-C3H     ") THEN
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jl-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "l-C3H2     ") &
+                branching_ratio(J)=branching_ratio(J)*0.20d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(5,J) == "c-C3H2     ") &
+                branching_ratio(J)=branching_ratio(J)*0.80d+00
+            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JO         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JCH3CHCH2  ") THEN
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H6O   " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "c-C3H6O    ") &
+                branching_ratio(J)=branching_ratio(J)*0.60d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JC2H5CHO   " .OR. REACTION_COMPOUNDS_NAMES(5,J) == "C2H5CHO    ") &
+                branching_ratio(J)=branching_ratio(J)*0.40d+00
+            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "KH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "KC3        ") THEN
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Kl-C3H     ") &
+                branching_ratio(J)=branching_ratio(J)*0.40d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Kc-C3H     ") &
+                branching_ratio(J)=branching_ratio(J)*0.60d+00
+            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "KH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "Kl-C3H     ") THEN
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Kl-C3H2    ") &
+                branching_ratio(J)=branching_ratio(J)*0.20d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Kc-C3H2    ") &
+                branching_ratio(J)=branching_ratio(J)*0.80d+00
+            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "KH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "Kc-C3H     ") THEN
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Kl-C3H2    ") &
+                branching_ratio(J)=branching_ratio(J)*0.20d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Kc-C3H2    ") &
+                branching_ratio(J)=branching_ratio(J)*0.80d+00
+            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "KO         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "KCH3CHCH2  ") THEN
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Kc-C3H6O   ")  &
+                branching_ratio(J)=branching_ratio(J)*0.60d+00
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "KC2H5CHO   ")  &
+                branching_ratio(J)=branching_ratio(J)*0.40d+00
+            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+        else
             branching_ratio(J)=branching_ratio(J)/dble(NPATH)
          endif
       endif
@@ -1347,7 +1401,8 @@ end subroutine index_datas
     ! ------ Convert from #moles-1 to #reactions-1
     DHFSUM=DHFSUM/AVOGADRO
 
-    DHFSUM=DHFSUM+ACTIVATION_ENERGY(J)
+   ! DHFSUM=DHFSUM+ACTIVATION_ENERGY(J)
+    DHFSUM=DHFSUM-ACTIVATION_ENERGY(J)
 
     SUM1=BINDING_ENERGY(N4)
     if (N5.NE.0) SUM1=MAX(BINDING_ENERGY(N4),BINDING_ENERGY(N5))
@@ -1367,10 +1422,25 @@ end subroutine index_datas
       SUM2=VIB_TO_DISSIP_FREQ_RATIO*SUM2
       EVFRAC=SUM2/(1+SUM2)
 
-    ! Chemeical Desorption from Minissale et al. 2016
     ELSEif(is_chem_des==1) then
-      SUM1 = 0.2d0 * DHFSUM / 3.0d0 / ATOMS
-      EVFRAC = exp(-BINDING_ENERGY(N4)/SUM1)
+
+    ! Chemical Desorption from Minissale et al. 2016
+    ! the formalism below is for bare grains
+!      SUM1 = ((120.D0-SPECIES_MASS(N4))**2.D0/(120.D0+SPECIES_MASS(N4))**2.D0) * DHFSUM / 3.0d0 / ATOMS
+!      EVFRAC = exp(-BINDING_ENERGY(N4)/SUM1)
+
+    ! For water ices, we use the recommandation from Minissale:
+      SUM1 = ((120.D0-SPECIES_MASS(N4))**2.D0/(120.D0+SPECIES_MASS(N4))**2.D0) * DHFSUM / 3.0d0 / ATOMS
+      EVFRAC = exp(-BINDING_ENERGY(N4)/SUM1)/10.D0
+
+    IF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JO         ")&
+     EVFRAC = 0.3D0
+    IF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JOH        ")&
+     EVFRAC = 0.25D0
+    IF (REACTION_COMPOUNDS_NAMES(1,J) == "JN         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JN         ")&
+     EVFRAC = 0.5D0
+
+
     ENDIF
 
     !        V.W. Jul 2006 f=evfrac=0.009 for H2O (Kroes & Anderson 2006) 
@@ -1437,6 +1507,22 @@ end subroutine index_datas
        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
     IF(REACTION_COMPOUNDS_NAMES(1,J) == "JNH2CO     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JC3        " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
+        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "Jl-C3H     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
+        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "Jc-C3H     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
+        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JO         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JCH3CHCH2  ") &
+        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "KC3        " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "KH         ") &
+        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "Kl-C3H     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "KH         ") &
+        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "Kc-C3H     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "KH         ") &
+        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    IF(REACTION_COMPOUNDS_NAMES(1,J) == "KO         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "KCH3CHCH2  ") &
+        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
 
     ! ------ Calculate quantum activation energy
     REDMAS = SMASS(reactant_1_idx(J)) * SMASS(reactant_2_idx(J)) / (SMASS(reactant_1_idx(J)) + SMASS(reactant_2_idx(J)))
