@@ -873,15 +873,15 @@ do J=1,NB_PRIME_ELEMENTS-1
     do K=J+1,NB_PRIME_ELEMENTS
       if (species_composition(J,PRIME_ELEMENT_IDX(K)).EQ.1) then
         ISPTEMP=PRIME_ELEMENT_IDX(K)
-        mass_tmp = elemental_mass(k)
-        name_tmp = element_name(k)
+!        mass_tmp = elemental_mass(k)
+!        name_tmp = element_name(k)
         
-        elemental_mass(k) = elemental_mass(j)
-        element_name(k)  = element_name(j)
+!        elemental_mass(k) = elemental_mass(j)
+!        element_name(k)  = element_name(j)
         PRIME_ELEMENT_IDX(K)=PRIME_ELEMENT_IDX(J)
         
-        elemental_mass(k) = mass_tmp
-        element_name(k) = name_tmp
+!        elemental_mass(k) = mass_tmp
+!        element_name(k) = name_tmp
         PRIME_ELEMENT_IDX(J)=ISPTEMP
       endif
     enddo
