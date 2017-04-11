@@ -305,11 +305,11 @@ abstract interface
 end interface
 
 character(len=80) :: STRUCTURE_TYPE = '0D' !< (0D, 1D_diff, 1D_no_diff)
-procedure(structure_diffusion_interface), pointer :: structure_diffusion !< Pointer that diffuse the structure 
+procedure(struc_diffusion_interface), pointer :: structure_diffusion !< Pointer that diffuse the structure 
 !! (mainly abundances) for a given timestep
 
 abstract interface 
-  subroutine structure_diffusion_interface(timestep, temp_abundances)
+  subroutine struc_diffusion_interface(timestep, temp_abundances)
   import 
   
   implicit none
@@ -322,7 +322,7 @@ abstract interface
   !! The abundances for all species, and 
   !! all 1D mesh points (relative to H) [number ratio]
   
-  end subroutine structure_diffusion_interface
+  end subroutine struc_diffusion_interface
 end interface
 
 ! About the optimization so that, for each species, we only check the reactions we know the species is involved.
