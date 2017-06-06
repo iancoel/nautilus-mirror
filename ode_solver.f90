@@ -663,6 +663,7 @@ end subroutine get_temporal_derivatives
   T300 = actual_gas_temp / 300.d0
   TI = 1.0d00 / actual_gas_temp
   TSQ = SQRT(actual_gas_temp)
+  EVAPORATION_RATES=0.D0
   EVAPORATION_RATES_H2=0.D0
 
   !------------------------------------------------------------
