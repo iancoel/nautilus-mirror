@@ -264,7 +264,7 @@ The script \gras{configure\_nautilus.py} will configure the bash profile to add 
 
 \section{Two and three phases model}\label{23phase}
 
-Up to now, Nautilus was a 2 phase model only. It means that the surface chemistry was considered the same for all adsorbed species. The two phases where then: gas and grain surface. Maxime Ruaud has extended Nautilus to 3 phases: gas, surface and mantle using the same approach as \citet{1993MNRAS.263..589H}. The main differences are: 
+Up to now, Nautilus was a 2 phase model only. It means that the surface chemistry was considered the same for all adsorbed species. The two phases where then: gas and grain surface. Maxime Ruaud has extended Nautilus to 3 phases: gas, surface and mantle using the same approach as \cite{1993MNRAS.263..589H}. The main differences are: 
 \begin{itemize}
 \item [-] Species can only adsorbe on and desorb from the surface. 
 \item [-] The surface is the two first monolayers.
@@ -273,7 +273,7 @@ Up to now, Nautilus was a 2 phase model only. It means that the surface chemistr
 \item [-] The competition between diffusion and reaction has been included (allowing for species to stay longer to react).
 \end{itemize}
 
-In the current version, only the surface is chemically active. A paper is in preparation. DO NOT USE THIS VERSION OF THE CODE YET SINCE THERE MAY STILL BE CHANGES. To have the 2 phases on the surface, a new kind of species has been added: KX species. The full model will be put online later.
+In the current version, both 2 phase and 3 phase have the competition between diffusion and reaction included. You can use the 3 phase version. The mantle is chemically active. To have the 2 phases on the surface, a new kind of species has been added: KX species. 
 
 \section{Parameter file : parameters.in}\label{sec:parameters_in}\index{input file!parameters.in}
 For generic informations, see \refsec{sec:files_generic_info}.
