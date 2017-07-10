@@ -107,7 +107,7 @@ integer :: itol = 2 !< ITOL = 1 or 2 according as ATOL (below) is a scalar or ar
 integer :: itask = 1 !< ITASK = 1 for normal computation of output values of Y at t = TOUT.
 integer :: istate = 1 !< ISTATE = integer flag (input and output).  Set ISTATE = 1.
 integer :: iopt = 1 !< IOPT = 0 to indicate no optional inputs used.
-integer :: mf = 21 !< method flag.  Standard values are:
+integer :: mf = 121 !< method flag.  Standard values are:
 !!\n          10  for nonstiff (Adams) method, no Jacobian used
 !!\n          121 for stiff (BDF) method, user-supplied sparse Jacobian
 !!\n          222 for stiff method, internally generated sparse Jacobian
