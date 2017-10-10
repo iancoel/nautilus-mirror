@@ -629,7 +629,7 @@ use global_variables
   write(10,'(a,i0,a)') 'is_er_cir = ', is_er_cir, &
 ' ! Switch to turn on Eley-Rideal and Complex Induced Reaction mechanisms (default=0: desactivated)'
   write(10,'(a,i0,a)') 'grain_tunneling_diffusion = ', GRAIN_TUNNELING_DIFFUSION, &
-  ' ! 0=thermal; For H,H2: 1=QM1; 2=QM2; 3=choose fastest'
+  ' ! 0=thermal; For H,H2: 1=QM1; 2=QM2; 3=choose fastest ; 4= QM2 for O'
   write(10,'(a,i0,a)') 'modify_rate_flag = ', MODIFY_RATE_FLAG, ' ! 1=modify H; 2=modify H,H2, 3=modify all, -1=H+H only'
   write(10,'(a,i0,a)') 'conservation_type = ', CONSERVATION_TYPE, ' ! 0=only e- conserved; 1=elem #1 conserved, 2=elem #1 & #2, etc'
   write(10,'(a)') ""
