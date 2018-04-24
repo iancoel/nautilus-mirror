@@ -1301,7 +1301,7 @@ end subroutine index_datas
         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JC3        ") THEN
             IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jl-C3H     " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "l-C3H      ") &
                 branching_ratio(J)=branching_ratio(J)*0.40d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H     " .OR. REACTION_COMPOUNDS_NAMES(5,J) == "c-C3H      ") &
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H     " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "c-C3H      ") &
                 branching_ratio(J)=branching_ratio(J)*0.60d+00
             !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "Jl-C3H     ") THEN
@@ -1313,13 +1313,13 @@ end subroutine index_datas
         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "Jc-C3H     ") THEN
             IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jl-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "l-C3H2     ") &
                 branching_ratio(J)=branching_ratio(J)*0.20d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(5,J) == "c-C3H2     ") &
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "c-C3H2     ") &
                 branching_ratio(J)=branching_ratio(J)*0.80d+00
             !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JO         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JCH3CHCH2  ") THEN
             IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H6O   " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "c-C3H6O    ") &
                 branching_ratio(J)=branching_ratio(J)*0.60d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JC2H5CHO   " .OR. REACTION_COMPOUNDS_NAMES(5,J) == "C2H5CHO    ") &
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JC2H5CHO   " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "C2H5CHO    ") &
                 branching_ratio(J)=branching_ratio(J)*0.40d+00
             !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "KH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "KC3        ") THEN
