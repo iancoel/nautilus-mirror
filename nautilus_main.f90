@@ -1307,7 +1307,7 @@ end subroutine index_datas
         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "Jl-C3H     ") THEN
             IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jl-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "l-C3H2     ") &
                 branching_ratio(J)=branching_ratio(J)*0.20d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(5,J) == "c-C3H2     ") &
+            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "c-C3H2     ") &
                 branching_ratio(J)=branching_ratio(J)*0.80d+00
             !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "Jc-C3H     ") THEN
