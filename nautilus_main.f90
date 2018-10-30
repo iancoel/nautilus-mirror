@@ -443,8 +443,8 @@ if (IS_TEST.eq.1) then
     enddo
     
     if (no_grain_equivalent) then
-      write(Error_Unit,'(4a)') 'Error: The species ',trim(species_name(species)), ' has no grain equivalent : ',trim(tmp_name)
-      call exit(18)
+      write(Error_Unit,'(4a)') 'Warning: The species ',trim(species_name(species)), ' has no grain equivalent : ',trim(tmp_name)
+!      call exit(18)
     endif
     
     ! Check that each gas species has a grain equivalent (K+name)
@@ -459,8 +459,8 @@ if (IS_TEST.eq.1) then
     enddo
 
     if (no_grain_equivalent) then
-       write(Error_Unit,'(4a)') 'Error: The species ',trim(species_name(species)), ' has no grain equivalent : ',trim(tmp_name)
-       call exit(18)
+       write(Error_Unit,'(4a)') 'Warning: The species ',trim(species_name(species)), ' has no grain equivalent : ',trim(tmp_name)
+!       call exit(18)
     endif
     endif
     
@@ -493,8 +493,8 @@ if (IS_TEST.eq.1) then
     enddo
     
     if (no_itype) then
-      write(Error_Unit,'(4a)') 'Error: The species ',trim(species_name(species)), ' has no desorption reaction (ITYPE=15)'
-      call exit(20)
+      write(Error_Unit,'(4a)') 'Warning: The species ',trim(species_name(species)), ' has no desorption reaction (ITYPE=15)'
+!      call exit(20)
     endif
     
     ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
@@ -506,8 +506,8 @@ if (IS_TEST.eq.1) then
     enddo
     
     if (no_itype) then
-      write(Error_Unit,'(4a)') 'Error: The species ',trim(species_name(species)), ' has no desorption reaction (ITYPE=16)'
-      call exit(20)
+      write(Error_Unit,'(4a)') 'Warning: The species ',trim(species_name(species)), ' has no desorption reaction (ITYPE=16)'
+!      call exit(20)
     endif
     
     ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
@@ -519,8 +519,8 @@ if (IS_TEST.eq.1) then
     enddo
     
     if (no_itype) then
-      write(Error_Unit,'(4a)') 'Error: The species ',trim(species_name(species)), ' has no desorption reaction (ITYPE=66)'
-      call exit(20)
+      write(Error_Unit,'(4a)') 'Warning: The species ',trim(species_name(species)), ' has no desorption reaction (ITYPE=66)'
+!      call exit(20)
     endif
     
     ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
@@ -532,8 +532,8 @@ if (IS_TEST.eq.1) then
     enddo
     
     if (no_itype) then
-      write(Error_Unit,'(4a)') 'Error: The species ',trim(species_name(species)), ' has no desorption reaction (ITYPE=67)'
-      call exit(20)
+      write(Error_Unit,'(4a)') 'Warning: The species ',trim(species_name(species)), ' has no desorption reaction (ITYPE=67)'
+!      call exit(20)
     endif
     
     endif
