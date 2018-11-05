@@ -1494,6 +1494,7 @@ end subroutine get_temporal_derivatives
           endif
         endif
       endif
+
      ! ------------ QM2 - Tunnelling - case of atomic oxygen O : use estimated width of lowest energy band (if it's faster than thermal)
       if (GRAIN_TUNNELING_DIFFUSION.EQ.4) then
         tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
@@ -1506,6 +1507,29 @@ end subroutine get_temporal_derivatives
         endif
       endif
      endif
+
+! ------------ QM2 - Tunnelling - case for all species : use estimated width of lowest energy band (if it's faster than thermal)
+    if (GRAIN_TUNNELING_DIFFUSION.EQ.5) then
+        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
+        if (tunneling_rate.GT.DIFFUSION_RATE_1(J)) then
+            DIFFUSION_RATE_1(J)=tunneling_rate
+        endif
+        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
+        if (tunneling_rate.GT.DIFFUSION_RATE_2(J)) then
+            DIFFUSION_RATE_2(J)=tunneling_rate
+        endif
+!        if ((IMOD1.eq.3).AND.(tunneling_rate.GT.DIFFUSION_RATE_1(J))) then
+!            DIFFUSION_RATE_1(J)=tunneling_rate
+!        endif
+!        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
+!        if ((IMOD1.eq.3).AND.(tunneling_rate.GT.DIFFUSION_RATE_2(J))) then
+!            DIFFUSION_RATE_2(J)=tunneling_rate
+!        endif
+!if (species_name(reactant_1_idx(J)).eq.'JC') then
+!write(*,*) DIFFUSION_RATE_1(J),TUNNELING_RATE_TYPE_2(reactant_1_idx(J)),nb_sites_per_grain
+!endif
+    endif
+
 
     BARR=1.0d0
     ! --------- Calculate activation energy barrier multiplier
@@ -1606,6 +1630,10 @@ end subroutine get_temporal_derivatives
                 actual_dust_temp)/nb_sites_per_grain+ EVAPORATION_RATES_TEMPO_H2)
        reaction_rates(J)=reaction_rates(J)*PROBH2H2
     endif
+
+!if ((reaction_compounds_names(1,J).EQ.'JC').AND.(reaction_compounds_names(2,J).EQ.'JC')) then
+!write(*,*) DIFFUSION_RATE_1(J),DIFFUSION_RATE_2(J)
+!endif
 
     ! reaction_rates(J)=0.D0
   enddo
