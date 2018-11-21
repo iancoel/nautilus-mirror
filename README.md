@@ -6,6 +6,9 @@ original code of Eric Herbst (Hasegawa et al. 1992).
 To retrieve the code, downnload the lastest tagged version:
 https://git.framasoft.org/Wakelam/pnautilus/tags
 
+Inside the downloaded directory, there is a pdf file with instructions on how 
+to install and use pnautilus.
+
 When publishing results obtained with pnautilus 
 (and any modified version of it), the authors should include the reference to 
 Ruaud et al. (2016, Monthly Notices of the Royal Astronomical Society, 
