@@ -1162,9 +1162,6 @@ end subroutine index_datas
 !                 EXP(-2.0d0*DIFFUSION_BARRIER_THICKNESS/H_BARRE*SQRT(2.0d0*AMU*SMA*K_B*DIFFUSION_BARRIER(I)))
         TUNNELING_RATE_TYPE_2(I) = VIBRATION_FREQUENCY(I) * &
                  EXP(-2.0d0*DIFFUSION_BARRIER_THICKNESS/H_BARRE*SQRT(2.0d0*AMU*SMA*K_B*DIFFUSION_BARRIER(I)))
-if (species_name(I).EQ.'JC') then
-write(*,*) TUNNELING_RATE_TYPE_2(I)
-endif
       endif
     enddo
 
