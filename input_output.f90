@@ -1083,7 +1083,7 @@ open(UNIT=35, file=filename_output, form='unformatted')
 
 write(35) current_time
 write(35) gas_temperature(1:spatial_resolution), dust_temperature(1:spatial_resolution), &
-          H_number_density(1:spatial_resolution), visual_extinction(1:spatial_resolution), X_IONISATION_RATE
+          H_number_density(1:spatial_resolution), visual_extinction(1:spatial_resolution), CR_IONISATION_RATE
 write(35) abundances(1:nb_species, 1:spatial_resolution)
 close(35)
 
