@@ -10,7 +10,7 @@ To build nautilus the following tools are required:
 It is advised to compile Nautilus using CMake following the instructions in this section.
 There is an alternative option to use a python script which is described in the next section.
 
-                             |
+**Step**                     | **Command**
 ----                         | ----
 download source              | git clone https://framagit.org/Wakelam/nautilus.git Nautilus
 create build dir             | cd Nautilus ; mkdir build;cd build
@@ -53,7 +53,7 @@ Linux                | It is available on all distributions' package managers. I
 The Nautilus project can be compiled using a python script even though it is advised to use the CMake way.
 The following table outlines how to use the python script:
 
-                             |
+**Step**                     | **Command**
 ----                         | ----
 download source              | git clone https://framagit.org/Wakelam/nautilus.git Nautilus
 build                        | cd src;./Makefile.py
