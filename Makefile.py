@@ -1,6 +1,6 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Script that is a Makefile-like, but in python, and for fortran90
+"""Python script to build the nautilus project in a Makefile-like way"""
 
 import glob
 import sys
