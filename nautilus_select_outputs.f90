@@ -121,7 +121,7 @@ if (spatial_resolution.eq.1) then
             wrong_species = .false.
         endif
      enddo
-     write(*,'(a)'), "Continue?"
+     write(*,'(a)') "Continue?"
      write(*,'(a)') 'No: -1   Yes: 1'
      read(*,*) use_ans
      if(ans .ne. 0) then
@@ -137,11 +137,11 @@ if (spatial_resolution.eq.1) then
 
   open(20,file="selected_output.dat", status="unknown")
   write(output_format, *) '(a16,',use_spe_nb,'(a16))'
-  write(20,output_format), "Time [yr]", user_name(:)
+  write(20,output_format) "Time [yr]", user_name(:)
   write(20,*) ''
   write(output_format, *) '(es16.8,',use_spe_nb,'(es16.8))'
   do output=1,nb_outputs
-      write(20,output_format), time(output)/year, user_ab(output, :, spatial_resolution)
+      write(20,output_format) time(output)/year, user_ab(output, :, spatial_resolution)
   enddo
   close(20)
 else
@@ -176,7 +176,7 @@ else
             wrong_species = .false.
         endif
      enddo
-     write(*,'(a)'), "Continue?"
+     write(*,'(a)') "Continue?"
      write(*,'(a)') 'No: -1   Yes: 1'
      read(*,*) use_ans
      if(ans .ne. 0) then
@@ -196,13 +196,13 @@ else
   if(x_evol==1) then
 
      write(output_format, *) '(2a16,',use_spe_nb,'(a16))'
-     write(20,output_format), "Av [mag]","Time [yr]", user_name(:)
+     write(20,output_format) "Av [mag]","Time [yr]", user_name(:)
      write(20,*) ''
      write(output_format, *) '(2es16.8,',use_spe_nb,'(es16.8))'
 
      do output = 1, nb_outputs
         do resol=1,spatial_resolution
-           write(20,output_format), visual_extinction_out(resol, output), time(output)/year, user_ab(output, :, resol)
+           write(20,output_format) visual_extinction_out(resol, output), time(output)/year, user_ab(output, :, resol)
         enddo
         write(20,*) ''
      enddo
@@ -212,14 +212,14 @@ else
   elseif(x_evol==2) then
 
      write(output_format, *) '(2a16,',use_spe_nb,'(a16))'
-     write(20,output_format), "Time [yr]", "Av [mag]", user_name(:)
+     write(20,output_format) "Time [yr]", "Av [mag]", user_name(:)
      write(20,*) ''
      write(output_format, *) '(2es16.8,',use_spe_nb,'(es16.8))'
 
 
      do resol=1,spatial_resolution
         do output = 1, nb_outputs
-           write(20,output_format), time(output)/year,visual_extinction_out(resol, output), user_ab(output, :, resol)
+           write(20,output_format) time(output)/year,visual_extinction_out(resol, output), user_ab(output, :, resol)
         enddo
         write(20,*) ''
      enddo
@@ -235,3 +235,4 @@ endif
 
 
 end program nautilus_select_outputs
+
