@@ -1,6 +1,6 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Script that is a Makefile-like, but in python, and for fortran90
+"""Python script to build the nautilus project in a Makefile-like way"""
 
 import glob
 import sys
@@ -108,7 +108,7 @@ class sourceFile(object):
           if (returnCode != 0):
             # We write compilation errors in the following file.
             f = open(LOG_NAME,'w')
-            f.write(process_stderr)
+            f.write(process_stderr.decode())
             f.close()
 
             print("Compilation error, see '%s'" % LOG_NAME)
@@ -118,7 +118,7 @@ class sourceFile(object):
             if (len(process_stderr) != 0):
               # We write compilation errors in the following file.
               f = open(LOG_NAME,'a')
-              f.write(process_stderr)
+              f.write(process_stderr.decode())
               f.close()
 
     else:
@@ -187,11 +187,11 @@ class sourceFile(object):
     included=[]
 
     for lsave in lines:
-      l=string.expandtabs(string.lower(lsave)[:-1],1)
-      words=string.split(string.lstrip(l))
+      l=lsave[:-1].lower().expandtabs(1)
+      words=l.lstrip().split()
       if len(words) > 0:
         if words[0] == 'use':
-          used.append(string.split(words[1],',')[0])
+          used.append(words[1].split(',') [0])
         if words[0] == 'module':
           if len (words) == 2 or words[1] != "procedure":
             defined.append(words[1])
@@ -199,8 +199,8 @@ class sourceFile(object):
           newstring = string.replace(words[1],'\'','')
           newstring = string.replace(newstring,'\"','')
           included.append(newstring)
-      l=string.expandtabs(lsave[:-1],1)
-      words=string.split(string.lstrip(l))
+      l=lsave[:-1].expandtabs(1)
+      words=l.lstrip().split()
       if len(words) > 0:
         if words[0] == '#include':
           newstring = string.replace(words[1],'\"','')
@@ -222,7 +222,7 @@ class sourceFile(object):
         source = sourceFile.findModule[mod]
       except:
         print("Error: Unable to locate the module '"+mod+"'")
-      obj = string.replace(source.filename,'.f90','.o')
+      obj = source.filename.replace('.f90','.o')
       dependances.append(obj)
 
     return dependances
@@ -304,7 +304,7 @@ class sourceFile(object):
         if (returnCode != 0):
           # We write compilation errors in the following file.
           f = open(LOG_NAME,'w')
-          f.write(process_stderr)
+          f.write(process_stderr.decode())
           f.close()
 
           print("Compilation error, see '%s'" % LOG_NAME)
@@ -314,7 +314,7 @@ class sourceFile(object):
           if (len(process_stderr) != 0):
             # We write compilation errors in the following file.
             f = open(LOG_NAME,'a')
-            f.write(process_stderr)
+            f.write(process_stderr.decode())
             f.close()
 
 
@@ -426,11 +426,11 @@ def is_non_committed_modifs():
 def get_current_branch():
   """function that return as a string the current branch of the git repository"""
   (stdout, stderr, returnCode) = run_command("git branch")
-  print(stdout)
+  
   if (returnCode != 0):
     return None
-
-  lines = stdout.split("\n")
+  
+  lines = stdout.decode().split("\n")
   for line in lines:
     if (line[0] == '*'):
       return line[2:]
@@ -441,8 +441,8 @@ def get_current_revision():
 
   if (returnCode != 0):
     return None
-
-  commit = stdout.rstrip("\n")
+  
+  commit = stdout.decode().rstrip("\n")
   return commit
 
 def LogPostProcessing():
