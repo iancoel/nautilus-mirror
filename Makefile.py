@@ -108,7 +108,7 @@ class sourceFile(object):
           if (returnCode != 0):
             # We write compilation errors in the following file.
             f = open(LOG_NAME,'w')
-            f.write(process_stderr)
+            f.write(process_stderr.decode())
             f.close()
             
             print("Compilation error, see '%s'" % LOG_NAME)
@@ -304,7 +304,7 @@ class sourceFile(object):
         if (returnCode != 0):
           # We write compilation errors in the following file.
           f = open(LOG_NAME,'w')
-          f.write(process_stderr)
+          f.write(process_stderr.decode())
           f.close()
           
           print("Compilation error, see '%s'" % LOG_NAME)
