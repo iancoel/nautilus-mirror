@@ -40,3 +40,7 @@ example_simulation/*.percentage
 example_simulation/selected_output.dat
 example_simulation/selected_output.in
 html/
+build/
+build_debug/
+build_release/
+
