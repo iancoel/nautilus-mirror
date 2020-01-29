@@ -1123,7 +1123,7 @@ end subroutine get_temporal_derivatives
   sumlaysurf = ab_surf*GTODN/nb_sites_per_grain
   sumlaymant = ab_mant*GTODN/nb_sites_per_grain
   
-  UVCR = 1.300d-17 / CR_IONISATION_RATE
+  UVCR = CR_IONISATION_RATE / 1.300d-17
 
   !------------------------------------------------------------
   !
