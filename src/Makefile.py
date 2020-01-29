@@ -696,3 +696,9 @@ if os.path.isfile(LOG_NAME):
   if 'Warning' in open(LOG_NAME).read():
     print("Warnings: see '%s'" % LOG_NAME)
 
+run_command("mv  nautilus ../bin/")
+run_command("mv  nautilus_outputs ../bin/")
+run_command("mv  nautilus_select_outputs ../bin/")
+run_command("mv  nautilus_rates ../bin/")
+run_command("mv  nautilus_major_reactions ../bin/")
+run_command("mv  nautilus_trace_major ../bin/")
