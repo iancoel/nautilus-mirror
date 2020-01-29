@@ -620,7 +620,7 @@ use global_variables
   write(10,'(a,i0,a)') 'is_h2_adhoc_form = ', IS_H2_ADHOC_FORM, ' ! Ad hoc formation of H2 on grain surfaces (1=activated)'
   write(10,'(a,i0,a)') 'is_absorption_h2 = ', is_absorption_h2, ' ! H2 self-shielding from Lee & Herbst (1996) (1=activated)'
   write(10,'(a,i0,a)') 'is_absorption_co = ', is_absorption_co, ' ! CO self-shielding. (1: Lee & Herbst (1996), &
-                                                                  2: Visser et al. (2009)'
+                                                               &   2: Visser et al. (2009)'
   write(10,'(a,i0,a)') 'is_absorption_n2 = ', is_absorption_n2, ' ! N2 self-shielding from Li et al. (2013) (1=activated)'
   write(10,'(a,i0,a)') 'is_photodesorb = ', is_photodesorb, &
 ' ! Switch to turn on the photodesorption of ices (default yield is 1e-4)'
