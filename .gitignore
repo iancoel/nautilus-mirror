@@ -43,4 +43,5 @@ html/
 build/
 build_debug/
 build_release/
+bin/
 
