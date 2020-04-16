@@ -1443,6 +1443,16 @@ end subroutine index_datas
 
     ENDIF
 
+! V.W. April 2020
+! Test to put the evaporation fraction of the reactions H + O and OH + H to 
+! 50 percent for bare grains
+    IF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JO         ")&
+     EVFRAC = 0.5D0
+     
+     IF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JOH        ")&
+     EVFRAC = 0.5D0
+   
+    
     !        V.W. Jul 2006 f=evfrac=0.009 for H2O (Kroes & Anderson 2006) 
     !         if (REACTION_COMPOUNDS_NAMES(4,J).EQ.'H2O     ') then
     !                 EVFRAC=0.009

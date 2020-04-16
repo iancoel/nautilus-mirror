@@ -1379,7 +1379,7 @@ end subroutine get_temporal_derivatives
           !call photodesorption_special_cases(J,SUMLAY)
           !---- If there is more than MLAY on the grain surface, then we take into account that only
           !     the upper layers can photodesorb: this is done by assigning a reducing factor to the rate coefficient
-          if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
+!          if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
           if (is_photodesorb.Eq.0) reaction_rates(J) = 0.D0
           EVAPORATION_RATES_TEMPO(reactant_1_idx(J))=EVAPORATION_RATES(reactant_1_idx(J))+reaction_rates(J)
           if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_TEMPO_H2=EVAPORATION_RATES_H2+reaction_rates(J)
@@ -1398,7 +1398,7 @@ end subroutine get_temporal_derivatives
           !call photodesorption_special_cases(J,SUMLAY)
           !---- If there is more than MLAY on the grain surface, then we take into account that only
           !     the upper layers can photodesorb: this is done by assigning a reducing factor to the rate coefficient
-          if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
+!          if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
           if (is_photodesorb.Eq.0) reaction_rates(J) = 0.D0
           EVAPORATION_RATES_TEMPO(reactant_1_idx(J))=EVAPORATION_RATES_TEMPO(reactant_1_idx(J))+reaction_rates(J)
     if (species_name(reactant_1_idx(J)).EQ.YJH2) then
