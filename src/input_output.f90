@@ -442,8 +442,8 @@ if (isDefined) then
       case('initial_visual_extinction', 'TAU0') ! The old name is kept for compatibility reasons
         read(value, '(e12.6)') INITIAL_VISUAL_EXTINCTION
       
-      case('cr_ionisation_rate', 'ZETA0') ! The old name is kept for compatibility reasons
-        read(value, '(e12.6)') CR_IONISATION_RATE
+      case('initial_cr_ionisation_rate', 'ZETA0') ! The old name is kept for compatibility reasons
+        read(value, '(e12.6)') INITIAL_CR_IONISATION_RATE
       
       case('x_ionisation_rate', 'ZETAX') ! The old name is kept for compatibility reasons
         read(value, '(e12.6)') X_IONISATION_RATE
@@ -649,7 +649,8 @@ use global_variables
   write(10,'(a,es10.3e2,a)') 'initial_gas_density = ', initial_gas_density, ' ! initial gas density [part/cm-3]'
   write(10,'(a,es10.3e2,a)') 'initial_gas_temperature = ', initial_gas_temperature, ' ! initial gas temperature [K]'
   write(10,'(a,es10.3e2,a)') 'initial_visual_extinction = ', INITIAL_VISUAL_EXTINCTION, ' ! initial visual extinction'
-  write(10,'(a,es10.3e2,a)') 'cr_ionisation_rate = ', CR_IONISATION_RATE, ' ! cosmic ray ionisation rate [s-1] (standard=1.3e-17)'
+  write(10,'(a,es10.3e2,a)') 'initial_cr_ionisation_rate = ', INITIAL_CR_IONISATION_RATE, ' &
+  & ! cosmic ray ionisation rate [s-1] (standard=1.3e-17)'
   write(10,'(a,es10.3e2,a)') 'x_ionisation_rate = ', X_IONISATION_RATE, ' ! Ionisation rate due to X-rays [s-1]'
   write(10,'(a,es10.3e2,a)') 'uv_flux = ', UV_FLUX, ' ! Scale factor for the UV flux, in unit of the reference flux (1.=nominal)'
   write(10,'(a)') ""
@@ -1083,7 +1084,8 @@ open(UNIT=35, file=filename_output, form='unformatted')
 
 write(35) current_time
 write(35) gas_temperature(1:spatial_resolution), dust_temperature(1:spatial_resolution), &
-          H_number_density(1:spatial_resolution), visual_extinction(1:spatial_resolution), CR_IONISATION_RATE
+         & H_number_density(1:spatial_resolution), visual_extinction(1:spatial_resolution), &
+         & CR_IONISATION_RATE_1D(1:spatial_resolution)
 write(35) abundances(1:nb_species, 1:spatial_resolution)
 close(35)
 
@@ -1197,7 +1199,7 @@ open(13, file=filename)
 ! Header
 write(13,'(5(a,es10.3e2),a)') '!time =', current_time, ' s ; density = ', H_number_density, &
 ' part/cm^3 ; temperature=', gas_temperature,' K ; visual extinction = ', visual_extinction, &
-' [mag] ; CR ionisation rate = ',CR_IONISATION_RATE,' s-1'
+' [mag] ; CR ionisation rate = ',CR_IONISATION_RATE_1D,' s-1'
 
 ! To adapt the format in function of the 1D number of points
 write(line_format,'(a,i0,a)') '(a," = ",', spatial_resolution, '(es12.5e2))'

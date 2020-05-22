@@ -25,7 +25,7 @@ real(double_precision), dimension(:,:), allocatable :: gas_temperature_out
 real(double_precision), dimension(:,:), allocatable :: dust_temperature_out
 real(double_precision), dimension(:,:), allocatable :: density
 real(double_precision), dimension(:,:), allocatable :: visual_extinction_out !< visual extinction
-real(double_precision), dimension(:), allocatable :: zeta
+real(double_precision), dimension(:,:), allocatable :: zeta_out
 
 ! For rates
 real(double_precision), allocatable, dimension(:,:,:) :: reaction_rates_out ! (spatial_reesolution,nb_outputs, nb_reactions)
@@ -92,7 +92,7 @@ allocate(gas_temperature_out(spatial_resolution, nb_outputs))
 allocate(dust_temperature_out(spatial_resolution, nb_outputs))
 allocate(density(spatial_resolution, nb_outputs))
 allocate(visual_extinction_out(spatial_resolution, nb_outputs))
-allocate(zeta(nb_outputs))
+allocate(zeta_out(spatial_resolution, nb_outputs))
 
 allocate(abundances_out(nb_outputs, nb_species+1, spatial_resolution)) ! We create an extra species that will always have an abundance of 1
 
@@ -113,7 +113,8 @@ do output=1,nb_outputs
   open(10, file=filename_output, status='old', form='unformatted')
   read(10) time(output)
   read(10) gas_temperature_out(1:spatial_resolution, output), dust_temperature_out(1:spatial_resolution, output), &
-           density(1:spatial_resolution, output), visual_extinction_out(1:spatial_resolution, output), zeta(output)
+          & density(1:spatial_resolution, output), visual_extinction_out(1:spatial_resolution, output), &
+          & zeta_out(1:spatial_resolution, output)
   read(10) abundances_out(output,1:nb_species, 1:spatial_resolution)
   close(10)
   

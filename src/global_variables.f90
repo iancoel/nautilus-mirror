@@ -173,7 +173,7 @@ real(double_precision) :: initial_gas_density !< [part/cm^3] initial gas density
 real(double_precision) :: initial_gas_temperature !< initial gas temperature [K], simulation parameter
 real(double_precision) :: initial_dust_temperature !< initial dust temperature [K], simulation parameter
 real(double_precision) :: INITIAL_VISUAL_EXTINCTION !< initial visual extinction [mag] 
-real(double_precision) :: CR_IONISATION_RATE !< cosmic ray ionisation rate [s-1]
+real(double_precision) :: INITIAL_CR_IONISATION_RATE !< cosmic ray ionisation rate [s-1]
 real(double_precision) :: UV_FLUX !< Scale factor for the UV flux, in unit of the reference flux (1.=nominal)
 real(double_precision) :: DIFFUSION_BARRIER_THICKNESS !< [cm] thickness of the barrier that a surface species need to cross while 
 !! undergoing quantum tunneling to diffuse from one surface site to another. This is used in the formalism by Hasegawa et al. (1992)
@@ -216,6 +216,8 @@ real(double_precision), dimension(:), allocatable :: NH_z !< dim(spatial_resolut
 real(double_precision), dimension(:), allocatable :: NH2_z !< dim(spatial_resolution) [cm^-2] H2 column density for a 1D case
 real(double_precision), dimension(:), allocatable :: NCO_z !< dim(spatial_resolution) [cm^-2] CO column density for a 1D case
 real(double_precision), dimension(:), allocatable :: NN2_z !< dim(spatial_resolution) [cm^-2] H2 column density for a 1D case
+real(double_precision), dimension(:), allocatable :: CR_IONISATION_RATE_1D !< cosmic ray ionisation rate [s-1] < dim(spatial_resolution) 
+
 
 integer, parameter :: MAX_NUMBER_REACTION_TYPE=100 !< Max number of various reaction type
 ! The following arrays start at 0 because the index correspond to the reaction type as indexed elsewhere, and there is a type 0 for reactions.
@@ -268,7 +270,7 @@ integer :: IS_STRUCTURE_EVOLUTION = 0 !< if 1, physical structure properties evo
 procedure(get_structure_properties_interface), pointer :: get_structure_properties
 
 abstract interface 
-  subroutine get_structure_properties_interface(time, Av, density, gas_temperature)
+  subroutine get_structure_properties_interface(time, Av, density, gas_temperature, zeta)
   import 
   
   implicit none
@@ -280,6 +282,8 @@ abstract interface
   real(double_precision), intent(out) :: Av !<[out] Visual extinction [mag]
   real(double_precision), intent(out) :: gas_temperature !<[out] gas temperature [K]
   real(double_precision), intent(out) :: density !<[out] gas density [part/cm^3]
+  real(double_precision), intent(out) :: zeta !<[out] cosmic-ray ionisation rate [s-1]
+  
   
   end subroutine get_structure_properties_interface
 end interface
@@ -376,6 +380,7 @@ real(double_precision) :: actual_gas_temp !< Gas temperature [K]
 real(double_precision) :: actual_dust_temp !< Dust temperature [K]
 real(double_precision) :: actual_av !< Visual extinction [mag]
 real(double_precision) :: actual_gas_density !< Gas density [part/cm^3]
+real(double_precision) :: actual_zeta !< cosmic-ray ioniozation rate (s-1)
 
 
 contains 
@@ -562,6 +567,9 @@ dust_temperature(1:spatial_resolution) = 0.d0
 
 allocate(H_number_density(spatial_resolution))
 H_number_density(1:spatial_resolution) = 0.d0
+
+allocate(CR_IONISATION_RATE_1D(spatial_resolution))
+CR_IONISATION_RATE_1D(1:spatial_resolution) = 0.d0
 
 allocate(diffusion_coefficient(spatial_resolution))
 diffusion_coefficient(1:spatial_resolution) = 0.d0

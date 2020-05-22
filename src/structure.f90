@@ -169,7 +169,7 @@ end subroutine init_structure_evolution
 ! user to check the time dependent structure that he/she is using.
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_structure_properties_table(time, Av, density, gas_temperature)
+subroutine get_structure_properties_table(time, Av, density, gas_temperature, zeta)
 
   implicit none
 
@@ -180,6 +180,8 @@ subroutine get_structure_properties_table(time, Av, density, gas_temperature)
   real(double_precision), intent(out) :: Av !<[out] Visual extinction [mag]
   real(double_precision), intent(out) :: gas_temperature !<[out] gas temperature [K]
   real(double_precision), intent(out) :: density !<[out] gas density [part/cm^3]
+  real(double_precision), intent(out) :: zeta !<[out] cosmic-ray ionisation rate [s-1]
+
   
   ! Local
   integer :: closest_low_id ! the index of the first closest lower value of radius regarding the radius value given in parameter of the subroutine. 
@@ -189,6 +191,7 @@ subroutine get_structure_properties_table(time, Av, density, gas_temperature)
     density = 10.0d0**(structure_log_density(closest_low_id))
     Av = 10.0d0**(structure_log_Av(closest_low_id))
     gas_temperature = 10.0d0**(structure_log_gas_temperature(closest_low_id))
+    zeta = INITIAL_CR_IONISATION_RATE
 
   return
 end subroutine get_structure_properties_table
@@ -204,7 +207,7 @@ end subroutine get_structure_properties_table
 !! In this routine, everything is constant.
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_structure_properties_fixed(time, Av, density, gas_temperature)
+subroutine get_structure_properties_fixed(time, Av, density, gas_temperature, zeta)
 
   implicit none
 
@@ -215,12 +218,16 @@ subroutine get_structure_properties_fixed(time, Av, density, gas_temperature)
   real(double_precision), intent(out) :: Av !<[out] Visual extinction [mag]
   real(double_precision), intent(out) :: gas_temperature !<[out] gas temperature [K]
   real(double_precision), intent(out) :: density !<[out] gas density [part/cm^3]
+  real(double_precision), intent(out) :: zeta !<[out] cosmic-ray ionisation rate [s-1]
+  
 
   !------------------------------------------------------------------------------
 
   density = initial_gas_density
   av = initial_visual_extinction 
   gas_temperature = initial_gas_temperature
+  zeta = INITIAL_CR_IONISATION_RATE
+  
   
   return
 end subroutine get_structure_properties_fixed
@@ -599,6 +606,7 @@ real(double_precision), dimension(:), allocatable :: tmp_kappa !< Diffusion coef
 real(double_precision), dimension(:), allocatable :: tmp_GTODN_1D !< Abundance of dust [no unit]
 real(double_precision), dimension(:), allocatable :: tmp_grain_radius_1D !< Abundance of dust [no unit]
 real(double_precision), dimension(:), allocatable :: tmp_AV_NH_1D  !< AV to NH conversion factor [??]
+real(double_precision), dimension(:), allocatable :: tmp_CR_IONISATION_RATE_1D ! cosmic ray ionization rate give in the 1D structure (last column)
 
 integer :: closest_low_id, nb_values
 real(double_precision) :: x1, x2, y1, y2
@@ -635,6 +643,7 @@ if (isDefined) then
     deallocate(tmp_GTODN_1D)
     deallocate(tmp_grain_radius_1D)
     deallocate(tmp_AV_NH_1D)
+    deallocate(tmp_CR_IONISATION_RATE_1D)
   end if
   allocate(tmp_grid(nb_values))
   allocate(tmp_density(nb_values))
@@ -645,6 +654,7 @@ if (isDefined) then
   allocate(tmp_GTODN_1D(nb_values))
   allocate(tmp_grain_radius_1D(nb_values))
   allocate(tmp_AV_NH_1D(nb_values))
+  allocate(tmp_CR_IONISATION_RATE_1D(nb_values))
 
   if (allocated(grid_sample)) then
     deallocate(grid_sample)
@@ -659,6 +669,7 @@ if (isDefined) then
     deallocate(NH2_z)
     deallocate(NN2_z)
     deallocate(NCO_z)
+    deallocate(CR_IONISATION_RATE_1D)
   end if
   allocate(grid_sample(nb_values))
   allocate(H_number_density(nb_values))
@@ -672,6 +683,7 @@ if (isDefined) then
   allocate(NH2_z(nb_values))
   allocate(NN2_z(nb_values))
   allocate(NCO_z(nb_values))
+  allocate(CR_IONISATION_RATE_1D(nb_values))
 
   spatial_resolution = nb_values
   NH_z(1:nb_values) = 0.d0
@@ -690,7 +702,8 @@ if (isDefined) then
     if(line(1:1).ne.comment_character) then
       i = i + 1
       read(line, *, iostat=error) tmp_grid(i), tmp_density(i), tmp_gas_temperature(i), tmp_av(i),&
-           tmp_kappa(i), tmp_grain_temperature(i),tmp_GTODN_1D(i),tmp_AV_NH_1D(i),tmp_grain_radius_1D(i)
+          & tmp_kappa(i), tmp_grain_temperature(i),tmp_GTODN_1D(i),tmp_AV_NH_1D(i),tmp_grain_radius_1D(i), &
+           & tmp_CR_IONISATION_RATE_1D(i)
     end if
   end do
   
@@ -705,6 +718,7 @@ if (isDefined) then
   GTODN_1D(1:nb_values)=tmp_GTODN_1D(1:nb_values)
   grain_radius_1D(1:nb_values)=tmp_grain_radius_1D(1:nb_values)
   AV_NH_1D(1:nb_values)=tmp_AV_NH_1D(1:nb_values)
+  CR_IONISATION_RATE_1D(1:nb_values)=tmp_CR_IONISATION_RATE_1D(1:nb_values)
 
 else
   write (Error_Unit,*) 'Error: The file "',trim(filename),'" does not exist.'

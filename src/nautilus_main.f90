@@ -90,15 +90,15 @@ contains
       if (abs(INITIAL_ELEMENTAL_ABUNDANCE(K)-(temp_abundances(INDH2)*2.D0+temp_abundances(INDH))/ &
             INITIAL_ELEMENTAL_ABUNDANCE(K)).ge.0.01d0) then
         write(Error_unit,'(a,a,a,es10.2e2,a,a,a,a,a,es10.2e2)') 'H is too depleted on the grains: initial &
-                   &         Y(',trim(species_name(K)),') =',INITIAL_ELEMENTAL_ABUNDANCE(K), ' ; Y(',&
-                    &        trim(species_name(INDH2)),')*2 + Y(',trim(species_name(INDH)),') =',&
-                     &           temp_abundances(INDH2)*2.d0+temp_abundances(INDH)
+                    &        Y(',trim(species_name(K)),') =',INITIAL_ELEMENTAL_ABUNDANCE(K), ' ; Y(',&
+                     &       trim(species_name(INDH2)),')*2 + Y(',trim(species_name(INDH)),') =',&
+                      &          temp_abundances(INDH2)*2.d0+temp_abundances(INDH)
       endif
     endif
     if (species_name(PRIME_ELEMENT_IDX(K)).eq.YHE) then
       if (abs(INITIAL_ELEMENTAL_ABUNDANCE(K)-temp_abundances(INDHE))/INITIAL_ELEMENTAL_ABUNDANCE(K).ge.0.01d0) then
         write(Error_unit,'(2(a,a,a,es10.2e2))') 'He is too depleted on the grains: initial Y(',trim(species_name(K)),') =',&
-                        &     INITIAL_ELEMENTAL_ABUNDANCE(K), ' ; Y(',trim(species_name(INDHE)),')*2 =',temp_abundances(INDHE)
+                             INITIAL_ELEMENTAL_ABUNDANCE(K), ' ; Y(',trim(species_name(INDHE)),')*2 =',temp_abundances(INDHE)
       endif
     endif       
   enddo
@@ -411,7 +411,7 @@ if (IS_TEST.eq.1) then
         if (range2_min.lt.range1_max) then
           write(Error_Unit,'(a,i0,a)') 'Error: The reactions with ID=',REACTION_ID(reaction), ' have overlapping temperature ranges'
           write(Error_Unit,'(a,4(es10.3e2,a))') 'range1 = [',REACTION_TMIN(reaction),';',REACTION_TMAX(reaction),&
-                           '] ; range2 = [',REACTION_TMIN(reaction2),':',REACTION_TMAX(reaction2),']'
+                        &   '] ; range2 = [',REACTION_TMIN(reaction2),':',REACTION_TMAX(reaction2),']'
           call exit(17)
         endif
         
@@ -776,7 +776,7 @@ if (spatial_resolution.eq.1) then
   ! physical structure evolving with time
   call get_structure_properties(time=current_time, & ! Inputs
                               Av=visual_extinction(1), density=H_number_density(1), & ! Outputs
-                              gas_temperature=gas_temperature(1)) ! Outputs
+                              gas_temperature=gas_temperature(1), zeta = CR_IONISATION_RATE_1D(1)) ! Outputs
 endif
 
 call get_grain_temperature(space=1,time=current_time, gas_temperature=gas_temperature(1), Av=visual_extinction(1), & ! Inputs
@@ -787,6 +787,7 @@ actual_gas_temp = gas_temperature(1)
 actual_dust_temp = dust_temperature(1)
 actual_av = visual_extinction(1)
 actual_gas_density = H_number_density(1)
+actual_zeta = CR_IONISATION_RATE_1D(1)
 
 ! Write species name/index correspondance
 call write_species()

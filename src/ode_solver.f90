@@ -716,7 +716,7 @@ end subroutine get_temporal_derivatives
   !-------------------------------------------------------------
 
   do J=type_id_start(1),type_id_stop(1)
-    reaction_rates(J) = RATE_A(J) * (CR_IONISATION_RATE + X_IONISATION_RATE)
+    reaction_rates(J) = RATE_A(J) * (actual_zeta + X_IONISATION_RATE)
   enddo
 
 
@@ -928,7 +928,7 @@ end subroutine get_temporal_derivatives
   !-------------------------------------------------------------
 
   do J=type_id_start(16),type_id_stop(16)
-    reaction_rates(J) = RATE_A(J) * branching_ratio(J) * ((CR_IONISATION_RATE + X_IONISATION_RATE) / 1.3D-17) &
+    reaction_rates(J) = RATE_A(J) * branching_ratio(J) * ((actual_zeta + X_IONISATION_RATE) / 1.3D-17) &
     * VIBRATION_FREQUENCY(reactant_1_idx(J)) * FE_IONISATION_RATE * CR_PEAK_DURATION &
     * EXP(-BINDING_ENERGY(reactant_1_idx(J)) / CR_PEAK_GRAIN_TEMP)
 
@@ -936,7 +936,7 @@ end subroutine get_temporal_derivatives
 
     EVAPORATION_RATES(reactant_1_idx(J))=EVAPORATION_RATES(reactant_1_idx(J))+reaction_rates(J)
     if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_H2=EVAPORATION_RATES_H2+RATE_A(J) * branching_ratio(J) * &
-        ((CR_IONISATION_RATE + X_IONISATION_RATE) / 1.3D-17) * VIBRATION_FREQUENCY(reactant_1_idx(J)) * &
+        ((actual_zeta + X_IONISATION_RATE) / 1.3D-17) * VIBRATION_FREQUENCY(reactant_1_idx(J)) * &
         FE_IONISATION_RATE * CR_PEAK_DURATION * EXP(-ED_H2 / CR_PEAK_GRAIN_TEMP)
 
   enddo
@@ -960,7 +960,7 @@ end subroutine get_temporal_derivatives
   do K=1,nb_species
      THERMAL_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/actual_dust_temp)/nb_sites_per_grain
      CR_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/CR_PEAK_GRAIN_TEMP)/nb_sites_per_grain * &
-     (CR_IONISATION_RATE / 1.3D-17) * FE_IONISATION_RATE * CR_PEAK_DURATION
+     (actual_zeta / 1.3D-17) * FE_IONISATION_RATE * CR_PEAK_DURATION
      if (is_crid.NE.0) THERMAL_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/actual_dust_temp) &
                        /nb_sites_per_grain + CR_HOPING_RATE(K)
   enddo
@@ -1123,7 +1123,7 @@ end subroutine get_temporal_derivatives
   sumlaysurf = ab_surf*GTODN/nb_sites_per_grain
   sumlaymant = ab_mant*GTODN/nb_sites_per_grain
   
-  UVCR = CR_IONISATION_RATE / 1.300d-17
+  UVCR = actual_zeta / 1.000d-17 
 
   !------------------------------------------------------------
   !
@@ -1142,7 +1142,7 @@ end subroutine get_temporal_derivatives
   !-------------------------------------------------------------
 
   do J=type_id_start(2),type_id_stop(2)
-      reaction_rates(J) = RATE_A(J) * (CR_IONISATION_RATE + X_IONISATION_RATE)*Y(INDH2)/0.5D0
+      reaction_rates(J) = RATE_A(J) * (actual_zeta + X_IONISATION_RATE)*Y(INDH2)/0.5D0
   enddo
 
 
@@ -1153,7 +1153,8 @@ end subroutine get_temporal_derivatives
   !      corrected for larger and smaller values of H2, CO column
   !      densities and Av not in the data tables.
   !-------------------------------------------------------------
-  
+
+if (type_id_stop(3).ne.0) then
   do J=type_id_start(3),type_id_stop(3)
     reaction_rates(J)=RATE_A(J)*EXP(-RATE_C(J)*actual_av)*UV_FLUX
 
@@ -1299,7 +1300,7 @@ end subroutine get_temporal_derivatives
        reaction_rates(J) = reaction_rates(J) * int
     endif
   enddo
-
+endif
 
 
   !------------------------------------------------------------
@@ -1394,7 +1395,13 @@ end subroutine get_temporal_derivatives
   if (type_id_start(67).NE.0) then
       do J = type_id_start(67),type_id_stop(67)
           !---- Used for all species
-          reaction_rates(J) = RATE_A(J) / SURFACE_SITE_DENSITY * 1.d4 * UVCR
+          
+          ! The line below has been changed (cf exchanges
+          ! (with Marin Chabot and Emmanuel Dartois)
+          !reaction_rates(J) = RATE_A(J) / SURFACE_SITE_DENSITY * 1.d4 * UVCR
+          
+          reaction_rates(J) = RATE_A(J) / SURFACE_SITE_DENSITY * UVCR * 1.d3
+          
           !call photodesorption_special_cases(J,SUMLAY)
           !---- If there is more than MLAY on the grain surface, then we take into account that only
           !     the upper layers can photodesorb: this is done by assigning a reducing factor to the rate coefficient
@@ -1407,13 +1414,40 @@ end subroutine get_temporal_derivatives
       enddo
   endif
 
+!-------------------------------------------------------------
+!  (77) Sputtering of ices by cosmic-ray particles (Dartois & Chabot)
+!  The 3.7 value est le rendement intégré sur une distribution des cosmiques (comme shen2004) pour une
+!  glace très épaisse. La valeur ici est pour de la glace d'eau.
+!  Dans la fonction erf, on divise le nombre de couches par un paramètre qui dépend de la forme de la
+!  glace. Ici 14.1 est la valeur pour la glace d'eau.
+! on rajoute un test pour ne pas avoir de SUMLAY < 1 dans la formule
+!-------------------------------------------------------------
+
+if (type_id_start(77).NE.0) then
+    do J = type_id_start(77),type_id_stop(77)
+        !---- Used for all species
+ !   if (SUMLAY.LE.1.D0) SUMLAY2 = 1.D0
+!    reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*3.7*erf(SUMLAY/14.1)*PI*grain_radius**2/nb_sites_per_grain
+     ! VW modification of the equation according to the latest equation published by Dartois et al.
+    reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*3.63*(1-EXP(-(SUMLAY/3.25)**0.57))*PI*grain_radius**2/nb_sites_per_grain
+
+    !if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
+    !    if (is_photodesorb.Eq.0) reaction_rates(J) = 0.D0
+        EVAPORATION_RATES_TEMPO(reactant_1_idx(J))=EVAPORATION_RATES_TEMPO(reactant_1_idx(J))+reaction_rates(J)
+  if (species_name(reactant_1_idx(J)).EQ.YJH2) then
+        EVAPORATION_RATES_TEMPO_H2=EVAPORATION_RATES_H2+1.D30*reaction_rates(J)
+  endif
+    enddo
+endif
+
+
 
   !-------------------------------------------------------------
   !  (17) Photodiss by Cosmic rays on grain surfaces (s-1)
   !-------------------------------------------------------------
 
    do J=type_id_start(17),type_id_stop(17)
-      reaction_rates(J)=RATE_A(J)*(CR_IONISATION_RATE + X_IONISATION_RATE)*Y(INDH2)/0.5D0
+      reaction_rates(J)=RATE_A(J)*(actual_zeta + X_IONISATION_RATE)*Y(INDH2)/0.5D0
    enddo
 
 
@@ -1422,7 +1456,7 @@ end subroutine get_temporal_derivatives
   !-------------------------------------------------------------
 
    do J=type_id_start(18),type_id_stop(18)
-      reaction_rates(J)=RATE_A(J)*(CR_IONISATION_RATE+X_IONISATION_RATE)*Y(INDH2)/0.5D0
+      reaction_rates(J)=RATE_A(J)*(actual_zeta+X_IONISATION_RATE)*Y(INDH2)/0.5D0
    enddo
 
 
@@ -1647,17 +1681,18 @@ end subroutine get_temporal_derivatives
   !          ion)
   !-------------------------------------------------------------
 
+if (type_id_stop(20).ne.0) then
   do J=type_id_start(19),type_id_stop(20)
     reaction_rates(J) = RATE_A(J) * EXP(-RATE_C(J) * actual_av) * UV_FLUX
   enddo
-
+endif
 
   !-------------------------------------------------------------
   !  (30) Direct formation process with the incoming atom/molecule:
   !       Eley-Rideal process
   !-------------------------------------------------------------
   
-  IF(type_id_start(30).ne.0) THEN
+  IF(type_id_stop(30).ne.0) THEN
 
      DO J=type_id_start(30),type_id_stop(30)
         IF(ab_surf.le.ab_lay) THEN
