@@ -1434,6 +1434,7 @@ end subroutine index_datas
       SUM1 = ((120.D0-SPECIES_MASS(N4))**2.D0/(120.D0+SPECIES_MASS(N4))**2.D0) * DHFSUM / 3.0d0 / ATOMS
       EVFRAC = exp(-BINDING_ENERGY(N4)/SUM1)/10.D0
 
+
     IF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JO         ")&
      EVFRAC = 0.3D0
     IF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JOH        ")&
@@ -1441,6 +1442,10 @@ end subroutine index_datas
     IF (REACTION_COMPOUNDS_NAMES(1,J) == "JN         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JN         ")&
      EVFRAC = 0.5D0
 
+!    IF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JCH2OH     ")&
+!      EVFRAC = 0.006D0
+!    IF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JCH3O      ")&
+!      EVFRAC = 0.006D0
 
     ENDIF
 
