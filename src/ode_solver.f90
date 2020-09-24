@@ -1429,7 +1429,12 @@ if (type_id_start(77).NE.0) then
  !   if (SUMLAY.LE.1.D0) SUMLAY2 = 1.D0
 !    reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*3.7*erf(SUMLAY/14.1)*PI*grain_radius**2/nb_sites_per_grain
      ! VW modification of the equation according to the latest equation published by Dartois et al.
+     ! for water ice
     reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*3.63*(1-EXP(-(SUMLAY/3.25)**0.57))*PI*grain_radius**2/nb_sites_per_grain
+
+     ! for CO2 ice
+!    reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*21.9*(1-EXP(-(SUMLAY/56.3)**0.6))*PI*grain_radius**2/nb_sites_per_grain
+
 
     !if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
     !    if (is_photodesorb.Eq.0) reaction_rates(J) = 0.D0
