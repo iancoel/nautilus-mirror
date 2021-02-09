@@ -20,5 +20,5 @@ cores. We do not however guaranty its stability in all conditions.
 
 Nautilus is not so easy to be used by a non expert. Please, do not give the 
 code directly to anyone as we would like to be able to keep a list of users 
-to inform then if we find any bugs. Use the 2.7 version of python and not the 
-3.6 one. Good luck !
+to inform then if we find any bugs. 
+Modification on Feb. 9 2021: I have modified the Makefile.py to work with python 3. I also provide the one for python 2.7 if necessary. 
