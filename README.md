@@ -6,6 +6,8 @@ original code of Eric Herbst (Hasegawa et al. 1992).
 To retrieve the code, downnload the lastest tagged version:
 https://git.framasoft.org/Wakelam/pnautilus/tags
 
+If you are familiar with git, you can also "git clone" pnautilus. Follow the instructions in the pdf file provided.
+
 Inside the downloaded directory, there is a pdf file with instructions on how 
 to install and use pnautilus.
 
