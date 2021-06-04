@@ -30,7 +30,7 @@ is_dust_1D = 0 ! Reading the grain abundance and the NH/AV factor in the 1D_stat
 is_grain_reactions = 1 ! Accretion, grain surface reactions
 is_h2_adhoc_form = 0 ! Ad hoc formation of H2 on grain surfaces (1=activated)
 is_absorption_h2 = 1 ! H2 self-shielding from Lee & Herbst (1996) (1=activated)
-is_absorption_co = 2 ! CO self-shielding. (1: Lee & Herbst (1996), 2: Visser et al. (2009)
+is_absorption_co = 2 ! CO self-shielding. (1: Lee & Herbst (1996),    2: Visser et al. (2009)
 is_absorption_n2 = 1 ! N2 self-shielding from Li et al. (2013) (1=activated)
 is_photodesorb = 0 ! Switch to turn on the photodesorption of ices (default yield is 1e-4)
 is_crid = 0 ! Switch to turn on the CRID (cosmic rays induced diffusion) mechanism
@@ -54,7 +54,7 @@ spatial_resolution = 1 ! If 1, we are in 0D, else, we are in 1D, with diffusion 
 initial_gas_density =  2.000E+04 ! initial gas density [part/cm-3]
 initial_gas_temperature =  1.000E+01 ! initial gas temperature [K]
 initial_visual_extinction =  1.500E+01 ! initial visual extinction
-cr_ionisation_rate =  1.300E-17 ! cosmic ray ionisation rate [s-1] (standard=1.3e-17)
+initial_cr_ionisation_rate =  1.300E-17  ! cosmic ray ionisation rate [s-1] (standard=1.3e-17)
 x_ionisation_rate =  0.000E+00 ! Ionisation rate due to X-rays [s-1]
 uv_flux =  1.000E+00 ! Scale factor for the UV flux, in unit of the reference flux (1.=nominal)
 
