@@ -51,9 +51,11 @@ Linux                | It is available on all distributions' package managers. I
 
 ## Compiling with Makefile.py script
 The Nautilus project can be compiled using a python script even though it is advised to use the CMake way.
+Please also look at the instructions in the pdf file in the /DOC directory. 
 The following table outlines how to use the python script:
 
 **Step**                     | **Command**
 ----                         | ----
-download source              | git clone https://framagit.org/Wakelam/nautilus.git Nautilus
+download source              | git clone https://framagit.org/Wakelam/nautilus.git nautilus
+configure                    | configure_nautilus.py
 build                        | cd src;./Makefile.py
