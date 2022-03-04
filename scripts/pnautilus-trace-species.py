@@ -160,7 +160,8 @@ plot_prod.grid(True)
 #~ timeFormat = FormatStrFormatter("%.3g")
 #~ plot_prod.xaxis.set_major_formatter(timeFormat)
 
-plot_prod.legend()
+plot_prod.legend(bbox_to_anchor=(1, 1),fontsize='small',facecolor='lightgrey')
+#fig.tight_layout()
 
 # Plot destruction
 plot_dest = fig.add_subplot(2, 1, 2)
@@ -175,7 +176,7 @@ plot_dest.set_xlabel("Time [years]")
 plot_dest.set_ylabel("Destruction fraction [%]")
 plot_dest.grid(True)
 
-plot_dest.legend()
+plot_dest.legend(bbox_to_anchor=(1, 1),fontsize='small')
 
 
 #~ percentage_format = FormatStrFormatter("%3.1f")
@@ -187,7 +188,7 @@ plot_dest.yaxis.set_major_formatter(percentage_format)
 
 
 nom_fichier_plot = "major_reaction_%s" % species_name
-fig.savefig('%s.%s' % (nom_fichier_plot, OUTPUT_EXTENSION), format=OUTPUT_EXTENSION)
+fig.savefig('%s.%s' % (nom_fichier_plot, OUTPUT_EXTENSION), format=OUTPUT_EXTENSION, bbox_inches='tight')
 
 #~ pdb.set_trace()
 
