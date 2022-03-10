@@ -410,6 +410,9 @@ if (isDefined) then
       case('is_photodesorb')
       read(value, '(i2)') is_photodesorb
 
+      case('is_chem_des')
+      read(value, '(i2)') is_chem_des
+
       case('is_crid')
       read(value, '(i2)') is_crid
 
@@ -623,7 +626,9 @@ use global_variables
                                                                &   2: Visser et al. (2009)'
   write(10,'(a,i0,a)') 'is_absorption_n2 = ', is_absorption_n2, ' ! N2 self-shielding from Li et al. (2013) (1=activated)'
   write(10,'(a,i0,a)') 'is_photodesorb = ', is_photodesorb, &
-' ! Switch to turn on the photodesorption of ices (default yield is 1e-4)'
+' ! Switch to turn on the photodesorption of ices '
+  write(10,'(a,i0,a)') 'is_chem_des = ', is_chem_des, &
+' ! Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016)'
   write(10,'(a,i0,a)') 'is_crid = ', is_crid, &
 ' ! Switch to turn on the CRID (cosmic rays induced diffusion) mechanism'
   write(10,'(a,i0,a)') 'is_er_cir = ', is_er_cir, &

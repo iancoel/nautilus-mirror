@@ -32,7 +32,8 @@ is_h2_adhoc_form = 0 ! Ad hoc formation of H2 on grain surfaces (1=activated)
 is_absorption_h2 = 1 ! H2 self-shielding from Lee & Herbst (1996) (1=activated)
 is_absorption_co = 2 ! CO self-shielding. (1: Lee & Herbst (1996),    2: Visser et al. (2009)
 is_absorption_n2 = 1 ! N2 self-shielding from Li et al. (2013) (1=activated)
-is_photodesorb = 0 ! Switch to turn on the photodesorption of ices (default yield is 1e-4)
+is_photodesorb = 1 ! Switch to turn on the photodesorption of ices 
+is_chem_des = 1 ! Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016)
 is_crid = 0 ! Switch to turn on the CRID (cosmic rays induced diffusion) mechanism
 is_er_cir = 0 ! Switch to turn on Eley-Rideal and Complex Induced Reaction mechanisms (default=0: desactivated)
 grain_tunneling_diffusion = 0 ! 0=thermal; For H,H2: 1=QM1; 2=QM2; 3=choose fastest ; 4= QM2 for O
