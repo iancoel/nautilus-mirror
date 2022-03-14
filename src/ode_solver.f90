@@ -496,7 +496,6 @@ real(double_precision) :: rate
 
 call set_dependant_rates(y)
 
-
 no_species = nb_species + 1
 
 ydot(1:nb_species) = 0.d0
@@ -959,10 +958,10 @@ end subroutine get_temporal_derivatives
 
   do K=1,nb_species
      THERMAL_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/actual_dust_temp)/nb_sites_per_grain
-     CR_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/CR_PEAK_GRAIN_TEMP)/nb_sites_per_grain * &
-     (actual_zeta / 1.3D-17) * FE_IONISATION_RATE * CR_PEAK_DURATION
-     if (is_crid.NE.0) THERMAL_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/actual_dust_temp) &
-                       /nb_sites_per_grain + CR_HOPING_RATE(K)
+!     CR_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/CR_PEAK_GRAIN_TEMP)/nb_sites_per_grain * &
+!     (actual_zeta / 1.3D-17) * FE_IONISATION_RATE * CR_PEAK_DURATION
+!     if (is_crid.NE.0) THERMAL_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/actual_dust_temp) &
+!                       /nb_sites_per_grain + CR_HOPING_RATE(K)
   enddo
 
 
@@ -1041,12 +1040,17 @@ end subroutine get_temporal_derivatives
   real(double_precision) :: DIFFCR !< TODO description/units ???
   real(double_precision) :: PROBH2H2 ! probability for the encounter desorption process.
   real(double_precision) :: TETABIS,TETABIS1,TETABIS2,TETABIS3
-  real(double_precision) :: T300, TI, TSQ
+!!  real(double_precision) :: T300, TI, TSQ
+  real(double_precision) :: TSQ
   real(double_precision) :: YMOD1, YMOD2
   integer :: IMOD1 !< modify rate flag for reactant 1
   integer :: IMOD2 !< modify rate flag for reactant 2 
   integer :: j, l, m
   real(double_precision) :: tunneling_rate
+  integer :: NGS,NEA,NPATH,NEVAP,BADFLAG,ATOMS
+  real(double_precision) :: SMA,REDMAS,EVFRAC,DHFSUM,SUM1,SUM2
+  integer :: i,k,n4, n5, n6
+  real(double_precision), dimension(nb_species) :: SMASS
   
   REAL(double_precision) :: ab_tot  !< Sum of all abundances on grain (surface+mantle)
   REAL(double_precision) :: ab_surf !< Sum of all abundances on grain surface
@@ -1081,21 +1085,24 @@ end subroutine get_temporal_derivatives
 
 
 
+! Define a few parameters from the gas temperature
+!!  T300=actual_gas_temp/300.d0  ! not used anymore
+!!  TI=1.0d00/actual_gas_temp ! not used
+  TSQ=SQRT(actual_gas_temp) ! used in the accretion rate and Eley-Rideal calculation rate
 
-  T300=actual_gas_temp/300.d0
-  TI=1.0d00/actual_gas_temp
-  TSQ=SQRT(actual_gas_temp)
-
+! Setting to zero some temporary tables of evaporation rates (summing all evaporation types)
   EVAPORATION_RATES_TEMPO(:) = 0.D0
   EVAPORATION_RATES_TEMPO_H2 = 0.D0
 
+!!!!!!!!!
+! Computation of coefficients of collision for the accretion rate for all species (itype 99)
   cond=PI*grain_radius*grain_radius*SQRT(8.0d0*K_B/PI/AMU)
-
   do J=1,nb_species
       ACC_RATES_PREFACTOR(J)=COND*STICK_SPEC(J)/SQRT(SPECIES_MASS(J))
   ENDDO
+!!!!!!!!!!
 
-
+! Computing or storing the abundance of the main ice constituants, used for the Eley-Rideal calculations
   ab_tot  = 0.0D+00
   ab_surf = 0.0D+00
   ab_mant = 0.0D+00
@@ -1104,6 +1111,7 @@ end subroutine get_temporal_derivatives
   abNH3   = 0.0D+00
   abCH4   = 0.0D+00
   abCH3OH  = 0.0D+00
+
   DO J = nb_gaseous_species+1,nb_species
        ab_tot = ab_tot + Y(j)
        IF (species_name(j)(1:1).eq."J") ab_surf = ab_surf + Y(j)
@@ -1116,13 +1124,22 @@ end subroutine get_temporal_derivatives
        IF(species_name(J).EQ.'JCH3OH     ') abCH3OH = Y(J)
   ENDDO
 
+! Abundance of molecules that can be contained in one monolayer
   ab_lay = nb_sites_per_grain/GTODN
 
+! Number of monolayers defining the surface
   MLAY = 2.d0
+
+! Calculation of the number of total monolayers on the grains  
   SUMLAY = ab_tot*GTODN/nb_sites_per_grain
+
+! Calculation of the number of monolayers on the surface    
   sumlaysurf = ab_surf*GTODN/nb_sites_per_grain
+  
+! Calculation of the number of total monolayers in the mantle  
   sumlaymant = ab_mant*GTODN/nb_sites_per_grain
   
+! Scaling of UVCR with the actual zeta
   UVCR = actual_zeta / 1.000d-17 
 
   !------------------------------------------------------------
@@ -1133,12 +1150,14 @@ end subroutine get_temporal_derivatives
 
 
   !-------------------------------------------------------------
-  !  (2) Gas phase photodissociations/ionisations by UV induced 
+  !  BEGINNING
+  !   (2) Gas phase photodissociations/ionisations by UV induced 
   !      by cosmic rays.
   !      Now it takes into account the abundance of H2 but it 
   !      still assumes that the albedo of the grains is 0.5, 
   !      hence the 0.5 in the equation. Check Wakelam et al. (2012)
-  !      to understand the formula. This is now time dependent.
+  !      to understand the formula. This is now time dependent but 
+  !      it changes if zeta changes with time.
   !-------------------------------------------------------------
 
   do J=type_id_start(2),type_id_stop(2)
@@ -1146,7 +1165,18 @@ end subroutine get_temporal_derivatives
   enddo
 
 
+  !------------------------------------------------------------
+  !
+  !  END 
+  !   (2) Gas phase photodissociations/ionisations by UV induced 
+  !      by cosmic rays.
+  !
+  !------------------------------------------------------------
+
+
+
   !-------------------------------------------------------------
+  !  BEGINNING
   !  (3) Gas phase photodissociations/ionisations by UV of H2, CO
   !      and N2
   !      The treatment for the H2 and CO photodissociation was
@@ -1154,154 +1184,157 @@ end subroutine get_temporal_derivatives
   !      densities and Av not in the data tables.
   !-------------------------------------------------------------
 
-if (type_id_stop(3).ne.0) then
-  do J=type_id_start(3),type_id_stop(3)
-    reaction_rates(J)=RATE_A(J)*EXP(-RATE_C(J)*actual_av)*UV_FLUX
+	if (type_id_stop(3).ne.0) then
+ 		do J=type_id_start(3),type_id_stop(3)
+    		reaction_rates(J)=RATE_A(J)*EXP(-RATE_C(J)*actual_av)*UV_FLUX
 
-    ! MODIFY THE H2, CO and N2 PHOTODISSOCIATION if flags are activated
+    		! MODIFY THE H2, CO and N2 PHOTODISSOCIATION if flags are activated
+			! ====== H2 self-shielding
+    		if ((REACTION_COMPOUNDS_NAMES(1,J).EQ.YH2).and.(is_absorption_h2.EQ.1)) then
+       			TETABIS=1.D0
 
-    ! ====== H2 self-shielding
-    if ((REACTION_COMPOUNDS_NAMES(1,J).EQ.YH2).and.(is_absorption_h2.EQ.1)) then
-       TETABIS=1.D0
+       			! ======= Linear extrapolation of the shielding factors
+       			do L=1,NL1-1
+         			if ((N1H2(L).LE.NH2).AND.(N1H2(L+1).GE.NH2)) then
+           				TETABIS=T1H2(L)+(NH2-N1H2(L))*(T1H2(L+1)-T1H2(L))/(N1H2(L+1)-N1H2(L))
+         			endif
+       			enddo
+       			if (NH2.GT.N1H2(NL1)) TETABIS = T1H2(NL1)
 
+       			reaction_rates(J)=2.54D-11*TETABIS
+				reaction_rates(J)=reaction_rates(J)*UV_FLUX
+   		 	endif
 
-       ! ======= Linear extrapolation of the shielding factors
-       do L=1,NL1-1
-         if ((N1H2(L).LE.NH2).AND.(N1H2(L+1).GE.NH2)) then
-           TETABIS=T1H2(L)+(NH2-N1H2(L))*(T1H2(L+1)-T1H2(L))/(N1H2(L+1)-N1H2(L))
-         endif
-       enddo
-       if (NH2.GT.N1H2(NL1)) TETABIS = T1H2(NL1)
+    		! ====== the CO self-shielding (2 prescription)
+    		if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YCO) then
 
-       reaction_rates(J)=2.54D-11*TETABIS
+      			! --- Self shielding of CO from Lee et al. (1996) ---
+      			if(is_absorption_co.eq.1) then
 
-       reaction_rates(J)=reaction_rates(J)*UV_FLUX
-    endif
+       				TETABIS1=1.D0
+					TETABIS2=1.D0
+        			TETABIS3=1.D0
 
-    ! ====== the CO self-shielding (2 prescription)
-    if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YCO) then
+        			! Linear extrapolation of the three shileding factors
+        			do L=1,NL2-1
+          				if ((N2CO(L).LE.NCO).AND.(N2CO(L+1).GE.NCO))  &
+          				TETABIS2=T2CO(L)+(NCO-N2CO(L))*(T2CO(L+1)-T2CO(L))&
+          				/(N2CO(L+1)-N2CO(L))
+        			enddo
 
-      ! --- Self shielding of CO from Lee et al. (1996) ---
-      if(is_absorption_co.eq.1) then
+        			do L=1,NL3-1
+          				if ((N2H2(L).LE.NH2).AND.(N2H2(L+1).GE.NH2)) then
+             				TETABIS1 = T2H2(L) + (NH2 - N2H2(L)) * (T2H2(L+1) - T2H2(L)) / (N2H2(L+1) - N2H2(L))
+          				endif
+          				if ((AV2(L).LE.actual_av).AND.(AV2(L+1).GE.actual_av)) then
+             				TETABIS3 = T2AV(L) + (actual_av - AV2(L)) * (T2AV(L+1) - T2AV(L)) / (AV2(L+1) - AV2(L))
+          				endif
+        			enddo
 
-        TETABIS1=1.D0
-        TETABIS2=1.D0
-        TETABIS3=1.D0
+        			! Saturate the rate coefficient if necessary (when density or Av are out of
+        			! the shielding array, from the photodiss files)
 
-        ! Linear extrapolation of the three shileding factors
-        do L=1,NL2-1
-          if ((N2CO(L).LE.NCO).AND.(N2CO(L+1).GE.NCO))  &
-          TETABIS2=T2CO(L)+(NCO-N2CO(L))*(T2CO(L+1)-T2CO(L))&
-          /(N2CO(L+1)-N2CO(L))
-        enddo
+        			if (NCO.GT.N2CO(NL2)) TETABIS2 = T2CO(NL2)
+        			if (NH2.GT.N2H2(NL3)) TETABIS1 = T2H2(NL3)
+        			if (actual_av.GT.AV2(NL3))  TETABIS3 = T2AV(NL3)
 
-        do L=1,NL3-1
-          if ((N2H2(L).LE.NH2).AND.(N2H2(L+1).GE.NH2)) then
-             TETABIS1 = T2H2(L) + (NH2 - N2H2(L)) * (T2H2(L+1) - T2H2(L)) / (N2H2(L+1) - N2H2(L))
-          endif
-          if ((AV2(L).LE.actual_av).AND.(AV2(L+1).GE.actual_av)) then
-             TETABIS3 = T2AV(L) + (actual_av - AV2(L)) * (T2AV(L+1) - T2AV(L)) / (AV2(L+1) - AV2(L))
-          endif
-        enddo
+        			reaction_rates(J)=1.03D-10*TETABIS1*TETABIS2*TETABIS3
 
-        ! Saturate the rate coefficient if necessary (when density or Av are out of
-        ! the shielding array, from the photodiss files)
+        			reaction_rates(J)=reaction_rates(J)*UV_FLUX
 
-        if (NCO.GT.N2CO(NL2)) TETABIS2 = T2CO(NL2)
-        if (NH2.GT.N2H2(NL3)) TETABIS1 = T2H2(NL3)
-        if (actual_av.GT.AV2(NL3))  TETABIS3 = T2AV(NL3)
+      			! --- Self shielding of CO from Visser et al. (2009) ---
+      			elseif(is_absorption_co.eq.2) then
+         			int = 1.0D+00
+        			if (nco .gt. nco_co(47)) nco = nco_co(47) ! nco = max(nco_co) if greater than max(nco_co)
+         			if (nh2 .gt. nh2_co(42)) nh2 = nh2_co(42) ! nh2 = max(nh2_co) if greater than max(nh2_co)
+         			DO l=1,46
+           				IF((nco_co(l).le.nco).AND.(nco_co(l+1).ge.nco)) THEN
+             				DO m=1,41
+                				IF((NH2_co(m).le.nh2).AND.(NH2_co(m+1).ge.nh2)) THEN
 
-        reaction_rates(J)=1.03D-10*TETABIS1*TETABIS2*TETABIS3
+                  					! Bilinear interpolation of the CO shielding function
+                 	 				xp = nh2
+                  					yp = nco
 
-        reaction_rates(J)=reaction_rates(J)*UV_FLUX
+                  					x1 = nh2_co(m)
+                  					x2 = nh2_co(m+1)
 
-      ! --- Self shielding of CO from Visser et al. (2009) ---
-      elseif(is_absorption_co.eq.2) then
-         int = 1.0D+00
-         if (nco .gt. nco_co(47)) nco = nco_co(47) ! nco = max(nco_co) if greater than max(nco_co)
-         if (nh2 .gt. nh2_co(42)) nh2 = nh2_co(42) ! nh2 = max(nh2_co) if greater than max(nh2_co)
-         DO l=1,46
-            IF((nco_co(l).le.nco).AND.(nco_co(l+1).ge.nco)) THEN
-             DO m=1,41
-                IF((NH2_co(m).le.nh2).AND.(NH2_co(m+1).ge.nh2)) THEN
+                  					y1 = nco_co(l)
+                  					y2 = nco_co(l+1)
 
-                  ! Bilinear interpolation of the CO shielding function
-                  xp = nh2
-                  yp = nco
+                  					f11 = shielding_function_co(m,l)
+                  					f21 = shielding_function_co(m+1,l)
+                  					f12 = shielding_function_co(m,l+1)
+                  					f22 = shielding_function_co(m+1,l+1)
 
-                  x1 = nh2_co(m)
-                  x2 = nh2_co(m+1)
+                  					denom = x2 - x1
+                  					r1 = (x2 - xp) * f11 + (xp - x1) * f21
+                 	 				r1 = r1 / denom
+                  					r2 = (x2 - xp) * f12 + (xp - x1) * f22
+                  					r2 = r2 / denom
 
-                  y1 = nco_co(l)
-                  y2 = nco_co(l+1)
+                  					denom = y2 - y1
+                  					int = (y2 - yp) * r1 + (yp - y1) * r2
+                  					int = int / denom
 
-                  f11 = shielding_function_co(m,l)
-                  f21 = shielding_function_co(m+1,l)
-                  f12 = shielding_function_co(m,l+1)
-                  f22 = shielding_function_co(m+1,l+1)
+                				ENDIF
+             				ENDDO
+            			ENDIF
+         			ENDDO
+         			reaction_rates(J) = reaction_rates(J) * int
+      			endif
+    		endif
 
-                  denom = x2 - x1
-                  r1 = (x2 - xp) * f11 + (xp - x1) * f21
-                  r1 = r1 / denom
-                  r2 = (x2 - xp) * f12 + (xp - x1) * f22
-                  r2 = r2 / denom
+    		! ====== N2 self-shielding
+    		if ((REACTION_COMPOUNDS_NAMES(1,J).EQ.YN2).and.(is_absorption_n2.eq.1)) then
+       			int = 1.0D+00
+       			if (nn2 .gt. nn2_n2(46)) nn2 = nn2_n2(46) ! nn2 = max(nn2_n2) if greater than max(nn2_n2)
+       			if (nh2 .gt. nh2_n2(46)) nh2 = nn2_n2(46) ! nh2 = max(nh2_n2) if greater than max(nh2_n2)
+       			DO l=1,45
+          			IF((nn2_n2(l).le.nn2).AND.(nn2_n2(l+1).ge.nn2)) THEN
+           				DO m=1,45
+              				IF((nh2_n2(m).le.nh2).AND.(nh2_n2(m+1).ge.nh2)) THEN
 
-                  denom = y2 - y1
-                  int = (y2 - yp) * r1 + (yp - y1) * r2
-                  int = int / denom
+                				! Bilinear interpolation of the N2 shielding function
+                				xp = nh2
+                				yp = nn2
 
-                ENDIF
-             ENDDO
-            ENDIF
-         ENDDO
-         reaction_rates(J) = reaction_rates(J) * int
-      endif
-    endif
+                				x1 = nh2_n2(m)
+                				x2 = nh2_n2(m+1)
 
-    ! ====== N2 self-shielding
-    if ((REACTION_COMPOUNDS_NAMES(1,J).EQ.YN2).and.(is_absorption_n2.eq.1)) then
-       int = 1.0D+00
-       if (nn2 .gt. nn2_n2(46)) nn2 = nn2_n2(46) ! nn2 = max(nn2_n2) if greater than max(nn2_n2)
-       if (nh2 .gt. nh2_n2(46)) nh2 = nn2_n2(46) ! nh2 = max(nh2_n2) if greater than max(nh2_n2)
-       DO l=1,45
-          IF((nn2_n2(l).le.nn2).AND.(nn2_n2(l+1).ge.nn2)) THEN
-           DO m=1,45
-              IF((nh2_n2(m).le.nh2).AND.(nh2_n2(m+1).ge.nh2)) THEN
+                				y1 = nn2_n2(l)
+                				y2 = nn2_n2(l+1)
 
-                ! Bilinear interpolation of the N2 shielding function
-                xp = nh2
-                yp = nn2
+                				f11 = shielding_function_n2_nh1e20(m,l)
+                				f21 = shielding_function_n2_nh1e20(m+1,l)
+                				f12 = shielding_function_n2_nh1e20(m,l+1)
+                				f22 = shielding_function_n2_nh1e20(m+1,l+1)
 
-                x1 = nh2_n2(m)
-                x2 = nh2_n2(m+1)
+                				denom = x2 - x1
+                				r1 = (x2 - xp) * f11 + (xp - x1) * f21
+                				r1 = r1 / denom
+                				r2 = (x2 - xp) * f12 + (xp - x1) * f22
+                				r2 = r2 / denom
 
-                y1 = nn2_n2(l)
-                y2 = nn2_n2(l+1)
+                				denom = y2 - y1
+                				int = (y2 - yp) * r1 + (yp - y1) * r2
+                				int = int / denom
+              				ENDIF
+           				ENDDO
+          			ENDIF
+       			ENDDO
+       			reaction_rates(J) = reaction_rates(J) * int
+    		endif
+  		enddo
+	endif
 
-                f11 = shielding_function_n2_nh1e20(m,l)
-                f21 = shielding_function_n2_nh1e20(m+1,l)
-                f12 = shielding_function_n2_nh1e20(m,l+1)
-                f22 = shielding_function_n2_nh1e20(m+1,l+1)
-
-                denom = x2 - x1
-                r1 = (x2 - xp) * f11 + (xp - x1) * f21
-                r1 = r1 / denom
-                r2 = (x2 - xp) * f12 + (xp - x1) * f22
-                r2 = r2 / denom
-
-                denom = y2 - y1
-                int = (y2 - yp) * r1 + (yp - y1) * r2
-                int = int / denom
-
-              ENDIF
-           ENDDO
-          ENDIF
-       ENDDO
-       reaction_rates(J) = reaction_rates(J) * int
-    endif
-  enddo
-endif
-
+  !------------------------------------------------------------
+  !
+  !  END 
+  !   (2) Gas phase photodissociations/ionisations by UV induced 
+  !      by cosmic rays.
+  !
+  !------------------------------------------------------------
 
   !------------------------------------------------------------
   !
@@ -1310,786 +1343,472 @@ endif
   !------------------------------------------------------------
 
 
-  if (IS_GRAIN_REACTIONS.NE.0) then
+	if (IS_GRAIN_REACTIONS.NE.0) then
 
+		!------------------------------------------------------------
+		! ------ Initialise all branching_ratio rate factors, and get species 1 & 2
+      	! === Cycle all reactions
+!		do J=1,nb_reactions
 
-  !-------------------------------------------------------------
-  !  (99) Accretion rates on grain surfaces
-  !-------------------------------------------------------------
-
-  do J=type_id_start(99),type_id_stop(99)
-    ! ========= Set accretion rates
-    if((species_name(reactant_1_idx(J)).eq.YH).or.(species_name(reactant_1_idx(J)).eq.YH2)) &
-       call sticking_special_cases(j,sumlay)
-    ACCRETION_RATES(reactant_1_idx(J)) = ACC_RATES_PREFACTOR(reactant_1_idx(J)) * TSQ * Y(reactant_1_idx(J)) * actual_gas_density
-    ! when the adhoc h2 formation is activated 1/2 of the adsorbed H are availables for grain reactions (other than h2 formation) and
-    ! 1/2 for the formation of h2
-    IF((IS_H2_ADHOC_FORM.eq.1).AND.(species_name(reactant_1_idx(J)).eq.YH)) THEN
-       ACCRETION_RATES(reactant_1_idx(J)) = 0.5D+00 * ACCRETION_RATES(reactant_1_idx(J))
-    ENDIF
-    ! When Eley-Rideal and complex induced reaction are activated we must be carreful on how accretions rate are computed
-    IF(is_er_cir.ne.0) THEN
-
-       IF(REACTION_COMPOUNDS_NAMES(1,J) == "C          " .AND.REACTION_COMPOUNDS_NAMES(4,J) == "JC         ") THEN
-          IF(ab_surf.le.ab_lay) THEN
-             ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J)) * &
-                                                 (1.0D+00-(abH2O+abCO2+abNH3+abCH3OH+abCH4)/ab_lay)
-          ELSE
-             ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J)) * &
-                                                 (1.0D+00-(abH2O+abCO2+abNH3+abCH3OH+abCH4)/ab_surf)
-          ENDIF
-       ENDIF
-
-       IF(REACTION_COMPOUNDS_NAMES(1,J) == "CH         " .AND.REACTION_COMPOUNDS_NAMES(4,J) == "JCH        ") THEN
-          IF(ab_surf.le.ab_lay) THEN
-             ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J)) * &
-                                                  (1.0D+00-(abH2O+abNH3+abCH3OH)/ab_lay)
-          ELSE
-             ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J)) * &
-                                                  (1.0D+00-(abH2O+abNH3+abCH3OH)/ab_surf)
-          ENDIF
-       ENDIF
-
-       IF(REACTION_COMPOUNDS_NAMES(1,J) == "O          " .AND.REACTION_COMPOUNDS_NAMES(4,J) == "JO         ") THEN
-          IF(ab_surf.le.ab_lay) THEN
-             ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))*(1.0D+00-abCO/ab_lay)
-          ELSE
-             ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))*(1.0D+00-abCO/ab_surf)
-          ENDIF
-       ENDIF
-
-    ENDIF
-
-    ! in the case of ITYPE 99, reactant_2_idx(J) is not the second reactant of the reaction but the result of the 
-    ! adsorption
-    ACCRETION_RATES(reactant_2_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))
-    reaction_rates(J) = RATE_A(J) * branching_ratio(J) * ACCRETION_RATES(reactant_1_idx(J)) / Y(reactant_1_idx(J)) / GTODN
-  enddo
-
-  !-------------------------------------------------------------
-  !  (66) Photodesorption by external UV
-  !       1.d8 is I_ISRF-FUV from
-  !       Oberg et al. 2007, ApJ, 662, 23
-  !-------------------------------------------------------------
-
-  if (type_id_start(66).NE.0) then
-      do J = type_id_start(66),type_id_stop(66)
-          !---- Used for all species
-          reaction_rates(J) = RATE_A(J) / SURFACE_SITE_DENSITY * UV_FLUX * 1.d8 * EXP(-2. * actual_av)
-          reaction_rates(J) = reaction_rates(J) / 10.D0
-          !---- Specific cases
-          !call photodesorption_special_cases(J,SUMLAY)
-          !---- If there is more than MLAY on the grain surface, then we take into account that only
-          !     the upper layers can photodesorb: this is done by assigning a reducing factor to the rate coefficient
-!          if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
-          if (is_photodesorb.Eq.0) reaction_rates(J) = 0.D0
-          EVAPORATION_RATES_TEMPO(reactant_1_idx(J))=EVAPORATION_RATES(reactant_1_idx(J))+reaction_rates(J)
-          if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_TEMPO_H2=EVAPORATION_RATES_H2+reaction_rates(J)
-      enddo
-  endif
-
-
-  !-------------------------------------------------------------
-  !  (67) Photodesorption by CR generated UV
-  !-------------------------------------------------------------
-
-  if (type_id_start(67).NE.0) then
-      do J = type_id_start(67),type_id_stop(67)
-          !---- Used for all species
-          
-          ! The line below has been changed (cf exchanges
-          ! (with Marin Chabot and Emmanuel Dartois)
-          !reaction_rates(J) = RATE_A(J) / SURFACE_SITE_DENSITY * 1.d4 * UVCR
-          
-          reaction_rates(J) = RATE_A(J) / SURFACE_SITE_DENSITY * UVCR * 1.d3
-          reaction_rates(J) = reaction_rates(J) / 10.D0
-
-          !call photodesorption_special_cases(J,SUMLAY)
-          !---- If there is more than MLAY on the grain surface, then we take into account that only
-          !     the upper layers can photodesorb: this is done by assigning a reducing factor to the rate coefficient
-!          if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
-          if (is_photodesorb.Eq.0) reaction_rates(J) = 0.D0
-          EVAPORATION_RATES_TEMPO(reactant_1_idx(J))=EVAPORATION_RATES_TEMPO(reactant_1_idx(J))+reaction_rates(J)
-    if (species_name(reactant_1_idx(J)).EQ.YJH2) then
-          EVAPORATION_RATES_TEMPO_H2=EVAPORATION_RATES_H2+1.D30*reaction_rates(J)
-    endif
-      enddo
-  endif
-
-!-------------------------------------------------------------
-!  (77) Sputtering of ices by cosmic-ray particles (Dartois & Chabot)
-!  The 3.7 value est le rendement intégré sur une distribution des cosmiques (comme shen2004) pour une
-!  glace très épaisse. La valeur ici est pour de la glace d'eau.
-!  Dans la fonction erf, on divise le nombre de couches par un paramètre qui dépend de la forme de la
-!  glace. Ici 14.1 est la valeur pour la glace d'eau.
-! on rajoute un test pour ne pas avoir de SUMLAY < 1 dans la formule
-!-------------------------------------------------------------
-
-if (type_id_start(77).NE.0) then
-    do J = type_id_start(77),type_id_stop(77)
-        !---- Used for all species
- !   if (SUMLAY.LE.1.D0) SUMLAY2 = 1.D0
-!    reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*3.7*erf(SUMLAY/14.1)*PI*grain_radius**2/nb_sites_per_grain
-     ! VW modification of the equation according to the latest equation published by Dartois et al.
-     ! for water ice
-    reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*3.63*(1-EXP(-(SUMLAY/3.25)**0.57))*PI*grain_radius**2/nb_sites_per_grain
-
-     ! for CO2 ice
-!    reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*21.9*(1-EXP(-(SUMLAY/56.3)**0.6))*PI*grain_radius**2/nb_sites_per_grain
-
-
-    !if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
-    !    if (is_photodesorb.Eq.0) reaction_rates(J) = 0.D0
-        EVAPORATION_RATES_TEMPO(reactant_1_idx(J))=EVAPORATION_RATES_TEMPO(reactant_1_idx(J))+reaction_rates(J)
-  if (species_name(reactant_1_idx(J)).EQ.YJH2) then
-        EVAPORATION_RATES_TEMPO_H2=EVAPORATION_RATES_H2+1.D30*reaction_rates(J)
-  endif
-    enddo
-endif
-
-
-
-  !-------------------------------------------------------------
-  !  (17) Photodiss by Cosmic rays on grain surfaces (s-1)
-  !-------------------------------------------------------------
-
-   do J=type_id_start(17),type_id_stop(17)
-      reaction_rates(J)=RATE_A(J)*(actual_zeta + X_IONISATION_RATE)*Y(INDH2)/0.5D0
-   enddo
-
-
-  !-------------------------------------------------------------
-  !  (18) Photodiss by Cosmic rays on grain surfaces (s-1)
-  !-------------------------------------------------------------
-
-   do J=type_id_start(18),type_id_stop(18)
-      reaction_rates(J)=RATE_A(J)*(actual_zeta+X_IONISATION_RATE)*Y(INDH2)/0.5D0
-   enddo
-
-
-  !-------------------------------------------------------------
-  !  (14) Grain surface reactions
-  !-------------------------------------------------------------
-
-  do J=type_id_start(14),type_id_stop(14)
-    IMOD1=0
-    IMOD2=0
-    BARR=1.0d0
-
-
-     ! ------ Initialise all branching_ratio rate factors, and get species 1 & 2
-      branching_ratio(J)=1.0d0
-      reactant_1_idx(J)=0
-      reactant_2_idx(J)=0
-      do I=1,nb_species
-        if (REACTION_COMPOUNDS_NAMES(1,J).EQ.species_name(I)) reactant_1_idx(J)=I
-        if (REACTION_COMPOUNDS_NAMES(2,J).EQ.species_name(I)) reactant_2_idx(J)=I
-      enddo
-
-      ! === ITYPE 14 AND 21 - SURFACE REACTIONS
-      if (REACTION_TYPE(J).EQ.14 .OR. REACTION_TYPE(J).EQ.21 .OR. REACTION_TYPE(J).EQ.30) then
-        NPATH=0
-
-        ! ------ Check for branching
-        do K=1,nb_reactions
-           if(REACTION_TYPE(K).EQ.REACTION_TYPE(J)) then
-             if (((REACTION_COMPOUNDS_NAMES(1,J).EQ.REACTION_COMPOUNDS_NAMES(1,K)).AND.&
-                  (REACTION_COMPOUNDS_NAMES(2,J).EQ.REACTION_COMPOUNDS_NAMES(2,K))).OR.&
-                 ((REACTION_COMPOUNDS_NAMES(2,J).EQ.REACTION_COMPOUNDS_NAMES(1,K)).AND.&
-                  (REACTION_COMPOUNDS_NAMES(1,J).EQ.REACTION_COMPOUNDS_NAMES(2,K)))) then
-                if (REACTION_COMPOUNDS_NAMES(4,K)(:1).EQ.'J          '.OR.&
-                    REACTION_COMPOUNDS_NAMES(4,K)(:1).EQ.'K          ') NPATH=NPATH+1
-             endif
-           endif
-        enddo
-
-      ! ------ Branching ratio
-      if (NPATH.EQ.0) then
-        branching_ratio(J)=0.d0
-      else
-         IF(REACTION_COMPOUNDS_NAMES(1,J) == "JC-H2O     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") THEN
-            IF(is_er_cir==1) THEN
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCH2OH     " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "CH2OH      ") &
-                  branching_ratio(J)=branching_ratio(J)*0.490d+00
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCH3O      " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "CH3O       ") &
-                  branching_ratio(J)=branching_ratio(J)*0.490d+00
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCH-H2O    ") &
-                  branching_ratio(J)=branching_ratio(J)*0.01d+00
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JH2O       " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "CH         ") &
-                  branching_ratio(J)=branching_ratio(J)*0.01d+00
-               !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-            ENDIF
-         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JC-CH3OH   " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") THEN
-            IF(is_er_cir==1) THEN
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCH3OCH2   " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "CH3OCH2    ") &
-                  branching_ratio(J)=branching_ratio(J)*0.98d+00
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCH-CH3OH  ") &
-                  branching_ratio(J)=branching_ratio(J)*0.01d+00
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCH3OH     " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "CH         ") &
-                  branching_ratio(J)=branching_ratio(J)*0.01d+00
-               !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-            ENDIF
-         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JC-CO2     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") THEN
-            IF(is_er_cir==1) THEN
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JHCOCO     " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "HCOCO      ") &
-                  branching_ratio(J)=branching_ratio(J)*0.00d+00
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JHCO       " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "HCO        ") &
-                  branching_ratio(J)=branching_ratio(J)*0.98d+00
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCH-CO2    ") &
-                  branching_ratio(J)=branching_ratio(J)*0.01d+00
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCO2       " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "CH         ") &
-                  branching_ratio(J)=branching_ratio(J)*0.01d+00
-               !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-            ENDIF
-         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JC-NH3     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") THEN
-            IF(is_er_cir==1) THEN
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCH2NH2    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "CH2NH2     ") &
-                  branching_ratio(J)=branching_ratio(J)*0.98d+00
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCH-NH3    ") &
-                  branching_ratio(J)=branching_ratio(J)*0.01d+00
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JNH3       " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "CH         ") &
-                  branching_ratio(J)=branching_ratio(J)*0.01d+00
-               !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-            ENDIF
-         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JO-CO      ") THEN
-            IF(is_er_cir==1) THEN
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JHOCO      " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "HOCO       ") &
-                  branching_ratio(J)=branching_ratio(J)*0.19d+00
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JCO2       ") &
-                  branching_ratio(J)=branching_ratio(J)*0.60d+00
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JOH        " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JCO        ") &
-                  branching_ratio(J)=branching_ratio(J)*0.20d+00
-               IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCO        " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "OH         ") &
-                  branching_ratio(J)=branching_ratio(J)*0.01d+00
-               !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-            ENDIF
-         !Added by Thomas VIDAL (26/02/16) HNCS and HNCO network developed by JC Loison
-         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHOCO      ") THEN
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JHCOOH     " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "HCOOH      ") &
-               branching_ratio(J)=branching_ratio(J)*0.10d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JH2        " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JCO2       ") &
-               branching_ratio(J)=branching_ratio(J)*0.70d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JH2O        " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JCO        ") &
-               branching_ratio(J)=branching_ratio(J)*0.20d+00
-            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JN         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHCO       ") THEN
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JHNCO      " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "HNCO        ") &
-               branching_ratio(J)=branching_ratio(J)*0.80d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JHOCN      " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "HOCN        ") &
-               branching_ratio(J)=branching_ratio(J)*0.20d+00
-            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JNH2CS     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") THEN
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JNH2CHS    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "NH2CHS      ") &
-               branching_ratio(J)=branching_ratio(J)*0.50d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JNH3       " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JCS        ") &
-               branching_ratio(J)=branching_ratio(J)*0.30d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JHNCS      " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JH2        ") &
-               branching_ratio(J)=branching_ratio(J)*0.20d+00
-            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JO         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHCS       ") THEN
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JOCS       " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JH         ") &
-               branching_ratio(J)=branching_ratio(J)*0.60d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCO        " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JHS        ") &
-               branching_ratio(J)=branching_ratio(J)*0.40d+00
-            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JS         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHCO       ") THEN
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JOCS       " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JH         ") &
-               branching_ratio(J)=branching_ratio(J)*0.60d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JCO        " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JHS        ") &
-               branching_ratio(J)=branching_ratio(J)*0.40d+00
-            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-         ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JNH2CO     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") THEN
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JNH2CHO    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "NH2CHO      ") &
-               branching_ratio(J)=branching_ratio(J)*0.50d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JNH3       " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JCO        ") &
-               branching_ratio(J)=branching_ratio(J)*0.30d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JHNCO      " .AND. REACTION_COMPOUNDS_NAMES(5,J) == "JH2        ") &
-               branching_ratio(J)=branching_ratio(J)*0.20d+00
-            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-          !Added by Valentine Wakelam for C3Hx (july 2016)
-        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JC3        ") THEN
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jl-C3H     " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "l-C3H      ") &
-                branching_ratio(J)=branching_ratio(J)*0.40d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H     " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "c-C3H      ") &
-                branching_ratio(J)=branching_ratio(J)*0.60d+00
-            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "Jl-C3H     ") THEN
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jl-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "l-C3H2     ") &
-                branching_ratio(J)=branching_ratio(J)*0.20d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "c-C3H2     ") &
-                branching_ratio(J)=branching_ratio(J)*0.80d+00
-            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "Jc-C3H     ") THEN
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jl-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "l-C3H2     ") &
-                branching_ratio(J)=branching_ratio(J)*0.20d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "c-C3H2     ") &
-                branching_ratio(J)=branching_ratio(J)*0.80d+00
-            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "JO         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JCH3CHCH2  ") THEN
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Jc-C3H6O   " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "c-C3H6O    ") &
-                branching_ratio(J)=branching_ratio(J)*0.60d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "JC2H5CHO   " .OR. REACTION_COMPOUNDS_NAMES(4,J) == "C2H5CHO    ") &
-                branching_ratio(J)=branching_ratio(J)*0.40d+00
-            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "KH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "KC3        ") THEN
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Kl-C3H     ") &
-                branching_ratio(J)=branching_ratio(J)*0.40d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Kc-C3H     ") &
-                branching_ratio(J)=branching_ratio(J)*0.60d+00
-            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "KH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "Kl-C3H     ") THEN
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Kl-C3H2    ") &
-                branching_ratio(J)=branching_ratio(J)*0.20d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Kc-C3H2    ") &
-                branching_ratio(J)=branching_ratio(J)*0.80d+00
-            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "KH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "Kc-C3H     ") THEN
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Kl-C3H2    ") &
-                branching_ratio(J)=branching_ratio(J)*0.20d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Kc-C3H2    ") &
-                branching_ratio(J)=branching_ratio(J)*0.80d+00
-            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-        ELSEIF (REACTION_COMPOUNDS_NAMES(1,J) == "KO         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "KCH3CHCH2  ") THEN
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "Kc-C3H6O   ")  &
-                branching_ratio(J)=branching_ratio(J)*0.60d+00
-            IF(REACTION_COMPOUNDS_NAMES(4,J) == "KC2H5CHO   ")  &
-                branching_ratio(J)=branching_ratio(J)*0.40d+00
-            !WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-        else
-            branching_ratio(J)=branching_ratio(J)/dble(NPATH)
-         endif
-      endif
-      ! ------ Factor of 2 for same species reactions
-      if (reactant_1_idx(J).EQ.reactant_2_idx(J)) branching_ratio(J)=branching_ratio(J)/2.0d0
-
-      ! ------ Calculate evaporation fraction
-      NEVAP=0
-      do K=1,nb_reactions
-        if ((REACTION_COMPOUNDS_NAMES(4,J)(:1).EQ.'J          ').AND.(RATE_A(K).NE.0.d0)) then
-          if ((REACTION_COMPOUNDS_NAMES(1,J).EQ.REACTION_COMPOUNDS_NAMES(1,K)).AND.&
-          (REACTION_COMPOUNDS_NAMES(2,J).EQ.REACTION_COMPOUNDS_NAMES(2,K)).AND.&
-          (REACTION_COMPOUNDS_NAMES(4,J)(2:).EQ.REACTION_COMPOUNDS_NAMES(4,K)).AND.&
-          (REACTION_COMPOUNDS_NAMES(5,J)(2:).EQ.REACTION_COMPOUNDS_NAMES(5,K)).AND.&
-          (REACTION_COMPOUNDS_NAMES(6,J)(2:).EQ.REACTION_COMPOUNDS_NAMES(6,K)).AND.&
-          (REACTION_COMPOUNDS_NAMES(4,K)(:1).NE.'J          ')) NEVAP=NEVAP+1
-        endif
-        if ((REACTION_COMPOUNDS_NAMES(4,J)(:1).NE.'J          ').AND.(RATE_A(J).NE.0.d0)) then
-          if ((REACTION_COMPOUNDS_NAMES(1,J).EQ.REACTION_COMPOUNDS_NAMES(1,K)).AND.&
-          (REACTION_COMPOUNDS_NAMES(2,J).EQ.REACTION_COMPOUNDS_NAMES(2,K)).AND.&
-          (REACTION_COMPOUNDS_NAMES(4,J).EQ.REACTION_COMPOUNDS_NAMES(4,K)(2:)).AND.&
-          (REACTION_COMPOUNDS_NAMES(5,J).EQ.REACTION_COMPOUNDS_NAMES(5,K)(2:)).AND.&
-          (REACTION_COMPOUNDS_NAMES(6,J).EQ.REACTION_COMPOUNDS_NAMES(6,K)(2:)).AND.&
-          (REACTION_COMPOUNDS_NAMES(4,K)(:1).EQ.'J          ')) NEVAP=NEVAP+1
-        endif
-      enddo
-
-      N4=0
-      N5=0
-      N6=0
-      do I=nb_gaseous_species+1,nb_species
-        IF(species_name(i)(1:1).ne."K") then
-        if (REACTION_COMPOUNDS_NAMES(4,J)(:1).EQ.'J          ') then
-          if (REACTION_COMPOUNDS_NAMES(4,J).EQ.species_name(I)) N4=I
-          if (REACTION_COMPOUNDS_NAMES(5,J).EQ.species_name(I)) N5=I
-          if (REACTION_COMPOUNDS_NAMES(6,J).EQ.species_name(I)) N6=I
-        endif
-        if ((REACTION_COMPOUNDS_NAMES(4,J)(:1).NE.'J          ').AND.&
-        (REACTION_COMPOUNDS_NAMES(4,J)(:1).NE.'X          ')) then
-        if (REACTION_COMPOUNDS_NAMES(4,J).EQ.species_name(I)(2:)) N4=I
-        if (REACTION_COMPOUNDS_NAMES(5,J).EQ.species_name(I)(2:)) N5=I
-        if (REACTION_COMPOUNDS_NAMES(6,J).EQ.species_name(I)(2:)) N6=I
-      endif
-      endif
-    enddo
-
-    DHFSUM=FORMATION_ENTHALPY(reactant_1_idx(J))+FORMATION_ENTHALPY(reactant_2_idx(J))-FORMATION_ENTHALPY(N4)
-    if (N5.NE.0) DHFSUM=DHFSUM-FORMATION_ENTHALPY(N5)
-    if (N6.NE.0) DHFSUM=DHFSUM-FORMATION_ENTHALPY(N6)
-    ! ------ Convert from kcal to J, from J to K
-    DHFSUM=DHFSUM*4.184d03/1.38054D-23
-    ! ------ Convert from #moles-1 to #reactions-1
-    DHFSUM=DHFSUM/AVOGADRO
-
-   ! DHFSUM=DHFSUM+ACTIVATION_ENERGY(J)
-    DHFSUM=DHFSUM-ACTIVATION_ENERGY(J)
-
-    SUM1=BINDING_ENERGY(N4)
-    if (N5.NE.0) SUM1=MAX(BINDING_ENERGY(N4),BINDING_ENERGY(N5))
-    if (N6.NE.0) SUM1=MAX(BINDING_ENERGY(N4),BINDING_ENERGY(N5),BINDING_ENERGY(N6))
-
-    ATOMS=0
-    do K=1,NB_PRIME_ELEMENTS
-      ATOMS=ATOMS+species_composition(K,N4)
-    enddo
-
-    ! Chemeical Desorption from Garrod et al. 2007
-    IF(is_chem_des==0) then
-      SUM2=1.0d0-(SUM1/DHFSUM)
-      if (ATOMS.EQ.2) SUM2=SUM2**(3*ATOMS-5)
-      if (ATOMS.GT.2) SUM2=SUM2**(3*ATOMS-6)
-      !         SUM2=SUM2**(3*ATOMS-6)
-      SUM2=VIB_TO_DISSIP_FREQ_RATIO*SUM2
-      EVFRAC=SUM2/(1+SUM2)
-
-    ELSEif(is_chem_des==1) then
-
-    ! Chemical Desorption from Minissale et al. 2016
-    ! the formalism below is for bare grains
-    if (sumlaysurfsave.le.4.D0) then 
-		SUM1 = ((120.D0-SPECIES_MASS(N4))**2.D0/(120.D0+SPECIES_MASS(N4))**2.D0) * DHFSUM / 3.0d0 / ATOMS
-		EVFRAC = exp(-BINDING_ENERGY(N4)/SUM1)
-	endif
-	
-    ! For water ices, we use the recommandation from Minissale:
-    if (sumlaysurfsave.gt.4.D0) then 
-      	SUM1 = ((120.D0-SPECIES_MASS(N4))**2.D0/(120.D0+SPECIES_MASS(N4))**2.D0) * DHFSUM / 3.0d0 / ATOMS
-      	EVFRAC = exp(-BINDING_ENERGY(N4)/SUM1)/10.D0
-	
-
-    	IF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JO         ")&
-     	EVFRAC = 0.3D0
-    	IF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JOH        ")&
-     	EVFRAC = 0.25D0
-    	IF (REACTION_COMPOUNDS_NAMES(1,J) == "JN         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JN         ")&
-     	EVFRAC = 0.5D0
-
-!    IF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JCH2OH     ")&
-!      EVFRAC = 0.006D0
-!    IF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JCH3O      ")&
-!      EVFRAC = 0.006D0
-		endif
-    ENDIF
-
-! V.W. April 2020
-! Test to put the evaporation fraction of the reactions H + O and OH + H to 
-! 50 percent for bare grains
-!    IF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JO         ")&
-!     EVFRAC = 0.5D0
-!     
-!     IF (REACTION_COMPOUNDS_NAMES(1,J) == "JH         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JOH        ")&
-!     EVFRAC = 0.5D0
    
+!				! Changing the branching ratio my multiplying the original one by EVFRAC
+!    			branching_ratio(J)=branching_ratio(J)*EVFRAC!
+!			endif
+!		enddo
+		! End of branching ratio calculation
+
+
+  		!-------------------------------------------------------------
+ 		!  (99) Accretion rates on grain surfaces
+  		!-------------------------------------------------------------
+
+		do J=type_id_start(99),type_id_stop(99)
+  	
+    		! ========= Set accretion rates
+    		! Calling special cases for H and H2
+    		if ((species_name(reactant_1_idx(J)).eq.YH).or.(species_name(reactant_1_idx(J)).eq.YH2)) &
+       		call sticking_special_cases(j,sumlay)
+       	
+    		! Compute accretion rates for other species
+    		ACCRETION_RATES(reactant_1_idx(J)) = ACC_RATES_PREFACTOR(reactant_1_idx(J)) * TSQ * Y(reactant_1_idx(J)) * actual_gas_density
     
-    !        V.W. Jul 2006 f=evfrac=0.009 for H2O (Kroes & Anderson 2006) 
-    !         if (REACTION_COMPOUNDS_NAMES(4,J).EQ.'H2O     ') then
-    !                 EVFRAC=0.009
-    !                EVFRAC_H2O=0.009
-    !         endif
+    		! when the adhoc h2 formation is activated 1/2 of the adsorbed H are availables for grain reactions (other than h2 formation) and
+    		! 1/2 for the formation of h2
+    		IF((IS_H2_ADHOC_FORM.eq.1).AND.(species_name(reactant_1_idx(J)).eq.YH)) &
+    			ACCRETION_RATES(reactant_1_idx(J)) = 0.5D+00 * ACCRETION_RATES(reactant_1_idx(J))
+    		
+    	
+    		! Special cases when Eley-Rideal and complex induced reactions are activated. The computation depends on the ice composition
+    		IF(is_er_cir.ne.0) THEN
 
-    BADFLAG=0
-    if (FORMATION_ENTHALPY(reactant_1_idx(J)).LE.-999.0) then
-      EVFRAC=0.d0
-      BADFLAG=BADFLAG+1
-    endif
-    if (FORMATION_ENTHALPY(reactant_2_idx(J)).LE.-999.0) then
-      EVFRAC=0.d0
-      BADFLAG=BADFLAG+1
-    endif
-    if (FORMATION_ENTHALPY(N4).LE.-999.0) then
-      EVFRAC=0.d0
-      BADFLAG=BADFLAG+1
-    endif
-    if (N5.NE.0) then
-      EVFRAC=0.d0
-      BADFLAG=BADFLAG+1
-    endif
-    if (N6.NE.0) then
-      EVFRAC=0.d0
-      BADFLAG=BADFLAG+1
-    endif
+       			IF(REACTION_COMPOUNDS_NAMES(1,J) == "C          " .AND.REACTION_COMPOUNDS_NAMES(4,J) == "JC         ") THEN
+         			IF(ab_surf.le.ab_lay) THEN
+             			ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J)) * &
+                                                 (1.0D+00-(abH2O+abCO2+abNH3+abCH3OH+abCH4)/ab_lay)
+          			ELSE
+             			ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J)) * &
+                                                 (1.0D+00-(abH2O+abCO2+abNH3+abCH3OH+abCH4)/ab_surf)
+          			ENDIF
+       			ENDIF
 
-    if (EVFRAC.GE.1.0d0) EVFRAC=1.0d0
-    if (EVFRAC.LE.0.d0) EVFRAC=0.d0
-    if (NEVAP.EQ.0) EVFRAC=0.d0
-    if (DHFSUM.LE.0.d0) EVFRAC=0.d0
+       			IF(REACTION_COMPOUNDS_NAMES(1,J) == "CH         " .AND.REACTION_COMPOUNDS_NAMES(4,J) == "JCH        ") THEN
+          			IF(ab_surf.le.ab_lay) THEN
+             			ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J)) * &
+                                                  (1.0D+00-(abH2O+abNH3+abCH3OH)/ab_lay)
+          			ELSE
+             			ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J)) * &
+                                                  (1.0D+00-(abH2O+abNH3+abCH3OH)/ab_surf)
+          			ENDIF
+       			ENDIF
 
-    if ((REACTION_COMPOUNDS_NAMES(4,J)(:1).EQ.'J          ').OR.&
-        (REACTION_COMPOUNDS_NAMES(4,J)(:1).EQ.'K          ')) then
-      EVFRAC=1.0d0-EVFRAC
-    endif
+       			IF(REACTION_COMPOUNDS_NAMES(1,J) == "O          " .AND.REACTION_COMPOUNDS_NAMES(4,J) == "JO         ") THEN
+          			IF(ab_surf.le.ab_lay) THEN
+             			ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))*(1.0D+00-abCO/ab_lay)
+          			ELSE
+             			ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))*(1.0D+00-abCO/ab_surf)
+          			ENDIF
+       			ENDIF
 
-    branching_ratio(J)=branching_ratio(J)*EVFRAC
+    		ENDIF
 
-    IF(is_er_cir==1) THEN
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JC-H2O     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
-       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JC-CH3OH   " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
-       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JC-CO2     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
-       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JC-NH3     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
-       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JO-CO      ") &
-       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    ENDIF
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHOCO      ") &
-       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JN         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHCO       ") &
-       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JNH2CS     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
-       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JO         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHCS       ") &
-       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JS         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JHCO       ") &
-       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JNH2CO     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
-       WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JC3        " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
-        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "Jl-C3H     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
-        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "Jc-C3H     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JH         ") &
-        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "JO         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "JCH3CHCH2  ") &
-        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "KC3        " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "KH         ") &
-        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "Kl-C3H     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "KH         ") &
-        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "Kc-C3H     " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "KH         ") &
-        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
-    IF(REACTION_COMPOUNDS_NAMES(1,J) == "KO         " .AND. REACTION_COMPOUNDS_NAMES(2,J) == "KCH3CHCH2  ") &
-        WRITE(*,"(8(a11),f8.3,a)") REACTION_COMPOUNDS_NAMES(:,J), branching_ratio(J)*100, "%"
+    		! in the case of ITYPE 99, reactant_2_idx(J) is not the second reactant of the reaction but the result of the 
+    		! adsorption 
+    		! WV MARCH 2022 I AM NOT SURE TO UNDERSTAND THIS AND WHY THE LINE BELOW. 
+    		ACCRETION_RATES(reactant_2_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))
+    		reaction_rates(J) = RATE_A(J) * branching_ratio(J) * ACCRETION_RATES(reactant_1_idx(J)) / Y(reactant_1_idx(J)) / GTODN
+  		enddo
+
+  		!-------------------------------------------------------------
+  		!  (66) Photodesorption by external UV
+ 		!       1.d8 is I_ISRF-FUV from
+  		!       Oberg et al. 2007, ApJ, 662, 23
+  		!-------------------------------------------------------------
+
+  		if (type_id_start(66).NE.0) then
+      		do J = type_id_start(66),type_id_stop(66)
+          		!---- Used for all species
+          		reaction_rates(J) = RATE_A(J) / SURFACE_SITE_DENSITY * UV_FLUX * 1.d8 * EXP(-2. * actual_av)
+          		reaction_rates(J) = reaction_rates(J) / 10.D0
+          		
+          		!---- Specific cases
+          		!call photodesorption_special_cases(J,SUMLAY)
+          
+          		!---- If there is more than MLAY on the grain surface, then we take into account that only
+          		!     the upper layers can photodesorb: this is done by assigning a reducing factor to the rate coefficient
+          		! VW MARCH 2022 I DO NIT REMEBER WHEN AND WHY THIS WAS REMOVED
+				!	if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
+          		
+          		if (is_photodesorb.eq.0) reaction_rates(J) = 0.D0
+          		
+          		! Storing the evaporation rate for further computation (diffusion/reaction competition ?)
+          		EVAPORATION_RATES_TEMPO(reactant_1_idx(J))=EVAPORATION_RATES(reactant_1_idx(J))+reaction_rates(J)
+          		if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_TEMPO_H2=EVAPORATION_RATES_H2+reaction_rates(J)
+      		enddo
+  		endif
 
 
+  		!-------------------------------------------------------------
+  		!  (67) Photodesorption by CR generated UV
+  		!-------------------------------------------------------------
 
-    ! --------- Thermal hopping diffusion method
-    DIFFUSION_RATE_1(J)=THERMAL_HOPING_RATE(reactant_1_idx(J))
-    DIFFUSION_RATE_2(J)=THERMAL_HOPING_RATE(reactant_2_idx(J))
+  		if (type_id_start(67).NE.0) then
+      		do J = type_id_start(67),type_id_stop(67)
+          		!---- Used for all species
+          
+          		! The line below has been changed (cf exchanges
+          		! (with Marin Chabot and Emmanuel Dartois)
+          		!reaction_rates(J) = RATE_A(J) / SURFACE_SITE_DENSITY * 1.d4 * UVCR
+          
+          		reaction_rates(J) = RATE_A(J) / SURFACE_SITE_DENSITY * UVCR * 1.d3
+          		reaction_rates(J) = reaction_rates(J) / 10.D0
 
-    ! --------- Check for JH,JH2, and JO
-    if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH)  IMOD1=1
-    if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH2) IMOD1=2
-    if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJO)  IMOD1=3
-    if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH)  IMOD2=1
-    if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH2) IMOD2=2
-    if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJO)  IMOD2=3
+          		!---- Specific cases
+           		!call photodesorption_special_cases(J,SUMLAY)
+           		
+          		!---- If there is more than MLAY on the grain surface, then we take into account that only
+          		!     the upper layers can photodesorb: this is done by assigning a reducing factor to the rate coefficient
+         		! VW MARCH 2022 I DO NIT REMEBER WHEN AND WHY THIS WAS REMOVED
+				!if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
+				
+          		if (is_photodesorb.eq.0) reaction_rates(J) = 0.D0
+           		
+           		! Storing the evaporation rate for further computation (diffusion/reaction competition ?)
+          		EVAPORATION_RATES_TEMPO(reactant_1_idx(J))=EVAPORATION_RATES_TEMPO(reactant_1_idx(J))+reaction_rates(J)
+		    	if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_TEMPO_H2=EVAPORATION_RATES_H2+1.D30*reaction_rates(J)
+      		enddo
+  		endif
 
-    ! --------- QM for JH,JH2 only - others are too heavy
-    if (IMOD1+IMOD2.NE.0) then
-      ! ------------ QM1 - Tunnelling (if it's faster than thermal)
-      if (GRAIN_TUNNELING_DIFFUSION.EQ.1) then
-        tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_1_idx(J))/nb_sites_per_grain
-        if ((IMOD1.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_1(J))) then
-          DIFFUSION_RATE_1(J)=tunneling_rate
-        endif
-        tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_2_idx(J))/nb_sites_per_grain
-        if ((IMOD2.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_2(J))) then
-          DIFFUSION_RATE_2(J)=tunneling_rate
-        endif
-      endif
-      ! ------------ QM2 - Tunnelling: use estimated width of lowest energy band (if it's faster than thermal)
-      if (GRAIN_TUNNELING_DIFFUSION.EQ.2) then
-        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
-        if ((IMOD1.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_1(J))) then
-          DIFFUSION_RATE_1(J)=tunneling_rate
-        endif
-        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
-        if ((IMOD2.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_2(J))) then
-          DIFFUSION_RATE_2(J)=tunneling_rate
-        endif
-      endif
-      ! ------------ QM3 - Fastest out of thermal, QM1, QM2 rates
-      if (GRAIN_TUNNELING_DIFFUSION.EQ.3) then
-        if (IMOD1.NE.0) then
-          tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_1_idx(J))/nb_sites_per_grain
-          if (tunneling_rate.GT.DIFFUSION_RATE_1(J)) then
-            DIFFUSION_RATE_1(J) = tunneling_rate
-          endif
-          tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
-          if (tunneling_rate.GT.DIFFUSION_RATE_1(J)) then
-            DIFFUSION_RATE_1(J) = tunneling_rate
-          endif
-        endif
-        if (IMOD2.NE.0) then
-          tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_2_idx(J))/nb_sites_per_grain
-          if (tunneling_rate.GT.DIFFUSION_RATE_2(J))  then
-            DIFFUSION_RATE_2(J) = tunneling_rate
-          endif
-          tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
-          if (tunneling_rate.GT.DIFFUSION_RATE_2(J))  then
-            DIFFUSION_RATE_2(J) = tunneling_rate
-          endif
-        endif
-      endif
+		
+		!-------------------------------------------------------------
+		!  (77) Sputtering of ices by cosmic-ray particles (Dartois & Chabot)
+		!  Dans la fonction erf, on divise le nombre de couches par un paramètre qui dépend de la forme de la
+		!  glace. 
+		!-------------------------------------------------------------
 
-     ! ------------ QM2 - Tunnelling - case of atomic oxygen O : use estimated width of lowest energy band (if it's faster than thermal)
-      if (GRAIN_TUNNELING_DIFFUSION.EQ.4) then
-        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
-        if ((IMOD1.eq.3).AND.(tunneling_rate.GT.DIFFUSION_RATE_1(J))) then
-          DIFFUSION_RATE_1(J)=tunneling_rate
-        endif
-        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
-        if ((IMOD1.eq.3).AND.(tunneling_rate.GT.DIFFUSION_RATE_2(J))) then
-          DIFFUSION_RATE_2(J)=tunneling_rate
-        endif
-      endif
-     endif
+		if (type_id_start(77).NE.0) then
+    		do J = type_id_start(77),type_id_stop(77)
+        		!---- Used for all species
+ 				!   if (SUMLAY.LE.1.D0) SUMLAY2 = 1.D0
+				! Parameters for water ices
+    			reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*3.63*(1-EXP(-(SUMLAY/3.25)**0.57))*PI*grain_radius**2/nb_sites_per_grain
 
-! ------------ QM2 - Tunnelling - case for all species : use estimated width of lowest energy band (if it's faster than thermal)
-    if (GRAIN_TUNNELING_DIFFUSION.EQ.5) then
-        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
-        if (tunneling_rate.GT.DIFFUSION_RATE_1(J)) then
-            DIFFUSION_RATE_1(J)=tunneling_rate
-        endif
-        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
-        if (tunneling_rate.GT.DIFFUSION_RATE_2(J)) then
-            DIFFUSION_RATE_2(J)=tunneling_rate
-        endif
+     			! Parameters for CO2 ice
+				!reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*21.9*(1-EXP(-(SUMLAY/56.3)**0.6))*PI*grain_radius**2/nb_sites_per_grain
+
+    			!if (is_sputtering.eq.0) reaction_rates(J) = 0.D0
+           		! Storing the evaporation rate for further computation (diffusion/reaction competition ?)
+        		EVAPORATION_RATES_TEMPO(reactant_1_idx(J))=EVAPORATION_RATES_TEMPO(reactant_1_idx(J))+reaction_rates(J)
+  				if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_TEMPO_H2=EVAPORATION_RATES_H2+1.D30*reaction_rates(J)
+    		enddo
+		endif
+
+
+  		!-------------------------------------------------------------
+  		!  (17) Photodiss by Cosmic rays on grain surfaces (s-1)
+  		!-------------------------------------------------------------
+
+		do J=type_id_start(17),type_id_stop(17)
+      		reaction_rates(J)=RATE_A(J)*(actual_zeta + X_IONISATION_RATE)*Y(INDH2)/0.5D0
+   		enddo
+
+
+  		!-------------------------------------------------------------
+  		!  (18) Photodiss by Cosmic rays on grain surfaces (s-1)
+  		!-------------------------------------------------------------
+
+   		do J=type_id_start(18),type_id_stop(18)
+      		reaction_rates(J)=RATE_A(J)*(actual_zeta+X_IONISATION_RATE)*Y(INDH2)/0.5D0
+   		enddo
+
+  		!-------------------------------------------------------------
+  		!  (14) Grain surface reactions
+  		!-------------------------------------------------------------
+
+		do J=type_id_start(14),type_id_stop(14)
+    		
+    		! Not sure yet what is IMOD
+    		IMOD1=0 !FOR MODIFIED RATES
+    		IMOD2=0  !FOR MODIFIED RATES
+
+			!!!!!
+			! Calculation of the reactant diffusion rates
+			!!!!!
+			 
+    		! --------- Thermal hopping diffusion method
+    		! Computation of the diffusion rates of the two reactants
+    		DIFFUSION_RATE_1(J)=THERMAL_HOPING_RATE(reactant_1_idx(J))
+    		DIFFUSION_RATE_2(J)=THERMAL_HOPING_RATE(reactant_2_idx(J))
+
+    		! --------- Check for JH,JH2
+    		if ((REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH).OR.(REACTION_COMPOUNDS_NAMES(1,J).EQ.YKH))  IMOD1=1
+    		if ((REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH2).OR.(REACTION_COMPOUNDS_NAMES(1,J).EQ.YKH2)) IMOD1=2
+ !   		if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJO)  IMOD1=3
+    		if ((REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH).OR.(REACTION_COMPOUNDS_NAMES(2,J).EQ.YKH))  IMOD2=1
+    		if ((REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH2).OR.(REACTION_COMPOUNDS_NAMES(2,J).EQ.YKH2)) IMOD2=2
+  !  		if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJO)  IMOD2=3
+
+    		! --------- If one the reactants is H, H2 we compute the diffusion 
+    		! rate by quantum tunneling. There are possibly two methods. See Reboussin et 
+    		! al 2014 for explanations on the formula of quantum tunneling. The quantum tunneling 
+    		! rate is used if larger than the thermal hopping.
+    		if (IMOD1+IMOD2.NE.0) then
+      			
+!!!!!! March 11 2022 VW We simplify this part by removing QM1 and the specific case of oxygen. Only two 
+! choices: QM2 for H and H2 or QM2 for everything.
+      			
+      			!!!!!! remove
+      			! If GRAIN_TUNNELING_DIFFUSION is set to 1 in the parameters.in
+      			! NOT SURE THIS WORKS FOR ATOMIC OXYGEN - need to check
+      			! QM1 - Tunnelling (if it's faster than thermal)
+      			!if (GRAIN_TUNNELING_DIFFUSION.EQ.1) then
+        			
+        			! Computation of tunneling rate for reactant 1. 
+        			! TUNNELING_RATE_TYPE1 is computed in nautilus_main.f90
+        		!	tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_1_idx(J))/nb_sites_per_grain
+        			! If the first reactant is H, H2 or O and the tunneling rate is larger than the thermal
+        			! hopping rate then the diffusion rate is set to the tunneling rate
+        		!	if ((IMOD1.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_1(J))) DIFFUSION_RATE_1(J)=tunneling_rate
+                	
+                	! Computation of tunneling rate for reactant 2
+                	! TUNNELING_RATE_TYPE1 is computed in nautilus_main.f90
+        		!	tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_2_idx(J))/nb_sites_per_grain
+         			! If the second reactant is H, H2 or O and the tunneling rate is larger than the thermal
+        			! hopping rate then the diffusion rate is set to the tunneling rate
+       			!	if ((IMOD2.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_2(J))) DIFFUSION_RATE_2(J)=tunneling_rate
+      		!	endif
+      		!!!!!! remove
+      
+				! If GRAIN_TUNNELING_DIFFUSION is set to 1 in the parameters.in
+				!  QM - Tunnelling for JH, JH2, KJ, KH2 only: use estimated width of 
+				! lowest energy band (if it's faster than thermal)
+      			if (GRAIN_TUNNELING_DIFFUSION.EQ.1) then
+        			! Computation of tunneling rate for reactant 1. 
+					!TUNNELING_RATE_TYPE2 is computed in nautilus_main.f90
+        			tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
+        			        		
+        			! If the first reactant is H or H2 and the tunneling rate is larger than the thermal
+        			! hopping rate then the diffusion rate is set to the tunneling rate
+        			if ((IMOD1.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_1(J))) DIFFUSION_RATE_1(J)=tunneling_rate
+         			
+        			! Computation of tunneling rate for reactant 2. 
+					!TUNNELING_RATE_TYPE2 is computed in nautilus_main.f90
+        			tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
+         			! If the second reactant is H or H2 and the tunneling rate is larger than the thermal
+        			! hopping rate then the diffusion rate is set to the tunneling rate
+        			if ((IMOD2.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_2(J))) DIFFUSION_RATE_2(J)=tunneling_rate
+        
+      			endif
+
+			endif
+			
+      		!!!!!! remove
+!      ! ------------ QM3 - Fastest out of thermal, QM1, QM2 rates
+!      if (GRAIN_TUNNELING_DIFFUSION.EQ.3) then
+!        if (IMOD1.NE.0) then
+!          tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_1_idx(J))/nb_sites_per_grain
+!          if (tunneling_rate.GT.DIFFUSION_RATE_1(J)) then
+!            DIFFUSION_RATE_1(J) = tunneling_rate
+!          endif
+!          tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
+!          if (tunneling_rate.GT.DIFFUSION_RATE_1(J)) then
+!            DIFFUSION_RATE_1(J) = tunneling_rate
+!          endif
+ !       endif
+ !       if (IMOD2.NE.0) then
+ !         tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_2_idx(J))/nb_sites_per_grain
+ !!         if (tunneling_rate.GT.DIFFUSION_RATE_2(J))  then
+ !           DIFFUSION_RATE_2(J) = tunneling_rate
+ !         endif
+ !         tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
+ !         if (tunneling_rate.GT.DIFFUSION_RATE_2(J))  then
+ !           DIFFUSION_RATE_2(J) = tunneling_rate
+  !        endif
+  !      endif
+ !     endif
+       		!!!!!! remove
+
+
+!     ! ------------ QM2 - Tunnelling - case of atomic oxygen O : use estimated width of lowest energy band (if it's faster than thermal)
+!      if (GRAIN_TUNNELING_DIFFUSION.EQ.4) then
+!        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
 !        if ((IMOD1.eq.3).AND.(tunneling_rate.GT.DIFFUSION_RATE_1(J))) then
-!            DIFFUSION_RATE_1(J)=tunneling_rate
-!        endif
-!        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
-!        if ((IMOD1.eq.3).AND.(tunneling_rate.GT.DIFFUSION_RATE_2(J))) then
-!            DIFFUSION_RATE_2(J)=tunneling_rate
-!        endif
-!if (species_name(reactant_1_idx(J)).eq.'JC') then
-!write(*,*) DIFFUSION_RATE_1(J),TUNNELING_RATE_TYPE_2(reactant_1_idx(J)),nb_sites_per_grain
-!endif
-    endif
+ !         DIFFUSION_RATE_1(J)=tunneling_rate
+ !       endif
+ !!       tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
+ !       if ((IMOD1.eq.3).AND.(tunneling_rate.GT.DIFFUSION_RATE_2(J))) then
+ !         DIFFUSION_RATE_2(J)=tunneling_rate
+ !       endif
+ !     endif
+  !   endif
 
+			! If GRAIN_TUNNELING_DIFFUSION is set to 2 in the parameters.in
+			! QM - Tunnelling for all species - Done for J and K species
+    		if (GRAIN_TUNNELING_DIFFUSION.EQ.2) then
+        		! reactant 1
+        		tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
+        		if (tunneling_rate.GT.DIFFUSION_RATE_1(J)) DIFFUSION_RATE_1(J)=tunneling_rate
+        		!reactant 2
+        		tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
+        		if (tunneling_rate.GT.DIFFUSION_RATE_2(J)) DIFFUSION_RATE_2(J)=tunneling_rate
+    		endif
 
-    BARR=1.0d0
-    ! --------- Calculate activation energy barrier multiplier
-    if (ACTIVATION_ENERGY(J).GE.1.0D-40) then
-        ACTIV = ACTIVATION_ENERGY(J) / actual_dust_temp
-        ! ------------ Choose fastest of classical or tunnelling
-        if (ACTIV.GT.SURF_REACT_PROBA(J)) then
-            ACTIV = SURF_REACT_PROBA(J)
-        endif
-        BARR=EXP(-ACTIV)
-        if(is_reac_diff==1) then
-           prob_reac = max(VIBRATION_FREQUENCY(reactant_1_idx(J)),VIBRATION_FREQUENCY(reactant_2_idx(J))) * &
+			!!!!
+			! Calculation of the surface activation barriers BARR
+			! The codes takes into account the quantum tunneling through the 
+			! chemical energy barrier of surface reactions. See Hasegawa et al. 1992
+			! Do not confuse with the surface diffusion by quantum tunneling.
+    		!!!!	
+    		
+    		BARR=1.0d0
+    		
+    		! Calculate activation energy barrier multiplier
+    		if (ACTIVATION_ENERGY(J).GE.1.0D-40) then
+        		ACTIV = ACTIVATION_ENERGY(J) / actual_dust_temp
+        		
+        		! Choose fastest of classical or tunnelling though the chemical barrier
+        		if (ACTIV.GT.SURF_REACT_PROBA(J)) ACTIV = SURF_REACT_PROBA(J)
+        
+        		BARR=EXP(-ACTIV)
+        			
+        		! This barrier is modified if the competition between diffusion, reaction and 
+        		! evaporation is on. The parameter 	is_reac_diff is defined in parameters.in.
+        		if(is_reac_diff==1) then
+           			prob_reac = max(VIBRATION_FREQUENCY(reactant_1_idx(J)),VIBRATION_FREQUENCY(reactant_2_idx(J))) * &
                        EXP(-ACTIV)
-           prob_deso = EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) + &
+           			prob_deso = EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) + &
                        EVAPORATION_RATES_TEMPO(reactant_2_idx(J))
-           IF(ANY(REACTION_COMPOUNDS_NAMES(:,j)(1:1).eq.'K')) prob_deso = 0.0D+00
-           prob_diff = (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J)) * nb_sites_per_grain
+           			IF (ANY(REACTION_COMPOUNDS_NAMES(:,j)(1:1).eq.'K')) prob_deso = 0.0D+00
+           			prob_diff = (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J)) * nb_sites_per_grain
 
-           barr = prob_reac+prob_deso+prob_diff
-           barr = prob_reac / barr
+           			barr = prob_reac+prob_deso+prob_diff
+           			barr = prob_reac / barr
+        		endif
+			endif
 
-        endif
-    endif
-
+!!!!!!! March 10 2022, VW REMOVING EVERYTHING RELATED TO MODIFIED RATES AS THEY ARE OBSOLETE 
     ! Modified rate have sense only for surface species
-    IF(any(REACTION_COMPOUNDS_NAMES(:,j)(1:1).eq."J")) THEN
+  !  IF(any(REACTION_COMPOUNDS_NAMES(:,j)(1:1).eq."J")) THEN
 
+ 
+ 
     ! --------- Modify according to MODIFY_RATE_FLAG switch:
-    if (MODIFY_RATE_FLAG.NE.0) then
-      ! ------------ if H+H->H2 is only modified rxn:
-      if ((MODIFY_RATE_FLAG.EQ.-1).AND.(IMOD1.NE.1.OR.IMOD2.NE.1)) then
-        IMOD1=0
-        IMOD2=0
-      endif
+!    if (MODIFY_RATE_FLAG.NE.0) then
+!      ! ------------ if H+H->H2 is only modified rxn:
+!      if ((MODIFY_RATE_FLAG.EQ.-1).AND.(IMOD1.NE.1.OR.IMOD2.NE.1)) then
+!        IMOD1=0
+!        IMOD2=0
+!      endif
 
-      ! ------------ if only H is modified:
-      if ((MODIFY_RATE_FLAG.EQ.1).AND.(IMOD1.NE.1)) IMOD1=0
-      if ((MODIFY_RATE_FLAG.EQ.1).AND.(IMOD2.NE.1)) IMOD2=0
+!      ! ------------ if only H is modified:
+!      if ((MODIFY_RATE_FLAG.EQ.1).AND.(IMOD1.NE.1)) IMOD1=0
+!      if ((MODIFY_RATE_FLAG.EQ.1).AND.(IMOD2.NE.1)) IMOD2=0!!
 
-      ! ------------ Set to modify all rates, if selected (just atoms)
-      if (MODIFY_RATE_FLAG.EQ.3) then
-        if ((REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH).OR.&
-        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JHe        ').OR.&
-        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JC         ').OR.&
-        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JN         ').OR.&
-        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JO         ').OR.&
-        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JS         ').OR.&
-        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JSi        ').OR.&
-        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JFe        ').OR.&
-        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JNa        ').OR.&
-        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JMg        ').OR.&
-        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JP         ').OR.&
-        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JF         ').OR.&
-        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JCl        ')) IMOD1=3
-        if ((REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH).OR.&
-        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JHe        ').OR.&
-        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JC         ').OR.&
-        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JN         ').OR.&
-        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JO         ').OR.&
-        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JS         ').OR.&
-        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JSi        ').OR.&
-        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JFe        ').OR.&
-        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JNa        ').OR.&
-        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JMg        ').OR.&
-        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JP         ').OR.&
-        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JF         ').OR.&
-        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JCl        ')) IMOD2=3
-      endif
+!      ! ------------ Set to modify all rates, if selected (just atoms)
+!      if (MODIFY_RATE_FLAG.EQ.3) then
+!        if ((REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH).OR.&
+!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JHe        ').OR.&
+!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JC         ').OR.&
+!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JN         ').OR.&
+!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JO         ').OR.&
+!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JS         ').OR.&
+!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JSi        ').OR.&
+!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JFe        ').OR.&
+ !       (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JNa        ').OR.&
+!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JMg        ').OR.&
+!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JP         ').OR.&
+!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JF         ').OR.&
+!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JCl        ')) IMOD1=3
+!        if ((REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH).OR.&
+!        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JHe        ').OR.&
+!        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JC         ').OR.&
+!        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JN         ').OR.&
+ !       (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JO         ').OR.&
+ !       (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JS         ').OR.&
+ !!       (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JSi        ').OR.&
+ !       (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JFe        ').OR.&
+ !       (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JNa        ').OR.&
+ !       (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JMg        ').OR.&
+  !      (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JP         ').OR.&
+  !      (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JF         ').OR.&
+  !!      (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JCl        ')) IMOD2=3
+  !    endif
 
-      ! ------------ Modify rates (DIFFUSION_RATE_1 & DIFFUSION_RATE_2) according to their own evap/acc rates
-      YMOD1=Y(reactant_1_idx(J))
-      YMOD2=Y(reactant_2_idx(J))
+!      ! ------------ Modify rates (DIFFUSION_RATE_1 & DIFFUSION_RATE_2) according to their own evap/acc rates
+!      YMOD1=Y(reactant_1_idx(J))
+!      YMOD2=Y(reactant_2_idx(J))
 
-      call modify_specific_rates(J,IMOD1,IMOD2,BARR,YMOD1,YMOD2)
-    endif
-    endif
+!      call modify_specific_rates(J,IMOD1,IMOD2,BARR,YMOD1,YMOD2)
+!    endif
+!    endif
 
-    DIFF = DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J)
+			! Sum of the diffusion rates of the two reactants
+			DIFF = DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J)
 
-    reaction_rates(J) = RATE_A(J) * branching_ratio(J) * BARR * DIFF * GTODN / actual_gas_density
+			! Final Rate coefficient of the surface reactions 
+    		reaction_rates(J) = RATE_A(J) * branching_ratio(J) * BARR * DIFF * GTODN / actual_gas_density
     
-    ! If the number of mantle layer is > 1, we consider that t(diff) (the time required by a species to 
-    ! scan the entire grain sites) is given by the Number of sites on a layer time the number of layer time t(hop)
-    IF(any(REACTION_COMPOUNDS_NAMES(:,j)(1:1).eq."K").and.sumlaymant.gt.1.0d0) THEN
-      reaction_rates(J) = reaction_rates(J) / sumlaymant
-    ENDIF
+    		! Some modification of the rate probably from M. Ruaud
+    		! If the number of mantle layer is > 1, we consider that t(diff) (the time required by a species to 
+    		! scan the entire grain sites) is given by the Number of sites on a layer time the number of layer time t(hop)
+    		IF (any(REACTION_COMPOUNDS_NAMES(:,j)(1:1).eq."K").and.sumlaymant.gt.1.0d0) reaction_rates(J) = reaction_rates(J) / sumlaymant
 
-    ! H2 formation by LH mechanism is turned off when the ad hoc formation of H2 is activated
-    IF ((reaction_compounds_names(1,J).EQ.YJH).AND.(reaction_compounds_names(2,J).EQ.YJH)) then
-       IF(IS_H2_ADHOC_FORM.eq.1) reaction_rates(J) = 0.0D+00
-    ENDIF
+    		! H2 formation by LH mechanism is turned off when the ad hoc formation of H2 is activated
+    		! IS_H2_ADHOC_FORM is set in parameters.in
+    		IF ((reaction_compounds_names(1,J).EQ.YJH).AND.(reaction_compounds_names(2,J).EQ.YJH)) then
+       			IF (IS_H2_ADHOC_FORM.eq.1) reaction_rates(J) = 0.0D+00
+    		ENDIF
 
-    ! "Encounter desorption" process for JH2 (Hincelin et al. 2014,A&A)
-    ! The reaction JH2+JH2->JH2+H2 must be in the grain_reactions.in file to be accounted
-    ! in practice the dominant processes are really the thermal hoping and thermal desorption of H2.
-    if ((reaction_compounds_names(1,J).EQ.YJH2).AND.(reaction_compounds_names(2,J).EQ.YJH2)) then
-       PROBH2H2=EVAPORATION_RATES_TEMPO_H2/(VIBRATION_FREQUENCY(reactant_1_idx(J))*EXP(-diff_binding_ratio_surf*ED_H2/&
+    		! "Encounter desorption" process for JH2 (Hincelin et al. 2014,A&A)
+    		! The reaction JH2+JH2->JH2+H2 must be in the grain_reactions.in file to be accounted
+    		! in practice the dominant processes are really the thermal hoping and thermal desorption of H2.
+    		if ((reaction_compounds_names(1,J).EQ.YJH2).AND.(reaction_compounds_names(2,J).EQ.YJH2)) then
+       			PROBH2H2=EVAPORATION_RATES_TEMPO_H2/(VIBRATION_FREQUENCY(reactant_1_idx(J))*EXP(-diff_binding_ratio_surf*ED_H2/&
                 actual_dust_temp)/nb_sites_per_grain+ EVAPORATION_RATES_TEMPO_H2)
-       reaction_rates(J)=reaction_rates(J)*PROBH2H2
-    endif
-
-!if ((reaction_compounds_names(1,J).EQ.'JC').AND.(reaction_compounds_names(2,J).EQ.'JC')) then
-!write(*,*) DIFFUSION_RATE_1(J),DIFFUSION_RATE_2(J)
-!endif
-
-    ! reaction_rates(J)=0.D0
-  enddo
+       			reaction_rates(J)=reaction_rates(J)*PROBH2H2
+    		endif
+			
+			! Changing the branching ratio my multiplying the original one by EVFRAC
+    		IF (is_chem_des==0) reaction_rates(J)=reaction_rates(J)*EVFRAC_CD1(J)
+    		IF ((is_chem_des==1).and.(sumlaysurfsave.le.4.D0)) reaction_rates(J)=reaction_rates(J)*EVFRAC_CD2_bare(J)
+    		IF ((is_chem_des==1).and.(sumlaysurfsave.gt.4.D0)) reaction_rates(J)=reaction_rates(J)*EVFRAC_CD2_water(J)
 
 
-  !-------------------------------------------------------------
-  !  (19-20) Photodissociations by UV photons on grain surfaces
-  !   - 19 : Photodissociations by UV photons on grain surfaces
-  !   - 20 : Photodissociations by UV photons on grain surfaces
-  !          (when the gas-phase equivalent of the product is an
-  !          ion)
-  !-------------------------------------------------------------
+		enddo
 
-if (type_id_stop(20).ne.0) then
-  do J=type_id_start(19),type_id_stop(20)
-    reaction_rates(J) = RATE_A(J) * EXP(-RATE_C(J) * actual_av) * UV_FLUX
-  enddo
-endif
 
-  !-------------------------------------------------------------
-  !  (30) Direct formation process with the incoming atom/molecule:
-  !       Eley-Rideal process
-  !-------------------------------------------------------------
+  		!-------------------------------------------------------------
+  		!  (19-20) Photodissociations by UV photons on grain surfaces
+		!   - 19 : Photodissociations by UV photons on grain surfaces
+  		!   - 20 : Photodissociations by UV photons on grain surfaces
+  		!          (when the gas-phase equivalent of the product is an
+  		!          ion)
+  		!-------------------------------------------------------------
+
+		if (type_id_stop(20).ne.0) then
+  			do J=type_id_start(19),type_id_stop(20)
+    			reaction_rates(J) = RATE_A(J) * EXP(-RATE_C(J) * actual_av) * UV_FLUX
+  			enddo
+		endif
+
+  		!-------------------------------------------------------------
+  		!  (30) Direct formation process with the incoming atom/molecule:
+  		!       Eley-Rideal process
+  		!-------------------------------------------------------------
   
-  IF(type_id_stop(30).ne.0) THEN
+  		IF(type_id_stop(30).ne.0) THEN
+     		DO J=type_id_start(30),type_id_stop(30)
+		        IF(ab_surf.le.ab_lay) THEN
+           			reaction_rates(J)=RATE_A(J)*branching_ratio(J)*ACC_RATES_PREFACTOR(reactant_1_idx(J))*TSQ/GTODN/ab_lay
+        		ELSE
+           		reaction_rates(J)=RATE_A(J)*branching_ratio(J)*ACC_RATES_PREFACTOR(reactant_1_idx(J))*TSQ/GTODN/ab_surf
+        		ENDIF
+        
+        		IF (is_er_cir.eq.0) reaction_rates(J) = 0.0d+00
+     		ENDDO
 
-     DO J=type_id_start(30),type_id_stop(30)
-        IF(ab_surf.le.ab_lay) THEN
-           reaction_rates(J)=RATE_A(J)*branching_ratio(J)*ACC_RATES_PREFACTOR(reactant_1_idx(J))*TSQ/GTODN/ab_lay
-        ELSE
-           reaction_rates(J)=RATE_A(J)*branching_ratio(J)*ACC_RATES_PREFACTOR(reactant_1_idx(J))*TSQ/GTODN/ab_surf
-        ENDIF
-        IF(is_er_cir.eq.0) reaction_rates(J) = 0.0d+00
-     ENDDO
+  		ENDIF
 
-  ENDIF
-
-  endif
+	endif
 
   ! Continually time-dependent gas phase rates============================
   ! H2 formation
@@ -2103,15 +1822,15 @@ endif
   !      enddo
 
   ! if rate acoefficients are too small, put them to 0
-  where (reaction_rates.lt.MINIMUM_RATE_COEFFICIENT) reaction_rates = 0.d0
+	where (reaction_rates.lt.MINIMUM_RATE_COEFFICIENT) reaction_rates = MINIMUM_RATE_COEFFICIENT
 
 !do j=1,nb_reactions
 !write(*,*) REACTION_COMPOUNDS_NAMES(1:MAX_COMPOUNDS,j), reaction_rates(j)
 !enddo
 !stop
 
-    return
-    end subroutine set_dependant_rates
+	return
+	end subroutine set_dependant_rates
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !> @author
@@ -2230,130 +1949,12 @@ subroutine set_dependant_rates_3phase(Y)
   enddo
   !PRINT*, "Acc/Des  ", rate_tot_tmp1/rate_tot_tmp2, rate_tot_acc/rate_tot_des, sumlaysurf
   endif
+
+	where (reaction_rates.lt.MINIMUM_RATE_COEFFICIENT) reaction_rates = MINIMUM_RATE_COEFFICIENT
+
+
   return
 end subroutine set_dependant_rates_3phase
-
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Franck Hersant
-!
-!> @date 2003
-!
-! DESCRIPTION:
-!> @brief Modify some reaction rates on the grain surface (itype=14) in
-!! various conditions. Test to estimates the fastest process and replace them.
-!
-! EVAPORATION_RATES contains all the processes of evaporation. If you add a
-! new process do not forget to add it to this table.
-! DIFFUSION_RATE_1 and DIFFUSION_RATE_2 contains the CRID if the flag for CRID is 
-! one in the parameter file.
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-  subroutine modify_specific_rates(J,IMOD1,IMOD2,BARR,YMOD1,YMOD2)
-  use global_variables
-  
-  implicit none
-
-  ! Inputs
-  integer, intent(in) :: J !<[in] index of a given reaction
-  integer, intent(in) :: IMOD1 !<[in] modify rate flag for reactant 1
-  integer, intent(in) :: IMOD2 !<[in] modify rate flag for reactant 2
-  real(double_precision), intent(in) :: BARR !<[in] TODO Description/units ???
-  real(double_precision), intent(in) :: YMOD1 !<[in] Abundance (relative to H) [number ratio] for reactant 1
-  real(double_precision), intent(in) :: YMOD2 !<[in] Abundance (relative to H) [number ratio] for reactant 2
-  
-  ! Locals
-  real(double_precision) :: TESTREF1, TESTREF2, TESTNUM
-  integer :: PICK
-
-  EVAP_OVER_ACC_RATIO_1(J) = 0.d0
-  EVAP_OVER_ACC_RATIO_2(J) = 0.d0
-
-
-!if ((species_name(reactant_1_idx(J)).EQ.'JH         ').AND.(species_name(reactant_2_idx(J)).EQ.'JC         ')) then
-!write(*,*) 'ACCRETION_RATES of H (in modified rates)',ACCRETION_RATES(reactant_1_idx(J))
-!write(*,*) 'ACCRETION_RATES of C (in modified rates)',ACCRETION_RATES(reactant_2_idx(J))
-!write(*,*) 'Activation barrier',BARR
-!write(*,*) 'EVAPORATION_RATES of H (in modified rates)',EVAPORATION_RATES_TEMPO(reactant_1_idx(J))
-!write(*,*) 'EVAPORATION_RATES of C (in modified rates)',EVAPORATION_RATES_TEMPO(reactant_2_idx(J))
-!write(*,*) 'DIFFUSION RATES of H (before modified rates)',DIFFUSION_RATE_1(J)
-!write(*,*) 'DIFFUSION RATES of C (before modified rates)',DIFFUSION_RATE_2(J)
-!endif
-
- ! --- Check value of x = t_acc/t_evap
-  ! EVAPORATION_RATES = 1/t_evap
-  ! ACCRETION_RATES = 1/t_acc
-  if (ACCRETION_RATES(reactant_1_idx(J)).GT.0.d0) then
-    EVAP_OVER_ACC_RATIO_1(J) = EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) / ACCRETION_RATES(reactant_1_idx(J))
-  endif
-  if (ACCRETION_RATES(reactant_2_idx(J)).GT.0.d0) then
-    EVAP_OVER_ACC_RATIO_2(J)=EVAPORATION_RATES_TEMPO(reactant_2_idx(J))/ACCRETION_RATES(reactant_2_idx(J))
-  endif
-  ! Hence x = 0 if t_evap or t_acc = 0
-
-  ! --- Assign max rates
-
-  if (BARR.EQ.1.0d0) then
-    if (IMOD1.NE.0) then
-      if (EVAP_OVER_ACC_RATIO_1(J).LT.1.0d0) then ! accretion dominates
-        if (DIFFUSION_RATE_1(J).GT.ACCRETION_RATES(reactant_1_idx(J))) then
-          DIFFUSION_RATE_1(J) = ACCRETION_RATES(reactant_1_idx(J))
-        endif
-      else ! evaporation dominates
-        if (DIFFUSION_RATE_1(J).GT.EVAPORATION_RATES_TEMPO(reactant_1_idx(J))) then
-          DIFFUSION_RATE_1(J) = EVAPORATION_RATES_TEMPO(reactant_1_idx(J))
-        endif
-      endif
-    endif
-
-    if (IMOD2.NE.0) then
-      if (EVAP_OVER_ACC_RATIO_2(J).LT.1.0d0) then ! accretion dominates
-        if (DIFFUSION_RATE_2(J).GT.ACCRETION_RATES(reactant_2_idx(J))) then
-          DIFFUSION_RATE_2(J) = ACCRETION_RATES(reactant_2_idx(J))
-        endif
-      else ! evaporation dominates
-        if (DIFFUSION_RATE_2(J).GT.EVAPORATION_RATES_TEMPO(reactant_2_idx(J))) then
-          DIFFUSION_RATE_2(J) = EVAPORATION_RATES_TEMPO(reactant_2_idx(J))
-        endif
-      endif
-    endif
-  endif
-
-  ! --- Species rate to compare chosen by fastest diffusion rate
-  if (BARR.NE.1.0d0) then
-    PICK=0
-
-    TESTREF1=ACCRETION_RATES(reactant_1_idx(J))
-    if (EVAP_OVER_ACC_RATIO_1(J).GE.1.0d0) TESTREF1=EVAPORATION_RATES_TEMPO(reactant_1_idx(J))
-    TESTREF2=ACCRETION_RATES(reactant_2_idx(J))
-    if (EVAP_OVER_ACC_RATIO_2(J).GE.1.0d0) TESTREF2=EVAPORATION_RATES_TEMPO(reactant_2_idx(J))
-
-    if (DIFFUSION_RATE_1(J).GE.DIFFUSION_RATE_2(J)) then
-      TESTNUM=(DIFFUSION_RATE_1(J)+DIFFUSION_RATE_2(J))*BARR*YMOD2*GTODN
-      if (YMOD2*GTODN.LT.1.0d0) TESTNUM=(DIFFUSION_RATE_1(J)+DIFFUSION_RATE_2(J))*BARR
-      if (TESTNUM.GT.TESTREF1) PICK=1
-    endif
-    if (DIFFUSION_RATE_2(J).GT.DIFFUSION_RATE_1(J)) then
-      TESTNUM=(DIFFUSION_RATE_1(J)+DIFFUSION_RATE_2(J))*BARR*YMOD1*GTODN
-      if (YMOD1*GTODN.LT.1.0d0) TESTNUM=(DIFFUSION_RATE_1(J)+DIFFUSION_RATE_2(J))*BARR
-      if (TESTNUM.GT.TESTREF2) PICK=2
-    endif
-
-    if (PICK.EQ.1) then
-      DIFFUSION_RATE_1(J)=TESTREF1/BARR/YMOD2/GTODN
-      if (YMOD2*GTODN.LT.1.0d0) DIFFUSION_RATE_1(J)=TESTREF1/BARR
-      DIFFUSION_RATE_2(J)=0.d0
-    endif
-
-    if (PICK.EQ.2) then
-      DIFFUSION_RATE_2(J)=TESTREF2/BARR/YMOD1/GTODN
-      if (YMOD1*GTODN.LT.1.0d0) DIFFUSION_RATE_2(J)=TESTREF2/BARR
-      DIFFUSION_RATE_1(J)=0.d0
-    endif
-
-  endif
-
-return
-  end subroutine modify_specific_rates
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !> @author 

@@ -413,8 +413,8 @@ if (isDefined) then
       case('is_chem_des')
       read(value, '(i2)') is_chem_des
 
-      case('is_crid')
-      read(value, '(i2)') is_crid
+!      case('is_crid')
+!      read(value, '(i2)') is_crid
 
       case('is_er_cir')
       read(value, '(i2)') is_er_cir
@@ -629,13 +629,13 @@ use global_variables
 ' ! Switch to turn on the photodesorption of ices '
   write(10,'(a,i0,a)') 'is_chem_des = ', is_chem_des, &
 ' ! Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016)'
-  write(10,'(a,i0,a)') 'is_crid = ', is_crid, &
-' ! Switch to turn on the CRID (cosmic rays induced diffusion) mechanism'
+!  write(10,'(a,i0,a)') 'is_crid = ', is_crid, &
+!' ! Switch to turn on the CRID (cosmic rays induced diffusion) mechanism'
   write(10,'(a,i0,a)') 'is_er_cir = ', is_er_cir, &
 ' ! Switch to turn on Eley-Rideal and Complex Induced Reaction mechanisms (default=0: desactivated)'
   write(10,'(a,i0,a)') 'grain_tunneling_diffusion = ', GRAIN_TUNNELING_DIFFUSION, &
-  ' ! 0=thermal; For H,H2: 1=QM1; 2=QM2; 3=choose fastest ; 4= QM2 for O'
-  write(10,'(a,i0,a)') 'modify_rate_flag = ', MODIFY_RATE_FLAG, ' ! 1=modify H; 2=modify H,H2, 3=modify all, -1=H+H only'
+  ' ! 0=thermal; 1= QM for H and H2 only; 2=QM for all species depending on mass'
+ ! write(10,'(a,i0,a)') 'modify_rate_flag = ', MODIFY_RATE_FLAG, ' ! 1=modify H; 2=modify H,H2, 3=modify all, -1=H+H only'
   write(10,'(a,i0,a)') 'conservation_type = ', CONSERVATION_TYPE, ' ! 0=only e- conserved; 1=elem #1 conserved, 2=elem #1 & #2, etc'
   write(10,'(a)') ""
   write(10,'(a)') "!*****************************"

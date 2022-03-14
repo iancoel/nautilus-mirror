@@ -34,7 +34,7 @@ integer :: nb_species_for_grain !< number of species involved in grain surface r
 integer :: nb_surface_reactions !< number of reactions on the grain surface
 integer :: nb_species_for_gas !< number of species involved in gas phase reactions (can be gas or grain phase elements)
 integer :: nb_gas_phase_reactions !< number of reactions in gas phase
-real(double_precision), parameter :: MINIMUM_RATE_COEFFICIENT=1.0D-99 !< Minimum rate coefficient (Below, coefficients are forced to 0)
+real(double_precision), parameter :: MINIMUM_RATE_COEFFICIENT=1.0D-50 !< Minimum rate coefficient (Below, coefficients are forced to 0)
 real(double_precision), parameter :: K_B = 1.3806488d-16 !< Boltzmann constant in CGS (cm^2 g s^⁻2 K-1)
 real(double_precision), parameter :: PLANCK_CONSTANT = 6.62565d-27 !< Planck constant in CGS (erg.s or g cm2 s-1)
 real(double_precision), parameter :: SPEED_OF_LIGHT = 2.99792458d10 !< speed of light in CGS (cm/s)
@@ -98,7 +98,7 @@ real(double_precision), allocatable, dimension(:) :: SPECIES_MASS !< dim(nb_spec
 real(double_precision), allocatable, dimension(:) :: STICK_SPEC !< dim(nb_species) Species sticking probability
 real(double_precision), allocatable, dimension(:) :: THERMAL_HOPING_RATE !< dim(nb_species) Diffusion rate by thermal hopping [s-1]:
 !! 1/time required for an adsorbed particle to sweep over a number of sites equivalent to the whole grain surface 
-real(double_precision), allocatable, dimension(:) :: CR_HOPING_RATE !< dim(nb_species) Diffusion rate by thermal hopping due to cosmic rays heating [s-1]:
+!real(double_precision), allocatable, dimension(:) :: CR_HOPING_RATE !< dim(nb_species) Diffusion rate by thermal hopping due to cosmic rays heating [s-1]:
 !! 1/time required for an adsorbed particle to sweep over a number of sites equivalent to the whole grain surface
 real(double_precision), allocatable, dimension(:) :: ACCRETION_RATES !< dim(nb_species) Accretion rate for a given species onto the grain surface [s-1]
 real(double_precision), allocatable, dimension(:) :: EVAPORATION_RATES !< dim(nb_species) evaporation rate for a given species [s-1]. We sum all
@@ -119,7 +119,7 @@ real(double_precision), allocatable, dimension(:) :: FORMATION_ENTHALPY !< dim(n
 real(double_precision), allocatable, dimension(:) :: VIBRATION_FREQUENCY !< dim(nb_species) Characteristic vibration frequency [s-1] of the adsorbed species  as from a harmonic oscillator hypothesis (Hasegawa & Herbst 1992)
 real(double_precision), allocatable, dimension(:) :: ACC_RATES_PREFACTOR !< dim(nb_species) Interrim calculation variable for ACCRETION_RATES
 !! that contain cross section, probability and constant needed for thermal motion
-real(double_precision), allocatable, dimension(:) :: TUNNELING_RATE_TYPE_1 !< dim(nb_species) Quantum tunneling diffusion rate [s-1] (Watson 1976) (dEB.BOLTZ) / (4.HBAR.nb_sites_per_grain)
+!real(double_precision), allocatable, dimension(:) :: TUNNELING_RATE_TYPE_1 !< dim(nb_species) Quantum tunneling diffusion rate [s-1] (Watson 1976) (dEB.BOLTZ) / (4.HBAR.nb_sites_per_grain)
 real(double_precision), allocatable, dimension(:) :: TUNNELING_RATE_TYPE_2 !< dim(nb_species) Quantum tunneling diffusion rate [s-1] (Hasegawa & Herbst 1992) VIBRATION_FREQUENCY / nb_sites_per_grain.EXP(-2.DIFFUSION_BARRIER_THICKNESS / HBAR.(2.AMU.SMA.BOLTZ.EB)^1/2)
 integer, allocatable, dimension(:) :: SPECIES_CHARGE !< dim(nb_species) !< electric charge [in e-] for each species, 0 if neutral, positive or negative if ions.
 
@@ -128,6 +128,9 @@ character(len=11), allocatable, dimension(:,:) :: REACTION_COMPOUNDS_NAMES !< di
 integer, allocatable, dimension(:,:) :: REACTION_COMPOUNDS_ID !< dim(MAX_COMPOUNDS, nb_reactions) for all reactions, 
 !! list for reactants (first 3) and products (last 5). "nb_species+1" means no species
 real(double_precision), allocatable, dimension(:) :: branching_ratio !< dim(nb_reactions) Branching ratio of each reaction
+real(double_precision), allocatable, dimension(:) :: EVFRAC_CD1 !< dim(nb_reactions) Evaporation fraction for chemical desorption Garrod et al. formalism
+real(double_precision), allocatable, dimension(:) :: EVFRAC_CD2_bare !< dim(nb_reactions) Evaporation fraction for chemical desorption Minissale et al. formalism for bare grains
+real(double_precision), allocatable, dimension(:) :: EVFRAC_CD2_water !< dim(nb_reactions) Evaporation fraction for chemical desorption Minissale et al. formalism for water grains
 real(double_precision), allocatable, dimension(:) :: RATE_A !< dim(nb_reactions) Coefficient used to compute the reaction rate. Formula (and unit) is different in function of the reaction type.
 real(double_precision), allocatable, dimension(:) :: RATE_B !< dim(nb_reactions) Coefficient used to compute the reaction rate. Formula (and unit) is different in function of the reaction type.
 real(double_precision), allocatable, dimension(:) :: RATE_C !< dim(nb_reactions) Coefficient used to compute the reaction rate. Formula (and unit) is different in function of the reaction type.
@@ -259,7 +262,7 @@ integer :: is_absorption_h2 !< H2 self-shielding from Lee & Herbst (1996) (1=act
 integer :: is_absorption_co !< CO self-shielding. (1: Lee & Herbst (1996), 2: Visser et al. (2009)
 integer :: is_absorption_n2 !< N2 self-shielding from Li et al. (2013) (1=activated)
 integer :: is_photodesorb !< photodesorption processes flag (desactivated = 0)
-integer :: is_crid !< CRID (cosmic rays induced diffusion) mechanism flag (desactivated = 0)
+!integer :: is_crid !< CRID (cosmic rays induced diffusion) mechanism flag (desactivated = 0)
 integer :: is_er_cir !< Eley-Rideal and complex induced reaction mechanisms flag (desactivated = 0)
 integer :: is_reac_diff = 1 !< Flag for the reaction-diffusion competition
 integer :: is_chem_des !< Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016)
@@ -446,8 +449,8 @@ STICK_SPEC(1:nb_species) = 0.d0
 allocate(THERMAL_HOPING_RATE(nb_species))
 THERMAL_HOPING_RATE(1:nb_species) = 0.d0
 
-allocate(CR_HOPING_RATE(nb_species))
-CR_HOPING_RATE(1:nb_species) = 0.d0
+!allocate(CR_HOPING_RATE(nb_species))
+!CR_HOPING_RATE(1:nb_species) = 0.d0
 
 allocate(ACCRETION_RATES(nb_species))
 ACCRETION_RATES(1:nb_species) = 0.d0
@@ -476,8 +479,8 @@ VIBRATION_FREQUENCY(1:nb_species) = 0.d0
 allocate(ACC_RATES_PREFACTOR(nb_species))
 ACC_RATES_PREFACTOR(1:nb_species) = 0.d0
 
-allocate(TUNNELING_RATE_TYPE_1(nb_species))
-TUNNELING_RATE_TYPE_1(1:nb_species) = 0.d0
+!allocate(TUNNELING_RATE_TYPE_1(nb_species))
+!TUNNELING_RATE_TYPE_1(1:nb_species) = 0.d0
 
 allocate(TUNNELING_RATE_TYPE_2(nb_species))
 TUNNELING_RATE_TYPE_2(1:nb_species) = 0.d0
@@ -491,6 +494,15 @@ nb_reactions_using_species(1:nb_species) = 0
 ! Variables associated with reactions
 allocate(branching_ratio(nb_reactions))
 branching_ratio(1:nb_reactions) = 0.d0
+
+allocate(EVFRAC_CD1(nb_reactions))
+EVFRAC_CD1(1:nb_reactions) = 0.d0
+
+allocate(EVFRAC_CD2_bare(nb_reactions))
+EVFRAC_CD2_bare(1:nb_reactions) = 0.d0
+
+allocate(EVFRAC_CD2_water(nb_reactions))
+EVFRAC_CD2_water(1:nb_reactions) = 0.d0
 
 allocate(RATE_A(nb_reactions))
 RATE_A(1:nb_reactions) = 0.d0

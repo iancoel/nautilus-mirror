@@ -194,7 +194,7 @@ do output_idx=1, NB_OUTPUTS
   output_timestep = output_times(output_idx) - current_time
   
   call get_timestep(current_time=current_time, final_time=output_times(output_idx), next_timestep=integration_timestep)
-  
+
   ! Loop on sub-timesteps. If diffusion (1D) then sub-timesteps are constrained by diffusion timescale.
   !! Else, only one step is done equal to the output_timestep
   do while (current_time.lt.output_times(output_idx))
@@ -429,11 +429,9 @@ subroutine integrate_chemical_scheme(delta_t,temp_abundances,itol,atol,itask,iop
     ! Feed IWORK with IA and JA
 
     call set_work_arrays(Y=temp_abundances)
-    
 
     call dlsodes(get_temporal_derivatives,nb_species,temp_abundances,t,t_stop_step,itol,RELATIVE_TOLERANCE,&
     satol,itask,istate,iopt,rwork,lrw,iwork,liw,get_jacobian,mf)       
-
 
 
     ! Whenever the solver fails converging, print the reason.
