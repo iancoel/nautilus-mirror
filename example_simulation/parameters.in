@@ -30,13 +30,12 @@ is_dust_1D = 0 ! Reading the grain abundance and the NH/AV factor in the 1D_stat
 is_grain_reactions = 1 ! Accretion, grain surface reactions
 is_h2_adhoc_form = 0 ! Ad hoc formation of H2 on grain surfaces (1=activated)
 is_absorption_h2 = 1 ! H2 self-shielding from Lee & Herbst (1996) (1=activated)
-is_absorption_co = 2 ! CO self-shielding. (1: Lee & Herbst (1996), 2: Visser et al. (2009)
+is_absorption_co = 2 ! CO self-shielding. (1: Lee & Herbst (1996),    2: Visser et al. (2009)
 is_absorption_n2 = 1 ! N2 self-shielding from Li et al. (2013) (1=activated)
-is_photodesorb = 0 ! Switch to turn on the photodesorption of ices (default yield is 1e-4)
-is_crid = 0 ! Switch to turn on the CRID (cosmic rays induced diffusion) mechanism
+is_photodesorb = 1 ! Switch to turn on the photodesorption of ices 
+is_chem_des = 1 ! Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016)
 is_er_cir = 0 ! Switch to turn on Eley-Rideal and Complex Induced Reaction mechanisms (default=0: desactivated)
-grain_tunneling_diffusion = 0 ! 0=thermal; For H,H2: 1=QM1; 2=QM2; 3=choose fastest ; 4= QM2 for O
-modify_rate_flag = 0 ! 1=modify H; 2=modify H,H2, 3=modify all, -1=H+H only
+grain_tunneling_diffusion = 0 ! 0=thermal; 1= QM for H and H2 only; 2=QM for all species depending on mass
 conservation_type = 0 ! 0=only e- conserved; 1=elem #1 conserved, 2=elem #1 & #2, etc
 
 !*****************************
@@ -54,7 +53,7 @@ spatial_resolution = 1 ! If 1, we are in 0D, else, we are in 1D, with diffusion 
 initial_gas_density =  2.000E+04 ! initial gas density [part/cm-3]
 initial_gas_temperature =  1.000E+01 ! initial gas temperature [K]
 initial_visual_extinction =  1.500E+01 ! initial visual extinction
-cr_ionisation_rate =  1.300E-17 ! cosmic ray ionisation rate [s-1] (standard=1.3e-17)
+initial_cr_ionisation_rate =  1.300E-17  ! cosmic ray ionisation rate [s-1] (standard=1.3e-17)
 x_ionisation_rate =  0.000E+00 ! Ionisation rate due to X-rays [s-1]
 uv_flux =  1.000E+00 ! Scale factor for the UV flux, in unit of the reference flux (1.=nominal)
 

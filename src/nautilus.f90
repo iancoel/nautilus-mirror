@@ -194,7 +194,7 @@ do output_idx=1, NB_OUTPUTS
   output_timestep = output_times(output_idx) - current_time
   
   call get_timestep(current_time=current_time, final_time=output_times(output_idx), next_timestep=integration_timestep)
-  
+
   ! Loop on sub-timesteps. If diffusion (1D) then sub-timesteps are constrained by diffusion timescale.
   !! Else, only one step is done equal to the output_timestep
   do while (current_time.lt.output_times(output_idx))
@@ -205,7 +205,7 @@ do output_idx=1, NB_OUTPUTS
     if (spatial_resolution.eq.1) then
       call get_structure_properties(time=current_time, & ! Inputs
                               av=visual_extinction(1), density=H_number_density(1), & ! Outputs
-                              gas_temperature=gas_temperature(1)) ! Outputs
+                              gas_temperature=gas_temperature(1), zeta=CR_IONISATION_RATE_1D(1)) ! Outputs
     endif
 
     ! Column densities of H2 and CO are set to zero before each time evolution computation.
@@ -236,6 +236,7 @@ do output_idx=1, NB_OUTPUTS
       actual_dust_temp = dust_temperature(x_i)
       actual_av = visual_extinction(x_i)
       actual_gas_density = H_number_density(x_i)
+      actual_zeta = CR_IONISATION_RATE_1D(x_i)
 
 
       IF ((actual_dust_temp.gt.15.0d+00).and.(is_er_cir.eq.1)) THEN
@@ -428,11 +429,9 @@ subroutine integrate_chemical_scheme(delta_t,temp_abundances,itol,atol,itask,iop
     ! Feed IWORK with IA and JA
 
     call set_work_arrays(Y=temp_abundances)
-    
 
     call dlsodes(get_temporal_derivatives,nb_species,temp_abundances,t,t_stop_step,itol,RELATIVE_TOLERANCE,&
     satol,itask,istate,iopt,rwork,lrw,iwork,liw,get_jacobian,mf)       
-
 
 
     ! Whenever the solver fails converging, print the reason.

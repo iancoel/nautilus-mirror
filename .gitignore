@@ -45,3 +45,4 @@ build_debug/
 build_release/
 bin/
 
+example_simulation/abundances_save.in

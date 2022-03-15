@@ -410,8 +410,11 @@ if (isDefined) then
       case('is_photodesorb')
       read(value, '(i2)') is_photodesorb
 
-      case('is_crid')
-      read(value, '(i2)') is_crid
+      case('is_chem_des')
+      read(value, '(i2)') is_chem_des
+
+!      case('is_crid')
+!      read(value, '(i2)') is_crid
 
       case('is_er_cir')
       read(value, '(i2)') is_er_cir
@@ -442,8 +445,8 @@ if (isDefined) then
       case('initial_visual_extinction', 'TAU0') ! The old name is kept for compatibility reasons
         read(value, '(e12.6)') INITIAL_VISUAL_EXTINCTION
       
-      case('cr_ionisation_rate', 'ZETA0') ! The old name is kept for compatibility reasons
-        read(value, '(e12.6)') CR_IONISATION_RATE
+      case('initial_cr_ionisation_rate', 'ZETA0') ! The old name is kept for compatibility reasons
+        read(value, '(e12.6)') INITIAL_CR_IONISATION_RATE
       
       case('x_ionisation_rate', 'ZETAX') ! The old name is kept for compatibility reasons
         read(value, '(e12.6)') X_IONISATION_RATE
@@ -623,14 +626,16 @@ use global_variables
                                                                &   2: Visser et al. (2009)'
   write(10,'(a,i0,a)') 'is_absorption_n2 = ', is_absorption_n2, ' ! N2 self-shielding from Li et al. (2013) (1=activated)'
   write(10,'(a,i0,a)') 'is_photodesorb = ', is_photodesorb, &
-' ! Switch to turn on the photodesorption of ices (default yield is 1e-4)'
-  write(10,'(a,i0,a)') 'is_crid = ', is_crid, &
-' ! Switch to turn on the CRID (cosmic rays induced diffusion) mechanism'
+' ! Switch to turn on the photodesorption of ices '
+  write(10,'(a,i0,a)') 'is_chem_des = ', is_chem_des, &
+' ! Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016)'
+!  write(10,'(a,i0,a)') 'is_crid = ', is_crid, &
+!' ! Switch to turn on the CRID (cosmic rays induced diffusion) mechanism'
   write(10,'(a,i0,a)') 'is_er_cir = ', is_er_cir, &
 ' ! Switch to turn on Eley-Rideal and Complex Induced Reaction mechanisms (default=0: desactivated)'
   write(10,'(a,i0,a)') 'grain_tunneling_diffusion = ', GRAIN_TUNNELING_DIFFUSION, &
-  ' ! 0=thermal; For H,H2: 1=QM1; 2=QM2; 3=choose fastest ; 4= QM2 for O'
-  write(10,'(a,i0,a)') 'modify_rate_flag = ', MODIFY_RATE_FLAG, ' ! 1=modify H; 2=modify H,H2, 3=modify all, -1=H+H only'
+  ' ! 0=thermal; 1= QM for H and H2 only; 2=QM for all species depending on mass'
+ ! write(10,'(a,i0,a)') 'modify_rate_flag = ', MODIFY_RATE_FLAG, ' ! 1=modify H; 2=modify H,H2, 3=modify all, -1=H+H only'
   write(10,'(a,i0,a)') 'conservation_type = ', CONSERVATION_TYPE, ' ! 0=only e- conserved; 1=elem #1 conserved, 2=elem #1 & #2, etc'
   write(10,'(a)') ""
   write(10,'(a)') "!*****************************"
@@ -649,7 +654,8 @@ use global_variables
   write(10,'(a,es10.3e2,a)') 'initial_gas_density = ', initial_gas_density, ' ! initial gas density [part/cm-3]'
   write(10,'(a,es10.3e2,a)') 'initial_gas_temperature = ', initial_gas_temperature, ' ! initial gas temperature [K]'
   write(10,'(a,es10.3e2,a)') 'initial_visual_extinction = ', INITIAL_VISUAL_EXTINCTION, ' ! initial visual extinction'
-  write(10,'(a,es10.3e2,a)') 'cr_ionisation_rate = ', CR_IONISATION_RATE, ' ! cosmic ray ionisation rate [s-1] (standard=1.3e-17)'
+  write(10,'(a,es10.3e2,a)') 'initial_cr_ionisation_rate = ', INITIAL_CR_IONISATION_RATE, ' &
+  & ! cosmic ray ionisation rate [s-1] (standard=1.3e-17)'
   write(10,'(a,es10.3e2,a)') 'x_ionisation_rate = ', X_IONISATION_RATE, ' ! Ionisation rate due to X-rays [s-1]'
   write(10,'(a,es10.3e2,a)') 'uv_flux = ', UV_FLUX, ' ! Scale factor for the UV flux, in unit of the reference flux (1.=nominal)'
   write(10,'(a)') ""
@@ -1083,7 +1089,8 @@ open(UNIT=35, file=filename_output, form='unformatted')
 
 write(35) current_time
 write(35) gas_temperature(1:spatial_resolution), dust_temperature(1:spatial_resolution), &
-          H_number_density(1:spatial_resolution), visual_extinction(1:spatial_resolution), CR_IONISATION_RATE
+         & H_number_density(1:spatial_resolution), visual_extinction(1:spatial_resolution), &
+         & CR_IONISATION_RATE_1D(1:spatial_resolution)
 write(35) abundances(1:nb_species, 1:spatial_resolution)
 close(35)
 
@@ -1197,7 +1204,7 @@ open(13, file=filename)
 ! Header
 write(13,'(5(a,es10.3e2),a)') '!time =', current_time, ' s ; density = ', H_number_density, &
 ' part/cm^3 ; temperature=', gas_temperature,' K ; visual extinction = ', visual_extinction, &
-' [mag] ; CR ionisation rate = ',CR_IONISATION_RATE,' s-1'
+' [mag] ; CR ionisation rate = ',CR_IONISATION_RATE_1D,' s-1'
 
 ! To adapt the format in function of the 1D number of points
 write(line_format,'(a,i0,a)') '(a," = ",', spatial_resolution, '(es12.5e2))'

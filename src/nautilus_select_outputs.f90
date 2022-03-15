@@ -30,7 +30,7 @@ real(double_precision), dimension(:,:), allocatable :: gas_temperature_out !< [K
 real(double_precision), dimension(:,:), allocatable :: dust_temperature_out !< [K]
 real(double_precision), dimension(:,:), allocatable :: density !< [part/cm^3] 
 real(double_precision), dimension(:,:), allocatable :: visual_extinction_out !< visual extinction [mag]
-real(double_precision), dimension(:), allocatable :: x_rate !< X ionisation rate [s-1]
+real(double_precision), dimension(:,:), allocatable :: zeta_out !< Cosmic-ray ionization rate [s-1]
 
 integer, dimension(:), allocatable :: compt
 
@@ -58,7 +58,7 @@ allocate(gas_temperature_out(spatial_resolution, nb_outputs))
 allocate(dust_temperature_out(spatial_resolution, nb_outputs))
 allocate(density(spatial_resolution, nb_outputs))
 allocate(visual_extinction_out(spatial_resolution, nb_outputs))
-allocate(x_rate(nb_outputs))
+allocate(zeta_out(spatial_resolution, nb_outputs))
 
 allocate(abundances_out(nb_outputs, nb_species, spatial_resolution))
 
@@ -75,7 +75,7 @@ do output=1,nb_outputs
   read(10) time(output)
   read(10) gas_temperature_out(1:spatial_resolution, output), dust_temperature_out(1:spatial_resolution, output), &
            density(1:spatial_resolution, output), &
-           visual_extinction_out(1:spatial_resolution, output), x_rate(output)
+           visual_extinction_out(1:spatial_resolution, output), zeta_out(1:spatial_resolution, output)
   read(10) abundances_out(output,1:nb_species, 1:spatial_resolution)
   close(10)
 enddo
