@@ -1345,18 +1345,6 @@ end subroutine get_temporal_derivatives
 
 	if (IS_GRAIN_REACTIONS.NE.0) then
 
-		!------------------------------------------------------------
-		! ------ Initialise all branching_ratio rate factors, and get species 1 & 2
-      	! === Cycle all reactions
-!		do J=1,nb_reactions
-
-   
-!				! Changing the branching ratio my multiplying the original one by EVFRAC
-!    			branching_ratio(J)=branching_ratio(J)*EVFRAC!
-!			endif
-!		enddo
-		! End of branching ratio calculation
-
 
   		!-------------------------------------------------------------
  		!  (99) Accretion rates on grain surfaces
@@ -1552,32 +1540,7 @@ end subroutine get_temporal_derivatives
     		! al 2014 for explanations on the formula of quantum tunneling. The quantum tunneling 
     		! rate is used if larger than the thermal hopping.
     		if (IMOD1+IMOD2.NE.0) then
-      			
-!!!!!! March 11 2022 VW We simplify this part by removing QM1 and the specific case of oxygen. Only two 
-! choices: QM2 for H and H2 or QM2 for everything.
-      			
-      			!!!!!! remove
-      			! If GRAIN_TUNNELING_DIFFUSION is set to 1 in the parameters.in
-      			! NOT SURE THIS WORKS FOR ATOMIC OXYGEN - need to check
-      			! QM1 - Tunnelling (if it's faster than thermal)
-      			!if (GRAIN_TUNNELING_DIFFUSION.EQ.1) then
-        			
-        			! Computation of tunneling rate for reactant 1. 
-        			! TUNNELING_RATE_TYPE1 is computed in nautilus_main.f90
-        		!	tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_1_idx(J))/nb_sites_per_grain
-        			! If the first reactant is H, H2 or O and the tunneling rate is larger than the thermal
-        			! hopping rate then the diffusion rate is set to the tunneling rate
-        		!	if ((IMOD1.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_1(J))) DIFFUSION_RATE_1(J)=tunneling_rate
-                	
-                	! Computation of tunneling rate for reactant 2
-                	! TUNNELING_RATE_TYPE1 is computed in nautilus_main.f90
-        		!	tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_2_idx(J))/nb_sites_per_grain
-         			! If the second reactant is H, H2 or O and the tunneling rate is larger than the thermal
-        			! hopping rate then the diffusion rate is set to the tunneling rate
-       			!	if ((IMOD2.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_2(J))) DIFFUSION_RATE_2(J)=tunneling_rate
-      		!	endif
-      		!!!!!! remove
-      
+      			      
 				! If GRAIN_TUNNELING_DIFFUSION is set to 1 in the parameters.in
 				!  QM - Tunnelling for JH, JH2, KJ, KH2 only: use estimated width of 
 				! lowest energy band (if it's faster than thermal)
@@ -1601,46 +1564,6 @@ end subroutine get_temporal_derivatives
 
 			endif
 			
-      		!!!!!! remove
-!      ! ------------ QM3 - Fastest out of thermal, QM1, QM2 rates
-!      if (GRAIN_TUNNELING_DIFFUSION.EQ.3) then
-!        if (IMOD1.NE.0) then
-!          tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_1_idx(J))/nb_sites_per_grain
-!          if (tunneling_rate.GT.DIFFUSION_RATE_1(J)) then
-!            DIFFUSION_RATE_1(J) = tunneling_rate
-!          endif
-!          tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
-!          if (tunneling_rate.GT.DIFFUSION_RATE_1(J)) then
-!            DIFFUSION_RATE_1(J) = tunneling_rate
-!          endif
- !       endif
- !       if (IMOD2.NE.0) then
- !         tunneling_rate = TUNNELING_RATE_TYPE_1(reactant_2_idx(J))/nb_sites_per_grain
- !!         if (tunneling_rate.GT.DIFFUSION_RATE_2(J))  then
- !           DIFFUSION_RATE_2(J) = tunneling_rate
- !         endif
- !         tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
- !         if (tunneling_rate.GT.DIFFUSION_RATE_2(J))  then
- !           DIFFUSION_RATE_2(J) = tunneling_rate
-  !        endif
-  !      endif
- !     endif
-       		!!!!!! remove
-
-
-!     ! ------------ QM2 - Tunnelling - case of atomic oxygen O : use estimated width of lowest energy band (if it's faster than thermal)
-!      if (GRAIN_TUNNELING_DIFFUSION.EQ.4) then
-!        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
-!        if ((IMOD1.eq.3).AND.(tunneling_rate.GT.DIFFUSION_RATE_1(J))) then
- !         DIFFUSION_RATE_1(J)=tunneling_rate
- !       endif
- !!       tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
- !       if ((IMOD1.eq.3).AND.(tunneling_rate.GT.DIFFUSION_RATE_2(J))) then
- !         DIFFUSION_RATE_2(J)=tunneling_rate
- !       endif
- !     endif
-  !   endif
-
 			! If GRAIN_TUNNELING_DIFFUSION is set to 2 in the parameters.in
 			! QM - Tunnelling for all species - Done for J and K species
     		if (GRAIN_TUNNELING_DIFFUSION.EQ.2) then
@@ -1685,62 +1608,6 @@ end subroutine get_temporal_derivatives
         		endif
 			endif
 
-!!!!!!! March 10 2022, VW REMOVING EVERYTHING RELATED TO MODIFIED RATES AS THEY ARE OBSOLETE 
-    ! Modified rate have sense only for surface species
-  !  IF(any(REACTION_COMPOUNDS_NAMES(:,j)(1:1).eq."J")) THEN
-
- 
- 
-    ! --------- Modify according to MODIFY_RATE_FLAG switch:
-!    if (MODIFY_RATE_FLAG.NE.0) then
-!      ! ------------ if H+H->H2 is only modified rxn:
-!      if ((MODIFY_RATE_FLAG.EQ.-1).AND.(IMOD1.NE.1.OR.IMOD2.NE.1)) then
-!        IMOD1=0
-!        IMOD2=0
-!      endif
-
-!      ! ------------ if only H is modified:
-!      if ((MODIFY_RATE_FLAG.EQ.1).AND.(IMOD1.NE.1)) IMOD1=0
-!      if ((MODIFY_RATE_FLAG.EQ.1).AND.(IMOD2.NE.1)) IMOD2=0!!
-
-!      ! ------------ Set to modify all rates, if selected (just atoms)
-!      if (MODIFY_RATE_FLAG.EQ.3) then
-!        if ((REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH).OR.&
-!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JHe        ').OR.&
-!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JC         ').OR.&
-!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JN         ').OR.&
-!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JO         ').OR.&
-!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JS         ').OR.&
-!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JSi        ').OR.&
-!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JFe        ').OR.&
- !       (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JNa        ').OR.&
-!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JMg        ').OR.&
-!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JP         ').OR.&
-!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JF         ').OR.&
-!        (REACTION_COMPOUNDS_NAMES(1,J).EQ.'JCl        ')) IMOD1=3
-!        if ((REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH).OR.&
-!        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JHe        ').OR.&
-!        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JC         ').OR.&
-!        (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JN         ').OR.&
- !       (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JO         ').OR.&
- !       (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JS         ').OR.&
- !!       (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JSi        ').OR.&
- !       (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JFe        ').OR.&
- !       (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JNa        ').OR.&
- !       (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JMg        ').OR.&
-  !      (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JP         ').OR.&
-  !      (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JF         ').OR.&
-  !!      (REACTION_COMPOUNDS_NAMES(2,J).EQ.'JCl        ')) IMOD2=3
-  !    endif
-
-!      ! ------------ Modify rates (DIFFUSION_RATE_1 & DIFFUSION_RATE_2) according to their own evap/acc rates
-!      YMOD1=Y(reactant_1_idx(J))
-!      YMOD2=Y(reactant_2_idx(J))
-
-!      call modify_specific_rates(J,IMOD1,IMOD2,BARR,YMOD1,YMOD2)
-!    endif
-!    endif
-
 			! Sum of the diffusion rates of the two reactants
 			DIFF = DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J)
 
@@ -1769,8 +1636,8 @@ end subroutine get_temporal_derivatives
 			
 			! Changing the branching ratio my multiplying the original one by EVFRAC
     		IF (is_chem_des==0) reaction_rates(J)=reaction_rates(J)*EVFRAC_CD1(J)
-    		IF ((is_chem_des==1).and.(sumlaysurfsave.le.4.D0)) reaction_rates(J)=reaction_rates(J)*EVFRAC_CD2_bare(J)
-    		IF ((is_chem_des==1).and.(sumlaysurfsave.gt.4.D0)) reaction_rates(J)=reaction_rates(J)*EVFRAC_CD2_water(J)
+    		IF ((is_chem_des==1).and.(SUMLAY.le.4.D0)) reaction_rates(J)=reaction_rates(J)*EVFRAC_CD2_bare(J)
+    		IF ((is_chem_des==1).and.(SUMLAY.gt.4.D0)) reaction_rates(J)=reaction_rates(J)*EVFRAC_CD2_water(J)
 
 
 		enddo

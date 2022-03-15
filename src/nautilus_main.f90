@@ -1153,13 +1153,6 @@ end subroutine index_datas
         ! --------- Set characteristic frequency
         VIBRATION_FREQUENCY(I)=SQRT(2.0d0*K_B/PI/PI/AMU * SURFACE_SITE_DENSITY*BINDING_ENERGY(I)/SMA)
         ! --------- Set quantum rates
- !       if (GAP_ENERGY_BANDS(I).GE.1.0D-38) then
- !         TUNNELING_RATE_TYPE_1(I)=GAP_ENERGY_BANDS(I)*K_B/4.0d0/H_BARRE
- !       else
- !         TUNNELING_RATE_TYPE_1(I)=0.d0
- !       endif
-!        TUNNELING_RATE_TYPE_2(I) = VIBRATION_FREQUENCY(I) / nb_sites_per_grain * &
-!                 EXP(-2.0d0*DIFFUSION_BARRIER_THICKNESS/H_BARRE*SQRT(2.0d0*AMU*SMA*K_B*DIFFUSION_BARRIER(I)))
         TUNNELING_RATE_TYPE_2(I) = VIBRATION_FREQUENCY(I) * &
                  EXP(-2.0d0*DIFFUSION_BARRIER_THICKNESS/H_BARRE*SQRT(2.0d0*AMU*SMA*K_B*DIFFUSION_BARRIER(I)))
       endif
@@ -1433,14 +1426,10 @@ end subroutine index_datas
     		ELSEIF (is_chem_des==1) then
 
     			! Formalism for bare grains
-    			if (sumlaysurfsave.le.4.D0) then 
 					SUM1 = ((120.D0-SPECIES_MASS(N4))**2.D0/(120.D0+SPECIES_MASS(N4))**2.D0) * DHFSUM / 3.0d0 / ATOMS
 					EVFRAC_CD2_bare(J) = exp(-BINDING_ENERGY(N4)/SUM1)
-				endif
 	
     			! For water ices, we use the recommandation from Minissale:
-    			if (sumlaysurfsave.gt.4.D0) then 
-      				SUM1 = ((120.D0-SPECIES_MASS(N4))**2.D0/(120.D0+SPECIES_MASS(N4))**2.D0) * DHFSUM / 3.0d0 / ATOMS
       				EVFRAC_CD2_water(J) = exp(-BINDING_ENERGY(N4)/SUM1)/10.D0
 	
 					! Since Minissale formalism is based on experiments, we are using the 
@@ -1451,7 +1440,6 @@ end subroutine index_datas
      							EVFRAC_CD2_water(J) = 0.25D0
     				IF (REACTION_COMPOUNDS_NAMES(1,J) == "JN         ".AND.REACTION_COMPOUNDS_NAMES(2,J) == "JN         ")&
      							EVFRAC_CD2_water(J) = 0.5D0
-				endif
     		ENDIF
 
 			! Some cases are considered and EVFRAC is set to zero in that case
