@@ -58,4 +58,5 @@ The following table outlines how to use the python script:
 ----                         | ----
 download source              | git clone https://framagit.org/Wakelam/nautilus.git nautilus
 configure                    | configure_nautilus.py
+create bin directory         | mkdir bin
 build                        | cd src;./Makefile.py
