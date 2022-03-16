@@ -35,7 +35,7 @@ is_absorption_n2 = 1 ! N2 self-shielding from Li et al. (2013) (1=activated)
 is_photodesorb = 1 ! Switch to turn on the photodesorption of ices 
 is_chem_des = 1 ! Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016)
 is_er_cir = 0 ! Switch to turn on Eley-Rideal and Complex Induced Reaction mechanisms (default=0: desactivated)
-grain_tunneling_diffusion = 0 ! 0=thermal; 1= QM for H and H2 only; 2=QM for all species depending on mass
+grain_tunneling_diffusion = 2 ! 0=thermal; 1= QM for H and H2 only; 2=QM for all species depending on mass
 conservation_type = 0 ! 0=only e- conserved; 1=elem #1 conserved, 2=elem #1 & #2, etc
 
 !*****************************
@@ -68,7 +68,7 @@ sticking_coeff_positive =  0.000E+00 ! sticking coeff for positive species
 sticking_coeff_negative =  0.000E+00 ! sticking coeff for negative species
 grain_density =  3.000E+00 ! mass density of grain material
 grain_radius =  1.000E-05 ! grain radius [cm]
-diffusion_barrier_thickness =  1.000E-08 ! Barrier thickness [cm]
+diffusion_barrier_thickness =  2.500E-08 ! Barrier thickness [cm]
 surface_site_density =  1.500E+15 ! site density on one grain [cm-2]
 diff_binding_ratio_surf =  4.000E-01 ! Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known (surface species)
 diff_binding_ratio_mant =  8.000E-01 ! Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known  (mantle species)
