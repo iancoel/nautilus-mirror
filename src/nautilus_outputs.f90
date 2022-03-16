@@ -153,9 +153,9 @@ do idx_1D=1, spatial_resolution
   write(filename_output, '(a,i0.5,a)') 'struct/output.', idx_1D, '.struct'
   open(10, file=filename_output)
   write(10,'(a)') '! time     ; gas temperature ; dust temperature&
-                   & ; log10(H2 density)  ; visual extinction ; CR ionization rate'
+                   & ; H density  ; visual extinction ; CR ionization rate'
   write(10,'(a)') '!  [year]  ;       [K]       ;         [K]     &
-                   & ; [log10(part/cm^3)] ;           [mag]   ;       [s-1] '
+                   & ; [part/cm^3] ;           [mag]   ;       [s-1] '
   
   do output=1, nb_outputs
     write(10,'(6(es10.3e2," "))') time(output)/YEAR, gas_temperature_out(idx_1D, output), dust_temperature_out(idx_1D, output), &
