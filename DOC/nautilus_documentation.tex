@@ -47,17 +47,45 @@
 
 \cleardoublepage
 
-\section{TODO}
-\begin{itemize}
+%\section{TODO}
+%\begin{itemize}
 %\item More details on \verb|grain_tunneling_diffusion| flag need to be added by someone who understand it
 %\item More details on \verb|modify_rate_flag| flag need to be added by someone who understand it
 %\item More details on \verb|conservation_type| flag need to be added by someone who understand it.
 %\item idem for \verb|is_absorption|
 %\item Reference for cosmic ray ionization rate standard value?
 %\item What is the reference UV flux? Paper describing it?
-\item Create again a Doxygen documentation on the web site
+%\item Create again a Doxygen documentation on the web site
 %\item X ionization rate set to 0, is it normal?
-\end{itemize}
+%\end{itemize}
+
+
+\section{LICENCE and copyright}
+
+The pnautilus gas-grain code has been developed at the {\it Laboratoire d'astrophysique de Bordeaux} by a group of researchers lead by Valentine Wakelam from the original code of Eric Herbst (Hasegawa et al. 1992). Copyright is protected by the following licence:\\
+
+{\bf 
+MIT License\\
+Copyright (c) 2016 Valentine Wakelam\\
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:\\
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.\\
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+}
+\\
+\\
+When publishing results obtained with pnautilus (and any modified version of it), the authors should include the reference {\bf Ruaud et al. Monthly Notices of the Royal Astronomical Society, Volume 459, Issue 4, p.3756-3767}. {\bf If we provide the code for external users of the group, we do not provide any user support.} If users want help, then they can contact us but this will be done in the context of a collaboration.
 
 \section{Starting with Nautilus}\label{sec:starting}
 Whether you are a developer or a user, you do not have the same expectations about this manual. 
@@ -364,7 +392,7 @@ This parameter should be set to 0 only in the case of intensive campaign of simu
 
 The tests currently made are:
 \begin{itemize}
-\item Check that grain species judging from their indexes are indeed grain species. (CHECK WHAT IT MEANS)
+\item Check that grain species judging from their indexes are indeed grain species. 
 \item Check that all species have production AND destruction reactions (error if none, warning if only one).
 \item Check that each reaction is balanced in prime element and in charge.
 \item Display a warning for each reaction having alpha=0 (first parameter for reaction rate formula).
@@ -447,7 +475,7 @@ Optionally, one can add a 5-th column to define also grain temperature:
 \end{verbatim}
 If so, the parameter \gras[parameter!grain\_temperature\_type]{grain\_temperature\_type} must be set to:
 \begin{verbatim}
-grain_temperature_type = table
+grain_temperature_type = table_evolv
 \end{verbatim}\index{parameter!grain\_temperature\_table}
 The grain temperature can however be also set to the other cases (fixed, gas or computed).
 
@@ -476,23 +504,20 @@ The 1D physical structure is read in the input file \gras[input file!1D\_static.
 {\footnotesize \begin{verbatim}
 ! Distance [AU] ; H Gas density [part/cm^3] ; Gas Temperature [K] ; Visual Extinction [mag] ; 
 ! Diffusion coefficient [cm^2/s] ; Dust Temperature [K] ; 1/abundance of grains ; AV/NH conversion factor ; 
-! radius of grains (cm)
-1.66096e+02   1.24576e+05   1.73205e+01   0.00000e+00   0.00000e+00   1.73205e+01   7.56765e+11   6.25000e-22   1.00000e-05
-1.63480e+02   1.41119e+05   1.73099e+01   3.45122e-03   0.00000e+00   1.73099e+01   7.56765e+11   6.25000e-22   1.00000e-05
-1.60865e+02   1.59773e+05   1.72782e+01   7.35865e-03   0.00000e+00   1.72782e+01   7.56765e+11   6.25000e-22   1.00000e-05
-1.58249e+02   1.80819e+05   1.72256e+01   1.17808e-02   0.00000e+00   1.72256e+01   7.56765e+11   6.25000e-22   1.00000e-05
-1.55633e+02   2.04581e+05   1.71523e+01   1.67840e-02   0.00000e+00   1.71523e+01   7.56765e+11   6.25000e-22   1.00000e-05
-1.53018e+02   2.31428e+05   1.70589e+01   2.24439e-02   0.00000e+00   1.70589e+01   7.56765e+11   6.25000e-22   1.00000e-05
-1.50402e+02   2.61783e+05   1.69459e+01   2.88461e-02   0.00000e+00   1.69459e+01   7.56765e+11   6.25000e-22   1.00000e-05
+! radius of grains (cm) ! zeta_H2 (s-1)
+3.353267e+04 5.545700e+02 1.413000e+01 1.850000e+00 0.000000e+00 1.446000e+01 0.000000e+00 0.000000e+00 0.000000e+00 1.070212e-16
+3.252265e+04 6.316200e+02 1.418000e+01 1.910000e+00 0.000000e+00 1.441000e+01 0.000000e+00 0.000000e+00 0.000000e+00 1.034940e-16
+3.151263e+04 7.222000e+02 1.421000e+01 1.960000e+00 0.000000e+00 1.437000e+01 0.000000e+00 0.000000e+00 0.000000e+00 1.007236e-16
+3.050261e+04 8.292200e+02 1.423000e+01 2.030000e+00 0.000000e+00 1.431000e+01 0.000000e+00 0.000000e+00 0.000000e+00 9.707986e-17
 \end{verbatim}}
 
 The format of spacing between numbers does not need to be respected. In the input {\bf parameters.in} file, you have to specify the number of lines by changing the parameter: {\bf spatial\_resolution}. The spatial points do not have to be equally spaced. The code uses the physical structure provided and does not interpolate or extrapolate. This will not work with the diffusion. To allow for the computation of self-shielding (see sections~\ref{sec:self_shield} and 3.6), the structure should start from the nearest point of the UV source. 
 
 The dust temperature is ruled by \gras[parameter!grain\_temperature\_type]{grain\_temperature\_type} (see \refsec{sec:dust_temp} for more details). If something else than table\_1D is set, then the dust temperature read in 1D\_static.dat is overwritten. Table\_evolv is not compatible with this mode. 
 
-If the parameter is\_dust\_1D is set to one in the  input {\bf parameters.in} file, some of the grain parameters are read in \gras[input file!1D\_static.dat]{1D\_static.dat}. Column 6 gives the inverse of the abundance of grains. This is used by the code to compute the number density of grains at each spatial point. Column 7 give the AV to NH conversion factor (that can depend on the radius of grains and the gas to dust mass ratio). This is used in the code to convert the NH column density into AV for self-shielding. The last column gives the radius of the grains in cm. This option was introduced in the code to simulate different gas-to-dust mass ratios and different radius of grains for disk applications. If is\_dust\_1D is set to 0 then only one value for the gas-to-dust mass ratio and one size of grains is assumed for all the points and given in 1D\_static.dat.
+If the parameter is\_dust\_1D is set to one in the  input {\bf parameters.in} file, some of the grain parameters are read in \gras[input file!1D\_static.dat]{1D\_static.dat}. Column 6 gives the inverse of the abundance of grains. This is used by the code to compute the number density of grains at each spatial point. Column 7 gives the AV to NH conversion factor (that can depend on the radius of grains and the gas to dust mass ratio). This is used in the code to convert the NH column density into AV for self-shielding. Column 8 gives the radius of the grains in cm. This option was introduced in the code to simulate different gas-to-dust mass ratios and different radius of grains for disk applications. If is\_dust\_1D is set to 0 then only one value for the gas-to-dust mass ratio and one size of grains is assumed for all the points and given in 1D\_static.dat. The last column gives the cosmic-ray ionisation rate. In 1D, $\zeta$ needs to be given here.
 
-{\it Comment added by Christophe that needs to be modified when we take care of this: Diffusion of the structure is not done in the code. Only diffusion of the species abundances is done. Diffusion is expected to  be in the z direction, assuming the structure is a disk. Other structures are possible but need to be implemented as other 
+{\it TO BE REMOVED: Comment added by Christophe that needs to be modified when we take care of this: Diffusion of the structure is not done in the code. Only diffusion of the species abundances is done. Diffusion is expected to  be in the z direction, assuming the structure is a disk. Other structures are possible but need to be implemented as other 
 values for the parameter \gras[parameter!structure\_type]{structure\_type} This allow you to use any sort of model or diffusion 
 process. You only have to provide a data sample of the spatial points and evolution of the different values. To fix one 
 parameter, you only have to put the same value in the corresponding column.}
@@ -532,13 +557,16 @@ You have four ways of defining grain temperature in the code. The parameter \gra
    \begin{verbatim}
    is_grain_reactions = 1
    \end{verbatim}\index{parameter!is\_grain\_reaction}
+   \begin{remarque}
+   In that mode, the H$_2$ adhoc formation (see below) is by default on.
+  \end{remarque}
 
-   \item[$\bullet$] To activate (or not) ad-hoc formation of $\molecule{H_2}$ on grain surface:
+   \item[$\bullet$] To force ad-hoc formation of $\molecule{H_2}$ on grain surface:
    \begin{verbatim}
    is_h2_adhoc_form = 1
    \end{verbatim}\index{parameter!is\_h2\_adhoc\_form}
    \begin{remarque}
-   The ad-hoc formation of $\molecule{H_2}$ on grain surface assume that each accretion events of two H atoms leads to the formation of $\molecule{H_2}$. In this prescription when the ad-hoc $\molecule{H_2}$ formation is activated 50\% of the adsorbed H are available for grain reactions (other than $\molecule{H_2}$ formation) and 50\% for the formation of $\molecule{H_2}$.
+   The ad-hoc formation of $\molecule{H_2}$ on grain surface assume that each accretion events of two H atoms leads to the formation of $\molecule{H_2}$. In this prescription when the ad-hoc $\molecule{H_2}$ formation is activated 50\% of the adsorbed H are available for grain reactions (other than $\molecule{H_2}$ formation) and 50\% for the formation of $\molecule{H_2}$. You may want in some cases to force it when the grain temperature is too high to allow for the H$_2$ to form. Nautilus does not include all possible formation processes of H$_2$ on the dust.
    \end{remarque}
 
    \item[$\bullet$] To activate (or not) the photodesorption of ices: 
@@ -546,13 +574,14 @@ You have four ways of defining grain temperature in the code. The parameter \gra
    is_photodesorb = 1
    \end{verbatim}\index{parameter!is\_photodesorb}
    \begin{remarque}
-   Special treatment are considered for molecules such as $\molecule{CO_2}$, $\molecule{CO}$, $\molecule{H_2O}$, $\molecule{CH_3OH}$ and $\molecule{N_2}$ \citep{2009A&A...504..891O,2009ApJ...693.1209O,2009A&A...496..281O}. The default yield is $1\times10^{-3}$ for the others atoms/molecules.
+%   Special treatment are considered for molecules such as $\molecule{CO_2}$, $\molecule{CO}$, $\molecule{H_2O}$, $\molecule{CH_3OH}$ and $\molecule{N_2}$ \citep{2009A&A...504..891O,2009ApJ...693.1209O,2009A&A...496..281O}. The default yield is $1\times10^{-3}$ for the others atoms/molecules.
+The default treatment of photodesorption assumes that all species desorb with the same yield that is provided in the chemistry files. These yields can be changed.
    \end{remarque}
 
-   \item[$\bullet$] To activate (or not) the CRID (Cosmic Rays Induced Diffusion) \citep{2014MNRAS.440.3557R}: 
-   \begin{verbatim}
-   is_crid = 1
-   \end{verbatim}\index{parameter!is\_crid}
+%   \item[$\bullet$] To activate (or not) the CRID (Cosmic Rays Induced Diffusion) \citep{2014MNRAS.440.3557R}: 
+%   \begin{verbatim}
+ %  is_crid = 1
+  % \end{verbatim}\index{parameter!is\_crid}
 
    \item[$\bullet$] To activate (or not) the Eley-Rideal and complex induced reaction mechanisms \citep{2015MNRAS.447.4004R}: 
    \begin{verbatim}
@@ -594,28 +623,33 @@ You have four ways of defining grain temperature in the code. The parameter \gra
    \end{verbatim}\index{parameter!grain\_tunneling\_diffusion}
    Different types are:
    \begin{itemize}
-   \item[0] : Thermal for H, \molecule{H_2} \citep{1992ApJS...82..167H}
-   \item[1] : Quantum tunneling diffusion rate [\unit{s^{-1}}] \citep{1976RvMP...48..513W}
-   \item[2] : Quantum tunneling diffusion rate [\unit{s^{-1}}] \citep{1992ApJS...82..167H}
-   \item[3] : Choose fastest
-   \item[4] : Quantum tunneling diffusion rate [\unit{s^{-1}}] \citep{1992ApJS...82..167H} for atomic oxygen. With the large binding energy of O on ices proposed by new experiments, the oxygen does not move on the surface anymore. Some other experiments have proposed that O can diffuse by tunneling effect. So if you are using a O binding of 1600K, put this parameter to 4. See \citet{2017MolAs...6...22W} for details and references on the experiments.
+%   \item[0] : Thermal for H, \molecule{H_2} \citep{1992ApJS...82..167H}
+%   \item[1] : Quantum tunneling diffusion rate [\unit{s^{-1}}] \citep{1976RvMP...48..513W}
+ %  \item[2] : Quantum tunneling diffusion rate [\unit{s^{-1}}] \citep{1992ApJS...82..167H}
+ %  \item[3] : Choose fastest
+ %  \item[4] : Quantum tunneling diffusion rate [\unit{s^{-1}}] \citep{1992ApJS...82..167H} for atomic oxygen. With the large binding energy of O on ices proposed by new experiments, the oxygen does not move on the surface anymore. Some other experiments have proposed that O can diffuse by tunneling effect. So if you are using a O binding of 1600K, put this parameter to 4. See \citet{2017MolAs...6...22W} for details and references on the experiments.
+   \item[0] : Diffusion through thermal hopping for all species \citep{1992ApJS...82..167H}
+%   \item[1] : Quantum tunneling diffusion rate [\unit{s^{-1}}] \citep{1976RvMP...48..513W}
+   \item[1] : Quantum tunneling diffusion rate for H and H$_2$ only if faster than thermal hopping \citep{1992ApJS...82..167H}
+%   \item[3] : Choose fastest
+   \item[2] : Quantum tunneling diffusion rate for all species depending on their mass. With the large binding energy of O on ices proposed by new experiments, the oxygen does not move on the surface anymore. Some other experiments have proposed that O can diffuse by tunneling effect. So if you are using a O binding of 1600K, put this parameter to 4. See \citet{2017MolAs...6...22W} for details and references on the experiments.
    \end{itemize}
 
-   \item[$\bullet$] To choose whether or not we can modify some rates:
-   \begin{verbatim}
-   modify_rate_flag = 1
-   \end{verbatim}\index{parameter!modify\_rate\_flag}
-   Different types are:
-   \begin{itemize}
-   \item[-1] : H+H only
-   \item[1] : modify only H
-   \item[2] : modify H and \molecule{H_2}
-   \item[3] : modify all atoms
-   \end{itemize}
+%   \item[$\bullet$] To choose whether or not we can modify some rates:
+%   \begin{verbatim}
+%   modify_rate_flag = 1
+%   \end{verbatim}\index{parameter!modify\_rate\_flag}
+%   Different types are:
+%   \begin{itemize}
+%   \item[-1] : H+H only
+%   \item[1] : modify only H
+%   \item[2] : modify H and \molecule{H_2}
+%   \item[3] : modify all atoms
+%   \end{itemize}
 
-\begin{remarque}
- The modified rates have been proposed by \citet{1998ApJ...495..309C} to take into account the discrete nature of interstellar grains in the accretion limit case (when we have less than one mean species on the grains). \citet{2001A&A...375..673S} proposed a simplification of the modified rates and this is what is included in the code. For surface reactions without any activation barrier, the following test is done: if the diffusion rate is larger than both the accretion and evaporation rates then the diffusion rate is set to the maximum rate between accretion and evaporation of this species. For reactions with activation barrier (which are by definition slow rates), the following is done: if the rate coefficient of the reaction is larger than the evaporation and accretion rates of both species then the rate coefficient is set to the larger between the accretion and evaporation of either species. The reference is supposed to be \citet{2002P&SS...50.1257C}. WE HAVE FOUND SOME PROBLEMS WITH THESE MODIFIED RATES. IT MAY BE BETTER TO USE NOTHING INSTEAD OF THESE MODIFIED RATES IN DENSE CONDITIONS. MORE WORK WILL HAVE TO BE DONE IN THE FUTURE.
- \end{remarque}
+%\begin{remarque}
+% The modified rates have been proposed by \citet{1998ApJ...495..309C} to take into account the discrete nature of interstellar grains in the accretion limit case (when we have less than one mean species on the grains). \citet{2001A&A...375..673S} proposed a simplification of the modified rates and this is what is included in the code. For surface reactions without any activation barrier, the following test is done: if the diffusion rate is larger than both the accretion and evaporation rates then the diffusion rate is set to the maximum rate between accretion and evaporation of this species. For reactions with activation barrier (which are by definition slow rates), the following is done: if the rate coefficient of the reaction is larger than the evaporation and accretion rates of both species then the rate coefficient is set to the larger between the accretion and evaporation of either species. The reference is supposed to be \citet{2002P&SS...50.1257C}. WE HAVE FOUND SOME PROBLEMS WITH THESE MODIFIED RATES. IT MAY BE BETTER TO USE NOTHING INSTEAD OF THESE MODIFIED RATES IN DENSE CONDITIONS. MORE WORK WILL HAVE TO BE DONE IN THE FUTURE.%
+% \end{remarque}
 
    \item[$\bullet$] To choose whether or not we can modify some abundances (this doesn't work in 1D, because of diffusion !):
    \begin{verbatim}
@@ -631,7 +665,7 @@ You have four ways of defining grain temperature in the code. The parameter \gra
 \end{itemize}
 
 \begin{remarque}
-This is was added to assure the conservation of charges and elements during the calculations. I guess this was included in the past because of numerical problems. the test that is done is simply to change the abundance of electrons or atoms according to the sum of charges and/or elements (over all species). CHECK WHAT ARE ELEMENTS 1 AND 2. In practice, the default value for this switch is 0.
+This was added to assure the conservation of charges and elements during the calculations. I guess this was included in the past because of numerical problems. the test that is done is simply to change the abundance of electrons or atoms according to the sum of charges and/or elements (over all species). CHECK WHAT ARE ELEMENTS 1 AND 2. In practice, the default value for this switch is 0.
  \end{remarque}
  
 \subsection{Gas parameters}
@@ -654,12 +688,12 @@ initial visual extinction in magnitude
 \begin{verbatim}
 cr_ionisation_rate =  1.300E-17
 \end{verbatim}\index{parameter!cr\_ionisation\_rate}
-cosmic ray ionization rate in $\unit{s^{-1}}$. A standard value is $1.3\cdot 10^{-17}$ (TODO ref ?).
+cosmic ray ionization rate in $\unit{s^{-1}}$. A standard value is $1.3\cdot 10^{-17}$.
 
 \begin{verbatim}
 x_ionisation_rate =  0.000E+00
 \end{verbatim}\index{parameter!x\_ionisation\_rate}
-Ionisation rate due to X-rays in $\unit{s^{-1}}$. {\bf This is not yet used in the code.}
+Ionisation rate due to X-rays in $\unit{s^{-1}}$. {\bf This is not yet used in the code yet.}
 
 \begin{verbatim}
 uv_flux =  1.000E+00
@@ -705,7 +739,7 @@ grain radius in $\unit{cm}$.
 \begin{verbatim}
 diffusion_barrier_thickness =  1.000E-08
 \end{verbatim}\index{parameter!diffusion\_barrier\_thickness}
-Thickness of the barrier in $\unit{cm}$ that a surface species need to cross while undergoing quantum tunneling to diffuse from one surface site to another. This is used in the formalism \citep[see equation 10 (parameter a)]{1992ApJS...82..167H}.
+Thickness of the barrier in $\unit{cm}$ that a surface species need to cross while undergoing quantum tunneling to diffuse from one surface site to another. This is used in the formalism \citep[see equation 10 (parameter a)]{1992ApJS...82..167H}. In case of grain\_tunneling\_diffusion = 2, we advise to used a slightly larger value of 2.500E-08 to limit the impact of the diffusion. 
 
 \begin{verbatim}
 surface_site_density =  1.500E+15
@@ -713,7 +747,7 @@ surface_site_density =  1.500E+15
 density of sites at the surface of the grains in $\unit{number/cm^{2}}$.
 
 \begin{verbatim}
-diff_binding_ratio_surf =  5.000E-01
+diff_binding_ratio_surf =  4.000E-01
 \end{verbatim}\index{parameter!diff\_binding\_ratio\_surf}
 Ratio (adimensioned) used to compute the DIFFUSION\_BARRIER from the BINDING\_ENERGY if not known for surface species. For the 2 phase model, only this value is used. 
 
@@ -766,7 +800,7 @@ The reaction displayed here is:
 \begin{align*}
 \mathrm{C^+} + \mathrm{CH_2OH} &\rightarrow \mathrm{CH_2}^+ + \mathrm{HCO}
 \end{align*}
-The temperature range is $T\in[10;280]\unit{K}$. The type of reaction is $4$. The ID of the reaction is $6098$. The formula used to compute reaction rate is $3$, with the 3 parameters $A=7.5\cdot 10^{-10}$, $B=-0.5$ and $C=0$. The corresponding formula can be found on the KIDA website (http://integration-kida.obs.u-bordeaux1.fr/help.html).  Other columns are ignored, as the "xxx" emphasize in the legend line associated. 
+The temperature range is $T\in[10;280]\unit{K}$. The type of reaction is $4$. The ID of the reaction is $6098$. The formula used to compute reaction rate is $3$, with the 3 parameters $A=7.5\cdot 10^{-10}$, $B=-0.5$ and $C=0$. The corresponding formula can be found on the KIDA website (https://kida.astrochem-tools.org/help.html).  Other columns are ignored, as the "xxx" emphasize in the legend line associated. 
 
 \bigskip
 
