@@ -413,9 +413,6 @@ if (isDefined) then
       case('is_chem_des')
       read(value, '(i2)') is_chem_des
 
-!      case('is_crid')
-!      read(value, '(i2)') is_crid
-
       case('is_er_cir')
       read(value, '(i2)') is_er_cir
 

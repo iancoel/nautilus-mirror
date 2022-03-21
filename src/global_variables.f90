@@ -110,10 +110,6 @@ real(double_precision), allocatable, dimension(:) :: DIFFUSION_BARRIER !< dim(nb
 !! It is usually a fraction of the binding energy. This parameter is used to compute the rate for thermal hopping and the diffusion 
 !! by quantum tunneling using Hasegawa’s formalism. Parameter read in the file surface_parameters.in for some species and computed 
 !! in the model for the others. (specific of each species)
-real(double_precision), allocatable, dimension(:) :: GAP_ENERGY_BANDS !< dim(nb_species) [K] gap between the energy bands corresponding 
-!! to the fundamental and first excited state (Ricca et al., 1969). This parameter is used to compute the diffusion of species on 
-!! the surface by tunneling using the formalism by Hollenbach & Salpeter (1970) and Watson (1976). It is the parameter dEb in the 
-!! equation 20 of Reboussin et al. (2014). Values of this parameters from the literature are also given in the paper.
 real(double_precision), allocatable, dimension(:) :: FORMATION_ENTHALPY !< dim(nb_species) Enthalpy of formation of the species 
 !! (read in kcal/mol in the file surface_parameters.in and then converted into Kelvin/reaction via DHFSUM)
 real(double_precision), allocatable, dimension(:) :: VIBRATION_FREQUENCY !< dim(nb_species) Characteristic vibration frequency [s-1] of the adsorbed species  as from a harmonic oscillator hypothesis (Hasegawa & Herbst 1992)
@@ -466,9 +462,6 @@ BINDING_ENERGY(1:nb_species) = 0.d0
 
 allocate(DIFFUSION_BARRIER(nb_species))
 DIFFUSION_BARRIER(1:nb_species) = 0.d0
-
-allocate(GAP_ENERGY_BANDS(nb_species))
-GAP_ENERGY_BANDS(1:nb_species) = 0.d0
 
 allocate(FORMATION_ENTHALPY(nb_species))
 FORMATION_ENTHALPY(1:nb_species) = 0.d0

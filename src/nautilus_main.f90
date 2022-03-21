@@ -958,7 +958,7 @@ end subroutine index_datas
     implicit none
 
     ! Locals
-    real(double_precision), dimension(nb_species) :: REA1,REA2,REA3,REA4
+    real(double_precision), dimension(nb_species) :: REA1,REA2,REA4
     real(double_precision), dimension(nb_reactions) :: REA5
     real(double_precision), dimension(nb_species) :: SMASS
     real(double_precision) :: SMA,REDMAS,STICK,EVFRAC,DHFSUM,SUM1,SUM2
@@ -1039,7 +1039,7 @@ end subroutine index_datas
         
         if (line.ne.'') then
           i = i + 1
-          read(line, '(A11,I4,F7.0,F6.0,D8.1,27X,F8.2)') GSPEC(I),INT1(I),REA1(I),REA2(I),REA3(I),REA4(I)
+          read(line, '(A11,I4,F9.0,F6.0,29X,F8.2)') GSPEC(I),INT1(I),REA1(I),REA2(I),REA4(I)
         
         end if
       end do
@@ -1091,14 +1091,12 @@ end subroutine index_datas
       SMASS(I)=0.d0
       BINDING_ENERGY(I)=0.d0
       DIFFUSION_BARRIER(I)=0.d0
-      GAP_ENERGY_BANDS(I)=0.d0
       FORMATION_ENTHALPY(I)=0.d0
       do J=1,NGS
         if (species_name(I).EQ.GSPEC(J)) then
           SMASS(I)=dble(INT1(J))
           BINDING_ENERGY(I)=REA1(J)
           DIFFUSION_BARRIER(I)=REA2(J)
-          GAP_ENERGY_BANDS(I)=REA3(J)
           FORMATION_ENTHALPY(I)=REA4(J)
 
 ! VW April 2016  Changing this in order to compute the H2 diffusion barrier the same way as for the other 
