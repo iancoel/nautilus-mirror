@@ -383,6 +383,7 @@ subroutine structure_no_diffusion(timestep, temp_abundances)
   
 end subroutine structure_no_diffusion
 
+!!!!!!!!!!!!!TO BE REMOVED
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !> @author 
 !> Franck Hersant & Christophe Cossou
@@ -395,7 +396,7 @@ end subroutine structure_no_diffusion
 !! matrices
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine crank_nicholson_1D(f,ny,dt,dy,nu,rho, ibc)
+!subroutine crank_nicholson_1D(f,ny,dt,dy,nu,rho, ibc)
 ! A Crank-Nicholson scheme
 ! ibc is a flag for boundary conditions
 ! ibc = 0 -> no flux boundaries (bc is not used then)
@@ -413,68 +414,70 @@ subroutine crank_nicholson_1D(f,ny,dt,dy,nu,rho, ibc)
 ! b = nu * rho
 ! c = 1.
 ! S = 0.
-implicit none
+!implicit none
 
 ! Inputs
-integer, intent(in) :: ny
-real(double_precision), intent(in), dimension(ny+1) :: rho
-real(double_precision), intent(in), dimension(ny+1) :: nu
-real(double_precision), intent(in) :: dt
-real(double_precision), intent(in) :: dy
-integer, intent(in) :: ibc
+!integer, intent(in) :: ny
+!real(double_precision), intent(in), dimension(ny+1) :: rho
+!real(double_precision), intent(in), dimension(ny+1) :: nu
+!real(double_precision), intent(in) :: dt
+!real(double_precision), intent(in) :: dy
+!integer, intent(in) :: ibc
 
 ! Outputs
-real(double_precision), intent(out), dimension(ny+1) :: f
+!real(double_precision), intent(out), dimension(ny+1) :: f
 
 ! Locals
-integer :: ind
-real(double_precision), dimension(ny+1) :: s,Q,W,x,y,z,u,v, dd1d
-real(double_precision) :: d !, nu
+!integer :: ind
+!real(double_precision), dimension(ny+1) :: s,Q,W,x,y,z,u,v, dd1d
+!real(double_precision) :: d !, nu
 
 
-dd1d(1:ny+1) = nu(1:ny+1) * rho(1:ny+1)
+!dd1d(1:ny+1) = nu(1:ny+1) * rho(1:ny+1)
 
-d = dt / dy**2
-Q(1:ny+1) = rho(1:ny+1)
+!d = dt / dy**2
+!Q(1:ny+1) = rho(1:ny+1)!
 
-s(1:ny+1) = 0.d0
+!s(1:ny+1) = 0.d0
 
-do ind = 2, ny
-  W(ind) = s(ind) * dt + d / 4 * (dd1d(ind+1) + dd1d(ind)) * f(ind+1) / rho(ind) + (Q(ind) - d / 4 * (dd1d(ind+1) + 2 * dd1d(ind) &
-  + dd1d(ind-1))) * f(ind) / rho(ind) + d / 4 * (dd1d(ind) + dd1d(ind-1)) * f(ind-1) / rho(ind)
-enddo
+!do ind = 2, ny
+!  W(ind) = s(ind) * dt + d / 4 * (dd1d(ind+1) + dd1d(ind)) * f(ind+1) / rho(ind) + (Q(ind) - d / 4 * (dd1d(ind+1) + 2 * dd1d(ind) &
+!  + dd1d(ind-1))) * f(ind) / rho(ind) + d / 4 * (dd1d(ind) + dd1d(ind-1)) * f(ind-1) / rho(ind)
+!enddo
 
-do ind = 2,ny
-  x(ind) = - d / 4 * (dd1d(ind+1) + dd1d(ind)) / rho(ind)
-  y(ind) = Q(ind) / rho(ind) + d / 4 * (dd1d(ind+1) + 2 * dd1d(ind) + dd1d(ind-1)) / rho(ind)
-  z(ind) = - d / 4 * (dd1d(ind) + dd1d(ind-1)) / rho(ind)
-enddo
+!do ind = 2,ny
+!  x(ind) = - d / 4 * (dd1d(ind+1) + dd1d(ind)) / rho(ind)
+!  y(ind) = Q(ind) / rho(ind) + d / 4 * (dd1d(ind+1) + 2 * dd1d(ind) + dd1d(ind-1)) / rho(ind)
+!  z(ind) = - d / 4 * (dd1d(ind) + dd1d(ind-1)) / rho(ind)
+!enddo!
 
 ! Test
-u(ny+1) = 1.d0
-v(ny+1) = 0.d0
-x(ny+1) = -d / 2 * dd1d(ny+1) / rho(ny+1)
-y(ny+1) = Q(ny+1) / rho(ny+1) + d / 4 * (3 * dd1d(ny+1) + dd1d(ny)) / rho(ny+1)
-z(ny+1) = -d / 4 * (dd1d(ny+1) + dd1d(ny)) / rho(ny+1)
-W(ny+1) = d / 2 * dd1d(ny+1) * f(ny+1) / rho(ny+1) + (Q(ny+1) - d / 4 * (3 * dd1d(ny+1) &
-+ dd1d(ny))) * f(ny+1) / rho(ny+1) + d / 4 * (dd1d(ny+1) + dd1d(ny)) * f(ny) / rho(ny+1)
+!u(ny+1) = 1.d0
+!v(ny+1) = 0.d0
+!x(ny+1) = -d / 2 * dd1d(ny+1) / rho(ny+1)
+!y(ny+1) = Q(ny+1) / rho(ny+1) + d / 4 * (3 * dd1d(ny+1) + dd1d(ny)) / rho(ny+1)
+!z(ny+1) = -d / 4 * (dd1d(ny+1) + dd1d(ny)) / rho(ny+1)
+!W(ny+1) = d / 2 * dd1d(ny+1) * f(ny+1) / rho(ny+1) + (Q(ny+1) - d / 4 * (3 * dd1d(ny+1) &
+!+ dd1d(ny))) * f(ny+1) / rho(ny+1) + d / 4 * (dd1d(ny+1) + dd1d(ny)) * f(ny) / rho(ny+1)
 
-do ind = ny+1, 2, -1
-  u(ind-1) = -z(ind) / (x(ind) * u(ind) + y(ind))
-  v(ind-1) = (W(ind) - x(ind) * v(ind)) / (x(ind) * u(ind) + y(ind))
-enddo
+!do ind = ny+1, 2, -1
+!  u(ind-1) = -z(ind) / (x(ind) * u(ind) + y(ind))
+!  v(ind-1) = (W(ind) - x(ind) * v(ind)) / (x(ind) * u(ind) + y(ind))
+!enddo
 
-if (ibc.eq.0) then
-  f(1) =  v(1) / (1. - u(1))
-endif
+!if (ibc.eq.0) then
+!  f(1) =  v(1) / (1. - u(1))
+!endif
+!
+!do ind = 1, ny
+!  f(ind+1) = u(ind) * f(ind) + v(ind)
+!enddo
 
-do ind = 1, ny
-  f(ind+1) = u(ind) * f(ind) + v(ind)
-enddo
+!return
+!end subroutine crank_nicholson_1D
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-return
-end subroutine crank_nicholson_1D
-
+!!!!!!!!!!!!!!!!!!!!! TO BE REMOVED
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !> @author 
 !> Christophe Cossou
@@ -487,27 +490,28 @@ end subroutine crank_nicholson_1D
 !! TODO (check that once the procedure is written)
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine structure_diffusion_1D (timestep, temp_abundances)
+!subroutine structure_diffusion_1D (timestep, temp_abundances)
+!  
+!  implicit none
+!  ! Inputs
+!  real(double_precision), intent(in) :: timestep !<[in] timestep for the diffusion process [s]
   
-  implicit none
-  ! Inputs
-  real(double_precision), intent(in) :: timestep !<[in] timestep for the diffusion process [s]
+!  ! Inputs/Outputs
+!  real(double_precision), dimension(:,:), intent(inout) :: temp_abundances !<[in,out] dim(nb_species, spatial_resolution) 
+!  !! The abundances for all species, and 
+!  !! all 1D mesh points (relative to H) [number ratio]
   
-  ! Inputs/Outputs
-  real(double_precision), dimension(:,:), intent(inout) :: temp_abundances !<[in,out] dim(nb_species, spatial_resolution) 
-  !! The abundances for all species, and 
-  !! all 1D mesh points (relative to H) [number ratio]
+!  ! Locals
+!  integer :: reaction !< For loops
   
-  ! Locals
-  integer :: reaction !< For loops
+!  do reaction=1,nb_species
+!    call crank_nicholson_1D(f=temp_abundances(reaction, 1:spatial_resolution), &
+!    ny=spatial_resolution-1, dt=timestep, dy=grid_cell_size, nu=diffusion_coefficient(1:spatial_resolution),&
+!    rho=H_number_density(1:spatial_resolution), ibc=0)
+!  enddo  
   
-  do reaction=1,nb_species
-    call crank_nicholson_1D(f=temp_abundances(reaction, 1:spatial_resolution), &
-    ny=spatial_resolution-1, dt=timestep, dy=grid_cell_size, nu=diffusion_coefficient(1:spatial_resolution),&
-    rho=H_number_density(1:spatial_resolution), ibc=0)
-  enddo  
-  
-end subroutine structure_diffusion_1D
+!end subroutine structure_diffusion_1D
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !> @author 
@@ -537,6 +541,8 @@ subroutine get_timestep_0D(current_time, final_time, next_timestep)
 
 end subroutine get_timestep_0D
 
+
+!!!!! TO BE REMOVED
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !> @author 
 !> Christophe Cossou
@@ -549,25 +555,27 @@ end subroutine get_timestep_0D
 !! This routine provide a sub-timestep that allow accurate computation of the diffusion.
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_timestep_1D_diff(current_time, final_time, next_timestep)
+!subroutine get_timestep_1D_diff(current_time, final_time, next_timestep)
+!
+!  implicit none
+!
+ ! ! Inputs
+!  real(double_precision), intent(in) :: current_time !<[in] current time [s]
+!  real(double_precision), intent(in) :: final_time !<[in] Final output time of the current 
+!  !! loop occurence. The last sub-step must lead exactly to this time [s]
 
-  implicit none
+!  ! Outputs
+!  real(double_precision), intent(out) :: next_timestep !<[out] The next integration sub timestep withing an output integration step [s]
 
-  ! Inputs
-  real(double_precision), intent(in) :: current_time !<[in] current time [s]
-  real(double_precision), intent(in) :: final_time !<[in] Final output time of the current 
-  !! loop occurence. The last sub-step must lead exactly to this time [s]
+!  next_timestep = grid_cell_size**2 / maxval(diffusion_coefficient)
 
-  ! Outputs
-  real(double_precision), intent(out) :: next_timestep !<[out] The next integration sub timestep withing an output integration step [s]
+!  ! TODO write the calculation of the diffusion timestep before that test
+!  if (current_time+next_timestep.gt.final_time) then
+!    next_timestep = final_time - current_time
+!  endif
+!end subroutine get_timestep_1D_diff
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-  next_timestep = grid_cell_size**2 / maxval(diffusion_coefficient)
-
-  ! TODO write the calculation of the diffusion timestep before that test
-  if (current_time+next_timestep.gt.final_time) then
-    next_timestep = final_time - current_time
-  endif
-end subroutine get_timestep_1D_diff
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !> @author 
@@ -608,8 +616,8 @@ real(double_precision), dimension(:), allocatable :: tmp_grain_radius_1D !< Abun
 real(double_precision), dimension(:), allocatable :: tmp_AV_NH_1D  !< AV to NH conversion factor [??]
 real(double_precision), dimension(:), allocatable :: tmp_CR_IONISATION_RATE_1D ! cosmic ray ionization rate give in the 1D structure (last column)
 
-integer :: closest_low_id, nb_values
-real(double_precision) :: x1, x2, y1, y2
+integer ::  nb_values
+!real(double_precision) :: x1, x2, y1, y2
 
 integer :: i !< loop index
 logical :: isDefined

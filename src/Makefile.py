@@ -15,7 +15,7 @@ COMPILATOR = "gfortran"
 #DEBUG_OPTIONS = "-pedantic-errors -Wall -Wconversion -Wextra -Wunreachable-code -fbacktrace" + \
 DEBUG_OPTIONS = "-pedantic-errors -Wno-tabs -Wconversion -Wextra -Wunreachable-code -fbacktrace" + \
   " -g3 -fbounds-check -O0" + \
-  " -fstack-protector-all -fno-automatic -Wuninitialized -ftrapv -fno-automatic -fimplicit-none"
+  " -fstack-protector-all -fno-automatic -Wuninitialized -ftrapv -fno-automatic -fimplicit-none -Wunused"
 # commented options : -ffpe-trap=invalid,zero,overflow,underflow because most of the time, this is not a bug.
 OPTIMIZATIONS = "-O3 -ffast-math -pipe -finit-real=nan"
 TEST_OPTIONS = "-O3 -pipe -finit-real=nan"

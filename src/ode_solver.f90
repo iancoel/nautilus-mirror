@@ -1035,22 +1035,23 @@ end subroutine get_temporal_derivatives
   real(double_precision) :: ACTIV !< [no unit] ratio between the energy barrier (in K) and the temperature of the grain
   real(double_precision) :: BARR !< Probability to cross the barrier (interrim calculation variable) TODO unit?
   real(double_precision) :: DIFF !< TODO description/units ???
-  real(double_precision) :: ACTIVCR !< [no unit] ratio between the energy barrier (in K) and the peak temperature of the grain when hit by a cosmic ray
-  real(double_precision) :: BARRCR !< TODO description/units ???
-  real(double_precision) :: DIFFCR !< TODO description/units ???
+!  real(double_precision) :: ACTIVCR !< [no unit] ratio between the energy barrier (in K) and the peak temperature of the grain when hit by a cosmic ray
+!  real(double_precision) :: BARRCR !< TODO description/units ???
+!  real(double_precision) :: DIFFCR !< TODO description/units ???
   real(double_precision) :: PROBH2H2 ! probability for the encounter desorption process.
   real(double_precision) :: TETABIS,TETABIS1,TETABIS2,TETABIS3
 !!  real(double_precision) :: T300, TI, TSQ
   real(double_precision) :: TSQ
-  real(double_precision) :: YMOD1, YMOD2
+!  real(double_precision) :: YMOD1, YMOD2
   integer :: IMOD1 !< modify rate flag for reactant 1
   integer :: IMOD2 !< modify rate flag for reactant 2 
   integer :: j, l, m
   real(double_precision) :: tunneling_rate
-  integer :: NGS,NEA,NPATH,NEVAP,BADFLAG,ATOMS
-  real(double_precision) :: SMA,REDMAS,EVFRAC,DHFSUM,SUM1,SUM2
-  integer :: i,k,n4, n5, n6
-  real(double_precision), dimension(nb_species) :: SMASS
+!  integer :: NGS,NEA,NPATH,NEVAP,ATOMS
+!  real(double_precision) :: SMA,REDMAS,EVFRAC,DHFSUM,SUM1,SUM2
+!  real(double_precision) :: SUM1,SUM2
+!  integer :: i,k,n4, n5, n6
+!  real(double_precision), dimension(nb_species) :: SMASS
   
   REAL(double_precision) :: ab_tot  !< Sum of all abundances on grain (surface+mantle)
   REAL(double_precision) :: ab_surf !< Sum of all abundances on grain surface
@@ -1063,7 +1064,7 @@ end subroutine get_temporal_derivatives
   REAL(double_precision) :: SUMLAY !< Total number of layers on the grain surface
   REAL(double_precision) :: UVCR   !< Scaling factor for CR generated UV
                                    !! The reference used is 1.3x10^-17 s-1
-  REAL(double_precision) :: cond,stick
+  REAL(double_precision) :: cond
 
   real(double_precision) :: abH2O   !< H2O abundance on grains surface
   real(double_precision) :: abNH3   !< NH3 abundance on grains surface
@@ -1722,7 +1723,7 @@ subroutine set_dependant_rates_3phase(Y)
 
   REAL(double_precision) :: ab_surf !< Sum of all abundances on grain surface
   REAL(double_precision) :: ab_mant !< Sum of all abundances on grain mantle
-  real(double_precision) :: ab_lay  !< Abundance in 1 layer
+!  real(double_precision) :: ab_lay  !< Abundance in 1 layer
 
   real(double_precision) :: sumlaysurf
   real(double_precision) :: sumlaymant
