@@ -87,6 +87,21 @@ SOFTWARE.
 \\
 When publishing results obtained with pnautilus (and any modified version of it), the authors should include the reference {\bf Ruaud et al. Monthly Notices of the Royal Astronomical Society, Volume 459, Issue 4, p.3756-3767}. {\bf If we provide the code for external users of the group, we do not provide any user support.} If users want help, then they can contact us but this will be done in the context of a collaboration.
 
+\section{Historic of modifications}
+
+March 2022, V. Wakelam: Major modifications of nautilus:
+\begin{itemize}
+\item Changing the parameter files to remove some of the parameters and add a new one (is\_chem\_des to choose between Garrod and Minissale's formalism for the chemical desorption).
+\item for Minissale's formalism, there are two possible models: one for bare grains and one for water mantles. We added an automatic switch to switch from one to the other when the number of monolayers of molecules on grains is 4.
+\item Diffusion induced by cosmic-rays (processes added by a former student L. Reboussin (see Reboussin et al. 2014) was removed because it was not working anymore.
+\item Modified rates from Caselli et al. (1992?) was also removed because it was obsolete and not working anyway.
+\item For the diffusion by tunneling effect, we have simplified by only keeping 3 cases (see later in the document for explanations). We realized that one of the cases was not working.
+\item The sputtering of surface + mantle by cosmic-rays from Dartois et al. For the moment, the conservative yields for water ices has been included. This is the new type of reaction 77. The reactions need to be included in the chemical files of course.
+\item If the code is in 1D, then the cosmic-ray ionization rate $\zeta$ is now read in 1D\_static.dat.
+\item The directory example\_simulations now possesses the recommended parameters and the latest chemical files.
+\end{itemize}
+
+
 \section{Starting with Nautilus}\label{sec:starting}
 Whether you are a developer or a user, you do not have the same expectations about this manual. 
 
@@ -184,17 +199,18 @@ To build nautilus the following tools are required:
 \end{itemize}
 
 
-\subsubsection{Compiling - Quick Instructions}
-It is advised to compile Nautilus using CMake following the instructions in this section.
+%\subsubsection{Compiling - Quick Instructions}
+\subsubsection{Compiling - Using CMake}
+It is possible to compile Nautilus using CMake following the instructions in this section.
 There is an alternative option to use a python script which is described in the next section.
 
-\begin{table}
+\begin{table}[h]
 \begin{center}
 \begin{tabular}{|c|c|}
 \hline
 Step  & Command \\
 \hline
-download source    \\         git clone https://framagit.org/Wakelam/nautilus.git Nautilus \\
+download source    &         git clone https://framagit.org/Wakelam/nautilus.git Nautilus \\
 create build dir  & cd Nautilus ; mkdir build;cd build \\
 configure cmake build system & cmake ../ \\
 build      & make -j5 \\
@@ -225,8 +241,8 @@ Operating System: what to do ?
 \item Linux: It is available on all distributions' package managers. If one wants to use the graphical interface, then it is probably available in a different package, eg cmake-gui on debian or fedora.
 \end{itemize}
 
-\subsubsection{Compiling with Makefile.py script}
-The Nautilus project can be compiled using a python script even though it is advised to use the CMake way.
+\subsubsection{Compiling - Compiling with Makefile.py script}
+The Nautilus project can be compiled using a python script.
 The following table outlines how to use the python script:
 
 \begin{table}
@@ -236,6 +252,7 @@ The following table outlines how to use the python script:
 Step  & Command \\
 \hline
 download source & git clone https://framagit.org/Wakelam/nautilus.git Nautilus \\
+create a bin directory & mkdir bin \\
 build   & cd src;./Makefile.py \\
 \hline
 \end{tabular}
@@ -289,7 +306,7 @@ If you change compilation options, pay attention to use the option \textbf{force
 \end{attention}
 
 \subsection{Binaries}
-The various binaries available are:
+The various binaries available in the directory bin/ are:
 \begin{itemize}
 \item \gras[binary!nautilus\_code]{nautilus\_code}
 \item \gras[binary!nautilus\_outputs]{nautilus\_outputs}
@@ -517,10 +534,10 @@ The dust temperature is ruled by \gras[parameter!grain\_temperature\_type]{grain
 
 If the parameter is\_dust\_1D is set to one in the  input {\bf parameters.in} file, some of the grain parameters are read in \gras[input file!1D\_static.dat]{1D\_static.dat}. Column 6 gives the inverse of the abundance of grains. This is used by the code to compute the number density of grains at each spatial point. Column 7 gives the AV to NH conversion factor (that can depend on the radius of grains and the gas to dust mass ratio). This is used in the code to convert the NH column density into AV for self-shielding. Column 8 gives the radius of the grains in cm. This option was introduced in the code to simulate different gas-to-dust mass ratios and different radius of grains for disk applications. If is\_dust\_1D is set to 0 then only one value for the gas-to-dust mass ratio and one size of grains is assumed for all the points and given in 1D\_static.dat. The last column gives the cosmic-ray ionisation rate. In 1D, $\zeta$ needs to be given here.
 
-{\it TO BE REMOVED: Comment added by Christophe that needs to be modified when we take care of this: Diffusion of the structure is not done in the code. Only diffusion of the species abundances is done. Diffusion is expected to  be in the z direction, assuming the structure is a disk. Other structures are possible but need to be implemented as other 
-values for the parameter \gras[parameter!structure\_type]{structure\_type} This allow you to use any sort of model or diffusion 
-process. You only have to provide a data sample of the spatial points and evolution of the different values. To fix one 
-parameter, you only have to put the same value in the corresponding column.}
+%{\it TO BE REMOVED: Comment added by Christophe that needs to be modified when we take care of this: Diffusion of the structure is not done in the code. Only diffusion of the species abundances is done. Diffusion is expected to  be in the z direction, assuming the structure is a disk. Other structures are possible but need to be implemented as other 
+%values for the parameter \gras[parameter!structure\_type]{structure\_type} This allow you to use any sort of model or diffusion 
+%process. You only have to provide a data sample of the spatial points and evolution of the different values. To fix one 
+%parameter, you only have to put the same value in the corresponding column.}
 
 
 
@@ -536,7 +553,7 @@ UV photons are absorbed by dust grains at all wavelengths. Some species can also
 In the code, the following self-shielding approximations are provided: H$_2$ and CO self-shielding from \citet{1996A&A...311..690L}, CO  self-shielding from \citet{2009A&A...503..323V}, and N$_2$ self-shielding from \citet{2013A&A...555A..14L}. In the prescription by \citet{1996A&A...311..690L}, the H$_2$ self-shielding depends on the H$_2$ column densities whereas the one for CO depends on the H$_2$ and CO column densities as well as the visual extinction. For \citet{2009A&A...503..323V}, the CO self-shielding depends on the CO and H$_2$ column densities whereas for \citet{2013A&A...555A..14L}, the N$_2$ self-shielding depends on H$_2$ and N$_2$ column densities. \\
 
 
-In 0D and for the first point of the 1D structure (the nearest point from the UV source), the photodissociation rates are computed depending on the local abundances and visual extinction provided in the file {\bf parameters.in}. The species column densities are computed at each output times by the formula: $$\rm N_i = \frac{A_v}{5.34x10^{-22}} X_i$$ $\rm N_i$ is the species column density in cm$^{-2}$, $\rm A_v$ is the visual extinction, $5.34x10^{-22}$ is the factor of conversion of visual extinction to total H column density \citep[in cm$^2$, see for instance[]{1989MNRAS.237.1019W}, and $\rm X_i$ is the local abundance of the species.\\
+In 0D and for the first point of the 1D structure (the nearest point from the UV source), the photodissociation rates are computed depending on the local abundances and visual extinction provided in the file {\bf parameters.in}. The species column densities are computed at each output times by the formula: $$\rm N_i = \frac{A_v}{5.34x10^{-22}} X_i$$ $\rm N_i$ is the species column density in cm$^{-2}$, $\rm A_v$ is the visual extinction, $5.34x10^{-22}$ is the factor of conversion of visual extinction to total H column density \citep[in cm$^2$, see for instance][]{1989MNRAS.237.1019W}, and $\rm X_i$ is the local abundance of the species.\\
 
 
 For the other points of the 1D structure, the species column densities between the UV source and the considered point is computed. For each spatial point x, the column densities $\rm N_i$ are computed using: $$\rm N_i(x) = N_i(x-1) + n_H(x) * (d(x) - d(x-1)) * X_i(x)$$ with $\rm n_H(x)$ the H density at the point x (in cm$^{-3}$, d the distance in cm read in the {\bf 1D\_static.dat} file (so d(x) - d(x-1) is the size of your cell), and $\rm  X_i(x)$ the abundance of your species at the point x. 
@@ -549,6 +566,7 @@ You have four ways of defining grain temperature in the code. The parameter \gra
 \item[\textbf{computed}] The grain temperature is calculated following an energy equilibrium with the gas in the structure
 \item[\textbf{table\_evolv}] The grain temperature is interpolated from the 5-th column of the  \gras[input file!structure\_evolution.dat]{structure\_evolution.dat} file. \gras[parameter!is\_structure\_evolution]{is\_structure\_evolution} must be set to $1$.
 \item[\textbf{table\_1D}] The grain temperature is read in the 1D\_static.dat file for 1D structures (the 5-th column).
+\item[\textbf{computed}] Calculates the grain temperature from uv\_flux and visual extinction by radiative equilibrium. See \citet{2018A&A...611A..96R} for explanations.  
 \end{itemize}
 
 \subsection{Switches}
@@ -632,7 +650,7 @@ The default treatment of photodesorption assumes that all species desorb with th
 %   \item[1] : Quantum tunneling diffusion rate [\unit{s^{-1}}] \citep{1976RvMP...48..513W}
    \item[1] : Quantum tunneling diffusion rate for H and H$_2$ only if faster than thermal hopping \citep{1992ApJS...82..167H}
 %   \item[3] : Choose fastest
-   \item[2] : Quantum tunneling diffusion rate for all species depending on their mass. With the large binding energy of O on ices proposed by new experiments, the oxygen does not move on the surface anymore. Some other experiments have proposed that O can diffuse by tunneling effect. So if you are using a O binding of 1600K, put this parameter to 4. See \citet{2017MolAs...6...22W} for details and references on the experiments.
+   \item[2] : Quantum tunneling diffusion rate for all species depending on their mass. With the large binding energy of O on ices proposed by new experiments, the oxygen does not move on the surface anymore. Some other experiments have proposed that O can diffuse by tunneling effect. So if you are using a O binding of 1600K, put this parameter to 4. See \citet{2017MolAs...6...22W} for details and references on the experiments. 
    \end{itemize}
 
 %   \item[$\bullet$] To choose whether or not we can modify some rates:
@@ -845,11 +863,14 @@ Only one reaction for each of the two types (10 and 11).
 \item[\textbf{41}] Swapping reactions K -> J
 \item[\textbf{66}] Photodesorption by external UV
 \item[\textbf{67}] Photodesorption by UV induced by cosmic rays
-\item[\textbf{98}] storage of $\molecule{H_2S}$ under a refractory form (commented in the code)
+\item[\textbf{77}] Cosmic-ray sputtering 
+%\item[\textbf{98}] storage of $\molecule{H_2S}$ under a refractory form (commented in the code)
 \item[\textbf{99}] Adsorption on grains
 \end{itemize}
 
 For Photodissociations, there are two types for each process because: Photodissociations on the surfaces are based on their equivalent in the gas. In the can, there can be photoioniozations. We do not consider ions on the surfaces because grains are usually negatively charged so that any cation produced on the surface would recombine quickly. So for the equivalent of photoionizations on the surface would have the rates of photoionizations in the gas-phase but the products of the electronic recombination. ITYPES 18 and 20 are the grain equivalent of the gas-phase photoionizations. 
+
+For Cosmic-ray sputtering, see \citet{2021A&A...652A..63W} for details. 
 
 \section{Outputs}\label{sec:output-files}
 \begin{attention}
