@@ -379,7 +379,7 @@ if (isDefined) then
     if (isParameter) then
       select case(identificator)
       ! Solver
-      case('relative_tolerance', 'RTOL') ! The old name is kept for compatibility reasons
+      case('relative_tolerance') 
         read(value, '(e12.6)') RELATIVE_TOLERANCE
       
       !Switches      
@@ -389,7 +389,7 @@ if (isDefined) then
       case('is_dust_1D')
         read(value, '(i2)') is_dust_1D
 
-      case('is_grain_reactions', 'IDUST') ! The old name is kept for compatibility reasons
+      case('is_grain_reactions') 
         read(value, '(i2)') IS_GRAIN_REACTIONS
 
       case('is_h2_adhoc_form')
@@ -419,13 +419,13 @@ if (isDefined) then
       case('is_er_cir')
       read(value, '(i2)') is_er_cir
 
-      case('grain_tunneling_diffusion', 'IGRQM') ! The old name is kept for compatibility reasons
+      case('grain_tunneling_diffusion') 
         read(value, '(i2)') GRAIN_TUNNELING_DIFFUSION
       
-      case('modify_rate_flag', 'IMODH') ! The old name is kept for compatibility reasons
+      case('modify_rate_flag') 
         read(value, '(i2)') MODIFY_RATE_FLAG
       
-      case('conservation_type', 'ICONS') ! The old name is kept for compatibility reasons
+      case('conservation_type') 
         read(value, '(i2)') CONSERVATION_TYPE
         
       case('structure_type')
@@ -436,50 +436,50 @@ if (isDefined) then
         read(value, '(i4)') spatial_resolution
               
       ! Gas phase
-      case('initial_gas_density', 'XNT0') ! The old name is kept for compatibility reasons
+      case('initial_gas_density') 
         read(value, '(e12.6)') initial_gas_density
       
-      case('initial_gas_temperature', 'TEMP0') ! The old name is kept for compatibility reasons
+      case('initial_gas_temperature') 
         read(value, '(e12.6)') initial_gas_temperature
       
-      case('initial_visual_extinction', 'TAU0') ! The old name is kept for compatibility reasons
+      case('initial_visual_extinction') 
         read(value, '(e12.6)') INITIAL_VISUAL_EXTINCTION
       
-      case('initial_cr_ionisation_rate', 'ZETA0') ! The old name is kept for compatibility reasons
+      case('initial_cr_ionisation_rate') 
         read(value, '(e12.6)') INITIAL_CR_IONISATION_RATE
       
-      case('x_ionisation_rate', 'ZETAX') ! The old name is kept for compatibility reasons
+      case('x_ionisation_rate') 
         read(value, '(e12.6)') X_IONISATION_RATE
       
-      case('uv_flux', 'UVGAS') ! The old name is kept for compatibility reasons
+      case('uv_flux')
         read(value, '(e12.6)') UV_FLUX
       
       ! Grain
-      case('initial_dust_temperature', 'DTEMP0') ! The old name is kept for compatibility reasons
+      case('initial_dust_temperature') 
         read(value, '(e12.6)') initial_dust_temperature
       
-      case('initial_dtg_mass_ratio', 'DTOGM') ! The old name is kept for compatibility reasons
+      case('initial_dtg_mass_ratio') 
         read(value, '(e12.6)') initial_dtg_mass_ratio
       
-      case('sticking_coeff_neutral', 'STICK0') ! The old name is kept for compatibility reasons
+      case('sticking_coeff_neutral')
         read(value, '(e12.6)') sticking_coeff_neutral
       
-      case('sticking_coeff_positive', 'STICKP') ! The old name is kept for compatibility reasons
+      case('sticking_coeff_positive')
         read(value, '(e12.6)') sticking_coeff_positive
       
-      case('sticking_coeff_negative', 'STICKN') ! The old name is kept for compatibility reasons
+      case('sticking_coeff_negative') 
         read(value, '(e12.6)') sticking_coeff_negative
       
-      case('grain_density', 'RHOD') ! The old name is kept for compatibility reasons
+      case('grain_density') 
         read(value, '(e12.6)') GRAIN_DENSITY
       
-      case('grain_radius', 'RD') ! The old name is kept for compatibility reasons
+      case('grain_radius') 
         read(value, '(e12.6)') GRAIN_RADIUS
         
-      case('diffusion_barrier_thickness', 'ACM') ! The old name is kept for compatibility reasons
+      case('diffusion_barrier_thickness') 
         read(value, '(e12.6)') DIFFUSION_BARRIER_THICKNESS
       
-      case('surface_site_density', 'SNS') ! The old name is kept for compatibility reasons
+      case('surface_site_density') 
         read(value, '(e12.6)') SURFACE_SITE_DENSITY
         
       case('diff_binding_ratio_surf')
@@ -488,19 +488,19 @@ if (isDefined) then
       case('diff_binding_ratio_mant')
         read(value, '(e12.6)') DIFF_BINDING_RATIO_MANT
       
-      case('chemical_barrier_thickness', 'ACT') ! The old name is kept for compatibility reasons
+      case('chemical_barrier_thickness') 
         read(value, '(e12.6)') CHEMICAL_BARRIER_THICKNESS
       
-      case('cr_peak_grain_temp', 'TSMAX') ! The old name is kept for compatibility reasons
+      case('cr_peak_grain_temp') 
         read(value, '(e12.6)') CR_PEAK_GRAIN_TEMP
       
-      case('cr_peak_duration', 'CRT') ! The old name is kept for compatibility reasons
+      case('cr_peak_duration') 
         read(value, '(e12.6)') CR_PEAK_DURATION
       
-      case('Fe_ionisation_rate', 'CRFE') ! The old name is kept for compatibility reasons
+      case('Fe_ionisation_rate') 
         read(value, '(e12.6)') FE_IONISATION_RATE
       
-      case('vib_to_dissip_freq_ratio', 'ARRK') ! The old name is kept for compatibility reasons
+      case('vib_to_dissip_freq_ratio') 
         read(value, '(e12.6)') VIB_TO_DISSIP_FREQ_RATIO
 
      case('ED_H2')
