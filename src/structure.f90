@@ -243,7 +243,7 @@ end subroutine get_structure_properties_fixed
 !! the gas temperature
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_grain_temperature_gas(space,time, gas_temperature, av, grain_temperature)
+subroutine get_grain_temperature_gas(space,time, gas_temperature, av,uv_factor, grain_temperature)
 
   implicit none
 
@@ -252,6 +252,7 @@ subroutine get_grain_temperature_gas(space,time, gas_temperature, av, grain_temp
   real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
   real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
   real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+  real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux 
   
   ! Outputs
   real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
@@ -273,7 +274,7 @@ end subroutine get_grain_temperature_gas
 !! dust temperature
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_grain_temperature_fixed(space,time, gas_temperature, av, grain_temperature)
+subroutine get_grain_temperature_fixed(space,time, gas_temperature, av,uv_factor, grain_temperature)
 
   implicit none
 
@@ -282,6 +283,8 @@ subroutine get_grain_temperature_fixed(space,time, gas_temperature, av, grain_te
   real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
   real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
   real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+  real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux 
+
   
   ! Outputs
   real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
@@ -291,6 +294,37 @@ subroutine get_grain_temperature_fixed(space,time, gas_temperature, av, grain_te
   
   return
 end subroutine get_grain_temperature_fixed
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+!> @author 
+!> Valentine Wakelam
+!
+!> @date march 2022
+!
+! DESCRIPTION: 
+!> @brief This subroutine computes the dust temperature using the 
+! approximation from Hocuk et al. (2017). They obtained an
+! expression for the dust temperature by semi-analytically solving the dust 
+! thermal balance for different types of grains and compare
+! to a collection of recent observational measurements.
+! Td = [11 + 5.7 × tanh(0.61 − log10(AV))] χ1/5.9uv 
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+subroutine get_grain_temp_computed_hocuk(space, time, gas_temperature, av, uv_factor, grain_temperature)
+
+implicit none
+
+	! Inputs
+	integer, intent(in) :: space ![in] current spatial point for 1D
+	real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
+	real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
+	real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+	real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux 
+
+	! Outputs
+	real(double_precision), intent(out) :: grain_temperature !<[out] Steady state dust temperature [K]
+
+grain_temperature = (11.D0+5.7D0*TANH(0.61D0-dlog10(av)))*uv_factor**(1.D0/5.9d0)
+
+end subroutine get_grain_temp_computed_hocuk
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !> @author
@@ -302,7 +336,7 @@ end subroutine get_grain_temperature_fixed
 !> @brief Routine to get the grain temperature from the table in 1D static case
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-subroutine get_grain_temperature_table_1D(space, time, gas_temperature, av, grain_temperature)
+subroutine get_grain_temperature_table_1D(space, time, gas_temperature, av,uv_factor, grain_temperature)
 
 implicit none
 
@@ -311,6 +345,7 @@ integer, intent(in) :: space !<[in] current spatial point in 1D.
 real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
 real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
 real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux 
 
 ! Outputs
 real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
@@ -333,7 +368,7 @@ end subroutine get_grain_temperature_table_1D
 !! the data read in structure_evolution.dat
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_grain_temperature_table_evolv(space, time, gas_temperature, av, grain_temperature)
+subroutine get_grain_temperature_table_evolv(space, time, gas_temperature, av,uv_factor, grain_temperature)
 
   implicit none
 
@@ -342,7 +377,8 @@ subroutine get_grain_temperature_table_evolv(space, time, gas_temperature, av, g
   real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
   real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
   real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
-  
+  real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux 
+
   ! Outputs
   real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
   !------------------------------------------------------------------------------

@@ -225,7 +225,7 @@ character(len=80) :: GRAIN_TEMPERATURE_TYPE = 'fixed' !< ('gas', 'computed', 'ta
 procedure(get_grain_temperature_interface), pointer :: get_grain_temperature !< Pointer toward the routine that will calculate grain temperature
 
 abstract interface 
-  subroutine get_grain_temperature_interface(space,time, gas_temperature, av, grain_temperature)
+  subroutine get_grain_temperature_interface(space,time, gas_temperature, av, uv_factor,grain_temperature)
   import
   
   implicit none
@@ -235,6 +235,7 @@ abstract interface
   real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
   real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
   real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+  real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux 
   
   ! Outputs
   real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]

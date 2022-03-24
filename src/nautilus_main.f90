@@ -666,6 +666,9 @@ select case(GRAIN_TEMPERATURE_TYPE)
 
   case('computed') ! Tgrain computed consistently
     get_grain_temperature => get_grain_temperature_computed
+
+  case('computed_hocuk') ! Tgrain computed consistently
+    get_grain_temperature => get_grain_temp_computed_hocuk
     
   case default
     write(error_unit,*) 'The GRAIN_TEMPERATURE_TYPE="', GRAIN_TEMPERATURE_TYPE,'" cannot be found.'
@@ -779,7 +782,8 @@ if (spatial_resolution.eq.1) then
                               gas_temperature=gas_temperature(1), zeta = CR_IONISATION_RATE_1D(1)) ! Outputs
 endif
 
-call get_grain_temperature(space=1,time=current_time, gas_temperature=gas_temperature(1), Av=visual_extinction(1), & ! Inputs
+call get_grain_temperature(space=1,time=current_time, gas_temperature=gas_temperature(1), Av=visual_extinction(1),&
+		uv_factor=UV_FLUX, & ! Inputs
       grain_temperature=dust_temperature(1)) ! Outputs
 
 ! We can't add input variables in dlsodes called routines, so we must store the values as global variables

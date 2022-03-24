@@ -605,12 +605,16 @@ use global_variables
   &before the simulation. Switch it off when lauching thousands or simulations'
   write(10,'(a,i0,a)') 'is_structure_evolution = ', IS_STRUCTURE_EVOLUTION, ' ! If 1, physical structure properties evolve with &
                         &time, values come from structure_evolution.dat file that must exists'
-  write(10,'(a,a,a)') 'grain_temperature_type = ', trim(GRAIN_TEMPERATURE_TYPE), ' ! fixed, gas, table_evolv, table_1D or computed'
+  write(10,'(a,a,a)') 'grain_temperature_type = ', trim(GRAIN_TEMPERATURE_TYPE), ' ! fixed, gas, table_evolv, table_1D, computed &
+  						&or computed_hocuk'
   write(10,'(a)') '! fixed: Tgrain = initial_dust_temperature. ;'
   write(10,'(a)') '! gas: Tgrain = Tgas ; '
   write(10,'(a)') '! table_evolv: Tgrain is interpolated from structure_evolution.dat data file (5th optional column) ; '
   write(10,'(a)') '! table_1D: Tgrain is read in the 1D_static. dat file (5th column) ; '
   write(10,'(a)') '! computed: calculated from uv_flux and visual extinction by radiative equilibrium'
+  write(10,'(a)') '! computed_hocuk: computes the dust temperature using the approximation from Hocuk et al. (2017) &
+                    &(as a function of Av and UV_FLUX).'
+
   write(10,'(a,i0,a)') 'is_dust_1D = ', is_dust_1D, ' ! Reading the grain abundance and the NH/AV factor in the 1D_static.dat file & 
                       &(mostly for disks)'
   write(10,'(a,i0,a)') 'is_grain_reactions = ', IS_GRAIN_REACTIONS, ' ! Accretion, grain surface reactions'
