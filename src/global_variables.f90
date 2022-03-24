@@ -110,16 +110,11 @@ real(double_precision), allocatable, dimension(:) :: DIFFUSION_BARRIER !< dim(nb
 !! It is usually a fraction of the binding energy. This parameter is used to compute the rate for thermal hopping and the diffusion 
 !! by quantum tunneling using Hasegawa’s formalism. Parameter read in the file surface_parameters.in for some species and computed 
 !! in the model for the others. (specific of each species)
-real(double_precision), allocatable, dimension(:) :: GAP_ENERGY_BANDS !< dim(nb_species) [K] gap between the energy bands corresponding 
-!! to the fundamental and first excited state (Ricca et al., 1969). This parameter is used to compute the diffusion of species on 
-!! the surface by tunneling using the formalism by Hollenbach & Salpeter (1970) and Watson (1976). It is the parameter dEb in the 
-!! equation 20 of Reboussin et al. (2014). Values of this parameters from the literature are also given in the paper.
 real(double_precision), allocatable, dimension(:) :: FORMATION_ENTHALPY !< dim(nb_species) Enthalpy of formation of the species 
 !! (read in kcal/mol in the file surface_parameters.in and then converted into Kelvin/reaction via DHFSUM)
 real(double_precision), allocatable, dimension(:) :: VIBRATION_FREQUENCY !< dim(nb_species) Characteristic vibration frequency [s-1] of the adsorbed species  as from a harmonic oscillator hypothesis (Hasegawa & Herbst 1992)
 real(double_precision), allocatable, dimension(:) :: ACC_RATES_PREFACTOR !< dim(nb_species) Interrim calculation variable for ACCRETION_RATES
 !! that contain cross section, probability and constant needed for thermal motion
-!real(double_precision), allocatable, dimension(:) :: TUNNELING_RATE_TYPE_1 !< dim(nb_species) Quantum tunneling diffusion rate [s-1] (Watson 1976) (dEB.BOLTZ) / (4.HBAR.nb_sites_per_grain)
 real(double_precision), allocatable, dimension(:) :: TUNNELING_RATE_TYPE_2 !< dim(nb_species) Quantum tunneling diffusion rate [s-1] (Hasegawa & Herbst 1992) VIBRATION_FREQUENCY / nb_sites_per_grain.EXP(-2.DIFFUSION_BARRIER_THICKNESS / HBAR.(2.AMU.SMA.BOLTZ.EB)^1/2)
 integer, allocatable, dimension(:) :: SPECIES_CHARGE !< dim(nb_species) !< electric charge [in e-] for each species, 0 if neutral, positive or negative if ions.
 
@@ -211,7 +206,6 @@ real(double_precision), dimension(:), allocatable :: visual_extinction !< dim(sp
 real(double_precision), dimension(:), allocatable :: dust_temperature !< dim(spatial_resolution) current dust temperature [K]
 real(double_precision), dimension(:), allocatable :: tmp_grain_temperature !< Grain temperature [K]
 real(double_precision), dimension(:), allocatable :: H_number_density !< dim(spatial_resolution) [part/cm^3] Total H number density (both H and H2), representing the total gas density
-real(double_precision), dimension(:), allocatable :: diffusion_coefficient !< dim(spatial_resolution) [cm^2/s] Diffusion coefficient for a 1D case
 real(double_precision), dimension(:), allocatable :: GTODN_1D !< dim(spatial_resolution) [no unit] Gas to dust density number ratio read in the 1D_static.dat file, mostly for disk application
 real(double_precision), dimension(:), allocatable :: AV_NH_1D !< dim(spatial_resolution) [??] conversion factor of AV to NH read the 1D_static.dat file, mostly for disk application (depends on the gas-to-dust mass ratio and the grain sizes)
 real(double_precision), dimension(:), allocatable :: grain_radius_1D !< dim(spatial_resolution) [cm] grain sizes in 1D read the 1D_static.dat file, mostly for disk application (depends on the gas-to-dust mass ratio and the grain sizes)
@@ -231,7 +225,7 @@ character(len=80) :: GRAIN_TEMPERATURE_TYPE = 'fixed' !< ('gas', 'computed', 'ta
 procedure(get_grain_temperature_interface), pointer :: get_grain_temperature !< Pointer toward the routine that will calculate grain temperature
 
 abstract interface 
-  subroutine get_grain_temperature_interface(space,time, gas_temperature, av, grain_temperature)
+  subroutine get_grain_temperature_interface(space,time, gas_temperature, av, uv_factor,grain_temperature)
   import
   
   implicit none
@@ -241,6 +235,7 @@ abstract interface
   real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
   real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
   real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+  real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux 
   
   ! Outputs
   real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
@@ -257,12 +252,10 @@ integer :: IS_GRAIN_REACTIONS !< Accretion, grain surface reactions
 integer :: IS_H2_ADHOC_FORM !< Ad hoc formation of H2 on grain surfaces (1=activated)
 integer :: GRAIN_TUNNELING_DIFFUSION !< How grain tunneling diffusion is handled
 integer :: CONSERVATION_TYPE !< 0=only e- conserved; 1=elem #1 conserved, 2=elem #1 & #2, etc
-integer :: MODIFY_RATE_FLAG !< Modify rates flag ; 1=modify H; 2=modify H,H2, 3=modify all, -1=H+H only
 integer :: is_absorption_h2 !< H2 self-shielding from Lee & Herbst (1996) (1=activated)
 integer :: is_absorption_co !< CO self-shielding. (1: Lee & Herbst (1996), 2: Visser et al. (2009)
 integer :: is_absorption_n2 !< N2 self-shielding from Li et al. (2013) (1=activated)
 integer :: is_photodesorb !< photodesorption processes flag (desactivated = 0)
-!integer :: is_crid !< CRID (cosmic rays induced diffusion) mechanism flag (desactivated = 0)
 integer :: is_er_cir !< Eley-Rideal and complex induced reaction mechanisms flag (desactivated = 0)
 integer :: is_reac_diff = 1 !< Flag for the reaction-diffusion competition
 integer :: is_chem_des !< Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016)
@@ -311,7 +304,7 @@ abstract interface
   end subroutine get_timestep_interface
 end interface
 
-character(len=80) :: STRUCTURE_TYPE = '0D' !< (0D, 1D_diff, 1D_no_diff)
+character(len=80) :: STRUCTURE_TYPE = '0D' !< (0D, 1D_no_diff)
 procedure(struc_diffusion_interface), pointer :: structure_diffusion !< Pointer that diffuse the structure 
 !! (mainly abundances) for a given timestep
 
@@ -359,7 +352,7 @@ real(double_precision), dimension(:), allocatable :: RWORK !< dim(lrw) real work
 !!\n          output, available in IWORK(17).)
 integer :: nb_nonzeros_values !< number of non-zeros values in the jacobian. This is usefull for ODEPACK, to increase speed
 
-! Diffusion and 1D variables
+! 1D variables
 real(double_precision) :: X_IONISATION_RATE !< Ionisation rate due to X-rays [s-1]
 real(double_precision) :: NCO ! column density [cm-2] (for the self shielding)
 real(double_precision) :: NH2 ! column density [cm-2] (for the self shielding)
@@ -413,7 +406,6 @@ call get_linenumber(filename='grain_species.in', nb_lines=nb_species_for_grain)
 call get_linenumber(filename='grain_reactions.in', nb_lines=nb_surface_reactions)
 
 
-
 nb_species = nb_species_for_gas + nb_species_for_grain ! The total number of species, sum of species in gas and grain
 nb_reactions = nb_gas_phase_reactions + nb_surface_reactions ! The total number of reactions, sum of species in gas and grain
 
@@ -449,9 +441,6 @@ STICK_SPEC(1:nb_species) = 0.d0
 allocate(THERMAL_HOPING_RATE(nb_species))
 THERMAL_HOPING_RATE(1:nb_species) = 0.d0
 
-!allocate(CR_HOPING_RATE(nb_species))
-!CR_HOPING_RATE(1:nb_species) = 0.d0
-
 allocate(ACCRETION_RATES(nb_species))
 ACCRETION_RATES(1:nb_species) = 0.d0
 
@@ -467,9 +456,6 @@ BINDING_ENERGY(1:nb_species) = 0.d0
 allocate(DIFFUSION_BARRIER(nb_species))
 DIFFUSION_BARRIER(1:nb_species) = 0.d0
 
-allocate(GAP_ENERGY_BANDS(nb_species))
-GAP_ENERGY_BANDS(1:nb_species) = 0.d0
-
 allocate(FORMATION_ENTHALPY(nb_species))
 FORMATION_ENTHALPY(1:nb_species) = 0.d0
 
@@ -478,9 +464,6 @@ VIBRATION_FREQUENCY(1:nb_species) = 0.d0
 
 allocate(ACC_RATES_PREFACTOR(nb_species))
 ACC_RATES_PREFACTOR(1:nb_species) = 0.d0
-
-!allocate(TUNNELING_RATE_TYPE_1(nb_species))
-!TUNNELING_RATE_TYPE_1(1:nb_species) = 0.d0
 
 allocate(TUNNELING_RATE_TYPE_2(nb_species))
 TUNNELING_RATE_TYPE_2(1:nb_species) = 0.d0
@@ -582,9 +565,6 @@ H_number_density(1:spatial_resolution) = 0.d0
 
 allocate(CR_IONISATION_RATE_1D(spatial_resolution))
 CR_IONISATION_RATE_1D(1:spatial_resolution) = 0.d0
-
-allocate(diffusion_coefficient(spatial_resolution))
-diffusion_coefficient(1:spatial_resolution) = 0.d0
 
 allocate(GTODN_1D(spatial_resolution))
 GTODN_1D(1:spatial_resolution) = 0.d0

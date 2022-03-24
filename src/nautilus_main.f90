@@ -666,6 +666,9 @@ select case(GRAIN_TEMPERATURE_TYPE)
 
   case('computed') ! Tgrain computed consistently
     get_grain_temperature => get_grain_temperature_computed
+
+  case('computed_hocuk') ! Tgrain computed consistently
+    get_grain_temperature => get_grain_temp_computed_hocuk
     
   case default
     write(error_unit,*) 'The GRAIN_TEMPERATURE_TYPE="', GRAIN_TEMPERATURE_TYPE,'" cannot be found.'
@@ -677,17 +680,17 @@ end select
 ! Init global allocatable arrays. From now on, we can read data files
 call initialize_global_arrays()
 
-!0D, 1D_diff, 1D_no_diff
+!0D, 1D_no_diff
 ! Initialize structure pointers
 select case(STRUCTURE_TYPE)
   case('0D') ! No structure at all. Point towards routines that do almost nothing.
     get_timestep => get_timestep_0D
     structure_diffusion => structure_no_diffusion
 
-  case('1D_diff') ! 1D structure with species diffusion
-    call init_1D_static()
-    get_timestep => get_timestep_1D_diff
-    structure_diffusion => structure_diffusion_1D
+!  case('1D_diff') ! 1D structure with species diffusion
+!    call init_1D_static()
+!    get_timestep => get_timestep_1D_diff
+!    structure_diffusion => structure_diffusion_1D
   
   case('1D_no_diff') ! 1D structure but without species diffusion
     call init_1D_static()
@@ -696,7 +699,7 @@ select case(STRUCTURE_TYPE)
     
   case default
     write(error_unit,*) 'The STRUCTURE_TYPE="', STRUCTURE_TYPE,'" cannot be found.'
-    write(error_unit,*) 'Values possible : 0D, 1D_diff, 1D_no_diff'
+    write(error_unit,*) 'Values possible : 0D, 1D_no_diff'
     write(error_unit, '(a)') 'Error in subroutine initialisation.' 
     call exit(21)
 end select
@@ -779,7 +782,8 @@ if (spatial_resolution.eq.1) then
                               gas_temperature=gas_temperature(1), zeta = CR_IONISATION_RATE_1D(1)) ! Outputs
 endif
 
-call get_grain_temperature(space=1,time=current_time, gas_temperature=gas_temperature(1), Av=visual_extinction(1), & ! Inputs
+call get_grain_temperature(space=1,time=current_time, gas_temperature=gas_temperature(1), Av=visual_extinction(1),&
+		uv_factor=UV_FLUX, & ! Inputs
       grain_temperature=dust_temperature(1)) ! Outputs
 
 ! We can't add input variables in dlsodes called routines, so we must store the values as global variables
@@ -834,8 +838,6 @@ implicit none
 real(double_precision) :: MSUM
 integer :: ILAB, j, k, i, isptemp
 integer :: KSUM ! sum of number of primary element composing the species. If equal to 1, the current species is elemental
-real(double_precision) :: mass_tmp !< temporary value to exchange two index in the mass array
-character(len=11) :: name_tmp !< temporary value to exchange two index in the name array
 
 ! Set elements' characteristics=========================================
 ! --- Find the atomic species associated with a given element
@@ -874,15 +876,9 @@ do J=1,NB_PRIME_ELEMENTS-1
     do K=J+1,NB_PRIME_ELEMENTS
       if (species_composition(J,PRIME_ELEMENT_IDX(K)).EQ.1) then
         ISPTEMP=PRIME_ELEMENT_IDX(K)
-!        mass_tmp = elemental_mass(k)
-!        name_tmp = element_name(k)
         
-!        elemental_mass(k) = elemental_mass(j)
-!        element_name(k)  = element_name(j)
         PRIME_ELEMENT_IDX(K)=PRIME_ELEMENT_IDX(J)
         
-!        elemental_mass(k) = mass_tmp
-!        element_name(k) = name_tmp
         PRIME_ELEMENT_IDX(J)=ISPTEMP
       endif
     enddo
@@ -958,12 +954,12 @@ end subroutine index_datas
     implicit none
 
     ! Locals
-    real(double_precision), dimension(nb_species) :: REA1,REA2,REA3,REA4
+    real(double_precision), dimension(nb_species) :: REA1,REA2,REA4
     real(double_precision), dimension(nb_reactions) :: REA5
     real(double_precision), dimension(nb_species) :: SMASS
     real(double_precision) :: SMA,REDMAS,STICK,EVFRAC,DHFSUM,SUM1,SUM2
     integer, dimension(nb_reactions) :: INT1
-    integer :: NGS,NEA,NPATH,NEVAP,BADFLAG,ATOMS
+    integer :: NGS,NEA,NPATH,NEVAP,ATOMS
     character(len=11), dimension(MAX_COMPOUNDS,nb_reactions) :: GSREAD
     character(len=11), dimension(nb_species) :: GSPEC
 
@@ -1039,8 +1035,7 @@ end subroutine index_datas
         
         if (line.ne.'') then
           i = i + 1
-          read(line, '(A11,I4,F7.0,F6.0,D8.1,27X,F8.2)') GSPEC(I),INT1(I),REA1(I),REA2(I),REA3(I),REA4(I)
-        
+          read(line, '(A11,I4,F9.0,F6.0,29X,F8.2)') GSPEC(I),INT1(I),REA1(I),REA2(I),REA4(I)
         end if
       end do
       close(10)
@@ -1091,14 +1086,12 @@ end subroutine index_datas
       SMASS(I)=0.d0
       BINDING_ENERGY(I)=0.d0
       DIFFUSION_BARRIER(I)=0.d0
-      GAP_ENERGY_BANDS(I)=0.d0
       FORMATION_ENTHALPY(I)=0.d0
       do J=1,NGS
         if (species_name(I).EQ.GSPEC(J)) then
           SMASS(I)=dble(INT1(J))
           BINDING_ENERGY(I)=REA1(J)
           DIFFUSION_BARRIER(I)=REA2(J)
-          GAP_ENERGY_BANDS(I)=REA3(J)
           FORMATION_ENTHALPY(I)=REA4(J)
 
 ! VW April 2016  Changing this in order to compute the H2 diffusion barrier the same way as for the other 
@@ -1170,8 +1163,8 @@ end subroutine index_datas
 			if (REACTION_COMPOUNDS_NAMES(2,J).EQ.species_name(I)) reactant_2_idx(J)=I
 		enddo
     
-      	! === ITYPE 14 (surface reactions), 21 (??) and 30 (Eley-Rideal) - SURFACE REACTIONS
-		if (REACTION_TYPE(J).EQ.14 .OR. REACTION_TYPE(J).EQ.21 .OR. REACTION_TYPE(J).EQ.30) then
+      	! === ITYPE 14 (surface reactions) and 30 (Eley-Rideal) - SURFACE REACTIONS
+		if (REACTION_TYPE(J).EQ.14 .OR. REACTION_TYPE(J).EQ.30) then
         	NPATH=0
 
         	! ------ Check for branching
@@ -1383,7 +1376,8 @@ end subroutine index_datas
 			! The computation is weird here because it first compute the enthalpy as if 
 			! the reactant had only 1 product and then a correction is made if the second or 
 			! third product exist.
-			DHFSUM=FORMATION_ENTHALPY(reactant_1_idx(J))+FORMATION_ENTHALPY(reactant_2_idx(J))-FORMATION_ENTHALPY(N4)
+
+			if (N4.NE.0) DHFSUM=FORMATION_ENTHALPY(reactant_1_idx(J))+FORMATION_ENTHALPY(reactant_2_idx(J))-FORMATION_ENTHALPY(N4)
     		if (N5.NE.0) DHFSUM=DHFSUM-FORMATION_ENTHALPY(N5)
     		if (N6.NE.0) DHFSUM=DHFSUM-FORMATION_ENTHALPY(N6)
     
@@ -1399,7 +1393,7 @@ end subroutine index_datas
     		! Storing in SUM1 the binding energy of the product or the higher binding energy 
     		! in case of several productions. I do not know why since the reactions with several 
     		! products are not evaporated (test below).
-    		SUM1=BINDING_ENERGY(N4)
+    		if (N4.NE.0) SUM1=BINDING_ENERGY(N4)
     		if (N5.NE.0) SUM1=MAX(BINDING_ENERGY(N4),BINDING_ENERGY(N5))
     		if (N6.NE.0) SUM1=MAX(BINDING_ENERGY(N4),BINDING_ENERGY(N5),BINDING_ENERGY(N6))
 

@@ -513,14 +513,13 @@ See \refsec{sec:1D} for incompatibilities.
 \subsection{1D simulations}\label{sec:1D}
 You can make simulation in 1D:
 \begin{verbatim}
-structure_type = 1D_diff or 1D_no_diff
+structure_type = 1D_no_diff
 \end{verbatim}
-You have to choose between 1D with diffusion (\verb|1D_diff|) and 1D without species diffusion (\verb|1D_no_diff|). {\bf BE CAREFUL THAT THE 1D\_DIFF DOES NOT WORK FOR THE MOMENT.}
 
-The 1D physical structure is read in the input file \gras[input file!1D\_static.dat]{1D\_static.dat} where you define gas density, gas temperature, visual extinction, diffusion coefficient and the dust temperature with the units indicated below. Format of the file:
+The 1D physical structure is read in the input file \gras[input file!1D\_static.dat]{1D\_static.dat} where you define gas density, gas temperature, visual extinction, and the dust temperature with the units indicated below. Format of the file:
 {\footnotesize \begin{verbatim}
 ! Distance [AU] ; H Gas density [part/cm^3] ; Gas Temperature [K] ; Visual Extinction [mag] ; 
-! Diffusion coefficient [cm^2/s] ; Dust Temperature [K] ; 1/abundance of grains ; AV/NH conversion factor ; 
+! Dust Temperature [K] ; 1/abundance of grains ; AV/NH conversion factor ; 
 ! radius of grains (cm) ! zeta_H2 (s-1)
 3.353267e+04 5.545700e+02 1.413000e+01 1.850000e+00 0.000000e+00 1.446000e+01 0.000000e+00 0.000000e+00 0.000000e+00 1.070212e-16
 3.252265e+04 6.316200e+02 1.418000e+01 1.910000e+00 0.000000e+00 1.441000e+01 0.000000e+00 0.000000e+00 0.000000e+00 1.034940e-16
@@ -528,11 +527,11 @@ The 1D physical structure is read in the input file \gras[input file!1D\_static.
 3.050261e+04 8.292200e+02 1.423000e+01 2.030000e+00 0.000000e+00 1.431000e+01 0.000000e+00 0.000000e+00 0.000000e+00 9.707986e-17
 \end{verbatim}}
 
-The format of spacing between numbers does not need to be respected. In the input {\bf parameters.in} file, you have to specify the number of lines by changing the parameter: {\bf spatial\_resolution}. The spatial points do not have to be equally spaced. The code uses the physical structure provided and does not interpolate or extrapolate. This will not work with the diffusion. To allow for the computation of self-shielding (see sections~\ref{sec:self_shield} and 3.6), the structure should start from the nearest point of the UV source. 
+The format of spacing between numbers does not need to be respected. In the input {\bf parameters.in} file, you have to specify the number of lines by changing the parameter: {\bf spatial\_resolution}. The spatial points do not have to be equally spaced. The code uses the physical structure provided and does not interpolate or extrapolate. To allow for the computation of self-shielding (see sections~\ref{sec:self_shield} and 3.6), the structure should start from the nearest point of the UV source. 
 
 The dust temperature is ruled by \gras[parameter!grain\_temperature\_type]{grain\_temperature\_type} (see \refsec{sec:dust_temp} for more details). If something else than table\_1D is set, then the dust temperature read in 1D\_static.dat is overwritten. Table\_evolv is not compatible with this mode. 
 
-If the parameter is\_dust\_1D is set to one in the  input {\bf parameters.in} file, some of the grain parameters are read in \gras[input file!1D\_static.dat]{1D\_static.dat}. Column 6 gives the inverse of the abundance of grains. This is used by the code to compute the number density of grains at each spatial point. Column 7 gives the AV to NH conversion factor (that can depend on the radius of grains and the gas to dust mass ratio). This is used in the code to convert the NH column density into AV for self-shielding. Column 8 gives the radius of the grains in cm. This option was introduced in the code to simulate different gas-to-dust mass ratios and different radius of grains for disk applications. If is\_dust\_1D is set to 0 then only one value for the gas-to-dust mass ratio and one size of grains is assumed for all the points and given in 1D\_static.dat. The last column gives the cosmic-ray ionisation rate. In 1D, $\zeta$ needs to be given here.
+If the parameter is\_dust\_1D is set to one in the  input {\bf parameters.in} file, some of the grain parameters are read in \gras[input file!1D\_static.dat]{1D\_static.dat}. Column 6 gives the inverse of the abundance of grains. This is used by the code to compute the number density of grains at each spatial point. Column 7 gives the AV to NH conversion factor (that can depend on the radius of grains and the gas to dust mass ratio). This is used in the code to convert the NH column density into AV for self-shielding (this parameter may change if you are changing the gas to dust mass ratio). Column 8 gives the radius of the grains in cm. This option was introduced in the code to simulate different gas-to-dust mass ratios and different radius of grains for disk applications. If is\_dust\_1D is set to 0 then only one value for the gas-to-dust mass ratio and one size of grains is assumed for all the points and given in 1D\_static.dat. The last column gives the cosmic-ray ionisation rate. In 1D, $\zeta$ needs to be given here.
 
 %{\it TO BE REMOVED: Comment added by Christophe that needs to be modified when we take care of this: Diffusion of the structure is not done in the code. Only diffusion of the species abundances is done. Diffusion is expected to  be in the z direction, assuming the structure is a disk. Other structures are possible but need to be implemented as other 
 %values for the parameter \gras[parameter!structure\_type]{structure\_type} This allow you to use any sort of model or diffusion 
@@ -732,17 +731,19 @@ Total mass of dust divided by total mass of gas (dimensionless).
 \begin{verbatim}
 sticking_coeff_neutral =  1.000E+00
 \end{verbatim}\index{parameter!sticking\_coeff\_neutral}
-sticking coefficient for neutral species
+sticking coefficient for neutral species. Exceptions are made for for H and H2 sticking coefficient from \citet{2012A&A...538A.128C}.
+
 
 \begin{verbatim}
 sticking_coeff_positive =  0.000E+00
 \end{verbatim}\index{parameter!sticking\_coeff\_positive}
-sticking coefficient for positive species
+sticking coefficient for positive species. This parameter will not be used unless sticking reactions by cations on grains are added to the chemistry.
 
 \begin{verbatim}
 sticking_coeff_negative =  0.000E+00
 \end{verbatim}\index{parameter!sticking\_coeff\_negative}
-sticking coefficient for negative species
+sticking coefficient for negative species. This parameter will not be used unless sticking reactions by anions on grains are added to the chemistry.
+
 
 \begin{verbatim}
 grain_density =  3.000E+00

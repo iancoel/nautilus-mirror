@@ -91,7 +91,7 @@ if (isDefined) then
     if (line.ne.'') then
       j = j + 1
       read(line, line_format)  (SYMBOLUO1(I,J),I=1,MAX_COMPOUNDS),AUO1(J),BUO1(J),CUO1(J), &
-ITYPEUO1(J),Tmin1(j),Tmax1(j),FORMULA1(J),NUM1(J)
+		ITYPEUO1(J),Tmin1(j),Tmax1(j),FORMULA1(J),NUM1(J)
     
     end if
   end do
@@ -125,7 +125,7 @@ if (isDefined) then
     if (line.ne.'') then
       j = j + 1
       read(line, line_format)  (SYMBOLUO2(I,J),I=1,MAX_COMPOUNDS),AUO2(J),BUO2(J),CUO2(J), &
-ITYPEUO2(J),Tmin2(j),Tmax2(j),FORMULA2(J),NUM2(J)
+		ITYPEUO2(J),Tmin2(j),Tmax2(j),FORMULA2(J),NUM2(J)
     
     end if
   end do
@@ -379,7 +379,7 @@ if (isDefined) then
     if (isParameter) then
       select case(identificator)
       ! Solver
-      case('relative_tolerance', 'RTOL') ! The old name is kept for compatibility reasons
+      case('relative_tolerance') 
         read(value, '(e12.6)') RELATIVE_TOLERANCE
       
       !Switches      
@@ -389,7 +389,7 @@ if (isDefined) then
       case('is_dust_1D')
         read(value, '(i2)') is_dust_1D
 
-      case('is_grain_reactions', 'IDUST') ! The old name is kept for compatibility reasons
+      case('is_grain_reactions') 
         read(value, '(i2)') IS_GRAIN_REACTIONS
 
       case('is_h2_adhoc_form')
@@ -413,19 +413,13 @@ if (isDefined) then
       case('is_chem_des')
       read(value, '(i2)') is_chem_des
 
-!      case('is_crid')
-!      read(value, '(i2)') is_crid
-
       case('is_er_cir')
       read(value, '(i2)') is_er_cir
 
-      case('grain_tunneling_diffusion', 'IGRQM') ! The old name is kept for compatibility reasons
+      case('grain_tunneling_diffusion') 
         read(value, '(i2)') GRAIN_TUNNELING_DIFFUSION
-      
-      case('modify_rate_flag', 'IMODH') ! The old name is kept for compatibility reasons
-        read(value, '(i2)') MODIFY_RATE_FLAG
-      
-      case('conservation_type', 'ICONS') ! The old name is kept for compatibility reasons
+            
+      case('conservation_type') 
         read(value, '(i2)') CONSERVATION_TYPE
         
       case('structure_type')
@@ -436,50 +430,50 @@ if (isDefined) then
         read(value, '(i4)') spatial_resolution
               
       ! Gas phase
-      case('initial_gas_density', 'XNT0') ! The old name is kept for compatibility reasons
+      case('initial_gas_density') 
         read(value, '(e12.6)') initial_gas_density
       
-      case('initial_gas_temperature', 'TEMP0') ! The old name is kept for compatibility reasons
+      case('initial_gas_temperature') 
         read(value, '(e12.6)') initial_gas_temperature
       
-      case('initial_visual_extinction', 'TAU0') ! The old name is kept for compatibility reasons
+      case('initial_visual_extinction') 
         read(value, '(e12.6)') INITIAL_VISUAL_EXTINCTION
       
-      case('initial_cr_ionisation_rate', 'ZETA0') ! The old name is kept for compatibility reasons
+      case('initial_cr_ionisation_rate') 
         read(value, '(e12.6)') INITIAL_CR_IONISATION_RATE
       
-      case('x_ionisation_rate', 'ZETAX') ! The old name is kept for compatibility reasons
+      case('x_ionisation_rate') 
         read(value, '(e12.6)') X_IONISATION_RATE
       
-      case('uv_flux', 'UVGAS') ! The old name is kept for compatibility reasons
+      case('uv_flux')
         read(value, '(e12.6)') UV_FLUX
       
       ! Grain
-      case('initial_dust_temperature', 'DTEMP0') ! The old name is kept for compatibility reasons
+      case('initial_dust_temperature') 
         read(value, '(e12.6)') initial_dust_temperature
       
-      case('initial_dtg_mass_ratio', 'DTOGM') ! The old name is kept for compatibility reasons
+      case('initial_dtg_mass_ratio') 
         read(value, '(e12.6)') initial_dtg_mass_ratio
       
-      case('sticking_coeff_neutral', 'STICK0') ! The old name is kept for compatibility reasons
+      case('sticking_coeff_neutral')
         read(value, '(e12.6)') sticking_coeff_neutral
       
-      case('sticking_coeff_positive', 'STICKP') ! The old name is kept for compatibility reasons
+      case('sticking_coeff_positive')
         read(value, '(e12.6)') sticking_coeff_positive
       
-      case('sticking_coeff_negative', 'STICKN') ! The old name is kept for compatibility reasons
+      case('sticking_coeff_negative') 
         read(value, '(e12.6)') sticking_coeff_negative
       
-      case('grain_density', 'RHOD') ! The old name is kept for compatibility reasons
+      case('grain_density') 
         read(value, '(e12.6)') GRAIN_DENSITY
       
-      case('grain_radius', 'RD') ! The old name is kept for compatibility reasons
+      case('grain_radius') 
         read(value, '(e12.6)') GRAIN_RADIUS
         
-      case('diffusion_barrier_thickness', 'ACM') ! The old name is kept for compatibility reasons
+      case('diffusion_barrier_thickness') 
         read(value, '(e12.6)') DIFFUSION_BARRIER_THICKNESS
       
-      case('surface_site_density', 'SNS') ! The old name is kept for compatibility reasons
+      case('surface_site_density') 
         read(value, '(e12.6)') SURFACE_SITE_DENSITY
         
       case('diff_binding_ratio_surf')
@@ -488,19 +482,19 @@ if (isDefined) then
       case('diff_binding_ratio_mant')
         read(value, '(e12.6)') DIFF_BINDING_RATIO_MANT
       
-      case('chemical_barrier_thickness', 'ACT') ! The old name is kept for compatibility reasons
+      case('chemical_barrier_thickness') 
         read(value, '(e12.6)') CHEMICAL_BARRIER_THICKNESS
       
-      case('cr_peak_grain_temp', 'TSMAX') ! The old name is kept for compatibility reasons
+      case('cr_peak_grain_temp') 
         read(value, '(e12.6)') CR_PEAK_GRAIN_TEMP
       
-      case('cr_peak_duration', 'CRT') ! The old name is kept for compatibility reasons
+      case('cr_peak_duration') 
         read(value, '(e12.6)') CR_PEAK_DURATION
       
-      case('Fe_ionisation_rate', 'CRFE') ! The old name is kept for compatibility reasons
+      case('Fe_ionisation_rate') 
         read(value, '(e12.6)') FE_IONISATION_RATE
       
-      case('vib_to_dissip_freq_ratio', 'ARRK') ! The old name is kept for compatibility reasons
+      case('vib_to_dissip_freq_ratio') 
         read(value, '(e12.6)') VIB_TO_DISSIP_FREQ_RATIO
 
      case('ED_H2')
@@ -611,12 +605,16 @@ use global_variables
   &before the simulation. Switch it off when lauching thousands or simulations'
   write(10,'(a,i0,a)') 'is_structure_evolution = ', IS_STRUCTURE_EVOLUTION, ' ! If 1, physical structure properties evolve with &
                         &time, values come from structure_evolution.dat file that must exists'
-  write(10,'(a,a,a)') 'grain_temperature_type = ', trim(GRAIN_TEMPERATURE_TYPE), ' ! fixed, gas, table_evolv, table_1D or computed'
+  write(10,'(a,a,a)') 'grain_temperature_type = ', trim(GRAIN_TEMPERATURE_TYPE), ' ! fixed, gas, table_evolv, table_1D, computed &
+  						&or computed_hocuk'
   write(10,'(a)') '! fixed: Tgrain = initial_dust_temperature. ;'
   write(10,'(a)') '! gas: Tgrain = Tgas ; '
   write(10,'(a)') '! table_evolv: Tgrain is interpolated from structure_evolution.dat data file (5th optional column) ; '
   write(10,'(a)') '! table_1D: Tgrain is read in the 1D_static. dat file (5th column) ; '
   write(10,'(a)') '! computed: calculated from uv_flux and visual extinction by radiative equilibrium'
+  write(10,'(a)') '! computed_hocuk: computes the dust temperature using the approximation from Hocuk et al. (2017) &
+                    &(as a function of Av and UV_FLUX).'
+
   write(10,'(a,i0,a)') 'is_dust_1D = ', is_dust_1D, ' ! Reading the grain abundance and the NH/AV factor in the 1D_static.dat file & 
                       &(mostly for disks)'
   write(10,'(a,i0,a)') 'is_grain_reactions = ', IS_GRAIN_REACTIONS, ' ! Accretion, grain surface reactions'
@@ -629,13 +627,10 @@ use global_variables
 ' ! Switch to turn on the photodesorption of ices '
   write(10,'(a,i0,a)') 'is_chem_des = ', is_chem_des, &
 ' ! Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016)'
-!  write(10,'(a,i0,a)') 'is_crid = ', is_crid, &
-!' ! Switch to turn on the CRID (cosmic rays induced diffusion) mechanism'
   write(10,'(a,i0,a)') 'is_er_cir = ', is_er_cir, &
 ' ! Switch to turn on Eley-Rideal and Complex Induced Reaction mechanisms (default=0: desactivated)'
   write(10,'(a,i0,a)') 'grain_tunneling_diffusion = ', GRAIN_TUNNELING_DIFFUSION, &
   ' ! 0=thermal; 1= QM for H and H2 only; 2=QM for all species depending on mass'
- ! write(10,'(a,i0,a)') 'modify_rate_flag = ', MODIFY_RATE_FLAG, ' ! 1=modify H; 2=modify H,H2, 3=modify all, -1=H+H only'
   write(10,'(a,i0,a)') 'conservation_type = ', CONSERVATION_TYPE, ' ! 0=only e- conserved; 1=elem #1 conserved, 2=elem #1 & #2, etc'
   write(10,'(a)') ""
   write(10,'(a)') "!*****************************"
@@ -643,7 +638,7 @@ use global_variables
   write(10,'(a)') "!*****************************"
   write(10,'(a)') "!(diffusion is for species, not the structure)"
   write(10,'(a)') ""
-  write(10,'(a,a,a)') 'structure_type = ', trim(STRUCTURE_TYPE), ' ! 0D, 1D_diff, 1D_no_diff'
+  write(10,'(a,a,a)') 'structure_type = ', trim(STRUCTURE_TYPE), ' ! 0D, 1D_no_diff'
   write(10,'(a,i0,a)') 'spatial_resolution = ', spatial_resolution, &
     ' ! If 1, we are in 0D, else, we are in 1D, with diffusion between gas boxes. Number of lines in 1D.'
   write(10,'(a)') ""

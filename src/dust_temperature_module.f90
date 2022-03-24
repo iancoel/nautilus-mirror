@@ -232,7 +232,7 @@ contains
 !! Visual_extinction.
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_grain_temperature_computed(space, time, gas_temperature, av, grain_temperature)
+subroutine get_grain_temperature_computed(space, time, gas_temperature, av,uv_factor, grain_temperature)
 
 implicit none
 
@@ -241,6 +241,7 @@ integer, intent(in) :: space ![in] current spatial point for 1D
 real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
 real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
 real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux 
 
 ! Outputs
 real(double_precision), intent(out) :: grain_temperature !<[out] Steady state dust temperature [K]
@@ -277,6 +278,7 @@ Tright = 1.0d03
 call dicho(Tleft, Tright, eps, grain_temperature, fss, etat)
 
 end subroutine get_grain_temperature_computed
+
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !> @author 
@@ -697,3 +699,4 @@ endif
 end subroutine dicho
 
 end module dust_temperature_module
+

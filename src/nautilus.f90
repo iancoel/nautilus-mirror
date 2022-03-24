@@ -228,7 +228,7 @@ do output_idx=1, NB_OUTPUTS
         endif
 
       call get_grain_temperature(space=x_i,time=current_time, gas_temperature=gas_temperature(x_i), &
-            av=visual_extinction(x_i), & ! inputs
+            av=visual_extinction(x_i), uv_factor=UV_FLUX, & ! inputs
             grain_temperature=dust_temperature(x_i)) ! Outputs
       
       ! We can't add input variables in dlsodes called routines, so we must store the values as global variables
