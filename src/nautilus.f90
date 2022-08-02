@@ -230,6 +230,14 @@ do output_idx=1, NB_OUTPUTS
       call get_grain_temperature(space=x_i,time=current_time, gas_temperature=gas_temperature(x_i), &
             av=visual_extinction(x_i), uv_factor=UV_FLUX, & ! inputs
             grain_temperature=dust_temperature(x_i)) ! Outputs
+
+	  IF (is_compute_zeta.EQ.1) THEN 
+	  	IF (actual_av.LT.0.5D0) THEN
+	  	  CR_IONISATION_RATE_1D(x_i)= 4.22d-16
+        ELSE
+         CR_IONISATION_RATE_1D(x_i) =10**(-1.05D0*dlog10(visual_extinction(x_i))-15.69d0)
+	  	END IF
+	  ENDIF
       
       ! We can't add input variables in dlsodes called routines, so we must store the values as global variables
       actual_gas_temp = gas_temperature(x_i)

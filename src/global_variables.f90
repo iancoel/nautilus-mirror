@@ -259,6 +259,7 @@ integer :: is_photodesorb !< photodesorption processes flag (desactivated = 0)
 integer :: is_er_cir !< Eley-Rideal and complex induced reaction mechanisms flag (desactivated = 0)
 integer :: is_reac_diff = 1 !< Flag for the reaction-diffusion competition
 integer :: is_chem_des !< Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016)
+integer :: is_compute_zeta !< Flag for Computation of zeta using equations 6 and 7 of Wakelam et al. (2021) (1=activated)
 
 ! About IS_STRUCTURE_EVOLUTION, describing the evolution of the physical structure properties with time
 integer :: IS_STRUCTURE_EVOLUTION = 0 !< if 1, physical structure properties evolve with time. They come from structure_evolution.dat file, containing

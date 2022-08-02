@@ -386,6 +386,9 @@ if (isDefined) then
       case('is_3_phase')
         read(value, '(i2)') is_3_phase
 
+      case('is_compute_zeta')
+        read(value, '(i2)') is_compute_zeta
+        
       case('is_dust_1D')
         read(value, '(i2)') is_dust_1D
 
@@ -614,7 +617,8 @@ use global_variables
   write(10,'(a)') '! computed: calculated from uv_flux and visual extinction by radiative equilibrium'
   write(10,'(a)') '! computed_hocuk: computes the dust temperature using the approximation from Hocuk et al. (2017) &
                     &(as a function of Av and UV_FLUX).'
-
+  write(10,'(a,i0,a)') 'is_compute_zeta = ', is_compute_zeta, ' ! Computation of zeta using equations 6 and 7 of &
+                    & Wakelam et al. (2021) (1=activated)'
   write(10,'(a,i0,a)') 'is_dust_1D = ', is_dust_1D, ' ! Reading the grain abundance and the NH/AV factor in the 1D_static.dat file & 
                       &(mostly for disks)'
   write(10,'(a,i0,a)') 'is_grain_reactions = ', IS_GRAIN_REACTIONS, ' ! Accretion, grain surface reactions'
