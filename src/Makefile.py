@@ -10,7 +10,7 @@ import subprocess
 
 LOG_NAME = 'compilation.log'
 
-COMPILATOR = "gfortran"
+COMPILATOR = "gfortran-9"
 
 #DEBUG_OPTIONS = "-pedantic-errors -Wall -Wconversion -Wextra -Wunreachable-code -fbacktrace" + \
 DEBUG_OPTIONS = "-pedantic-errors -Wno-tabs -Wconversion -Wextra -Wunreachable-code -fbacktrace" + \
