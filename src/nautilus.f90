@@ -231,11 +231,13 @@ do output_idx=1, NB_OUTPUTS
             av=visual_extinction(x_i), uv_factor=UV_FLUX, & ! inputs
             grain_temperature=dust_temperature(x_i)) ! Outputs
 
+! VW Dec 2022: Modifications of the cosmic-ray ionization rate according to Av based on discussions
+! with M. Chabot (emails Dec 2022)
 	  IF (is_compute_zeta.EQ.1) THEN 
 	  	IF (actual_av.LT.0.5D0) THEN
 	  	  CR_IONISATION_RATE_1D(x_i)= 4.22d-16
         ELSE
-         CR_IONISATION_RATE_1D(x_i) =10**(-1.05D0*dlog10(visual_extinction(x_i))-15.69d0)
+         CR_IONISATION_RATE_1D(x_i) =10**(-0.7D0*dlog10(visual_extinction(x_i))-15.60d0)
 	  	END IF
 	  ENDIF
       
