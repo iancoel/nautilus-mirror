@@ -955,12 +955,10 @@ end subroutine index_datas
 
     ! Locals
     real(double_precision), dimension(nb_species) :: REA1,REA2,REA4
-    real(double_precision), dimension(nb_reactions) :: REA5
     real(double_precision), dimension(nb_species) :: SMASS
     real(double_precision) :: SMA,REDMAS,STICK,EVFRAC,DHFSUM,SUM1,SUM2
     integer, dimension(nb_reactions) :: INT1
     integer :: NGS,NEA,NPATH,NEVAP,ATOMS
-    character(len=11), dimension(MAX_COMPOUNDS,nb_reactions) :: GSREAD
     character(len=11), dimension(nb_species) :: GSPEC
 
     real(double_precision) :: cond
@@ -1045,41 +1043,6 @@ end subroutine index_datas
       call exit(1)
     end if
     
-    filename = 'activation_energies.in'
-    inquire(file=filename, exist=isDefined)
-    if (isDefined) then
-      call get_linenumber(filename=filename, nb_lines=NEA)
-      
-      ! Definition of the line format, common to gas_reaction.in and grain_reaction.in
-      write(line_format, '(a,i0,a,i0,a)') '(', MAX_REACTANTS, 'A11,4x,', MAX_PRODUCTS, 'A11,D9.2)'
-
-      open(10, file=filename, status='old')
-      
-      i = 0
-      do
-        read(10, '(a)', iostat=error) line
-        if (error /= 0) exit
-          
-        ! We get only what is on the left of an eventual comment parameter
-          comment_position = index(line, comment_character)
-        
-        ! if there are comments on the current line, we get rid of them
-        if (comment_position.ne.0) then
-          line = line(1:comment_position - 1)
-        end if
-        
-        if (line.ne.'') then
-          i = i + 1
-          read(line, line_format) (GSread(L,i),L=1,MAX_COMPOUNDS),REA5(i)
-        
-        end if
-      end do
-      close(10)
-      
-    else
-      write(Error_unit,*) 'Error: The file ', trim(filename),' does not exist.'
-      call exit(1)
-    end if
 
     ! --- Transfer from dummies to arrays with correct species numbers
     do I=1,nb_species
@@ -1108,32 +1071,6 @@ end subroutine index_datas
         endif
       enddo
      enddo
-
-    ! For each reaction, we search if there is an activation energy defined for it.
-    ! the "all()" function can compare array element by element to ensure that everything is equal one by one. usefull to find 
-    ! if we have the good reaction
-    do I=1,nb_reactions
-      ACTIVATION_ENERGY(I)=0.d0
-      
-      do J=1,NEA
-        if ((REACTION_COMPOUNDS_NAMES(MAX_REACTANTS+1,I)(:1).EQ.'J').OR.&
-            (REACTION_COMPOUNDS_NAMES(MAX_REACTANTS+1,I)(:1).EQ.'K')) then
-            
-          if (all(REACTION_COMPOUNDS_NAMES(1:MAX_COMPOUNDS,I).EQ.GSread(1:MAX_COMPOUNDS,J))) then
-            ACTIVATION_ENERGY(I) = REA5(J)
-          endif
-          
-        else
-        
-          if (all((REACTION_COMPOUNDS_NAMES(1:MAX_REACTANTS,I).EQ.GSread(1:MAX_REACTANTS,J))).AND.&
-          (all(REACTION_COMPOUNDS_NAMES(MAX_REACTANTS+1:MAX_COMPOUNDS,I).EQ.GSread(MAX_REACTANTS+1:MAX_COMPOUNDS,J)(2:)))) then
-            ACTIVATION_ENERGY(I) = REA5(J)
-          endif
-          
-        endif
-      enddo
-      
-    enddo
 
     ! Set up constants, quantum rate info===================================
     do I=1,nb_species
@@ -1388,7 +1325,7 @@ end subroutine index_datas
 
    			! Removing the activation energy of the reaction in case of 
    			! reaction with barrier
-    		DHFSUM=DHFSUM-ACTIVATION_ENERGY(J)
+    		DHFSUM=DHFSUM-RATE_C(J)
 
     		! Storing in SUM1 the binding energy of the product or the higher binding energy 
     		! in case of several productions. I do not know why since the reactions with several 
@@ -1472,7 +1409,7 @@ end subroutine index_datas
 
 			! ------ Calculate quantum activation energy
 			REDMAS = SMASS(reactant_1_idx(J)) * SMASS(reactant_2_idx(J)) / (SMASS(reactant_1_idx(J)) + SMASS(reactant_2_idx(J)))
-    		SURF_REACT_PROBA(J) = 2.0d0 * CHEMICAL_BARRIER_THICKNESS/H_BARRE * SQRT(2.0d0*AMU*REDMAS*K_B*ACTIVATION_ENERGY(J))
+    		SURF_REACT_PROBA(J) = 2.0d0 * CHEMICAL_BARRIER_THICKNESS/H_BARRE * SQRT(2.0d0*AMU*REDMAS*K_B*RATE_C(J))
 		endif
 		
   		! === ITYPE 16 - C.R. DESORPTION

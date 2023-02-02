@@ -977,8 +977,8 @@ end subroutine get_temporal_derivatives
         tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
         BARR=1.0d0
         ! --------- Calculate activation energy barrier multiplier
-        if(ACTIVATION_ENERGY(J).GE.1.0D-40) then
-           ACTIV=ACTIVATION_ENERGY(J)/actual_dust_temp
+        if(RATE_C(J).GE.1.0D-40) then
+           ACTIV=RATE_C(J)/actual_dust_temp
            ! ------------ Choose fastest of classical or tunnelling
            if (ACTIV.GT.SURF_REACT_PROBA(J)) ACTIV=SURF_REACT_PROBA(J)
            BARR=EXP(-ACTIV)
@@ -1586,8 +1586,8 @@ end subroutine get_temporal_derivatives
     		BARR=1.0d0
     		
     		! Calculate activation energy barrier multiplier
-    		if (ACTIVATION_ENERGY(J).GE.1.0D-40) then
-        		ACTIV = ACTIVATION_ENERGY(J) / actual_dust_temp
+    		if (RATE_C(J).GE.1.0D-40) then
+        		ACTIV = RATE_C(J) / actual_dust_temp
         		
         		! Choose fastest of classical or tunnelling though the chemical barrier
         		if (ACTIV.GT.SURF_REACT_PROBA(J)) ACTIV = SURF_REACT_PROBA(J)

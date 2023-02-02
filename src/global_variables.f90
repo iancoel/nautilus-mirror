@@ -131,7 +131,6 @@ real(double_precision), allocatable, dimension(:) :: RATE_B !< dim(nb_reactions)
 real(double_precision), allocatable, dimension(:) :: RATE_C !< dim(nb_reactions) Coefficient used to compute the reaction rate. Formula (and unit) is different in function of the reaction type.
 real(double_precision), allocatable, dimension(:) :: reaction_rates !< dim(nb_reactions) reaction rate [unit depend on the reaction]
 real(double_precision), allocatable, dimension(:,:) :: reaction_rates_1D  !< dim(spatial_resolution,nb_reactions) reaction rate for all spatial point at one time step [unit depend on the reaction]
-real(double_precision), allocatable, dimension(:) :: ACTIVATION_ENERGY !< dim(nb_reactions) Activation energy for surface reactions [K]
 real(double_precision), allocatable, dimension(:) :: REACTION_TMIN !< dim(nb_reactions) min temperature boundary of each reactions [K]
 real(double_precision), allocatable, dimension(:) :: REACTION_TMAX !< dim(nb_reactions) max temperature boundary of each reactions [K]
 real(double_precision), allocatable, dimension(:) :: SURF_REACT_PROBA !< dim(nb_reactions) probability for the surface reactions to 
@@ -514,9 +513,6 @@ EVAP_OVER_ACC_RATIO_1(1:nb_reactions) = 0.d0
 
 allocate(EVAP_OVER_ACC_RATIO_2(nb_reactions))
 EVAP_OVER_ACC_RATIO_2(1:nb_reactions) = 0.d0
-
-allocate(ACTIVATION_ENERGY(nb_reactions))
-ACTIVATION_ENERGY(1:nb_reactions) = 0.d0
 
 allocate(REACTION_TMIN(nb_reactions))
 REACTION_TMIN(1:nb_reactions) = 0.d0
