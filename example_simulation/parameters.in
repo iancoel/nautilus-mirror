@@ -27,7 +27,7 @@ grain_temperature_type = fixed ! fixed, gas, table_evolv, table_1D, computed or 
 ! table_1D: Tgrain is read in the 1D_static. dat file (5th column) ; 
 ! computed: calculated from uv_flux and visual extinction by radiative equilibrium
 ! computed_hocuk: computes the dust temperature using the approximation from Hocuk et al. (2017) (as a function of Av and UV_FLUX).
-is_compute_zeta = 1 ! Computation of zeta using equations 6 and 7 of  Wakelam et al. (2021) (1=activated)
+is_compute_zeta = 1 ! Computation of zeta using equations 6 and 7 of  Clement et al. (2023) (1=activated)
 is_dust_1D = 0 ! Reading the grain abundance and the NH/AV factor in the 1D_static.dat file (mostly for disks)
 is_grain_reactions = 1 ! Accretion, grain surface reactions
 is_h2_adhoc_form = 0 ! Ad hoc formation of H2 on grain surfaces (1=activated)
