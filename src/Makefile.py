@@ -10,7 +10,7 @@ import subprocess
 
 LOG_NAME = 'compilation.log'
 
-COMPILATOR = "gfortran-9"
+COMPILATOR = "gfortran -fallow-argument-mismatch -Wconversion"
 
 #DEBUG_OPTIONS = "-pedantic-errors -Wall -Wconversion -Wextra -Wunreachable-code -fbacktrace" + \
 DEBUG_OPTIONS = "-pedantic-errors -Wno-tabs -Wconversion -Wextra -Wunreachable-code -fbacktrace" + \
@@ -20,7 +20,7 @@ DEBUG_OPTIONS = "-pedantic-errors -Wno-tabs -Wconversion -Wextra -Wunreachable-c
 OPTIMIZATIONS = "-O3 -ffast-math -pipe -finit-real=nan"
 TEST_OPTIONS = "-O3 -pipe -finit-real=nan"
 GDB_OPTIONS = "-g3"
-PROFILING_OPTIONS = "-g -pg"
+PROFILING_OPTIONS = "-pg -O3 -ffast-math -pipe -finit-real=nan -std=gnu -fPIC"
 
 class sourceFile(object):
   """Define an object linked to a fortran 90 source code that will
@@ -91,9 +91,9 @@ class sourceFile(object):
           options = sourceFile.OPTIONS
 
           if (ext == '.f90'):
-            commande = sourceFile.COMPILATOR+" "+sourceFile.OPTIONS+" -c "+source_file
+            commande = sourceFile.COMPILATOR+" "+sourceFile.OPTIONS+" -c "+ source_file + f" -o {source_file.replace('.f90','.o')}"
           elif (ext == '.c'):
-            commande = "gcc -c "+source_file
+            commande = "gcc -c "+source_file + f" -o {source_file.replace('.c','.o')}"
           else:
             raise ValueError('Unkown extension for source file: %s' % ext)
 
@@ -288,7 +288,7 @@ class sourceFile(object):
         # the current source file.
 
         if not(self.isProgram):
-          commande = sourceFile.COMPILATOR+" "+sourceFile.OPTIONS+" -c "+self.filename
+          commande = sourceFile.COMPILATOR+" "+sourceFile.OPTIONS+" -c "+self.filename + f" -o {self.name}.o"
         else:
           commande = sourceFile.COMPILATOR+" "+sourceFile.OPTIONS+" -o "+self.name+" "+self.filename+" "+self.extra+" "+" ".join(self.dependencies)
           print(commande)
@@ -341,7 +341,7 @@ def prepare_compilation():
 
   """
 
-  sources_filename = glob.glob("*.f90")
+  sources_filename = glob.glob("**/*.f90", recursive=True)
 
   # We define the objects for each source file.
   sources = []
@@ -671,7 +671,7 @@ if (isManual):
   compile_source(filename=source_name)
 
 if (isNautilus):
-  compile_source(filename="nautilus.f90", extra=["opkda1.f90", "opkda2.f90", "opkdmain.f90"])
+  compile_source(filename="nautilus.f90", extra=["opkd/opkda1.f90", "opkd/opkda2.f90", "opkd/opkdmain.f90"])
 
 if (isOutputs):
   compile_source(filename="nautilus_outputs.f90")
