@@ -1,62 +1,82 @@
 # Nautilus gas-grain code for astrochemistry
 
-## Compiling (building) prerequisites
-To build nautilus the following tools are required:
-* Git 
-* CMake or Python3
-* Fortran compiler (we have tested only gfortran but others should work as well)
+## Prerequisites
 
-## Compiling - Quick Instructions
-It is advised to compile Nautilus using CMake following the instructions in this section.
-There is an alternative option to use a python script which is described in the next section.
+To build Nautilus, the following tools are required:
 
-**Step**                     | **Command**
-----                         | ----
-download source              | git clone https://framagit.org/Wakelam/nautilus.git Nautilus
-create build dir             | cd Nautilus ; mkdir build;cd build
-configure cmake build system | cmake ../
-build                        | make -j5 
-install binaries             | make install
+* Git
+* CMake
+* Fortran compiler (we have tested only gfortran but others, like ifx, should work as well)
 
-installation is not strictly required, one can simply use (or copy) the generated executables in build/src/ but it is often useful to make install, eg to a home bin directory.  
-one can use either `cmake` for an automated command line tool, `ccmake` for a command line graphical tool or `cmake-gui` for a graphical tool.
-One can choose between `Release` or `Debug` builds or set the desired installation path, eg:
+## CMake
 
-    cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX=/home/pattakosn
+### Quick Instructions to compile
 
-Alternatively one can also have two build directories, one for each build type, eg:
+To build Nautilus, we use a build system named [CMake](https://cmake.org/).
 
-    mkdir build_release
-    cd build_release
-    cmake ..
-    cd ..
-    mkdir build_debug
-    cd build_debug
-    cmake -DCMAKE_BUILD_TYPE=Debug ..
+First, fetch the content of the [Nautilus]( https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus) git
+repository, then create your directory that will allow you to properly build Nautilus.
+Finally, you will be able to build and deploy your own build of Nautilus.
+
+The first step can be done like that:
+
+```shell
+git clone https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus.git Nautilus
+cd Nautilus ; mkdir build;cd build
+```
+
+At this point, you can customize the build settings like the compiler used, here `gfortran`.
+You can also specify the kind of build, we offered the following defaults, `Debug`, `Release`
+
+```shell
+cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_Fortran_COMPILER=gfortran -DCMAKE_INSTALL_PREFIX=../bin ..
+cmake --build .
+```
+
+Finally, you can deploy your binaries built:
+
+```shell
+cmake --install .
+```
+
+Moreover, you can build the documentation with the following command:
+
+```shell
+cmake --build . --target doc
+```
+
+`cmake --install .` is not strictly required, one can simply use (or copy) the generated executables in `build/src/` but
+it is
+often useful to deploy to directory added to the PATH environment variable.
 
 ### CMake crash course
-For those not familiar with CMake, CMake is a tool that creates build projects for several platforms and tools thus enables building Nautilus on several platforms or Integrated Desktop Environments (IDEs).
-For example one can create a Visual Studio project for windows or a Makefile project to use on OSX/Linux.
+
+For those not familiar with CMake, CMake is a tool that creates build projects for several platforms and tools thus
+enables building Nautilus on several platforms or Integrated Desktop Environments (IDEs).
+For example, one can create a Visual Studio project for windows or a Makefile project to use on OSX/Linux.
 Compiling with CMake involves two steps: configuring a project and actually building the project.
-The first step (configuring) normally needs to be done only once, typically the first time the project is retreived from its repository before it is build for the first time.
+The first step (configuring) normally needs to be done only once, typically the first time the project is retrieved from
+its repository before it is built for the first time.
 All the temporary build files are created in the build dir, nothing is placed in the repository directory.
 
-CMake is publically available and can be downloaded from [CMake's web page](https://cmake.org/download/) for windows, OSX or Linux. 
+CMake is publicly available and can be downloaded from [CMake's web page](https://cmake.org/download/) for windows, OSX
+or Linux.
 
-Operating System     | What to do
----------------------|--------------
-Windows, OSX         | Install CMake by downloading and installing the relevant package from CMake's website. One can also use package managers (eg mac ports), but if you use such tools then you probably already know what and how to do it.
-Linux                | It is available on all distributions' package managers. If one wants to use the graphical interface, then it is probably available in a different package, eg cmake-gui on debian or fedora.
+ Operating System | What to do                                                                                                                                                                                                               
+------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Windows, OSX     | Install CMake by downloading and installing the relevant package from CMake's website. One can also use package managers (eg mac ports), but if you use such tools then you probably already know what and how to do it. 
+ Linux            | It is available on all distributions' package managers. If one wants to use the graphical interface, then it is probably available in a different package, eg cmake-gui on debian or fedora.                             
 
+## Compiling with Makefile.py script (deprecated)
 
-## Compiling with Makefile.py script
 The Nautilus project can be compiled using a python script even though it is advised to use the CMake way.
-Please also look at the instructions in the pdf file in the /DOC directory. 
+
+Please also look at the instructions in the pdf file in the `/doc/manual` directory.
 The following table outlines how to use the python script:
 
-**Step**                     | **Command**
-----                         | ----
-download source              | git clone https://framagit.org/Wakelam/nautilus.git nautilus
-configure                    | configure_nautilus.py
-create bin directory         | mkdir bin
-build                        | cd src;./Makefile.py
+ **Step**             | **Command**                                                  
+----------------------|--------------------------------------------------------------
+ download source      | git clone https://framagit.org/Wakelam/nautilus.git nautilus 
+ configure            | configure_nautilus.py                                        
+ create bin directory | mkdir bin                                                    
+ build                | cd src;./Makefile.py                                         
