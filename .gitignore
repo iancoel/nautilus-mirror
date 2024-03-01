@@ -699,3 +699,6 @@ build_release/
 bin/
 
 example_simulation/abundances_save.in
+
+.python-version
+.gitlab-ci-local

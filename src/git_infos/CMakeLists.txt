@@ -28,7 +28,6 @@ configure_file(git_infos.f90.in git_infos.f90)
 set_property(DIRECTORY PROPERTY CMAKE_CONFIGURE_DEPENDS git_infos.f90.in)
 
 add_library(git_infos git_infos.f90)
-set_target_properties(git_infos PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
 target_compile_options(git_infos PRIVATE ${Nautilus_FLAGS})
 
 add_library(nautilus::git_infos ALIAS git_infos)

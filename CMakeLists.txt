@@ -1,15 +1,17 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(nautilus VERSION 1.0)
+project(nautilus VERSION 1.0
+        LANGUAGES Fortran)
 
-enable_language(Fortran)
-
-include(cmake/compiler.cmake)
-include(cmake/install.cmake)
+# SHOW_DEFAULT_FLAGS (bool) : Enable outputs of the flags used.
+# USE_BLAS           (bool) : Enable BLAS for building OPKD.
 
 set(CMAKE_Fortran_MODULE_DIRECTORY ${PROJECT_BINARY_DIR}/include)
 
-# It would be nice to have automated tests
 enable_testing()
+
+include(cmake/compiler.cmake)
+include(cmake/install.cmake)
+include(cmake/documentation.cmake)
 
 add_subdirectory(src)
