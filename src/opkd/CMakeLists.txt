@@ -1,17 +1,19 @@
-file(GLOB SOURCE_OPKD *.f90)
+find_package(BLAS QUIET COMPONENTS Fortran)
 
-add_library(opkd ${SOURCE_OPKD})
+add_library(opkd opkdmain.f90 opkda1.f90 opkda2.f90 opkda2-linpack.f90)
 
-# Get the correct flag for suppressing `argument-mismatch`.
-if (CMAKE_Fortran_COMPILER_VERSION VERSION_LESS 10)
-    target_compile_options(opkd PRIVATE "$<$<Fortran_COMPILER_ID:GNU>:-Wargument-mismatch>")
+if (BLAS_FOUND AND USE_BLAS)
+    message("OPKD build with BLAS")
+    target_link_libraries(opkd PRIVATE BLAS::BLAS)
 else ()
-    target_compile_options(opkd PRIVATE "$<$<Fortran_COMPILER_ID:GNU>:-fallow-argument-mismatch>")
+    target_sources(opkd PRIVATE opkda2-blas.f90)
 endif ()
 
-target_compile_options(opkd
-        PRIVATE -std=gnu -O3 -ffast-math -pipe -finit-real=nan
-        PRIVATE -Wconversion
-        PRIVATE -w)
+# FOR gfortran
+# -std=legacy: -Wargument-mismatch/-fallow-argument-mismatch, treat `Type mismatch in argument` as warning
+# -w: suppress all warnings (The previous one was the only one raised)
+target_compile_options(opkd PRIVATE -O3
+        $<$<Fortran_COMPILER_ID:GNU>:-std=legacy -w>
+        ${optimization_FLAGS})
 
 add_library(nautilus::opkd ALIAS opkd)
