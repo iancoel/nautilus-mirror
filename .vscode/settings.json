@@ -15,8 +15,12 @@
     // Compiler
     "cmake.generator": "Ninja",
     "fortran.fortls.disableAutoupdate": true,
+    "fortran.fortls.excludeDirectories": [
+        "build",
+        "build-*"
+    ],
     "fortran.linter.compiler": "gfortran",
-    "fortran.linter.modOutput": "${workspaceFolder}/.linter",
+    "fortran.linter.modOutput": "${workspaceFolder}/.vscode/.linter",
     "fortran.linter.includePaths": [
         "/usr/include/**"
     ],
