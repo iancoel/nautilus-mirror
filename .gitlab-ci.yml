@@ -1,0 +1,55 @@
+---
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_MERGE_REQUEST_IID
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+variables:
+  TRANSFER_METER_FREQUENCY: "1s"
+  # Reduce cpu usage
+  FF_USE_FASTZIP: "true"
+  ARTIFACT_COMPRESSION_LEVEL: "fast"
+  CACHE_COMPRESSION_LEVEL: "fast"
+
+stages:
+  - build
+  - doc
+  - test
+
+default:
+  interruptible: true
+
+.build:
+  stage: build
+  image: gcc:13.2
+  dependencies: [ ]
+  artifacts:
+    paths:
+      - deploy/$BUILD_TYPE
+    expire_in: 1 days
+  before_script:
+    - apt update && apt install -y cmake ninja-build
+    - mkdir -p build-$BUILD_TYPE && cd build-$BUILD_TYPE
+    - cmake -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DCMAKE_INSTALL_PREFIX=../deploy/$BUILD_TYPE -DCMAKE_Fortran_COMPILER=gfortran ..
+  script:
+    - echo $(pwd)
+    - cmake --build .
+    - cmake --install . -v
+
+build-debug:
+  extends:
+    - .build
+  variables:
+    BUILD_TYPE: Debug
+
+build-release:
+  extends:
+    - .build
+  variables:
+    BUILD_TYPE: Release
+
+doxygen:
+  dependencies:
+    - build-release
