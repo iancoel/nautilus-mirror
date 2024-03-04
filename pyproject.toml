@@ -1,0 +1,24 @@
+[tool.poetry]
+name = "nautilus"
+version = "0.1.0"
+description = ""
+authors = ["Alexandre Mechineau <alexandre.mechineau@u-bordeaux.fr>"]
+readme = "Readme.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+numpy = "^1.26.4"
+matplotlib = "^3.8.3"
+
+
+[tool.poetry.group.linter.dependencies]
+fortran-linter = "^1.1.1"
+flinter = "^0.7.1"
+
+
+[tool.poetry.group.build.dependencies]
+dunamai = "^1.19.2"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
