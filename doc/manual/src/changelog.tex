@@ -1,0 +1,19 @@
+\section{Historic of modifications}\label{sec:historic-of-modifications}
+
+March 2022, V. Wakelam: Major modifications of nautilus:
+
+\begin{itemize}
+    \item Changing the parameter files to remove some of the parameters and add a new one (is\_chem\_des to choose between Garrod and Minissale's formalism for the chemical desorption).
+    \item For Minissale's formalism, there are two possible models: one for bare grains and one for water mantles.
+    We added an automatic switch to switch from one to the other when the number of monolayers of molecules on grains is 4.
+    \item Diffusion induced by cosmic-rays (processes added by a former student L. Reboussin (see Reboussin et al. 2014) was removed because it was not working anymore.
+    \item Modified rates from Caselli et al. (1992?) was also removed because it was obsolete and not working anyway.
+    \item For the diffusion by tunneling effect, we have simplified by only keeping 3 cases (see later in the document for explanations).
+    We realized that one of the cases was not working.
+    \item The sputtering of surface + mantle by cosmic-rays from Dartois et al.
+    For the moment, the conservative yields for water ices has been included.
+    This is the new type of reaction 77.
+    The reactions need to be included in the chemical files of course.
+    \item If the code is in 1D, then the cosmic-ray ionization rate $\zeta$ is now read in 1D\_static.dat.
+    \item The directory example\_simulations now possesses the recommended parameters and the latest chemical files.
+\end{itemize}

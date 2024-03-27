@@ -1,0 +1,67 @@
+\documentclass[english,a4paper,twoside]{article}
+\usepackage{autiwa}
+\usepackage{aas_macros}
+
+\title{Nautilus Documentation}
+\author{Christophe Cossou, Maxime Ruaud, Valentine Wakelam}
+
+\input{commands}
+
+\lstset{commentstyle=\ttfamily\color{gray}}
+
+\makeindex
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    \begin{titlepage}
+        \begin{center}
+            ~
+            \vfill
+% Upper part of the page
+            \begin{figure}[t]
+                \centering
+                \includegraphics[width=0.5\textwidth]{figures/nautilus_logo}
+            \end{figure}
+
+% Title
+            \HRule \\[0.4cm]
+            { \huge \bfseries \makeatletter\@title\makeatother}\\[0.4cm]
+
+            \HRule \\[0.75cm]
+            {\large \today}\\[0.75cm]
+            \makeatletter
+            \@author
+            \makeatother
+            \vfill
+            \vfill
+            ~
+% Bottom of the page
+
+
+        \end{center}
+    \end{titlepage}
+
+    \cleardoublepage
+
+    \tableofcontents
+
+    \cleardoublepage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%    \input{src/todo}
+
+
+
+    \input{src/license}
+
+    \input{src/changelog}
+
+    \input{src/introduction}
+
+    \input{src/installation}
+
+    \input{src/nautilus}
+
+
+\end{document}
