@@ -1,1 +1,30 @@
 \section{Input files}\label{sec:input-files}
+
+All input files have the same \textbf{*.in} extension. An example simulation, containing all necessary input files is provided in the sub-folder \textbf{example\_simulation}.
+
+The main parameter file is \gras[input file!parameters.in]{parameters.in} (see \refsec{sec:parameters_in}). In this file, you set many switches for the surface processes and the physical parameters in 0D.
+
+\gras[input file!abundances.in]{abundances.in} gives the initial abundances for a set of species that the user chooses. Default minimum values are applied to the species not present in this file (this value is set by the parameter \gras[parameter!minimum\_initial\_abundance]{minimum\_initial\_abundance} in \gras[input file!parameters.in]{parameters.in} (see \refsec{sec:parameters_in}).
+
+\gras[input file!element.in]{element.in} gives information about prime elements (base elements used to construct molecules) existing in the simulation (name and mass in Atomic mass unit).
+
+There are 2 parameter files listing all reactions in a given phase (gas or grain):
+\begin{itemize}
+    \item \gras[input file!gas\_reactions.in]{gas\_reactions.in}
+    \item \gras[input file!grain\_reactions.in]{grain\_reactions.in}
+\end{itemize}
+and 2 parameter files for species present in a given phase (gas or grain) reactions:
+\begin{itemize}
+    \item \gras[input file!gas\_species.in]{gas\_species.in}
+    \item \gras[input file!grain\_species.in]{grain\_species.in}
+\end{itemize}
+
+\begin{remarque}
+    \gras[input file!gas\_reactions.in]{gas\_reactions.in} is in the same format as the kida.uva gas-phase network and only contains gas-phase reactions while \gras[input file!grain\_reactions.in]{grain\_reactions.in} mostly contains reactions for grain surfaces (as well as adsorption and desorption reactions) + a few gas-phase reactions for species not included in kida.uva.
+\end{remarque}
+
+\gras[input file!activation\_energies.in]{activation\_energies.in} provides activation energies for some surface reactions.
+
+\gras[input file!surface\_parameters.in]{surface\_parameters.in} provides parameters for species on the surfaces: masses, binding energies, etc.
+
+In the directory \gras[Networks], there are several versions of these input files that have been updated over the time.

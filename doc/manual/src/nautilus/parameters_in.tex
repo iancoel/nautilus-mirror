@@ -1,6 +1,7 @@
+%! suppress = MathFunctionText
 \section{Parameters\_in}\label{sec:parameters_in}\index{input file!parameters.in}
 
-For generic information, see~\refsec{sec:files_generic_info}.
+For generic information, see~\refsec{subsubsec:starting-with-nautilus-files_generic_info}.
 
 \gras[input file!parameters.in]{parameters.in} has the particularity to be re-written each time you launch a Nautilus simulation.
 This ensures several things:
@@ -156,9 +157,9 @@ The format of spacing between numbers does not need to be respected.
 In the input~\textbf{parameters.in} file, you have to specify the number of lines by changing the parameter:~\textbf{spatial \_ resolution}.
 The spatial points do not have to be equally spaced.
 The code uses the physical structure provided and does not interpolate or extrapolate.
-To allow for the computation of self-shielding (see sections~\ref{sec:self_shield} and 3.6), the structure should start from the nearest point of the UV source.
+To allow for the computation of self-shielding (see sections~\ref{subsec:parameters_in-self_shield} and 3.6), the structure should start from the nearest point of the UV source.
 
-The dust temperature is ruled by~\gras[parameter!grain\_temperature\_type]{grain\_temperature\_type} (see \refsec{sec:dust_temp} for more details).
+The dust temperature is ruled by~\gras[parameter!grain\_temperature\_type]{grain\_temperature\_type} (see \refsec{subsec:parameters_in-dust_temp} for more details).
 If something else than table\_1D is set, then the dust temperature read in 1D\_static.dat is overwritten.
 Table\_evolv is not compatible with this mode.
 
@@ -199,7 +200,7 @@ For~\citet{2009A&A...503..323V}, the CO self-shielding depends on the CO and H$_
 
 
 In $0D$ and for the first point of the 1D structure (the nearest point from the UV source), the photodissociation rates are computed depending on the local abundances and visual extinction provided in the file \textbf{parameters.in}.
-The species column densities are computed at each output times by the formula: $$\rm N_i = \frac{A_v}{5.34x10^{-22}} X_i$$ $\rm N_i$ is the species column density in cm$^{-2}$, $\rm A_v$ is the visual extinction, $5.34x10^{-22}$ is the factor of conversion of visual extinction to total H column density~\citep[in cm$^2$, see for instance][]{1989MNRAS.237.1019W}, and $\rm X_i$ is the local abundance of the species.\\
+The species column densities are computed at each output time by the formula: $$\rm N_i = \frac{A_v}{5.34x10^{-22}} X_i$$ $\rm N_i$ is the species column density in cm$^{-2}$, $\rm A_v$ is the visual extinction, $5.34x10^{-22}$ is the factor of conversion of visual extinction to total H column density~\citep[in cm$^2$, see for instance][]{1989MNRAS.237.1019W}, and $\rm X_i$ is the local abundance of the species.\\
 
 
 For the other points of the 1D structure, the species column densities between the UV source and the considered point is computed.
@@ -233,7 +234,10 @@ The parameter~\gras[parameter!grain\_temperature\_type]{grain\_temperature\_type
    is_h2_adhoc_form = 1
     \end{verbatim}\index{parameter!is\_h2\_adhoc\_form}
     \begin{remarque}
-        The ad-hoc formation of $\molecule{H_2}$ on grain surface assume that each accretion events of two H atoms leads to the formation of $\molecule{H_2}$. In this prescription when the ad-hoc $\molecule{H_2}$ formation is activated 50\% of the adsorbed H are available for grain reactions (other than $\molecule{H_2}$ formation) and 50\% for the formation of $\molecule{H_2}$. You may want in some cases to force it when the grain temperature is too high to allow for the H$_2$ to form. Nautilus does not include all possible formation processes of H$_2$ on the dust.
+        The ad-hoc formation of $\molecule{H_2}$ on grain surface assumes that each accretion event of two H atoms leads to the formation of $\molecule{H_2}$.
+        In this prescription, when the ad-hoc $\molecule{H_2}$ formation is activated, 50\% of the adsorbed H are available for grain reactions (other than $\molecule{H_2}$ formation) and 50\% for the formation of $\molecule{H_2}$.
+        You may want in some cases to force it when the grain temperature is too high to allow for the H$_2$ to form.
+        Nautilus does not include all possible formation processes of H$_2$ on the dust.
     \end{remarque}
 
     \item[$\bullet$] To activate (or not) the photodesorption of ices:
@@ -242,7 +246,8 @@ The parameter~\gras[parameter!grain\_temperature\_type]{grain\_temperature\_type
     \end{verbatim}\index{parameter!is\_photodesorb}
     \begin{remarque}
 %   Special treatment are considered for molecules such as $\molecule{CO_2}$, $\molecule{CO}$, $\molecule{H_2O}$, $\molecule{CH_3OH}$ and $\molecule{N_2}$ \citep{2009A&A...504..891O,2009ApJ...693.1209O,2009A&A...496..281O}. The default yield is $1\times10^{-3}$ for the others atoms/molecules.
-        The default treatment of photodesorption assumes that all species desorb with the same yield that is provided in the chemistry files. These yields can be changed.
+        The default treatment of photodesorption assumes that all-species desorb with the same yield that is provided in the chemistry files.
+        These yields can be changed.
     \end{remarque}
 
 %   \item[$\bullet$] To activate (or not) the CRID (Cosmic Rays Induced Diffusion) \citep{2014MNRAS.440.3557R}:
