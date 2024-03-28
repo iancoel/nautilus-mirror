@@ -660,13 +660,13 @@ cython_debug/
 ############
 .DS_Store
 *.000*
-nautilus
 extract_ab
 filename
 nlso_tail.d
 nautilus_original/nautilus
 git_infos.f90
 profiling/
+nautilus_code
 nautilus_outputs
 nautilus_select_outputs
 *.ab

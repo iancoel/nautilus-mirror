@@ -1,0 +1,49 @@
+\section{Output files}\label{sec:output-files}
+
+\begin{attention}
+    All output files have the same \textbf{*.out} extension.
+\end{attention}
+
+Output files are:
+\begin{itemize}
+    \item \gras[output file!info.out]{info.out}: Various information about the simulation (see~\refsec{sec:info-out} for more details)
+    \item \gras[output file!species.out]{species.out}: The list of species and their corresponding index
+    \item \gras[output file!elemental\_abundances.out]{elemental\_abundances.out}: The prime elements abundance and mass at the beginning of the simulation.
+    A \textbf{*.tmp} version displays the same info, but at the last output.
+    \item \gras[output file!abundances.*.out]{abundances.*.out}: In binary format (unformatted), abundances of all species, each file for a different output time.
+    \gras[binary!nautilus\_outputs]{nautilus\_outputs} read these files to generate ASCII files (see~\refsec{sec:abundances} for more details).
+    \item \gras[output file!rates.*.out]{rates.*.out}: In binary format (unformatted), rates of all reactions, each file for a different output time.
+    \gras[binary!nautilus\_rates]{nautilus\_rates} and~\gras[binary!nautilus\_major\_reactions]{nautilus\_major\_reactions} analyse these files.
+    \item \gras[output file!col\_dens.*.out]{col\_dens.*.out}: In ascii format, column densities of H, H$_2$, CO and N$_2$ at each time step used for the self-shielding.
+    \item \gras[output file!abundances.tmp]{abundances.tmp}: The abundance of all species at the last output in ASCII.
+\end{itemize}
+
+\subsection{Information : info.out}\label{subsec:output-files-info-out}
+In the file~\gras[output file!info.out]{info.out}, the ID reference of the current version of nautilus, used to run the simulation is printed, as well as other useful information about the state of Nautilus and how the simulation was executed.
+
+Information and warnings about the coherence of the chemical network are also printed here.
+
+\subsection{Abundances}\label{subsec:output-files-abundances}
+Files are named~\gras[output file!abundances.*.out]{abundances.000001.out} and so on, for each output time.
+Outputs are stored in binary format.
+Binary format is not detailed here.
+If you want details about variables in there, please refer to the Fortran routine \textbf{write\_current\_output} in the file \textbf{input\_output.f90}
+
+
+% TODO: Remplacer avec juste le nom du programme et une reference
+To get ASCII files from the binaries, one must compile the designed program (in the Git repository):
+\begin{verbatim}
+Makefile.py output
+\end{verbatim}
+
+Then, in your simulation folder, type:
+\begin{verbatim}
+nautilus_outputs
+\end{verbatim}\index{binary!nautilus\_outputs}
+(this assume you modified your PATH, but absolute path also work)
+
+This program will generate~\gras{*.ab} files in a subfolder \textbf{ab} of the simulation folder.
+If in 1D, a file space.ab will store the spatial points.
+Indeed, each species file will now have one column for time, and one column per spatial point.
+
+The program will also generate~\gras{*.struct} files in a subfolder \textbf{struct} of the simulation folder, one file per spatial point.
