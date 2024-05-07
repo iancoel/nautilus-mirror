@@ -5,6 +5,8 @@ description = ""
 authors = ["Alexandre Mechineau <alexandre.mechineau@u-bordeaux.fr>"]
 readme = "Readme.md"
 
+package-mode = false
+
 [tool.poetry.dependencies]
 python = "^3.11"
 numpy = "^1.26.4"
