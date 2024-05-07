@@ -14,15 +14,15 @@ To install nautilus, you will need some tools to fetch the code and build it:
 \subsection{Getting the Git repository}\label{subsec:installation-getting-git-repository}
 
 The code for nautilus is available at the following address: ~\url{https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus}.
-You can use `git` to fetch our repository in your preferred directory, with the following command.
-This will create a directory named `pnautilus` with the code inside.
+You can use \verb|git| to fetch our repository in your preferred directory, with the following command.
+This will create a directory named \verb|pnautilus| with the code inside.
 
 \begin{verbatim}
 git clone https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus.git
 \end{verbatim}
 
 \begin{attention}
-    At this point, we assume that your current directory will be `pnautilus`.
+    At this point, we assume that your current directory will be \verb|pnautilus|.
     You may need to perform the following:
     \begin{verbatim}
 cd pnautilus
@@ -34,12 +34,17 @@ On an existing repository, be sure to pull once in a while our~\gras[update]{upd
 git pull
 \end{verbatim}\index{git pull}\index{update}
 
+\begin{attention}
+    We made multiple change on the git repository, if \verb|git pull| don't produce the expected result,
+    you may want to clone the repository to start from scratch.
+\end{attention}
+
 \subsection{Compilation}\label{subsec:installation-compilation}
 
-To build the code, we use a tool named `CMake`, this tools does what is called an out-of-source build.
+To build the code, we use a tool named \verb|CMake|, this tools does what is called an out-of-source build.
 It is the method of building the code in another directory than the one where the code is.
 
-First, make sure that you are in the `pnautilus` directory (`cd pnautilus`).
+First, make sure that you are in the \verb|pnautilus| directory (\verb|cd pnautilus|).
 Now, create the directory where the build will take place.
 
 \begin{verbatim}
@@ -55,8 +60,8 @@ cmake -DCMAKE_BUILD_TYPE=Release \
       ..
 \end{verbatim}
 
-Simply the previous command tells `cmake` that you want to build the code in release mode, while using `gfortran` as a compiler.
-Next, we configure the installation prefix, i.e., where we want cmake to create the `bin` directory during the installation.
+Simply the previous command tells \verb|cmake| that you want to build the code in release mode, while using \verb|gfortran| as a compiler.
+Next, we configure the installation prefix, i.e., where we want cmake to create the \verb|bin| directory during the installation.
 Here, the bin directory will be in the nautilus directory.
 Finally, we specify where is the code that we want to build.
 
@@ -70,7 +75,7 @@ Then, to not have to search for the built binaries, we use cmake again to ``inst
 cmake --install . -v
 \end{verbatim}
 
-This will create a `bin` directory in the directory specified by `-DCMAKE\_INSTALL\_PREFIX`.
+This will create a \verb|bin| directory in the directory specified by \verb|-DCMAKE\_INSTALL\_PREFIX|.
 
 \subsection{Binaries}\label{subsec:installation-binaries}
 
@@ -83,12 +88,12 @@ The various binaries available in the directory bin/ are:
 \end{itemize}
 
 \begin{attention}
-    To be able to call from any directory the previous binaries, you will need to add to your \textbf{PATH} the path to the `bin` directory.
+    To be able to call from any directory the previous binaries, you will need to add to your \textbf{PATH} the path to the \verb|bin| directory.
 
     \begin{verbatim}
 export PATH=<CMAKE_INSTALL_PREFIX>/bin:$PATH
     \end{verbatim}
-    Where `<CMAKE\_INSTALL\_PREFIX>` corresponds to the absolute path to the directory that you used to configure cmake.
+    Where \verb|<CMAKE\_INSTALL\_PREFIX>| corresponds to the absolute path to the directory that you used to configure cmake.
 
 \end{attention}
 
@@ -115,11 +120,16 @@ More details on~\refsec{subsec:graphic-display-trace-species}.
     And then the two others if you want.
 \end{remarque}
 
+\subsection{Python script}
+
+Multiple python script are provided, to use them you need to provide numpy and matplotlib.
+Moreover, you can add the directory \verb|nautilus-scripts| to your PATH\@.
+
 \subsection{Examples}
 
 \subsubsection{Typical install}
 
-This example follows the previous explanations.
+This example follows the previous explanations
 
 \begin{verbatim}
     cd ~/Documents

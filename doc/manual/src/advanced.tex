@@ -4,13 +4,14 @@ Constants and global variables are defined in the module \textbf{global\_variabl
 
 The four main programs are:
 \begin{itemize}
-    \item \gras[binary!nautilus]{nautilus} in the source file \textbf{nautilus.f90} (compilation: \verb|Makefile.py|)
+    \item \gras[binary!nautilus]{nautilus} in the source file \textbf{nautilus.f90}
+    (compilation: \verb|cmake --build . --target nautilus_code|)
     \item \gras[binary!nautilus\_outputs]{nautilus\_outputs} in the source file \textbf{nautilus\_outputs.f90}
-    (compilation:~\verb|Makefile.py output|)
+    (compilation:~\verb|cmake --build . --target nautilus_outputs|)
     \item \gras[binary!nautilus\_rates]{nautilus\_rates} in the source file \textbf{nautilus\_rates.f90}
-    (compilation: \verb|Makefile.py rates|).
+    (compilation: \verb|cmake --build . --target nautilus_rates|).
     \item \gras[binary!nautilus\_major\_reactions]{nautilus\_major\_reactions} in the source file
-    \textbf{nautilus\_major\_reactions.f90} (compilation: \\ \verb|Makefile.py major|).
+    \textbf{nautilus\_major\_reactions.f90} (compilation: \\ \verb|cmake --build . --target nautilus_major_reactions|).
 \end{itemize}
 
 One last program exists to do some unitary tests on \textbf{Nautilus}
@@ -23,6 +24,11 @@ They are defined in \textbf{global\_variable.f90}.
 For each pointer, an interface is defined that constrains the architecture of each subroutine he can point to.
 
 \subsection{Unitary tests}\label{subsec:unitary_tests}\index{unitary tests}
+
+\begin{attention}
+    This section has not been ported to \verb|cmake|.
+\end{attention}
+
 A \textbf{fortran} program \gras[binary!unitary\_tests]{unitary\_tests} (\textbf{unitary\_tests.f90}) was specifically designed
 to test some routines of the code separately.
 This is the main reason why a \textbf{nautilus\_main.f90} file was created
@@ -165,17 +171,13 @@ real(double_precision) :: t !< The local time, starting from 0 to delta_t
 \end{lstlisting}
 
 \subsection{How to generate Doxygen documentation}\index{Doxygen}
-To generate \textbf{Doxygen} documentation, type the following command in the root Git repository:
+To generate \textbf{Doxygen} documentation, type the following command inside your build directory:
+
 \begin{verbatim}
-doxygen doxygen.conf 2>doxygen.log
+cmake --build . --target doc
 \end{verbatim}
 
-\textbf{doxygen.conf} is the parameter file of~\gras{Doxygen}.
-Errors will be redirected in the file \textbf{doxygen.log}.
+The doc is then available inside your build directory at \verb|doc_doxygen|.
 
-\subsection{Bash profile}
 
-The file~\gras{.nautilus\_profile} in the Git repository contains Bash commands
-to give user-friendly tools to use~\gras{Nautilus} in command line.
-By running~\gras{configure\_nautilus.py}, a call to this file will be done in the~\gras{.bash\_profile}.
-See~\refsec{sec:installation} for more details.
+Moreover,~\gras{Doxygen}is configured at \textbf{doc/doxygen.conf}.

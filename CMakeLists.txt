@@ -13,6 +13,6 @@ enable_testing()
 
 include(cmake/compiler.cmake)
 include(cmake/install.cmake)
-include(cmake/documentation.cmake)
 
 add_subdirectory(src)
+include(doc/documentation.cmake)

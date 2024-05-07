@@ -26,7 +26,7 @@ cd Nautilus ; mkdir build;cd build
 ```
 
 At this point, you can customize the build settings like the compiler used, here `gfortran`.
-You can also specify the kind of build, we offered the following defaults, `Debug`, `Release`
+You can also specify the kind of build, we offer the following defaults, `Debug`, `Release`
 
 ```shell
 cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_Fortran_COMPILER=gfortran -DCMAKE_INSTALL_PREFIX=../bin ..
@@ -46,8 +46,7 @@ cmake --build . --target doc
 ```
 
 `cmake --install .` is not strictly required, one can simply use (or copy) the generated executables in `build/src/` but
-it is
-often useful to deploy to directory added to the PATH environment variable.
+it is often useful to deploy to directory added to the PATH environment variable.
 
 ### CMake crash course
 
@@ -71,12 +70,12 @@ or Linux.
 
 The Nautilus project can be compiled using a python script even though it is advised to use the CMake way.
 
-Please also look at the instructions in the pdf file in the `/doc/manual` directory.
+Please also look at the instructions in the pdf file in the `doc/manual` directory.
 The following table outlines how to use the python script:
 
  **Step**             | **Command**                                                  
 ----------------------|--------------------------------------------------------------
- download source      | git clone https://framagit.org/Wakelam/nautilus.git nautilus 
+ download source      | git clone https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus nautilus 
  configure            | configure_nautilus.py                                        
  create bin directory | mkdir bin                                                    
  build                | cd src;./Makefile.py                                         
