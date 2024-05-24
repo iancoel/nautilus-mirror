@@ -1,26 +1,30 @@
 [tool.poetry]
-name = "nautilus"
+name = "nautilus-scripts"
 version = "0.1.0"
 description = ""
 authors = ["Alexandre Mechineau <alexandre.mechineau@u-bordeaux.fr>"]
 readme = "Readme.md"
 
-package-mode = false
+[tool.poetry-dynamic-versioning]
+enable = true
+vcs = "git"
+style = "pep440"
+bump = true
+pattern = "default-unprefixed"
 
 [tool.poetry.dependencies]
-python = "^3.11"
-numpy = "^1.26.4"
-matplotlib = "^3.8.3"
+python = "^3.9"
+numpy = "*"
+matplotlib = "*"
 
-
-[tool.poetry.group.linter.dependencies]
-fortran-linter = "^1.1.1"
-flinter = "^0.7.1"
-
-
-[tool.poetry.group.build.dependencies]
-dunamai = "^1.19.2"
+[tool.poetry.scripts]
+nautilus-clean = "nautilus_scripts.clean:main"
+nautilus-compare-abundances = "nautilus_scripts.compare_abundances:main"
+nautilus-plot-abundances-1Dstatic = "nautilus_scripts.plot_abundances_1Dstatic:main"
+nautilus-plot-abundances = "nautilus_scripts.plot_abundances:main"
+nautilus-plot-abundances_ylin = "nautilus_scripts.plot_abundances_ylin:main"
+nautilus-trace-species = "nautilus_scripts.trace_species:main"
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["poetry-core>=1.8.1", "poetry-dynamic-versioning"]
+build-backend = "poetry_dynamic_versioning.backend"
