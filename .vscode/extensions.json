@@ -1,0 +1,11 @@
+{
+    "recommendations": [
+        "mutantdino.resourcemonitor",
+        "ahgood.shift-shift",
+        "zeshuaro.vscode-python-poetry",
+        "njpwerner.autodocstring",
+        "njqdev.vscode-python-typehint",
+        "bar.python-import-helper",
+        "ms-python.isort"
+    ]
+}

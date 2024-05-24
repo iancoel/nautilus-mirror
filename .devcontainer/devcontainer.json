@@ -1,0 +1,18 @@
+{
+    "name": "CMake/Fortran Workflow",
+    "image": "alexsaphir/devcontainer:latest",
+    "capAdd": [
+        "SYS_PTRACE"
+    ],
+    "securityOpt": [
+        "seccomp=unconfined"
+    ],
+    "features": {
+        "ghcr.io/devcontainers/features/common-utils:2": {
+            "installZsh": "false",
+            "username": "vscode",
+            "upgradePackages": "false"
+        }
+    },
+    "remoteUser": "vscode"
+}

@@ -1,0 +1,32 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "VTune",
+            "type": "shell",
+            "command": "/opt/intel/oneapi/vtune/latest/bin64/vtune-server",
+            "args": [
+                "--web-port=30001",
+                "--allow-remote-access",
+                "--data-directory=${workspaceFolder}/.vtune",
+                "--enable-server-profiling",
+                "--suppress-automatic-help-tours",
+                "--usage-statistics-opt-out",
+                "--no-https",
+                "--log-to-console"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}" // Set the working directory here
+            },
+            "group": {
+                "kind": "test",
+                "isDefault": false
+            },
+            "presentation": {
+                "reveal": "silent",
+                "panel": "dedicated"
+            },
+            "problemMatcher": []
+        }
+    ]
+}

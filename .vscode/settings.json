@@ -1,0 +1,46 @@
+{
+    "workbench.iconTheme": "vscode-great-icons",
+    "files.autoSave": "afterDelay",
+    "editor.formatOnSave": true,
+    "editor.renderWhitespace": "all",
+    "editor.rulers": [
+        132
+    ],
+    "workbench.colorCustomizations": {
+        "editorRuler.foreground": "#458cff"
+    },
+    "dotnetAcquisitionExtension.enableTelemetry": false,
+    "npm.exclude": "",
+    // Configure `Modern Fortran` extension.
+    // Compiler
+    "cmake.generator": "Ninja",
+    "fortran.fortls.disableAutoupdate": true,
+    "fortran.linter.compiler": "ifx",
+    "fortran.linter.compilerPath": "/opt/intel/oneapi/compiler/latest/bin/ifx",
+    // Formatter
+    "fortran.formatting.formatter": "fprettify",
+    "fortran.formatting.findentArgs": [
+        "-Cn",
+        "-Rr"
+    ],
+    "fortran.formatting.fprettifyArgs": [
+        "--whitespace-comma",
+        "--enable-decl"
+    ],
+    "dotnetAcquisitionExtension.sharedExistingDotnetPath": "/usr/share/dotnet/dotnet",
+    // Let's improve completion
+    "editor.wordBasedSuggestions": "off",
+    "editor.suggestSelection": "first",
+    "editor.snippetSuggestions": "bottom",
+    "editor.suggest.snippetsPreventQuickSuggestions": false,
+    "python.globalModuleInstallation": false,
+    "python.terminal.activateEnvInCurrentTerminal": true,
+    "python.terminal.activateEnvironment": true,
+    "python.testing.pytestEnabled": true,
+    "python.analysis.autoFormatStrings": false,
+    "python.analysis.autoImportCompletions": true,
+    "python.analysis.completeFunctionParens": true,
+    "python.analysis.diagnosticMode": "openFilesOnly",
+    "python.analysis.importFormat": "relative",
+    "autoDocstring.docstringFormat": "google-notypes",
+}
