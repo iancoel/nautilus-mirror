@@ -71,29 +71,6 @@ You can generate the .pdf manually if you are familiar with Gnuplot, and view th
     just before~\verb|contains| to ensure your routine is executed.
 \end{remarque}
 
-\subsection{Check before commit}\label{subsec:advanced-compare_simulation}
-You can have two types of modifications in the code, those that modify the outputs, and those that do not.
-
-I created a Python script~\gras{compare\_simulations.py} that can help
-you ensure the code does not change the results between two versions.
-It is up to you to check your modifications when the outputs are different though.
-
-\bigskip
-
-The basic use of this script is as follows (in the code main directory):
-\begin{verbatim}
-Makefile.py test && compare_simulation.py
-\end{verbatim}
-
-\bigskip
-
-If you want to update the ``reference'' version of the code,
-because outputs changed, and you want a new reference, type:
-\begin{verbatim}
-compare_simulation.py rev=HEAD
-\end{verbatim}
-\textbf{rev} can accept any commit reference, \textbf{HEAD}, \textbf{HEAD\^{}} and a hashtag will work.
-
 \subsection{How to write documentation with Doxygen}\index{Doxygen}
 
 \subsubsection{General information}

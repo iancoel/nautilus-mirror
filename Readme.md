@@ -48,6 +48,21 @@ cmake --build . --target doc
 `cmake --install .` is not strictly required, one can simply use (or copy) the generated executables in `build/src/` but
 it is often useful to deploy to directory added to the PATH environment variable.
 
+## Python scripts
+
+To use the scripts, you need to install them with `pip` in your environment:
+
+```shell
+    pip install .
+```
+
+Quick recap to create a new environment and activate it:
+```shell
+python -m venv .venv
+source activate .venv/bin/activate
+```
+
+
 ### CMake crash course
 
 For those not familiar with CMake, CMake is a tool that creates build projects for several platforms and tools thus
@@ -61,10 +76,10 @@ All the temporary build files are created in the build dir, nothing is placed in
 CMake is publicly available and can be downloaded from [CMake's web page](https://cmake.org/download/) for windows, OSX
 or Linux.
 
- Operating System | What to do                                                                                                                                                                                                               
-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
- Windows, OSX     | Install CMake by downloading and installing the relevant package from CMake's website. One can also use package managers (eg mac ports), but if you use such tools then you probably already know what and how to do it. 
- Linux            | It is available on all distributions' package managers. If one wants to use the graphical interface, then it is probably available in a different package, eg cmake-gui on debian or fedora.                             
+ | Operating System | What to do                                                                                                                                                                                                               |
+ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+ | Windows, OSX     | Install CMake by downloading and installing the relevant package from CMake's website. One can also use package managers (eg mac ports), but if you use such tools then you probably already know what and how to do it. |
+ | Linux            | It is available on all distributions' package managers. If one wants to use the graphical interface, then it is probably available in a different package, eg cmake-gui on debian or fedora.                             |
 
 ## Compiling with Makefile.py script (deprecated)
 
@@ -73,9 +88,9 @@ The Nautilus project can be compiled using a python script even though it is adv
 Please also look at the instructions in the pdf file in the `doc/manual` directory.
 The following table outlines how to use the python script:
 
- **Step**             | **Command**                                                  
-----------------------|--------------------------------------------------------------
- download source      | git clone https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus nautilus 
- configure            | configure_nautilus.py                                        
- create bin directory | mkdir bin                                                    
- build                | cd src;./Makefile.py                                         
+ | **Step**             | **Command**                                                                       |
+ | -------------------- | --------------------------------------------------------------------------------- |
+ | download source      | git clone https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus nautilus |
+ | configure            | configure_nautilus.py                                                             |
+ | create bin directory | mkdir bin                                                                         |
+ | build                | cd src;./Makefile.py                                                              |

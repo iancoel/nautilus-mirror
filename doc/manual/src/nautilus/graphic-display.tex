@@ -3,47 +3,47 @@
 Python scripts were created to help the user display useful information about their simulations.
 
 \subsection{Plot abundances}
-The script~\gras{nautilus-plot-abundances.py} allow you to display the time evolution of the abundances of one or more species:
+The script~\gras{nautilus-plot-abundances} allow you to display the time evolution of the abundances of one or more species:
 \begin{verbatim}
-nautilus-plot-abundances.py species=CO,H20
+nautilus-plot-abundances species=CO,H20
 \end{verbatim}
 
 You can zoom in a given period of time (\textbf{tmin}, \textbf{tmax} or both):
 \begin{verbatim}
-nautilus-plot-abundances.py species=CO,H20 tmin=1e4 tmax=1e6
+nautilus-plot-abundances species=CO,H20 tmin=1e4 tmax=1e6
 \end{verbatim}
 
 Even if you can modify and store the result in the graphic windows displayed, a default version is automatically written in \textbf{abundances.pdf}
 
 Check the other options and detailed examples via:
 \begin{verbatim}
-nautilus-plot-abundances.py help
+nautilus-plot-abundances help
 \end{verbatim}
 
 \subsection{Compare abundances}
-The script~\gras{nautilus-compare-abundances.py} allow you to display the time evolution of the abundances of one or more species for all subfolders of the current working directory, assuming each one is a simulation:
+The script~\gras{nautilus-compare-abundances} allow you to display the time evolution of the abundances of one or more species for all subfolders of the current working directory, assuming each one is a simulation:
 \begin{verbatim}
-nautilus-compare-abundances.py species=CO,H20
+nautilus-compare-abundances species=CO,H20
 \end{verbatim}
 
 If there are a lot of subfolders, you can select those you want by:
 \begin{verbatim}
-nautilus-compare-abundances.py species=CO,H20 dir=simu1,simu2
+nautilus-compare-abundances species=CO,H20 dir=simu1,simu2
 \end{verbatim}
 
-All options existing for~\gras{nautilus-plot-abundances.py} apply here.
+All options existing for~\gras{nautilus-plot-abundances} apply here.
 
 Even if you can modify and store the result in the graphic windows displayed, a default version is automatically written in \textbf{compare\_abundances.pdf}
 
 Check the other options and detailed examples via:
 \begin{verbatim}
-nautilus-compare-abundances.py help
+nautilus-compare-abundances help
 \end{verbatim}
 
 \subsection{Evolution of main reactions for a given species}\label{subsec:graphic-display-trace-species}
-The script~\gras{nautilus-trace-species.py} allow you to display the time evolution of the main production and destruction reactions for a given species:
+The script~\gras{nautilus-trace-species} allow you to display the time evolution of the main production and destruction reactions for a given species:
 \begin{verbatim}
-nautilus-trace-species.py species=CO2
+nautilus-trace-species species=CO2
 \end{verbatim}
 
 You need to run in the same simulation folder the program:
@@ -62,5 +62,5 @@ Even if you can modify and store the result in the graphic windows displayed, a 
 
 Check the other options and detailed examples via:
 \begin{verbatim}
-nautilus-trace-species.py help
+nautilus-trace-species help
 \end{verbatim}

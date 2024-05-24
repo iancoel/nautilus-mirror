@@ -122,8 +122,16 @@ More details on~\refsec{subsec:graphic-display-trace-species}.
 
 \subsection{Python script}
 
-Multiple python script are provided, to use them you need to provide numpy and matplotlib.
-Moreover, you can add the directory \verb|nautilus-scripts| to your PATH\@.
+Multiple python scripts are provided, to use them you need to install the python package provided.
+Don't forget to activate this environment when you need to use those scripts.
+\begin{verbatim}
+    pip install .
+\end{verbatim}
+
+\begin{remarque}
+    As always with Python, it's better to use a virtual environment. 
+    (\verb|python -m venv .venv|, \verb|source activate .venv/bin/activate|)
+\end{remarque}
 
 \subsection{Examples}
 
@@ -136,6 +144,11 @@ This example follows the previous explanations
 
     git clone https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus.git
     cd pnautilus
+
+    python -m venv .venv
+    source activate .venv/bin/activate
+    pip install .
+
     mkdir build && cd build
 
     cmake -DCMAKE_BUILD_TYPE=Release \
