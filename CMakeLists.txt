@@ -18,4 +18,3 @@ include(cmake/compiler.cmake)
 include(cmake/install.cmake)
 
 add_subdirectory(src)
-include(doc/documentation.cmake)

@@ -59,7 +59,7 @@ To use the scripts, you need to install them with `pip` in your environment:
 Quick recap to create a new environment and activate it:
 ```shell
 python -m venv .venv
-source activate .venv/bin/activate
+source .venv/bin/activate
 ```
 
 
