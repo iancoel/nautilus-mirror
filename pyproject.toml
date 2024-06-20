@@ -14,8 +14,16 @@ pattern = "default-unprefixed"
 
 [tool.poetry.dependencies]
 python = "^3.9"
-numpy = "*"
+numpy = "<2.0.0"
 matplotlib = "*"
+
+# Tools required during build
+dunamai = { version = "^1.21.1", optional = true }
+cmake = { version = "^3.29.5.1", optional = true }
+ninja = { version = "^1.11.1.1", optional = true }
+
+[tool.poetry.extras]
+build-tools = ["dunamai", "cmake", "ninja"]
 
 [tool.poetry.scripts]
 nautilus-clean = "nautilus_scripts.clean:main"

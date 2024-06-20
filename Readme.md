@@ -1,96 +1,116 @@
 # Nautilus gas-grain code for astrochemistry
 
-## Prerequisites
+## Compile, install and use Nautilus
 
-To build Nautilus, the following tools are required:
+### Prerequisites
 
+You will need 3 tools to be able to use Nautilus:
 * Git
-* CMake
-* Fortran compiler (we have tested only gfortran but others, like ifx, should work as well)
+* Python
+* Fortran compiler (**gfortran** *tested*)
 
-## CMake
 
-### Quick Instructions to compile
-
-To build Nautilus, we use a build system named [CMake](https://cmake.org/).
-
-First, fetch the content of the [Nautilus]( https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus) git
-repository, then create your directory that will allow you to properly build Nautilus.
-Finally, you will be able to build and deploy your own build of Nautilus.
-
-The first step can be done like that:
-
+To start, you need to fetch the latest version of nautilus using *git*.
 ```shell
 git clone https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus.git Nautilus
-cd Nautilus ; mkdir build;cd build
+cd Nautilus
+```
+
+> [!NOTE]
+> The current directory will be referenced as **NAUTILUS_DIR**. 
+> You can get the complete path with:
+>```shell
+>pwd
+>```
+> In your `.bashrc`, you can use the the content of the previous command such as:
+>```bash
+>export NAUTILUS_DIR=
+>```
+
+Now, we create a python environment to install the build tools and the nautilus scripts.
+
+```shell
+python -m venv .venv
+source .venv/bin/activate
+```
+
+> [!NOTE]
+> The virtual environment will be located at **$NAUTILUS_DIR**_/.venv_
+
+
+Finally install the python package declared by nautilus:
+```shell
+pip install .[build-tools]
+```
+
+This will give you access to the post processing scripts and the required build tools.
+
+> [!NOTE]
+> The python package declare extra dependencies grouped as `build-tools` providing tools used during the build.
+>  They are declared inside [pyproject.toml](pyproject.toml).
+
+
+### Building Nautilus
+
+To build Nautilus, we use a build system named [CMake](https://cmake.org/).
+This tools is provided through the python dependencies installed during the previous step.
+
+`CMake` is an out of source build system, ie the code source and the build files are not mixed through the use of a build directory. 
+
+Create a build directory named `build` and go into it:
+```shell
+mkdir build
+cd build
 ```
 
 At this point, you can customize the build settings like the compiler used, here `gfortran`.
 You can also specify the kind of build, we offer the following defaults, `Debug`, `Release`
 
 ```shell
-cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_Fortran_COMPILER=gfortran -DCMAKE_INSTALL_PREFIX=../bin ..
+cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_Fortran_COMPILER=gfortran -DCMAKE_INSTALL_PREFIX=.. ..
+```
+
+> [!NOTE]
+> `-DCMAKE_INSTALL_PREFIX=` allow to set the path to where the files, *binaries*, will be installed.
+> The path `..` will make the binaries available at **$NAUTILUS_DIR**_/bin/_.
+
+> [!NOTE]
+> Optionally, you could use `-DCMAKE_INSTALL_PREFIX=`**`~/.local`**
+
+`CMake` is now ready to build Nautilus with the following command:
+```shell
 cmake --build .
 ```
 
-Finally, you can deploy your binaries built:
+**Optional :** You can deploy your binaries built:
 
 ```shell
 cmake --install .
 ```
 
-Moreover, you can build the documentation with the following command:
+> [!NOTE]
+> You can access the binaries inside your build directory *src* directory (**$NAUTILUS_DIR**/**build**/_src_).
 
-```shell
-cmake --build . --target doc
+
+
+### Bonus stage
+
+At this point, we have our binaries available at **\$NAUTILUS_DIR**_/bin/_ (replace *$NAUTILUS_DIR* with the absolute path used at `-DCMAKE_INSTALL_PREFIX=`).
+
+Moreover, we have a python environment available at **$NAUTILUS_DIR**_/.venv_.
+
+You can extend your `.bashrc` with the following extract to simplify the use of Nautilus (Fill the missing value for `NAUTILUS_DIR`).
+
+```bash
+export NAUTILUS_DIR=
+
+export PATH="$NAUTILUS_DIR/bin:$PATH"
+alias enable_nautilus='source $NAUTILUS_DIR/.venv/bin/activate'
 ```
 
-`cmake --install .` is not strictly required, one can simply use (or copy) the generated executables in `build/src/` but
-it is often useful to deploy to directory added to the PATH environment variable.
-
-## Python scripts
-
-To use the scripts, you need to install them with `pip` in your environment:
-
-```shell
-    pip install .
-```
-
-Quick recap to create a new environment and activate it:
-```shell
-python -m venv .venv
-source .venv/bin/activate
-```
+The alias `enable_nautilus` allow to quickly enable the created environment to post process outputs.
 
 
-### CMake crash course
+## Use Nautilus on the example
 
-For those not familiar with CMake, CMake is a tool that creates build projects for several platforms and tools thus
-enables building Nautilus on several platforms or Integrated Desktop Environments (IDEs).
-For example, one can create a Visual Studio project for windows or a Makefile project to use on OSX/Linux.
-Compiling with CMake involves two steps: configuring a project and actually building the project.
-The first step (configuring) normally needs to be done only once, typically the first time the project is retrieved from
-its repository before it is built for the first time.
-All the temporary build files are created in the build dir, nothing is placed in the repository directory.
-
-CMake is publicly available and can be downloaded from [CMake's web page](https://cmake.org/download/) for windows, OSX
-or Linux.
-
- | Operating System | What to do                                                                                                                                                                                                               |
- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
- | Windows, OSX     | Install CMake by downloading and installing the relevant package from CMake's website. One can also use package managers (eg mac ports), but if you use such tools then you probably already know what and how to do it. |
- | Linux            | It is available on all distributions' package managers. If one wants to use the graphical interface, then it is probably available in a different package, eg cmake-gui on debian or fedora.                             |
-
-## Compiling with Makefile.py script (deprecated)
-
-The Nautilus project can be compiled using a python script even though it is advised to use the CMake way.
-
-Please also look at the instructions in the pdf file in the `doc/manual` directory.
-The following table outlines how to use the python script:
-
- | **Step**             | **Command**                                                                       |
- | -------------------- | --------------------------------------------------------------------------------- |
- | download source      | git clone https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus nautilus |
- | configure            | configure_nautilus.py                                                             |
- | create bin directory | mkdir bin                                                                         |
- | build                | cd src;./Makefile.py                                                              |
+If you go inside `example_simulation`, you can now use your newly built version of nautilus.
