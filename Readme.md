@@ -40,7 +40,7 @@ source .venv/bin/activate
 
 Finally install the python package declared by nautilus:
 ```shell
-pip install .[build-tools]
+pip install ".[build-tools]"
 ```
 
 This will give you access to the post processing scripts and the required build tools.
