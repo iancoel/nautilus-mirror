@@ -110,7 +110,23 @@ alias enable_nautilus='source $NAUTILUS_DIR/.venv/bin/activate'
 
 The alias `enable_nautilus` allow to quickly enable the created environment to post process outputs.
 
+> [!NOTE]
+> Your terminal need to be restarted to take into account the content previously added.
+
 
 ## Use Nautilus on the example
 
 If you go inside `example_simulation`, you can now use your newly built version of nautilus.
+
+Start by running nautilus to compute the time-dependent species abundances:
+```shell
+nautilus_code
+nautilus_outputs
+```
+
+Then, you can post process the outputs of the simulation using the python scripts:
+```shell
+enable_nautilus # Use the alias previously defined.
+
+nautilus-plot-abundances species=CO,H2O
+```
