@@ -25,9 +25,6 @@ default:
   stage: build
   image: gcc:13.2
   dependencies: [ ]
-  artifacts:
-    paths:
-      - deploy/$BUILD_TYPE
     expire_in: 1 days
   before_script:
     - apt update && apt install -y cmake ninja-build
@@ -37,6 +34,7 @@ default:
     - echo $(pwd)
     - cmake --build .
     - cmake --install . -v
+
 
 build-debug:
   extends:
@@ -49,7 +47,19 @@ build-release:
     - .build
   variables:
     BUILD_TYPE: Release
+    artifacts:
+    paths:
+      - deploy/Release
 
-doxygen:
-  dependencies:
-    - build-release
+manual:
+  stage: doc
+  image: alpine:3.20
+  before_script:
+    - apk add tectonic
+  script:
+    - cd doc/manual
+    - tectonic main.tex
+    - mv main.pdf ../../nautilus.pdf
+  artifacts:
+    paths:
+      - nautilus.pdf

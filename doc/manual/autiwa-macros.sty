@@ -47,16 +47,27 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 % Nouvelles couleurs pour pstricks
 
-\RequirePackage{pstricks}
-\newrgbcolor{marron}{0.698 0.047 0.047}
-\newrgbcolor{marou}{0.71 0.31 0.09}
-\newrgbcolor{refcolor}{0.71372549 0.145098039 0.109803922}
-\newrgbcolor{vertf}{0.22 0.50 0.20}
-\newgray{darkgray}{.25}
-\newgray{lightgray}{.9}%je définis cette couleur pour \rmq{}
-\newrgbcolor{vertexemple}{0.6 1 0.6}%je définis cette couleur pour les exemples
-\newrgbcolor{rougeattention}{1 0.6 0.6}%je définis cette couleur pour les mises en gardes "\begin{attention}"
+\RequirePackage{xcolor}
+\definecolor{marron}{RGB}{0.698 0.047 0.047}
+\definecolor{marou}{RGB}{0.71 0.31 0.09}
+\definecolor{refcolor}{RGB}{0.71372549 0.145098039 0.109803922}
+\definecolor{vertf}{RGB}{0.22 0.50 0.20}
+\definecolor{darkgray}{gray}{.25}
+\definecolor{lightgray}{gray}{.9}%je définis cette couleur pour \rmq{}
+\definecolor{vertexemple}{RGB}{0.6 1 0.6}%je définis cette couleur pour les exemples
+\definecolor{rougeattention}{RGB}{1 0.6 0.6}%je définis cette couleur pour les mises en gardes "\begin{attention}"
 %%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\black}{\color{black}}
+\newcommand{\marron}{\color{marron}}
+\newcommand{\marou}{\color{marou}}
+\newcommand{\refcolor}{\color{refcolor}}
+\newcommand{\vertf}{\color{vertf}}
+\newcommand{\darkgray}{\color{darkgray}}
+\newcommand{\lightgray}{\color{lightgray}}
+\newcommand{\vertexemple}{\color{vertexemple}}
+\newcommand{\rougeattention}{\color{rougeattention}}
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 % Nouveaux environnements

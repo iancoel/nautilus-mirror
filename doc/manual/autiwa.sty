@@ -81,7 +81,7 @@
 \fancyhead[LO]{\footnotesize\leftmark}
 
 \if@hyperref
-  \RequirePackage[pdftex]{hyperref}%l'option pagebackref permet d'afficher les pages dans lesquelles sont citées les références (en gros, la position des labels je pense)
+  \RequirePackage{hyperref}%l'option pagebackref permet d'afficher les pages dans lesquelles sont citées les références (en gros, la position des labels je pense)
   \hypersetup{
     colorlinks=true, %colorise les liens
     breaklinks=true, %permet le retour à la ligne dans les liens trop longs
@@ -100,7 +100,7 @@
 \RequirePackage[justification=centerfirst]{subfig}%pour pouvoir mettre plusieurs figures dans le même environnement de figure, avec plusieurs caption
 
 %%% divers %%%
-\pdfcompresslevel=9
+% \pdfcompresslevel=9
 \RequirePackage{fancybox}
 \RequirePackage{shorttoc}
 \RequirePackage{makeidx} %pour faire un index. J'ai mis la commande d'indexation dans \gras{} d'ailleurs. Ensuite, on crée l'index via la commande \makeindex et on l'affiche via la commande \printindex. Pour indexer un mot, il faut écrire \index{mot}. Attention à respecter la casse pour le même mot.
@@ -233,7 +233,9 @@
       citecolor=black % pour définir la couleur des liens de bibliographie
     }
    \fi
-  \newrgbcolor{marou}{0 0 0}%redéfinie cette couleur, pour notamment rendre les titres noirs, et aussi les résultats de la commande \gras{}
+  \definecolor{marou}{RGB}{0.71 0.31 0.09}
+  \newcommand{\marou}{\color{marou}}
+  % \newrgbcolor{marou}{0 0 0}%redéfinie cette couleur, pour notamment rendre les titres noirs, et aussi les résultats de la commande \gras{}
 
 \fi
 % \DeclareOption{print}{%
