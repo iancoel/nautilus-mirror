@@ -12,11 +12,14 @@ variables:
   FF_USE_FASTZIP: "true"
   ARTIFACT_COMPRESSION_LEVEL: "fast"
   CACHE_COMPRESSION_LEVEL: "fast"
+  PACKAGE_REGISTRY_URL_DOC: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/documentation/${CI_COMMIT_TAG}"
 
 stages:
   - build
   - doc
   - test
+  - upload
+  - release
 
 default:
   interruptible: true
@@ -24,8 +27,7 @@ default:
 .build:
   stage: build
   image: gcc:13.2
-  dependencies: [ ]
-    expire_in: 1 days
+  dependencies: []
   before_script:
     - apt update && apt install -y cmake ninja-build
     - mkdir -p build-$BUILD_TYPE && cd build-$BUILD_TYPE
@@ -34,7 +36,6 @@ default:
     - echo $(pwd)
     - cmake --build .
     - cmake --install . -v
-
 
 build-debug:
   extends:
@@ -47,7 +48,8 @@ build-release:
     - .build
   variables:
     BUILD_TYPE: Release
-    artifacts:
+  artifacts:
+    expire_in: 1 days
     paths:
       - deploy/Release
 
@@ -63,3 +65,28 @@ manual:
   artifacts:
     paths:
       - nautilus.pdf
+
+upload:
+  stage: upload
+  image: curlimages/curl:latest
+  rules:
+    - if: $CI_PROJECT_PATH == 'LAB/astrochem-tools/pnautilus' && $CI_COMMIT_TAG != null
+  script:
+    - |
+      curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" --upload-file nautilus.pdf "${PACKAGE_REGISTRY_URL_DOC}/nautilus.pdf"
+
+release_job:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  rules:
+    - if: $CI_PROJECT_PATH == 'LAB/astrochem-tools/pnautilus' && $CI_COMMIT_TAG != null
+  script:
+    - echo "running release_job"
+  release: # See https://docs.gitlab.com/ee/ci/yaml/#release for available properties
+    tag_name: "$CI_COMMIT_TAG"
+    name: "Release $CI_COMMIT_TAG"
+    description: "Release created using the release-cli."
+    assets:
+      links:
+        - name: Documentation
+          url: "${PACKAGE_REGISTRY_URL_DOC}/nautilus.pdf"
