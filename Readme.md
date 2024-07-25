@@ -132,3 +132,5 @@ nautilus-plot-abundances species=CO,H2O
 ```
 ## Link to Nautilus documentation
 [link](https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus/-/package_files/302/download)
+
+Requests or questions can be sent to valentine.wakelam@u-bordeaux.fr
