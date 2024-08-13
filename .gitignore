@@ -684,3 +684,4 @@ example_simulation/abundances_save.in
 .gitlab-ci-local
 
 malt-*.json
+maqao-*
