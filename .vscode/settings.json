@@ -15,8 +15,11 @@
     // Compiler
     "cmake.generator": "Ninja",
     "fortran.fortls.disableAutoupdate": true,
-    "fortran.linter.compiler": "ifx",
-    "fortran.linter.compilerPath": "/opt/intel/oneapi/compiler/latest/bin/ifx",
+    "fortran.linter.compiler": "gfortran",
+    "fortran.linter.modOutput": "${workspaceFolder}/.linter",
+    "fortran.linter.includePaths": [
+        "/usr/include/**"
+    ],
     // Formatter
     "fortran.formatting.formatter": "fprettify",
     "fortran.formatting.findentArgs": [

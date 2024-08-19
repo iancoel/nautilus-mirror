@@ -6,6 +6,8 @@
         "njpwerner.autodocstring",
         "njqdev.vscode-python-typehint",
         "bar.python-import-helper",
-        "ms-python.isort"
+        "ms-python.isort",
+        "mkhl.direnv",
+        "ms-vscode.live-server"
     ]
 }
