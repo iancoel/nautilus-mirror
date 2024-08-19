@@ -94,6 +94,8 @@ cmake -B build \
       -DCMAKE_Fortran_FLAGS=-ffree-line-length-0 \
       -DCMAKE_INSTALL_PREFIX=install
 ```
+> [!NOTE]
+> `-B build` set the build directory to `build`.
 
 > [!NOTE]
 > `-DCMAKE_INSTALL_PREFIX=` allow to set the path to where the files, *binaries*, will be installed.

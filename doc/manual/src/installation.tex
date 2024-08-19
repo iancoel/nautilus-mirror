@@ -5,7 +5,7 @@
 You will need 3 tools to be able to use Nautilus:
 \begin{itemize}
     \item \href{https://git-scm.com/}{Git} (To fetch the code)
-    \item Python
+    \item Python >=3.8
     \item Fortran compiler (we have tested only gfortran, but others should work as well)
 \end{itemize}
 
@@ -69,34 +69,30 @@ This will give you access to the post processing scripts and the required build 
 To build the code, we use a tool named \verb|CMake|, this tools does what is called an out-of-source build.
 It is the method of building the code in another directory than the one where the code is.
 
-
-\begin{verbatim}
-mkdir build && cd build
-\end{verbatim}
-
-In this directory, we are going to choose the option that we want to use to compile/install the code.
+We are going to choose the option that we want to use to compile/install the code.
+The build directory will be \textit{build}.
 
 \begin{verbatim}
 cmake  -G Ninja \
       -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_Fortran_COMPILER=gfortran \
-      -DCMAKE_INSTALL_PREFIX=.. \
-      ..
+      -DCMAKE_INSTALL_PREFIX=. \
+      -B build
 \end{verbatim}
 
 Simply the previous command tells \verb|cmake| that you want to build the code in release mode, while using \verb|gfortran| as a compiler.
 Next, we configure the installation prefix, i.e., where we want cmake to create the \verb|bin| directory during the installation.
 Here, the bin directory will be in the nautilus directory.
-Finally, we specify where is the code that we want to build.
+Finally, we specify which build directory will be used.
 
 Now, build the code with the following:
 \begin{verbatim}
-cmake --build .
+cmake --build build
 \end{verbatim}
 
 Then, to not have to search for the built binaries, we use cmake again to ``install'' our code.
 \begin{verbatim}
-cmake --install . -v
+cmake --install build -v
 \end{verbatim}
 
 This will create a \verb|bin| directory in the directory specified by \verb|-DCMAKE\_INSTALL\_PREFIX|.
@@ -171,16 +167,14 @@ This example follows the previous explanations
 
     python -m venv .venv
     source activate .venv/bin/activate
-    pip install .
-
-    mkdir build && cd build
+    pip install ".[build-tools]"
 
     cmake -DCMAKE_BUILD_TYPE=Release \
           -DCMAKE_Fortran_COMPILER=gfortran \
-          -DCMAKE_INSTALL_PREFIX=.. \
-          ..
-    cmake --build .
-    cmake --install . -v
+          -DCMAKE_INSTALL_PREFIX=. \
+          -B build
+    cmake --build build
+    cmake --install build -v
 \end{verbatim}
 
 At this point, you can add \textit{\textasciitilde/Documents/pnautilus/bin} to your \textbf{PATH}.
@@ -201,14 +195,17 @@ For this example, we want to use a different build type, use the intel compiler 
 
     git clone https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus.git
     cd pnautilus
-    mkdir build && cd build
+
+    python -m venv .venv
+    source activate .venv/bin/activate
+    pip install ".[build-tools]"
 
     cmake -DCMAKE_BUILD_TYPE=Debug \
           -DCMAKE_Fortran_COMPILER=ifx \
           -DCMAKE_INSTALL_PREFIX=/opt/nautilus \
-          ..
-    cmake --build .
-    cmake --install . -v
+          -B build-intel
+    cmake --build build-intel
+    cmake --install build-intel -v
 \end{verbatim}
 
 At this point, you can add \textit{/opt/nautilus/bin} to your \textbf{PATH}.
