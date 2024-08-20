@@ -78,13 +78,13 @@ program nautilus_rates
 
 ! What spatial point ?
 40 if (change_space) then
-      if (spatial_resolution .ne. 1) then
+      if (spatial_resolution /= 1) then
          wrong_1D = .true.
          do while (wrong_1D)
             write (*, '(a,i0,a)') 'Select the spatial point (from 1 to ', spatial_resolution, '):'
             read (*, *) user_1D_id
 
-            if ((user_1D_id .gt. spatial_resolution) .or. (user_1D_id .lt. 0)) then
+            if ((user_1D_id > spatial_resolution) .or. (user_1D_id < 0)) then
                write (*, '(a,i0)') "Choose spatial point between 1 and ", spatial_resolution
             else
                wrong_1D = .false.
@@ -136,7 +136,7 @@ program nautilus_rates
 ! We replace blanck species by 'XXX' for the outputs constrains
    do reaction = 1, nb_reactions
       do species = 1, MAX_COMPOUNDS
-         if (REACTION_COMPOUNDS_NAMES(species, reaction) .eq. '   ') then
+         if (REACTION_COMPOUNDS_NAMES(species, reaction) == '   ') then
             REACTION_COMPOUNDS_NAMES(species, reaction) = 'XXX'
          end if
       end do

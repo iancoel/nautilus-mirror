@@ -51,25 +51,25 @@ contains
       ! --- Conserve electrons
       CHASUM = 0.d0
       do I = 1, nb_species
-         if (I .NE. INDEL) CHASUM = CHASUM + SPECIES_CHARGE(I)*temp_abundances(I)
+         if (I /= INDEL) CHASUM = CHASUM + SPECIES_CHARGE(I)*temp_abundances(I)
       end do
-      if (CHASUM .LE. 0.d0) CHASUM = MINIMUM_INITIAL_ABUNDANCE
+      if (CHASUM <= 0.d0) CHASUM = MINIMUM_INITIAL_ABUNDANCE
       temp_abundances(INDEL) = CHASUM
 
       ! --- Conserve other elements if selected
-      if (CONSERVATION_TYPE .GT. 0) then
+      if (CONSERVATION_TYPE > 0) then
          do K = 1, CONSERVATION_TYPE
             elemental_abundance(K) = 0.d0
          end do
          do I = 1, nb_species
             do K = 1, CONSERVATION_TYPE
-               if (I .NE. PRIME_ELEMENT_IDX(K)) &
+               if (I /= PRIME_ELEMENT_IDX(K)) &
                   elemental_abundance(K) = elemental_abundance(K) + species_composition(K, I)*temp_abundances(I)
             end do
          end do
          do K = 1, CONSERVATION_TYPE
             temp_abundances(PRIME_ELEMENT_IDX(K)) = INITIAL_ELEMENTAL_ABUNDANCE(K) - elemental_abundance(K)
-            if (temp_abundances(PRIME_ELEMENT_IDX(K)) .LE. 0.d0) temp_abundances(PRIME_ELEMENT_IDX(K)) = MINIMUM_INITIAL_ABUNDANCE
+            if (temp_abundances(PRIME_ELEMENT_IDX(K)) <= 0.d0) temp_abundances(PRIME_ELEMENT_IDX(K)) = MINIMUM_INITIAL_ABUNDANCE
          end do
       end if
 
@@ -82,22 +82,22 @@ contains
 ! warn for excessive depletion
 
       do k = 1, NB_PRIME_ELEMENTS
-         if (abs(INITIAL_ELEMENTAL_ABUNDANCE(K) - elemental_abundance(K))/INITIAL_ELEMENTAL_ABUNDANCE(K) .ge. 0.01d0) then
+         if (abs(INITIAL_ELEMENTAL_ABUNDANCE(K) - elemental_abundance(K))/INITIAL_ELEMENTAL_ABUNDANCE(K) >= 0.01d0) then
             write (Error_unit, *) 'Caution: Element ', trim(species_name(PRIME_ELEMENT_IDX(K))), 'is not conserved'
             write (Error_unit, *) 'Relative difference: ', abs(INITIAL_ELEMENTAL_ABUNDANCE(K) - elemental_abundance(K))/ &
                INITIAL_ELEMENTAL_ABUNDANCE(K)
          end if
-         if (species_name(PRIME_ELEMENT_IDX(K)) .eq. YH) then
+         if (species_name(PRIME_ELEMENT_IDX(K)) == YH) then
             if (abs(INITIAL_ELEMENTAL_ABUNDANCE(K) - (temp_abundances(INDH2)*2.D0 + temp_abundances(INDH))/ &
-                    INITIAL_ELEMENTAL_ABUNDANCE(K)) .ge. 0.01d0) then
+                    INITIAL_ELEMENTAL_ABUNDANCE(K)) >= 0.01d0) then
                write (Error_unit, '(a,a,a,es10.2e2,a,a,a,a,a,es10.2e2)') 'H is too depleted on the grains: initial &
                            &        Y(', trim(species_name(K)), ') =', INITIAL_ELEMENTAL_ABUNDANCE(K), ' ; Y(',&
                             &       trim(species_name(INDH2)), ')*2 + Y(', trim(species_name(INDH)), ') =',&
                              &          temp_abundances(INDH2)*2.d0 + temp_abundances(INDH)
             end if
          end if
-         if (species_name(PRIME_ELEMENT_IDX(K)) .eq. YHE) then
-            if (abs(INITIAL_ELEMENTAL_ABUNDANCE(K) - temp_abundances(INDHE))/INITIAL_ELEMENTAL_ABUNDANCE(K) .ge. 0.01d0) then
+         if (species_name(PRIME_ELEMENT_IDX(K)) == YHE) then
+            if (abs(INITIAL_ELEMENTAL_ABUNDANCE(K) - temp_abundances(INDHE))/INITIAL_ELEMENTAL_ABUNDANCE(K) >= 0.01d0) then
                write (Error_unit, '(2(a,a,a,es10.2e2))') 'He is too depleted on the grains: initial Y(', &
                   trim(species_name(K)), ') =', &
                   INITIAL_ELEMENTAL_ABUNDANCE(K), &
@@ -207,7 +207,7 @@ contains
 
 !-------------------------------------------------
 
-      if (IS_TEST .eq. 1) then
+      if (IS_TEST == 1) then
          open (12, file=information_file, position='append')
 
          write (12, '(a)') '!----------------------------'
@@ -217,7 +217,7 @@ contains
 
          ! Test if all species whose index is 'grain' type, are effectively "on-grain" species
          do i = nb_gaseous_species + 1, nb_species
-            if ((species_name(i) (:1) .NE. 'J          ') .and. (species_name(i) (:1) .NE. 'K          ')) then
+            if ((species_name(i) (:1) /= 'J          ') .and. (species_name(i) (:1) /= 'K          ')) then
                write (Error_unit, *) 'Error: Species number ', i, ' (', trim(species_name(i)), &
                   ' is expected to be a grain species but is not'
                call exit(13)
@@ -232,7 +232,7 @@ contains
          do species = 1, nb_species
 
             ! We do not check when the species is a mantle species and the 3-phase is not activated
-            if ((is_3_phase .eq. 0) .and. (species_name(species) (1:1) .eq. "K")) cycle
+            if ((is_3_phase == 0) .and. (species_name(species) (1:1) == "K")) cycle
 
             ! This way of doing things is not the fastest, but it is the only convenient way to calculate the number of
             ! reactions involving one species without counting twice the same reaction when for instance, we have H + H -> H2
@@ -241,21 +241,21 @@ contains
             nb_destruction_reactions = 0
 
             do reaction = 1, nb_reactions
-               if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) .eq. species)) then
+               if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) == species)) then
                   nb_destruction_reactions = nb_destruction_reactions + 1
                   destruction_reaction_id = reaction
                end if
 
-               if (any(REACTION_COMPOUNDS_ID(MAX_REACTANTS + 1:MAX_COMPOUNDS, reaction) .eq. species)) then
+               if (any(REACTION_COMPOUNDS_ID(MAX_REACTANTS + 1:MAX_COMPOUNDS, reaction) == species)) then
                   nb_production_reactions = nb_production_reactions + 1
                   production_reaction_id = reaction
                end if
             end do
 
-            if (nb_destruction_reactions .eq. 0) then
+            if (nb_destruction_reactions == 0) then
                write (Error_unit, *) 'Error: ', trim(species_name(species)), ' have no destruction reaction.'
                call exit(14)
-            else if (nb_destruction_reactions .eq. 1) then
+            else if (nb_destruction_reactions == 1) then
                write (12, '(a,a,a,i0,a)') 'Warning: ', trim(species_name(species)), ' have only one destruction reaction (number ',&
                                    &REACTION_ID(destruction_reaction_id), '):'
 
@@ -263,7 +263,7 @@ contains
                reaction_line = trim(REACTION_COMPOUNDS_NAMES(1, destruction_reaction_id))
                do compound = 2, MAX_REACTANTS
                   tmp_name = REACTION_COMPOUNDS_NAMES(compound, destruction_reaction_id)
-                  if (tmp_name .ne. '') then
+                  if (tmp_name /= '') then
                      reaction_line = trim(reaction_line)//" + "//trim(tmp_name)
                   end if
                end do
@@ -272,17 +272,17 @@ contains
                                trim(REACTION_COMPOUNDS_NAMES(MAX_REACTANTS + 1, destruction_reaction_id))
                do compound = MAX_REACTANTS + 2, MAX_COMPOUNDS
                   tmp_name = REACTION_COMPOUNDS_NAMES(compound, destruction_reaction_id)
-                  if (tmp_name .ne. '') then
+                  if (tmp_name /= '') then
                      reaction_line = trim(reaction_line)//" + "//trim(tmp_name)
                   end if
                end do
                write (12, *) trim(reaction_line)
             end if
 
-            if (nb_production_reactions .eq. 0) then
+            if (nb_production_reactions == 0) then
                write (Error_unit, *) 'Error: ', trim(species_name(species)), ' have no production reaction.'
                call exit(14)
-            else if (nb_production_reactions .eq. 1) then
+            else if (nb_production_reactions == 1) then
                write (12, '(a,a,a,i0,a)') 'Warning: ', trim(species_name(species)), ' have only one production reaction (number ',&
                                     &REACTION_ID(production_reaction_id), '):'
 
@@ -290,7 +290,7 @@ contains
                reaction_line = trim(REACTION_COMPOUNDS_NAMES(1, production_reaction_id))
                do compound = 2, MAX_REACTANTS
                   tmp_name = REACTION_COMPOUNDS_NAMES(compound, production_reaction_id)
-                  if (tmp_name .ne. '') then
+                  if (tmp_name /= '') then
                      reaction_line = trim(reaction_line)//" + "//trim(tmp_name)
                   end if
                end do
@@ -299,7 +299,7 @@ contains
                                trim(REACTION_COMPOUNDS_NAMES(MAX_REACTANTS + 1, production_reaction_id))
                do compound = MAX_REACTANTS + 2, MAX_COMPOUNDS
                   tmp_name = REACTION_COMPOUNDS_NAMES(compound, production_reaction_id)
-                  if (tmp_name .ne. '') then
+                  if (tmp_name /= '') then
                      reaction_line = trim(reaction_line)//" + "//trim(tmp_name)
                   end if
                end do
@@ -314,7 +314,7 @@ contains
                left_sum = 0
                do compound = 1, MAX_REACTANTS
                   tmp_name = REACTION_COMPOUNDS_NAMES(compound, reaction)
-                  if (tmp_name .ne. '') then
+                  if (tmp_name /= '') then
                      left_sum = left_sum + species_composition(element, REACTION_COMPOUNDS_ID(compound, reaction))
                   end if
                end do
@@ -322,12 +322,12 @@ contains
                right_sum = 0
                do compound = MAX_REACTANTS + 1, MAX_COMPOUNDS
                   tmp_name = REACTION_COMPOUNDS_NAMES(compound, reaction)
-                  if (tmp_name .ne. '') then
+                  if (tmp_name /= '') then
                      right_sum = right_sum + species_composition(element, REACTION_COMPOUNDS_ID(compound, reaction))
                   end if
                end do
 
-               if (left_sum .ne. right_sum) then
+               if (left_sum /= right_sum) then
                   write (Error_Unit, '(a,i0,a,a)') 'Error: The reaction ', REACTION_ID(reaction), ' is not equilibrated in ', &
                      trim(element_name(element))
                   call exit(15)
@@ -340,7 +340,7 @@ contains
             left_sum = 0
             do compound = 1, MAX_REACTANTS
                tmp_name = REACTION_COMPOUNDS_NAMES(compound, reaction)
-               if (tmp_name .ne. '') then
+               if (tmp_name /= '') then
                   left_sum = left_sum + SPECIES_CHARGE(REACTION_COMPOUNDS_ID(compound, reaction))
                end if
             end do
@@ -348,12 +348,12 @@ contains
             right_sum = 0
             do compound = MAX_REACTANTS + 1, MAX_COMPOUNDS
                tmp_name = REACTION_COMPOUNDS_NAMES(compound, reaction)
-               if (tmp_name .ne. '') then
+               if (tmp_name /= '') then
                   right_sum = right_sum + SPECIES_CHARGE(REACTION_COMPOUNDS_ID(compound, reaction))
                end if
             end do
 
-            if (left_sum .ne. right_sum) then
+            if (left_sum /= right_sum) then
                write (Error_Unit, '(a,i0,a,a)') 'Error: The reaction ', REACTION_ID(reaction), &
                   ' is not equilibrated in electric charge.'
                call exit(15)
@@ -365,7 +365,7 @@ contains
          alpha_equal_zero = .false.
          write (12, *) ' ### CHECK ### reactions with alpha = 0'
          do reaction = 1, nb_reactions
-            if (RATE_A(reaction) .eq. 0.d0) then
+            if (RATE_A(reaction) == 0.d0) then
                alpha_equal_zero = .true.
                write (12, '(a,i0,a,a)') 'Warning: The reaction ', REACTION_ID(reaction), ' has an alpha = 0'
             end if
@@ -381,7 +381,7 @@ contains
 
          ! Check if tmin < tmax for all reactions (else, trange is not correctly defined)
          do reaction = 1, nb_reactions
-            if (REACTION_TMIN(reaction) .gt. REACTION_TMAX(reaction)) then
+            if (REACTION_TMIN(reaction) > REACTION_TMAX(reaction)) then
                write (Error_Unit, '(a,i0,a,2(es10.3e2,a))') 'Error: The reaction ', REACTION_ID(reaction), ' has Tmin(', &
                   REACTION_TMIN(reaction), ') > Tmax(', REACTION_TMAX(reaction), ')'
                call exit(15)
@@ -397,9 +397,9 @@ contains
             ! If so, we compare compounds that MUST be equal
 
             do reaction2 = reaction + 1, nb_reactions
-               if (REACTION_ID(reaction2) .eq. ref_id) then
+               if (REACTION_ID(reaction2) == ref_id) then
                   ! Check that they have the same reactants and products.
-                  if (any(REACTION_COMPOUNDS_ID(1:MAX_COMPOUNDS, reaction) .ne. &
+                  if (any(REACTION_COMPOUNDS_ID(1:MAX_COMPOUNDS, reaction) /= &
                           REACTION_COMPOUNDS_ID(1:MAX_COMPOUNDS, reaction2))) then
                      write (Error_Unit, '(a,i0,a)') &
                         'Error: The reaction with ID=', REACTION_ID(reaction), 'have the same number but not the same species.'
@@ -407,7 +407,7 @@ contains
                   end if
 
                   ! Check that temperature ranges do not overlap
-                  if (REACTION_TMIN(reaction) .gt. REACTION_TMIN(reaction2)) then
+                  if (REACTION_TMIN(reaction) > REACTION_TMIN(reaction2)) then
                      ! We ensure that range1 is inferior to range2
                      range1_max = REACTION_TMAX(reaction2)
                      range2_min = REACTION_TMIN(reaction)
@@ -416,7 +416,7 @@ contains
                      range2_min = REACTION_TMIN(reaction2)
                   end if
 
-                  if (range2_min .lt. range1_max) then
+                  if (range2_min < range1_max) then
                      write (Error_Unit, '(a,i0,a)') 'Error: The reactions with ID=', REACTION_ID(reaction), &
                         ' have overlapping temperature ranges'
                      write (Error_Unit, '(a,4(es10.3e2,a))') 'range1 = [', REACTION_TMIN(reaction), ';', REACTION_TMAX(reaction),&
@@ -432,12 +432,12 @@ contains
          do species = 1, nb_gaseous_species
 
             ! We are only interested in neutral species
-            if (SPECIES_CHARGE(species) .ne. 0) then
+            if (SPECIES_CHARGE(species) /= 0) then
                cycle
             end if
 
             ! Grain0 represent a grain, thus you can't have a grain on the surface of itself, we skip this one.
-            if ((species_name(species) .eq. YGRAIN) .or. species_name(species) .eq. 'XH') then
+            if ((species_name(species) == YGRAIN) .or. species_name(species) == 'XH') then
                cycle
             end if
 
@@ -446,7 +446,7 @@ contains
 
             no_grain_equivalent = .true.
             do i = nb_gaseous_species + 1, nb_species
-               if (species_name(i) .eq. tmp_name) then
+               if (species_name(i) == tmp_name) then
                   no_grain_equivalent = .false.
                end if
             end do
@@ -458,12 +458,12 @@ contains
             end if
 
             ! Check that each gas species has a grain equivalent (K+name)
-            if (is_3_phase .ne. 0) then
+            if (is_3_phase /= 0) then
                tmp_name = 'K'//trim(species_name(species))
 
                no_grain_equivalent = .true.
                do i = nb_gaseous_species + 1, nb_species
-                  if (species_name(i) .eq. tmp_name) then
+                  if (species_name(i) == tmp_name) then
                      no_grain_equivalent = .false.
                   end if
                end do
@@ -478,7 +478,7 @@ contains
             ! Check that each gas neutral species has an ITYPE=99 reaction
             no_itype = .true. !<There is no itype 99 reaction while we do not find a reactant of one reaction witht he correct ID
             do reaction = type_id_start(99), type_id_stop(99)
-               if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) .eq. species)) then
+               if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) == species)) then
                   no_itype = .false.
                end if
             end do
@@ -494,12 +494,12 @@ contains
          do species = nb_gaseous_species + 1, nb_species
 
             ! Mantle species cannot desorb. They must be transferred to the surface before desorbing.
-            if (species_name(species) (1:1) .ne. 'K') then
+            if (species_name(species) (1:1) /= 'K') then
 
                ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
                no_itype = .true. !< There is no itype 15 reaction while we do not find a reactant of one reaction with the correct ID
                do reaction = type_id_start(15), type_id_stop(15)
-                  if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) .eq. species)) then
+                  if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) == species)) then
                      no_itype = .false.
                   end if
                end do
@@ -513,7 +513,7 @@ contains
                ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
                no_itype = .true. !< There is no itype 16 reaction while we do not find a reactant of one reaction with the correct ID
                do reaction = type_id_start(16), type_id_stop(16)
-                  if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) .eq. species)) then
+                  if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) == species)) then
                      no_itype = .false.
                   end if
                end do
@@ -527,7 +527,7 @@ contains
                ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
                no_itype = .true. !< There is no itype 66 reaction while we do not find a reactant of one reaction with the correct ID
                do reaction = type_id_start(66), type_id_stop(66)
-                  if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) .eq. species)) then
+                  if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) == species)) then
                      no_itype = .false.
                   end if
                end do
@@ -541,7 +541,7 @@ contains
                ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
                no_itype = .true. !< There is no itype 67 reaction while we do not find a reactant of one reaction with the correct ID
                do reaction = type_id_start(67), type_id_stop(67)
-                  if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) .eq. species)) then
+                  if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) == species)) then
                      no_itype = .false.
                   end if
                end do
@@ -558,11 +558,11 @@ contains
 
          ! Check reactions id indexes (if they overlap, or miss some indexes)
          do i = 0, MAX_NUMBER_REACTION_TYPE - 1
-            if ((type_id_start(i) .eq. 0) .and. (type_id_stop(i) .eq. 0)) then
+            if ((type_id_start(i) == 0) .and. (type_id_stop(i) == 0)) then
                cycle ! Reaction type not defined
             end if
 
-            if ((type_id_start(i) .gt. type_id_stop(i))) then
+            if ((type_id_start(i) > type_id_stop(i))) then
                write (Error_Unit, '(3(a,i0),a)') 'Error: For ITYPE=', i, ' index start > index stop (', type_id_start(i), &
                   ' > ', type_id_stop(i), ')'
                call exit(21)
@@ -574,29 +574,29 @@ contains
          id_start = -1 !< We must not initialize to 0 because 0 is expected to be the final value. Thus, to avoid problems, -1 is a safe value
          id_stop = -1
          do i = 0, MAX_NUMBER_REACTION_TYPE - 1
-            if (type_id_stop(i) .eq. 0) then
+            if (type_id_stop(i) == 0) then
                cycle ! Reaction type not defined
             end if
 
             !< We must not initialize to 0 because 0 is expected to be the final value. Thus, to avoid problems, -1 is a safe value
-            if (id_start .eq. -1) then
+            if (id_start == -1) then
                id_start = type_id_start(i)
             end if
 
-            if (id_stop .eq. -1) then
+            if (id_stop == -1) then
                id_stop = type_id_stop(i)
             end if
 
             do j = 0, MAX_NUMBER_REACTION_TYPE - 1
-               if ((id_stop + 1) .eq. type_id_start(j)) then
+               if ((id_stop + 1) == type_id_start(j)) then
                   id_stop = type_id_stop(j)
-               else if ((id_start - 1) .eq. type_id_stop(j)) then
+               else if ((id_start - 1) == type_id_stop(j)) then
                   id_start = type_id_start(j)
                end if
             end do
          end do
 
-         if (id_start .gt. 1) then
+         if (id_start > 1) then
             write (Error_Unit, '(a,i0,a)') 'Error: Reaction ID = ', id_start - 1, &
                " doesn't belong to any reaction type when looking"
             write (Error_Unit, '(a)') '       into type_id_start(:) and type_id_stop(:).'
@@ -604,7 +604,7 @@ contains
             write (Error_Unit, *) REACTION_COMPOUNDS_NAMES(:, id_start - 1)
             call exit(21)
          end if
-         if (id_stop .ne. maxval(type_id_stop(0:MAX_NUMBER_REACTION_TYPE - 1))) then
+         if (id_stop /= maxval(type_id_stop(0:MAX_NUMBER_REACTION_TYPE - 1))) then
             write (Error_Unit, '(a,i0,a)') 'Error: Reaction ID = ', id_stop + 1, " doesn't belong to any reaction type when looking"
             write (Error_Unit, '(a)') '       into type_id_start(:) and type_id_stop(:).'
             write (Error_Unit, '(a,2(i0,a))') 'Reaction range indexed: [', id_start, ';', id_stop, ']'
@@ -752,7 +752,7 @@ contains
 ! Recompute initial_dtg_mass_ratio to remove He
 ! In the following, initial_dtg_mass_ratio is used as a H/dust mass ratio
       do i = 1, NB_PRIME_ELEMENTS
-         if (species_name(PRIME_ELEMENT_IDX(I)) .EQ. YHE) then
+         if (species_name(PRIME_ELEMENT_IDX(I)) == YHE) then
             initial_dtg_mass_ratio = initial_dtg_mass_ratio*(1.d0 + 4*INITIAL_ELEMENTAL_ABUNDANCE(I))
          end if
       end do
@@ -762,7 +762,7 @@ contains
 
       abundances(INDGRAIN, 1:spatial_resolution) = 1.0/GTODN
 
-      if (is_dust_1D .eq. 1) then
+      if (is_dust_1D == 1) then
          do i = 1, spatial_resolution
             abundances(INDGRAIN, i) = 1/GTODN_1D(i)
             abundances(INDGRAIN_MINUS, i) = 0.D0
@@ -775,9 +775,9 @@ contains
       do j = 1, spatial_resolution
          CHASUM = 0.d0
          do I = 1, nb_species
-            if (I .NE. INDEL) CHASUM = CHASUM + SPECIES_CHARGE(I)*abundances(I, j)
+            if (I /= INDEL) CHASUM = CHASUM + SPECIES_CHARGE(I)*abundances(I, j)
          end do
-         if (CHASUM .LE. 0.d0) CHASUM = MINIMUM_INITIAL_ABUNDANCE
+         if (CHASUM <= 0.d0) CHASUM = MINIMUM_INITIAL_ABUNDANCE
          abundances(INDEL, j) = CHASUM
       end do
 
@@ -786,7 +786,7 @@ contains
 ! as nls_control
 ! Make comparison for the sum of abundances for a 0D structure evolving with time. Here the initial abundance of electrons was also computed
 
-      if (spatial_resolution .eq. 1) then
+      if (spatial_resolution == 1) then
          call check_conservation(abundances(1:nb_species, 1))
 
          ! physical structure evolving with time
@@ -863,10 +863,10 @@ contains
             KSUM = KSUM + species_composition(K, J)
          end do
          ! ------ Check for atomic species
-         if ((KSUM .EQ. 1) .AND. (SPECIES_CHARGE(J) .EQ. 0) .AND. &
-             (species_name(J) (:1) .NE. 'J          ') .AND. (species_name(J) (:1) .NE. 'K          ') .AND. &
-             (species_name(J) (:1) .NE. 'X          ')) then
-            if (ILAB .GT. NB_PRIME_ELEMENTS) then
+         if ((KSUM == 1) .and. (SPECIES_CHARGE(J) == 0) .and. &
+             (species_name(J) (:1) /= 'J          ') .and. (species_name(J) (:1) /= 'K          ') .and. &
+             (species_name(J) (:1) /= 'X          ')) then
+            if (ILAB > NB_PRIME_ELEMENTS) then
                write (Error_unit, *) '***More fundamental elements than NB_PRIME_ELEMENTS***'
                call exit(3)
             end if
@@ -876,16 +876,16 @@ contains
          end if
 
          ! ------ Check for electron species number
-         IF (species_name(J) .EQ. YE) then
+         IF (species_name(J) == YE) then
             INDEL = J
          end if
       end do
 
 ! --- Re-arrange order of elements to match species_composition columns (reactions file)
       do J = 1, NB_PRIME_ELEMENTS - 1
-         if (species_composition(J, PRIME_ELEMENT_IDX(J)) .NE. 1) then
+         if (species_composition(J, PRIME_ELEMENT_IDX(J)) /= 1) then
             do K = J + 1, NB_PRIME_ELEMENTS
-               if (species_composition(J, PRIME_ELEMENT_IDX(K)) .EQ. 1) then
+               if (species_composition(J, PRIME_ELEMENT_IDX(K)) == 1) then
                   ISPTEMP = PRIME_ELEMENT_IDX(K)
 
                   PRIME_ELEMENT_IDX(K) = PRIME_ELEMENT_IDX(J)
@@ -906,8 +906,8 @@ contains
             MSUM = MSUM + elemental_mass(K)*species_composition(K, I)
          end do
          SPECIES_MASS(I) = MSUM
-         if (species_name(I) .EQ. YE) SPECIES_MASS(I) = ELECTRON_MASS ! electron mass in amu
-         if (species_name(I) .EQ. YGRAIN .OR. species_name(I) .EQ. 'GRAIN-      ') &
+         if (species_name(I) == YE) SPECIES_MASS(I) = ELECTRON_MASS ! electron mass in amu
+         if (species_name(I) == YGRAIN .or. species_name(I) == 'GRAIN-      ') &
             SPECIES_MASS(I) = 4.0*PI*grain_radius*grain_radius*grain_radius*GRAIN_DENSITY/3.0/AMU
       end do
 
@@ -923,20 +923,20 @@ contains
          type_id_start(I) = 0
          type_id_stop(I) = 0
          do J = 1, nb_reactions
-            if ((REACTION_TYPE(J) .EQ. I) .AND. (type_id_start(I) .EQ. 0)) type_id_start(I) = J
-            if (REACTION_TYPE(J) .EQ. I) type_id_stop(I) = J
+            if ((REACTION_TYPE(J) == I) .and. (type_id_start(I) == 0)) type_id_start(I) = J
+            if (REACTION_TYPE(J) == I) type_id_stop(I) = J
          end do
       end do
 
 ! Find the index of CO, H2, H, He and grain0
       do i = 1, nb_species
-         if (species_name(i) .eq. YH2) INDH2 = i
-         if (species_name(i) .eq. YH) INDH = i
-         if (species_name(i) .eq. YCO) INDCO = i
-         if (species_name(i) .eq. YHE) INDHE = i
-         if (species_name(i) .eq. YN2) INDN2 = i
-         if (species_name(i) .eq. YGRAIN) INDGRAIN = i
-         if (species_name(i) .eq. 'GRAIN-     ') INDGRAIN_MINUS = i
+         if (species_name(i) == YH2) INDH2 = i
+         if (species_name(i) == YH) INDH = i
+         if (species_name(i) == YCO) INDCO = i
+         if (species_name(i) == YHE) INDHE = i
+         if (species_name(i) == YN2) INDN2 = i
+         if (species_name(i) == YGRAIN) INDGRAIN = i
+         if (species_name(i) == 'GRAIN-     ') INDGRAIN_MINUS = i
       end do
 
 ! Compute nb_sites_per_grain = number of sites per grain
@@ -994,9 +994,9 @@ contains
       ! --- Evaluate sticking coeff and accretion rate factor for each species
       STICK = 0.d0
       do I = 1, nb_species
-         if (SPECIES_CHARGE(I) .EQ. 0) then
+         if (SPECIES_CHARGE(I) == 0) then
             STICK = sticking_coeff_neutral
-         else if (SPECIES_CHARGE(I) .GT. 0) then
+         else if (SPECIES_CHARGE(I) > 0) then
             STICK = sticking_coeff_positive
          else ! (SPECIES_CHARGE(I).LT.0)
             STICK = sticking_coeff_negative
@@ -1004,15 +1004,15 @@ contains
          !         if (species_name(I).EQ.YH2)      STICK=0.d0
          !         if (species_name(I).EQ.YHE)      STICK=0.d0
          !         if (species_name(I).EQ.YH)       STICK=0.d0
-         if (species_name(I) .EQ. YHEP) STICK = 0.d0
-         if (species_name(I) .EQ. 'e-         ') STICK = 0.d0
-         if (species_name(I) .EQ. 'H+         ') STICK = 0.d0
-         if (species_name(I) .EQ. YGRAIN) STICK = 0.d0
-         if (species_name(I) .EQ. 'GRAIN-     ') STICK = 0.d0
+         if (species_name(I) == YHEP) STICK = 0.d0
+         if (species_name(I) == 'e-         ') STICK = 0.d0
+         if (species_name(I) == 'H+         ') STICK = 0.d0
+         if (species_name(I) == YGRAIN) STICK = 0.d0
+         if (species_name(I) == 'GRAIN-     ') STICK = 0.d0
          !         if (species_name(I).EQ.'H-')     STICK=0.d0
          !         if (species_name(I).EQ.'H2+')    STICK=0.d0
 
-         if (I .GT. nb_gaseous_species) STICK = 0.d0
+         if (I > nb_gaseous_species) STICK = 0.d0
          STICK_SPEC(i) = STICK
 !      ACC_RATES_PREFACTOR(I)=COND*STICK/SQRT(SPECIES_MASS(I))
       end do
@@ -1036,11 +1036,11 @@ contains
             comment_position = index(line, comment_character)
 
             ! if there are comments on the current line, we get rid of them
-            if (comment_position .ne. 0) then
+            if (comment_position /= 0) then
                line = line(1:comment_position - 1)
             end if
 
-            if (line .ne. '') then
+            if (line /= '') then
                i = i + 1
                read (line, '(A11,I4,F9.0,F6.0,29X,F8.2)') GSPEC(I), INT1(I), REA1(I), REA2(I), REA4(I)
             end if
@@ -1059,7 +1059,7 @@ contains
          DIFFUSION_BARRIER(I) = 0.d0
          FORMATION_ENTHALPY(I) = 0.d0
          do J = 1, NGS
-            if (species_name(I) .EQ. GSPEC(J)) then
+            if (species_name(I) == GSPEC(J)) then
                SMASS(I) = dble(INT1(J))
                BINDING_ENERGY(I) = REA1(J)
                DIFFUSION_BARRIER(I) = REA2(J)
@@ -1068,12 +1068,12 @@ contains
 ! VW April 2016  Changing this in order to compute the H2 diffusion barrier the same way as for the other
 ! species since we do not have any idea of its real value contrary to H.
 !          if ((species_name(I).NE.YJH).AND.(species_name(I).NE.YJH2).AND.&
-               if ((species_name(I) .NE. YJH) .AND. &
-                   (DIFF_BINDING_RATIO_SURF .GE. 0.d0) .AND. (species_name(i) (1:1) .eq. "J")) then
+               if ((species_name(I) /= YJH) .and. &
+                   (DIFF_BINDING_RATIO_SURF >= 0.d0) .and. (species_name(i) (1:1) == "J")) then
                   DIFFUSION_BARRIER(I) = DIFF_BINDING_RATIO_SURF*BINDING_ENERGY(I)
 !          elseif ((species_name(I).NE.YKH).AND.(species_name(I).NE.YKH2).AND.&
-               elseif ((species_name(I) .NE. YKH) .AND. &
-                       (DIFF_BINDING_RATIO_MANT .GE. 0.d0) .AND. (species_name(i) (1:1) .eq. "K")) then
+               elseif ((species_name(I) /= YKH) .and. &
+                       (DIFF_BINDING_RATIO_MANT >= 0.d0) .and. (species_name(i) (1:1) == "K")) then
                   DIFFUSION_BARRIER(I) = DIFF_BINDING_RATIO_MANT*BINDING_ENERGY(I)
                end if
             end if
@@ -1086,7 +1086,7 @@ contains
 !      TUNNELING_RATE_TYPE_1(I)=0.d0
          TUNNELING_RATE_TYPE_2(I) = 0.d0
          ! ------ For species which have been assigned surface info, SMASS=/=0
-         if (SMASS(I) .NE. 0) then
+         if (SMASS(I) /= 0) then
             SMA = dble(SMASS(I))
             ! --------- Set characteristic frequency
             VIBRATION_FREQUENCY(I) = SQRT(2.0d0*K_B/PI/PI/AMU*SURFACE_SITE_DENSITY*BINDING_ENERGY(I)/SMA)
@@ -1104,159 +1104,159 @@ contains
          reactant_2_idx(J) = 0
 !!
          do I = 1, nb_species
-            if (REACTION_COMPOUNDS_NAMES(1, J) .EQ. species_name(I)) reactant_1_idx(J) = I
-            if (REACTION_COMPOUNDS_NAMES(2, J) .EQ. species_name(I)) reactant_2_idx(J) = I
+            if (REACTION_COMPOUNDS_NAMES(1, J) == species_name(I)) reactant_1_idx(J) = I
+            if (REACTION_COMPOUNDS_NAMES(2, J) == species_name(I)) reactant_2_idx(J) = I
          end do
 
          ! === ITYPE 14 (surface reactions) and 30 (Eley-Rideal) - SURFACE REACTIONS
-         if (REACTION_TYPE(J) .EQ. 14 .OR. REACTION_TYPE(J) .EQ. 30) then
+         if (REACTION_TYPE(J) == 14 .or. REACTION_TYPE(J) == 30) then
             NPATH = 0
 
             ! ------ Check for branching
             do K = 1, nb_reactions
-               if (REACTION_TYPE(K) .EQ. REACTION_TYPE(J)) then
-                  if (((REACTION_COMPOUNDS_NAMES(1, J) .EQ. REACTION_COMPOUNDS_NAMES(1, K)) .AND. &
-                       (REACTION_COMPOUNDS_NAMES(2, J) .EQ. REACTION_COMPOUNDS_NAMES(2, K))) .OR. &
-                      ((REACTION_COMPOUNDS_NAMES(2, J) .EQ. REACTION_COMPOUNDS_NAMES(1, K)) .AND. &
-                       (REACTION_COMPOUNDS_NAMES(1, J) .EQ. REACTION_COMPOUNDS_NAMES(2, K)))) then
-                     if (REACTION_COMPOUNDS_NAMES(4, K) (:1) .EQ. 'J          ' .OR. &
-                         REACTION_COMPOUNDS_NAMES(4, K) (:1) .EQ. 'K          ') NPATH = NPATH + 1
+               if (REACTION_TYPE(K) == REACTION_TYPE(J)) then
+                  if (((REACTION_COMPOUNDS_NAMES(1, J) == REACTION_COMPOUNDS_NAMES(1, K)) .and. &
+                       (REACTION_COMPOUNDS_NAMES(2, J) == REACTION_COMPOUNDS_NAMES(2, K))) .or. &
+                      ((REACTION_COMPOUNDS_NAMES(2, J) == REACTION_COMPOUNDS_NAMES(1, K)) .and. &
+                       (REACTION_COMPOUNDS_NAMES(1, J) == REACTION_COMPOUNDS_NAMES(2, K)))) then
+                     if (REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'J          ' .or. &
+                         REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'K          ') NPATH = NPATH + 1
                   end if
                end if
             end do
 
             ! ------ Branching ratio
-            if (NPATH .EQ. 0) then
+            if (NPATH == 0) then
                branching_ratio(J) = 0.d0
             else
                !For Eley-Rideal reactions
-               IF (REACTION_COMPOUNDS_NAMES(1, J) == "JC-H2O     " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
+               IF (REACTION_COMPOUNDS_NAMES(1, J) == "JC-H2O     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
                   IF (is_er_cir == 1) THEN
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH2OH     " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "CH2OH      ") &
+                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH2OH     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH2OH      ") &
                         branching_ratio(J) = branching_ratio(J)*0.490d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3O      " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "CH3O       ") &
+                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3O      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH3O       ") &
                         branching_ratio(J) = branching_ratio(J)*0.490d+00
                      IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-H2O    ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JH2O       " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
+                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JH2O       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
                   END IF
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JC-CH3OH   " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JC-CH3OH   " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
                   IF (is_er_cir == 1) THEN
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3OCH2   " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "CH3OCH2    ") &
+                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3OCH2   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH3OCH2    ") &
                         branching_ratio(J) = branching_ratio(J)*0.98d+00
                      IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-CH3OH  ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3OH     " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
+                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3OH     " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
                   END IF
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JC-CO2     " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JC-CO2     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
                   IF (is_er_cir == 1) THEN
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHCOCO     " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "HCOCO      ") &
+                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHCOCO     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCOCO      ") &
                         branching_ratio(J) = branching_ratio(J)*0.00d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHCO       " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "HCO        ") &
+                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHCO       " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCO        ") &
                         branching_ratio(J) = branching_ratio(J)*0.98d+00
                      IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-CO2    ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCO2       " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
+                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCO2       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
                   END IF
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JC-NH3     " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JC-NH3     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
                   IF (is_er_cir == 1) THEN
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH2NH2    " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "CH2NH2     ") &
+                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH2NH2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH2NH2     ") &
                         branching_ratio(J) = branching_ratio(J)*0.98d+00
                      IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-NH3    ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
+                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
                   END IF
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JO-CO      ") THEN
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JO-CO      ") THEN
                   IF (is_er_cir == 1) THEN
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHOCO      " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "HOCO       ") &
+                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHOCO      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HOCO       ") &
                         branching_ratio(J) = branching_ratio(J)*0.19d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "JCO2       ") &
+                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO2       ") &
                         branching_ratio(J) = branching_ratio(J)*0.60d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JOH        " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
+                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JOH        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
                         branching_ratio(J) = branching_ratio(J)*0.20d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "OH         ") &
+                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "OH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
                   END IF
 
                   !Added by Thomas VIDAL (26/02/16) HNCS and HNCO network developed by JC Loison
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JHOCO      ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHCOOH     " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "HCOOH      ") &
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHOCO      ") THEN
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHCOOH     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCOOH      ") &
                      branching_ratio(J) = branching_ratio(J)*0.10d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JH2        " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "JCO2       ") &
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JH2        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO2       ") &
                      branching_ratio(J) = branching_ratio(J)*0.70d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JH2O        " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JH2O        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JN         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JHCO       ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCO      " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "HNCO        ") &
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JN         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCO       ") THEN
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCO      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HNCO        ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHOCN      " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "HOCN        ") &
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHOCN      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HOCN        ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JNH2CS     " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH2CHS    " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "NH2CHS      ") &
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JNH2CS     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH2CHS    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "NH2CHS      ") &
                      branching_ratio(J) = branching_ratio(J)*0.50d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "JCS        ") &
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCS        ") &
                      branching_ratio(J) = branching_ratio(J)*0.30d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCS      " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "JH2        ") &
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCS      " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH2        ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JO         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JHCS       ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JOCS       " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "JH         ") &
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCS       ") THEN
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JOCS       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH         ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "JHS        ") &
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JHS        ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JS         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JHCO       ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JOCS       " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "JH         ") &
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JS         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCO       ") THEN
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JOCS       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH         ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "JHS        ") &
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JHS        ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JNH2CO     " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH2CHO    " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "NH2CHO      ") &
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JNH2CO     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH2CHO    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "NH2CHO      ") &
                      branching_ratio(J) = branching_ratio(J)*0.50d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
                      branching_ratio(J) = branching_ratio(J)*0.30d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCO      " .AND. REACTION_COMPOUNDS_NAMES(5, J) == "JH2        ") &
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCO      " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH2        ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
 
                   !Added by Valentine Wakelam for C3Hx (july 2016)
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JC3        ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H     " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H      ") &
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JC3        ") THEN
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H      ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H     " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H      ") &
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H      ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "Jl-C3H     ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H2     ") &
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Jl-C3H     ") THEN
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H2     ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H2     ") &
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H2     ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "Jc-C3H     ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H2     ") &
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Jc-C3H     ") THEN
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H2     ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H2    " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H2     ") &
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H2     ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JO         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JCH3CHCH2  ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H6O   " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H6O    ") &
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JCH3CHCH2  ") THEN
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H6O   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H6O    ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JC2H5CHO   " .OR. REACTION_COMPOUNDS_NAMES(4, J) == "C2H5CHO    ") &
+                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JC2H5CHO   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "C2H5CHO    ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "KC3        ") THEN
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "KC3        ") THEN
                   IF (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H     ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
                   IF (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H     ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "Kl-C3H     ") THEN
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Kl-C3H     ") THEN
                   IF (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H2    ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
                   IF (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H2    ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "Kc-C3H     ") THEN
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Kc-C3H     ") THEN
                   IF (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H2    ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
                   IF (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H2    ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "KO         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "KCH3CHCH2  ") THEN
+               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "KO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "KCH3CHCH2  ") THEN
                   IF (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H6O   ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
                   IF (REACTION_COMPOUNDS_NAMES(4, J) == "KC2H5CHO   ") &
@@ -1269,7 +1269,7 @@ contains
             ! END OF COMPUTATION OF BRANCHING RATIOS
 
             ! ------ Factor of 2 for same species reactions
-            if (reactant_1_idx(J) .EQ. reactant_2_idx(J)) branching_ratio(J) = branching_ratio(J)/2.0d0
+            if (reactant_1_idx(J) == reactant_2_idx(J)) branching_ratio(J) = branching_ratio(J)/2.0d0
 
             ! ------ Calculate evaporation fraction
 
@@ -1277,21 +1277,21 @@ contains
             ! NEVAP is only tested to see if not zero if zero EVFRAC = 0)
             NEVAP = 0
             do K = 1, nb_reactions
-               if ((REACTION_COMPOUNDS_NAMES(4, J) (:1) .EQ. 'J          ') .AND. (RATE_A(K) .NE. 0.d0)) then
-                  if ((REACTION_COMPOUNDS_NAMES(1, J) .EQ. REACTION_COMPOUNDS_NAMES(1, K)) .AND. &
-                      (REACTION_COMPOUNDS_NAMES(2, J) .EQ. REACTION_COMPOUNDS_NAMES(2, K)) .AND. &
-                      (REACTION_COMPOUNDS_NAMES(4, J) (2:) .EQ. REACTION_COMPOUNDS_NAMES(4, K)) .AND. &
-                      (REACTION_COMPOUNDS_NAMES(5, J) (2:) .EQ. REACTION_COMPOUNDS_NAMES(5, K)) .AND. &
-                      (REACTION_COMPOUNDS_NAMES(6, J) (2:) .EQ. REACTION_COMPOUNDS_NAMES(6, K)) .AND. &
-                      (REACTION_COMPOUNDS_NAMES(4, K) (:1) .NE. 'J          ')) NEVAP = NEVAP + 1
+               if ((REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'J          ') .and. (RATE_A(K) /= 0.d0)) then
+                  if ((REACTION_COMPOUNDS_NAMES(1, J) == REACTION_COMPOUNDS_NAMES(1, K)) .and. &
+                      (REACTION_COMPOUNDS_NAMES(2, J) == REACTION_COMPOUNDS_NAMES(2, K)) .and. &
+                      (REACTION_COMPOUNDS_NAMES(4, J) (2:) == REACTION_COMPOUNDS_NAMES(4, K)) .and. &
+                      (REACTION_COMPOUNDS_NAMES(5, J) (2:) == REACTION_COMPOUNDS_NAMES(5, K)) .and. &
+                      (REACTION_COMPOUNDS_NAMES(6, J) (2:) == REACTION_COMPOUNDS_NAMES(6, K)) .and. &
+                      (REACTION_COMPOUNDS_NAMES(4, K) (:1) /= 'J          ')) NEVAP = NEVAP + 1
                end if
-               if ((REACTION_COMPOUNDS_NAMES(4, J) (:1) .NE. 'J          ') .AND. (RATE_A(J) .NE. 0.d0)) then
-                  if ((REACTION_COMPOUNDS_NAMES(1, J) .EQ. REACTION_COMPOUNDS_NAMES(1, K)) .AND. &
-                      (REACTION_COMPOUNDS_NAMES(2, J) .EQ. REACTION_COMPOUNDS_NAMES(2, K)) .AND. &
-                      (REACTION_COMPOUNDS_NAMES(4, J) .EQ. REACTION_COMPOUNDS_NAMES(4, K) (2:)) .AND. &
-                      (REACTION_COMPOUNDS_NAMES(5, J) .EQ. REACTION_COMPOUNDS_NAMES(5, K) (2:)) .AND. &
-                      (REACTION_COMPOUNDS_NAMES(6, J) .EQ. REACTION_COMPOUNDS_NAMES(6, K) (2:)) .AND. &
-                      (REACTION_COMPOUNDS_NAMES(4, K) (:1) .EQ. 'J          ')) NEVAP = NEVAP + 1
+               if ((REACTION_COMPOUNDS_NAMES(4, J) (:1) /= 'J          ') .and. (RATE_A(J) /= 0.d0)) then
+                  if ((REACTION_COMPOUNDS_NAMES(1, J) == REACTION_COMPOUNDS_NAMES(1, K)) .and. &
+                      (REACTION_COMPOUNDS_NAMES(2, J) == REACTION_COMPOUNDS_NAMES(2, K)) .and. &
+                      (REACTION_COMPOUNDS_NAMES(4, J) == REACTION_COMPOUNDS_NAMES(4, K) (2:)) .and. &
+                      (REACTION_COMPOUNDS_NAMES(5, J) == REACTION_COMPOUNDS_NAMES(5, K) (2:)) .and. &
+                      (REACTION_COMPOUNDS_NAMES(6, J) == REACTION_COMPOUNDS_NAMES(6, K) (2:)) .and. &
+                      (REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'J          ')) NEVAP = NEVAP + 1
                end if
             end do
 
@@ -1300,17 +1300,17 @@ contains
             N5 = 0
             N6 = 0
             do I = nb_gaseous_species + 1, nb_species
-               IF (species_name(i) (1:1) .ne. "K") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) (:1) .EQ. 'J          ') then
-                     if (REACTION_COMPOUNDS_NAMES(4, J) .EQ. species_name(I)) N4 = I
-                     if (REACTION_COMPOUNDS_NAMES(5, J) .EQ. species_name(I)) N5 = I
-                     if (REACTION_COMPOUNDS_NAMES(6, J) .EQ. species_name(I)) N6 = I
+               IF (species_name(i) (1:1) /= "K") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'J          ') then
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == species_name(I)) N4 = I
+                     if (REACTION_COMPOUNDS_NAMES(5, J) == species_name(I)) N5 = I
+                     if (REACTION_COMPOUNDS_NAMES(6, J) == species_name(I)) N6 = I
                   end if
-                  if ((REACTION_COMPOUNDS_NAMES(4, J) (:1) .NE. 'J          ') .AND. &
-                      (REACTION_COMPOUNDS_NAMES(4, J) (:1) .NE. 'X          ')) then
-                     if (REACTION_COMPOUNDS_NAMES(4, J) .EQ. species_name(I) (2:)) N4 = I
-                     if (REACTION_COMPOUNDS_NAMES(5, J) .EQ. species_name(I) (2:)) N5 = I
-                     if (REACTION_COMPOUNDS_NAMES(6, J) .EQ. species_name(I) (2:)) N6 = I
+                  if ((REACTION_COMPOUNDS_NAMES(4, J) (:1) /= 'J          ') .and. &
+                      (REACTION_COMPOUNDS_NAMES(4, J) (:1) /= 'X          ')) then
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == species_name(I) (2:)) N4 = I
+                     if (REACTION_COMPOUNDS_NAMES(5, J) == species_name(I) (2:)) N5 = I
+                     if (REACTION_COMPOUNDS_NAMES(6, J) == species_name(I) (2:)) N6 = I
                   end if
                end if
             end do
@@ -1321,10 +1321,10 @@ contains
             ! the reactant had only 1 product and then a correction is made if the second or
             ! third product exist.
 
-            if (N4 .NE. 0) &
+            if (N4 /= 0) &
                DHFSUM = FORMATION_ENTHALPY(reactant_1_idx(J)) + FORMATION_ENTHALPY(reactant_2_idx(J)) - FORMATION_ENTHALPY(N4)
-            if (N5 .NE. 0) DHFSUM = DHFSUM - FORMATION_ENTHALPY(N5)
-            if (N6 .NE. 0) DHFSUM = DHFSUM - FORMATION_ENTHALPY(N6)
+            if (N5 /= 0) DHFSUM = DHFSUM - FORMATION_ENTHALPY(N5)
+            if (N6 /= 0) DHFSUM = DHFSUM - FORMATION_ENTHALPY(N6)
 
             ! ------ Convert from kcal to J, from J to K
             DHFSUM = DHFSUM*4.184d03/1.38054D-23
@@ -1338,9 +1338,9 @@ contains
             ! Storing in SUM1 the binding energy of the product or the higher binding energy
             ! in case of several productions. I do not know why since the reactions with several
             ! products are not evaporated (test below).
-            if (N4 .NE. 0) SUM1 = BINDING_ENERGY(N4)
-            if (N5 .NE. 0) SUM1 = MAX(BINDING_ENERGY(N4), BINDING_ENERGY(N5))
-            if (N6 .NE. 0) SUM1 = MAX(BINDING_ENERGY(N4), BINDING_ENERGY(N5), BINDING_ENERGY(N6))
+            if (N4 /= 0) SUM1 = BINDING_ENERGY(N4)
+            if (N5 /= 0) SUM1 = MAX(BINDING_ENERGY(N4), BINDING_ENERGY(N5))
+            if (N6 /= 0) SUM1 = MAX(BINDING_ENERGY(N4), BINDING_ENERGY(N5), BINDING_ENERGY(N6))
 
             ! Computing the number of atoms in the product (used for both Garrod and Minissale formula).
             ATOMS = 0
@@ -1352,8 +1352,8 @@ contains
             ! from Garrod et al. 2007
             IF (is_chem_des == 0) then
                SUM2 = 1.0d0 - (SUM1/DHFSUM)
-               if (ATOMS .EQ. 2) SUM2 = SUM2**(3*ATOMS - 5)
-               if (ATOMS .GT. 2) SUM2 = SUM2**(3*ATOMS - 6)
+               if (ATOMS == 2) SUM2 = SUM2**(3*ATOMS - 5)
+               if (ATOMS > 2) SUM2 = SUM2**(3*ATOMS - 6)
                SUM2 = VIB_TO_DISSIP_FREQ_RATIO*SUM2
                EVFRAC_CD1(J) = SUM2/(1 + SUM2)
 
@@ -1373,11 +1373,11 @@ contains
 
                ! Since Minissale formalism is based on experiments, we are using the
                ! experimental values for the studied systems.
-               IF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JO         ") &
+               IF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JO         ") &
                   EVFRAC_CD2_water(J) = 0.3D0
-               IF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JOH        ") &
+               IF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JOH        ") &
                   EVFRAC_CD2_water(J) = 0.25D0
-               IF (REACTION_COMPOUNDS_NAMES(1, J) == "JN         " .AND. REACTION_COMPOUNDS_NAMES(2, J) == "JN         ") &
+               IF (REACTION_COMPOUNDS_NAMES(1, J) == "JN         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JN         ") &
                   EVFRAC_CD2_water(J) = 0.5D0
             END IF
 
@@ -1385,20 +1385,20 @@ contains
 
             ! If there is no enthalpy of formation provided in surface_parameters.in
             ! or there is more than one product
-            if ((FORMATION_ENTHALPY(reactant_1_idx(J)) .LE. -999.0) .or. (FORMATION_ENTHALPY(reactant_2_idx(J)) .LE. -999.0) &
-                .or. (FORMATION_ENTHALPY(N4) .LE. -999.0) .or. (N5 .NE. 0) .or. (N6 .NE. 0)) then
+            if ((FORMATION_ENTHALPY(reactant_1_idx(J)) <= -999.0) .or. (FORMATION_ENTHALPY(reactant_2_idx(J)) <= -999.0) &
+                .or. (FORMATION_ENTHALPY(N4) <= -999.0) .or. (N5 /= 0) .or. (N6 /= 0)) then
                EVFRAC_CD1(J) = 0.d0
                EVFRAC_CD2_bare(J) = 0.d0
                EVFRAC_CD2_water(J) = 0.d0
             end if
 
             ! If some values of EVFRAC are not good enough (I do not know why they would be)
-            if (EVFRAC .GE. 1.0d0) then
+            if (EVFRAC >= 1.0d0) then
                EVFRAC_CD1(J) = 1.d0
                EVFRAC_CD2_bare(J) = 1.d0
                EVFRAC_CD2_water(J) = 1.d0
             end if
-            if ((EVFRAC .LE. 0.d0) .or. (NEVAP .EQ. 0) .or. (DHFSUM .LE. 0.d0)) then
+            if ((EVFRAC <= 0.d0) .or. (NEVAP == 0) .or. (DHFSUM <= 0.d0)) then
                EVFRAC_CD1(J) = 0.d0
                EVFRAC_CD2_bare(J) = 0.d0
                EVFRAC_CD2_water(J) = 0.d0
@@ -1407,8 +1407,8 @@ contains
             ! The computation of EVFRAC is the fraction that evaporation. Here we set the fraction
             ! that stays on the grains. In the case of K, it should always be 1 since we
             ! have no direct chemical desorption.
-            if ((REACTION_COMPOUNDS_NAMES(4, J) (:1) .EQ. 'J          ') .OR. &
-                (REACTION_COMPOUNDS_NAMES(4, J) (:1) .EQ. 'K          ')) then
+            if ((REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'J          ') .or. &
+                (REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'K          ')) then
                EVFRAC_CD1(J) = 1.0d0 - EVFRAC_CD1(J)
                EVFRAC_CD2_bare(J) = 1.0d0 - EVFRAC_CD2_bare(J)
                EVFRAC_CD2_water(J) = 1.0d0 - EVFRAC_CD2_water(J)
@@ -1420,15 +1420,15 @@ contains
          end if
 
          ! === ITYPE 16 - C.R. DESORPTION
-         if (REACTION_TYPE(J) .EQ. 16) then
-            if (SMASS(reactant_1_idx(J)) .EQ. 0) branching_ratio(J) = 0.d0
+         if (REACTION_TYPE(J) == 16) then
+            if (SMASS(reactant_1_idx(J)) == 0) branching_ratio(J) = 0.d0
          end if
 
          ! === ITYPE 99 - ACCRETION
-         if (REACTION_TYPE(J) .EQ. 99) then
+         if (REACTION_TYPE(J) == 99) then
             ! ------ Save tag of resultant grain surface species
             do I = 1, nb_species
-               if (REACTION_COMPOUNDS_NAMES(4, J) .EQ. species_name(I)) reactant_2_idx(J) = I
+               if (REACTION_COMPOUNDS_NAMES(4, J) == species_name(I)) reactant_2_idx(J) = I
             end do
          end if
 

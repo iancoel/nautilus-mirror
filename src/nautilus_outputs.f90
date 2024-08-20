@@ -83,7 +83,7 @@ program nautilus_outputs
 ! This part is to write one file per species, each line being one output time
 !####################################################@@
 
-   if (spatial_resolution .gt. 1) then
+   if (spatial_resolution > 1) then
       write (filename_output, '(a,a,a)') 'ab/space.ab'
       open (10, file=filename_output)
       write (10, '(a)') '! Spatial points [AU]'

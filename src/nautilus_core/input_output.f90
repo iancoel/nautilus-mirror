@@ -83,11 +83,11 @@ contains
             comment_position = index(line, comment_character)
 
             ! if there are comments on the current line, we get rid of them
-            if (comment_position .ne. 0) then
+            if (comment_position /= 0) then
                line = line(1:comment_position - 1)
             end if
 
-            if (line .ne. '') then
+            if (line /= '') then
                j = j + 1
                read (line, line_format) (SYMBOLUO1(I, J), I=1, MAX_COMPOUNDS), AUO1(J), BUO1(J), CUO1(J), &
                   ITYPEUO1(J), Tmin1(j), Tmax1(j), FORMULA1(J), NUM1(J)
@@ -117,11 +117,11 @@ contains
             comment_position = index(line, comment_character)
 
             ! if there are comments on the current line, we get rid of them
-            if (comment_position .ne. 0) then
+            if (comment_position /= 0) then
                line = line(1:comment_position - 1)
             end if
 
-            if (line .ne. '') then
+            if (line /= '') then
                j = j + 1
                read (line, line_format) (SYMBOLUO2(I, J), I=1, MAX_COMPOUNDS), AUO2(J), BUO2(J), CUO2(J), &
                   ITYPEUO2(J), Tmin2(j), Tmax2(j), FORMULA2(J), NUM2(J)
@@ -168,7 +168,7 @@ contains
       jk = 1
       do i = 0, MAX_NUMBER_REACTION_TYPE
          do j = 1, nb_reactions
-            if (itypeuo(j) .eq. i) then
+            if (itypeuo(j) == i) then
                REACTION_COMPOUNDS_NAMES(:, jk) = SYMBOLUO(:, j)
                RATE_A(jk) = AUO(j)
                RATE_B(jk) = BUO(j)
@@ -183,7 +183,7 @@ contains
          end do
       end do
 
-      if (jk .ne. nb_reactions + 1) then
+      if (jk /= nb_reactions + 1) then
          write (Error_unit, *) 'Some reaction was not found by the reorder process'
          write (Error_unit, *) jk, '=/', nb_reactions + 1
          call exit(4)
@@ -257,11 +257,11 @@ contains
             comment_position = index(line, comment_character)
 
             ! if there are comments on the current line, we get rid of them
-            if (comment_position .ne. 0) then
+            if (comment_position /= 0) then
                line = line(1:comment_position - 1)
             end if
 
-            if (line .ne. '') then
+            if (line /= '') then
                i = i + 1
                read (line, '(A11,i3,13(I3))') gas_species_label(I), ICG1(I), (gas_species_composition(K, I), K=1, NB_PRIME_ELEMENTS)
 
@@ -290,11 +290,11 @@ contains
             comment_position = index(line, comment_character)
 
             ! if there are comments on the current line, we get rid of them
-            if (comment_position .ne. 0) then
+            if (comment_position /= 0) then
                line = line(1:comment_position - 1)
             end if
 
-            if (line .ne. '') then
+            if (line /= '') then
                i = i + 1
                read (line, '(A11,i3,13(I3))') surface_species_label(I), ICG2(I), &
                   (grain_species_composition(K, I), K=1, NB_PRIME_ELEMENTS)
@@ -365,7 +365,7 @@ contains
             comment_position = index(line, comment_character)
 
             ! if there are comments on the current line, we get rid of them
-            if (comment_position .ne. 0) then
+            if (comment_position /= 0) then
                line = line(1:comment_position - 1)
             end if
 
@@ -536,18 +536,18 @@ contains
       START_TIME = START_TIME*YEAR
       STOP_TIME = STOP_TIME*YEAR
 
-      if ((STRUCTURE_TYPE .eq. '0D') .and. (spatial_resolution .ne. 1)) then
+      if ((STRUCTURE_TYPE == '0D') .and. (spatial_resolution /= 1)) then
          write (Error_unit, '(a,i0,a)') 'Error: In 0D, we must have one point (spatial_resolution=', spatial_resolution, ')'
          call exit(22)
       end if
 
-      if ((STRUCTURE_TYPE .ne. '0D') .and. (spatial_resolution .eq. 1)) then
+      if ((STRUCTURE_TYPE /= '0D') .and. (spatial_resolution == 1)) then
          write (Error_unit, '(a,i0,a)') &
             'Error: In 1D, we must have more than one point (spatial_resolution=', spatial_resolution, ')'
          call exit(22)
       end if
 
-      if ((STRUCTURE_TYPE .ne. '0D') .and. (IS_STRUCTURE_EVOLUTION .ne. 0)) then
+      if ((STRUCTURE_TYPE /= '0D') .and. (IS_STRUCTURE_EVOLUTION /= 0)) then
          write (Error_unit, *) &
             'Error: In 1D, structure evolution is currently not supported. If is_structure_evolution=1, you must have'
          write (Error_unit, *) '       structure_type="0D"'
@@ -844,13 +844,13 @@ contains
 
       sep_position = index(line, SEP)
 
-      if (sep_position .ne. 0) then
+      if (sep_position /= 0) then
          isParameter = .true.
          id = line(1:sep_position - 1)
 
          id_first_char = sep_position + 1
          first_character = line(id_first_char:id_first_char)
-         do while (first_character .eq. ' ')
+         do while (first_character == ' ')
             id_first_char = id_first_char + 1
             first_character = line(id_first_char:id_first_char)
          end do
@@ -917,7 +917,7 @@ contains
             comment_position = index(line, comment_character)
 
             ! if there are comments on the current line, we get rid of them
-            if (comment_position .ne. 0) then
+            if (comment_position /= 0) then
                line = line(1:comment_position - 1)
             end if
 
@@ -936,12 +936,12 @@ contains
       do j = 1, nb_lines
          error = 1
          do i = 1, nb_species
-            if (temp_names(j) .eq. species_name(i)) then
+            if (temp_names(j) == species_name(i)) then
                error = 0 ! The species exist
             end if
          end do
 
-         if (error .eq. 1) then
+         if (error == 1) then
             write (*, *) j
             write (*, *) temp_names
             write (Error_Unit, *) 'Input species "', trim(temp_names(j)), '" in "', trim(filename), &
@@ -956,7 +956,7 @@ contains
 ! Initial abundance for one species is assumed to be the same throughout the 1D structure initially
       do i = 1, nb_species
          do j = 1, nb_lines
-            if ((species_name(i) .EQ. temp_names(j)) .AND. (temp_abundances(j) .NE. 0.D0)) then
+            if ((species_name(i) == temp_names(j)) .and. (temp_abundances(j) /= 0.D0)) then
                abundances(i, 1:spatial_resolution) = temp_abundances(j)
             end if
          end do
@@ -1009,7 +1009,7 @@ contains
 ! We get the number of prime elements
       nb_columns_gas = get_nb_columns(filename_gas)
 
-      if ((nb_columns_gas - 2) .ne. NB_PRIME_ELEMENTS) then
+      if ((nb_columns_gas - 2) /= NB_PRIME_ELEMENTS) then
          write (Error_unit, '(a,i0,a,a,a,i0,a)') 'The number of prime elements is different in "element.in" (', NB_PRIME_ELEMENTS, &
             ') and "', trim(filename_gas), '" (', nb_columns_gas - 2, ') .'
          call exit(6)
@@ -1017,7 +1017,7 @@ contains
 
       nb_columns_grain = get_nb_columns(filename_grain)
 
-      if ((nb_columns_grain - 2) .ne. NB_PRIME_ELEMENTS) then
+      if ((nb_columns_grain - 2) /= NB_PRIME_ELEMENTS) then
          write (Error_unit, '(a,i0,a,a,a,i0,a)') 'The number of prime elements is different in "element.in" (', NB_PRIME_ELEMENTS, &
             ') and "', trim(filename_grain), '" (', nb_columns_grain - 2, ') .'
          call exit(6)
@@ -1042,11 +1042,11 @@ contains
             comment_position = index(line, comment_character)
 
             ! if there are comments on the current line, we get rid of them
-            if (comment_position .ne. 0) then
+            if (comment_position /= 0) then
                line = line(1:comment_position - 1)
             end if
 
-            if (line .ne. '') then
+            if (line /= '') then
                read (line, '(a, f8.3)') element_name(i), elemental_mass(i)
                i = i + 1
             end if

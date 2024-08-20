@@ -413,11 +413,11 @@ contains
 ! Inputs
       real(double_precision), intent(in) :: x !<[in] Wavelength (Angstrom)
 
-      if (x .GE. 1340.0 .AND. x .LT. 2460.0) then
+      if (x >= 1340.0 .and. x < 2460.0) then
          get_local_UV_flux = 2.373D-14*(x/1e4)**(-0.6678)
-      elseif (x .GE. 1100.0 .AND. x .LT. 1340.0) then
+      elseif (x >= 1100.0 .and. x < 1340.0) then
          get_local_UV_flux = 6.825D-13*(x/1e4)
-      elseif (x .GE. 912.0 .AND. x .LT. 1100.0) then
+      elseif (x >= 912.0 .and. x < 1100.0) then
          get_local_UV_flux = 1.287D-9*(x/1e4)**(4.4172)
       else
          get_local_UV_flux = 0.0d00
@@ -538,29 +538,29 @@ contains
       a = 0.d0
       b = 0.d0
 ! --- Infrared: 0.0 to 1.1 micrometer-1
-      if (x .lt. 1.1) then
+      if (x < 1.1) then
          a = 0.574*x**1.61
          b = -0.527*x**1.61
 ! Optical/NIR: 1.1 to 3.3 micrometer-1
-      elseif (x .ge. 1.1 .and. x .le. 3.3) then
+      elseif (x >= 1.1 .and. x <= 3.3) then
          y = x - 1.82
          a = 1.00 + 0.17699*y - 0.50447*y**2 - 0.02427*y**3 + 0.72085*y**4 + &
              0.01979*y**5 - 0.77530*y**6 + 0.32999*y**7
          b = 1.41338*y + 2.28305*y**2 + 1.07233*y**3 - 5.38434*y**4 - &
              0.62251*y**5 + 5.30260*y**6 - 2.09002*y**7
 ! UV: 3.3 to 8.0 micrometer-1
-      elseif (x .gt. 3.3 .and. x .le. 8.0) then
-         if (x .gt. 5.9 .and. x .le. 8.0) then
+      elseif (x > 3.3 .and. x <= 8.0) then
+         if (x > 5.9 .and. x <= 8.0) then
             fa = -0.04473*(x - 5.9)**2 - 0.009779*(x - 5.9)**3
             fb = 0.2130*(x - 5.9)**2 + 0.1207*(x - 5.9)**3
-         elseif (x .le. 5.9) then
+         elseif (x <= 5.9) then
             fa = 0.d0
             fb = 0.d0
          end if
          a = 1.752 - 0.316*x - 0.104/((x - 4.67)**2 + 0.341) + fa
          b = -3.090 + 1.825*x + 1.206/((x - 4.62)**2 + 0.263) + fb
 ! Far-UV: 8.0 to ...  micrometer-1
-      elseif (x .ge. 8.0) then
+      elseif (x >= 8.0) then
          a = -1.073 - 0.628*(x - 8.0) + 0.137*(x - 8.0)**2 - 0.070*(x - 8.0)**3
          b = 13.670 + 4.257*(x - 8.0) - 0.420*(x - 8.0)**2 + 0.374*(x - 8.0)**3
       end if
@@ -669,7 +669,7 @@ contains
             else
                dxrel = ABS(xr - xl)
             end if
-            if (dxrel < eps_in .AND. ABS(ftry) < eps_in) then
+            if (dxrel < eps_in .and. ABS(ftry) < eps_in) then
                etat = 1
             else if (i > imax) then
                etat = 2

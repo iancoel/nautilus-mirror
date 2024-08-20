@@ -139,7 +139,7 @@ program nautilus_major_reactions
          write (*, '(a,i0,a)') 'Select the output time (from 1 to ', nb_outputs, '):'
          read (*, *) output_ID
 
-         if (output_ID .gt. nb_outputs) then
+         if (output_ID > nb_outputs) then
             write (*, '(a,i0)') "Choose output between 1 and ", nb_outputs
          else
             wrong_output = .false.
@@ -157,12 +157,12 @@ program nautilus_major_reactions
 
          user_species_id = -1
          do i = 1, nb_species
-            if (user_species .eq. species_name(i)) then
+            if (user_species == species_name(i)) then
                user_species_id = i
             end if
          end do
 
-         if (user_species_id .eq. -1) then
+         if (user_species_id == -1) then
             write (*, *) "'", trim(user_species), "' doesn't exist"
          else
             wrong_species = .false.
@@ -173,13 +173,13 @@ program nautilus_major_reactions
 
 ! What spatial point ?
 40 if (change_space) then
-      if (spatial_resolution .ne. 1) then
+      if (spatial_resolution /= 1) then
          wrong_1D = .true.
          do while (wrong_1D)
             write (*, '(a,i0,a)') 'Select the spatial point (from 1 to ', spatial_resolution, '):'
             read (*, *) user_1D_id
 
-            if ((user_1D_id .gt. spatial_resolution) .or. (user_1D_id .lt. 0)) then
+            if ((user_1D_id > spatial_resolution) .or. (user_1D_id < 0)) then
                write (*, '(a,i0)') "Choose spatial point between 1 and ", spatial_resolution
             else
                wrong_1D = .false.
@@ -203,23 +203,23 @@ program nautilus_major_reactions
    productions_sum = 0.d0
 
    do reaction = 1, nb_reactions
-      if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) .eq. user_species_id)) then
+      if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) == user_species_id)) then
 
          tmp = 1.d0
          do i = 1, MAX_REACTANTS
             ! Skip if blanck species
-            if (REACTION_COMPOUNDS_ID(i, reaction) .ne. nb_species + 1) then
+            if (REACTION_COMPOUNDS_ID(i, reaction) /= nb_species + 1) then
                tmp = tmp*abundances_out(output_id, REACTION_COMPOUNDS_ID(i, reaction), user_1D_id)*density(user_1D_id, output_ID)
             end if
          end do
          destructions(reaction) = reaction_rates_out(user_1D_id, output_id, reaction)*tmp
       end if
 
-      if (any(REACTION_COMPOUNDS_ID(MAX_REACTANTS + 1:MAX_COMPOUNDS, reaction) .eq. user_species_id)) then
+      if (any(REACTION_COMPOUNDS_ID(MAX_REACTANTS + 1:MAX_COMPOUNDS, reaction) == user_species_id)) then
          tmp = 1.d0
          do i = 1, MAX_REACTANTS
             ! Skip if blanck species
-            if (REACTION_COMPOUNDS_ID(i, reaction) .ne. nb_species + 1) then
+            if (REACTION_COMPOUNDS_ID(i, reaction) /= nb_species + 1) then
                tmp = tmp*abundances_out(output_id, REACTION_COMPOUNDS_ID(i, reaction), user_1D_id)*density(user_1D_id, output_ID)
             end if
          end do
@@ -270,7 +270,7 @@ program nautilus_major_reactions
    reaction = productions_id(i)
    percentage = productions(reaction)/productions_sum*100.d0
 
-   do while (percentage .gt. PERCENTAGE_THRESHOLD)
+   do while (percentage > PERCENTAGE_THRESHOLD)
 
       call display_reaction(REACTION_COMPOUNDS_NAMES(1:MAX_COMPOUNDS, reaction), reaction_line)
 
@@ -280,7 +280,7 @@ program nautilus_major_reactions
       i = i - 1
 
       ! Just in case, to avoid negative index for arrays
-      if (i .lt. 0) then
+      if (i < 0) then
          percentage = 0.d0
       else
          ! Done at the end of the loop to avoid printing one extra reaction below the threshold
@@ -297,7 +297,7 @@ program nautilus_major_reactions
    reaction = destructions_id(i)
    percentage = destructions(reaction)/destructions_sum*100.d0
 
-   do while (percentage .gt. PERCENTAGE_THRESHOLD)
+   do while (percentage > PERCENTAGE_THRESHOLD)
 
       call display_reaction(REACTION_COMPOUNDS_NAMES(1:MAX_COMPOUNDS, reaction), reaction_line)
 
@@ -307,7 +307,7 @@ program nautilus_major_reactions
       i = i - 1
 
       ! Just in case, to avoid negative index for arrays
-      if (i .lt. 0) then
+      if (i < 0) then
          percentage = 0.d0
       else
          ! Done at the end of the loop to avoid printing one extra reaction below the threshold
@@ -329,7 +329,7 @@ program nautilus_major_reactions
 
    write (*, *) ''
 
-   if ((user_action .eq. 'p') .and. (spatial_resolution .eq. 1)) then
+   if ((user_action == 'p') .and. (spatial_resolution == 1)) then
       write (*, *) "/!\ You are in 0D !"
       goto 10
    end if
@@ -406,7 +406,7 @@ contains
       reaction_line = trim(names(1))
       do compound = 2, MAX_REACTANTS
          tmp_name = names(compound)
-         if (tmp_name .ne. '') then
+         if (tmp_name /= '') then
             reaction_line = trim(reaction_line)//" + "//trim(tmp_name)
          end if
       end do
@@ -415,7 +415,7 @@ contains
 
       do compound = MAX_REACTANTS + 2, MAX_COMPOUNDS
          tmp_name = names(compound)
-         if (tmp_name .ne. '') then
+         if (tmp_name /= '') then
             reaction_line = trim(reaction_line)//" + "//trim(tmp_name)
          end if
       end do
@@ -447,7 +447,7 @@ contains
       integer, dimension(nstack) :: istack
       integer :: tmp_index
 
-      if (size(index) .ne. size(arr)) then
+      if (size(index) /= size(arr)) then
          write (error_unit, *) 'in get_sorted_index. size are different for the two arguments'
          call exit(24)
       end if

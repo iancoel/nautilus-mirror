@@ -143,12 +143,12 @@ program nautilus_trace_major
 
       user_species_id = -1
       do i = 1, nb_species
-         if (user_species .eq. species_name(i)) then
+         if (user_species == species_name(i)) then
             user_species_id = i
          end if
       end do
 
-      if (user_species_id .eq. -1) then
+      if (user_species_id == -1) then
          write (*, *) "'", trim(user_species), "' doesn't exist"
       else
          wrong_species = .false.
@@ -157,13 +157,13 @@ program nautilus_trace_major
 
 ! What spatial point ?
 
-   if (spatial_resolution .ne. 1) then
+   if (spatial_resolution /= 1) then
       wrong_1D = .true.
       do while (wrong_1D)
          write (*, '(a,i0,a)') 'Select the spatial point (from 1 to ', spatial_resolution, '):'
          read (*, *) user_1D_id
 
-         if ((user_1D_id .gt. spatial_resolution) .or. (user_1D_id .lt. 0)) then
+         if ((user_1D_id > spatial_resolution) .or. (user_1D_id < 0)) then
             write (*, '(a,i0)') "Choose spatial point between 1 and ", spatial_resolution
          else
             wrong_1D = .false.
@@ -203,22 +203,22 @@ program nautilus_trace_major
       productions_sum = 0.d0
 
       do reaction = 1, nb_reactions
-         if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) .eq. user_species_id)) then
+         if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) == user_species_id)) then
             tmp = 1.d0
             do i = 1, MAX_REACTANTS
                ! Skip if blanck species
-               if (REACTION_COMPOUNDS_ID(i, reaction) .ne. nb_species + 1) then
+               if (REACTION_COMPOUNDS_ID(i, reaction) /= nb_species + 1) then
                   tmp = tmp*abundances_out(output_id, REACTION_COMPOUNDS_ID(i, reaction), 1)*density(user_1D_id, output_ID)
                end if
             end do
             destructions(reaction) = reaction_rates_out(user_1D_id, output_id, reaction)*tmp
          end if
 
-         if (any(REACTION_COMPOUNDS_ID(MAX_REACTANTS + 1:MAX_COMPOUNDS, reaction) .eq. user_species_id)) then
+         if (any(REACTION_COMPOUNDS_ID(MAX_REACTANTS + 1:MAX_COMPOUNDS, reaction) == user_species_id)) then
             tmp = 1.d0
             do i = 1, MAX_REACTANTS
                ! Skip if blanck species
-               if (REACTION_COMPOUNDS_ID(i, reaction) .ne. nb_species + 1) then
+               if (REACTION_COMPOUNDS_ID(i, reaction) /= nb_species + 1) then
                   tmp = tmp*abundances_out(output_id, REACTION_COMPOUNDS_ID(i, reaction), 1)*density(user_1D_id, output_ID)
                end if
             end do
@@ -240,9 +240,9 @@ program nautilus_trace_major
       reaction = productions_id(i_back)
       percentage = productions(reaction)/productions_sum*100.d0
 
-      do while (percentage .gt. PERCENTAGE_THRESHOLD)
+      do while (percentage > PERCENTAGE_THRESHOLD)
 
-         if (nb_major_prod .eq. major_prod_size) then
+         if (nb_major_prod == major_prod_size) then
             ! If the limit of the array is reach, we copy the values in a temporary array, allocate with a double size, et paste the
             ! old values in the new bigger array
             allocate (reaction_temp(major_prod_size), stat=error)
@@ -271,14 +271,14 @@ program nautilus_trace_major
          store_id = nb_major_prod + 1 ! By default, we consider the current reaction do not exist in the list.
          ! We test if it exist
          do i = 1, nb_major_prod
-            if (trace_prod_reaction(i) .eq. reaction) then
+            if (trace_prod_reaction(i) == reaction) then
                store_id = i
                exit
             end if
          end do
 
          ! If we add a new species, we increment the counter
-         if (store_id .eq. nb_major_prod + 1) then
+         if (store_id == nb_major_prod + 1) then
             nb_major_prod = nb_major_prod + 1
          end if
 
@@ -289,7 +289,7 @@ program nautilus_trace_major
          i_back = i_back - 1
 
          ! Just in case, to avoid negative index for arrays
-         if (i_back .lt. 0) then
+         if (i_back < 0) then
             percentage = 0.d0
          else
             ! Done at the end of the loop to avoid printing one extra reaction below the threshold
@@ -306,9 +306,9 @@ program nautilus_trace_major
       reaction = destructions_id(i_back)
       percentage = destructions(reaction)/destructions_sum*100.d0
 
-      do while (percentage .gt. PERCENTAGE_THRESHOLD)
+      do while (percentage > PERCENTAGE_THRESHOLD)
 
-         if (nb_major_dest .eq. major_dest_size) then
+         if (nb_major_dest == major_dest_size) then
             ! If the limit of the array is reach, we copy the values in a temporary array, allocate with a double size, et paste the
             ! old values in the new bigger array
             allocate (reaction_temp(major_dest_size), stat=error)
@@ -337,14 +337,14 @@ program nautilus_trace_major
          store_id = nb_major_dest + 1 ! By default, we consider the current reaction do not exist in the list.
          ! We test if it exist
          do i = 1, nb_major_dest
-            if (trace_dest_reaction(i) .eq. reaction) then
+            if (trace_dest_reaction(i) == reaction) then
                store_id = i
                exit
             end if
          end do
 
          ! If we add a new species, we increment the counter
-         if (store_id .eq. nb_major_dest + 1) then
+         if (store_id == nb_major_dest + 1) then
             nb_major_dest = nb_major_dest + 1
          end if
 
@@ -355,7 +355,7 @@ program nautilus_trace_major
          i_back = i_back - 1
 
          ! Just in case, to avoid negative index for arrays
-         if (i_back .lt. 0) then
+         if (i_back < 0) then
             percentage = 0.d0
          else
             ! Done at the end of the loop to avoid printing one extra reaction below the threshold
@@ -439,7 +439,7 @@ contains
       reaction_line = trim(names(1))
       do compound = 2, MAX_REACTANTS
          tmp_name = names(compound)
-         if (tmp_name .ne. '') then
+         if (tmp_name /= '') then
             reaction_line = trim(reaction_line)//" + "//trim(tmp_name)
          end if
       end do
@@ -448,7 +448,7 @@ contains
 
       do compound = MAX_REACTANTS + 2, MAX_COMPOUNDS
          tmp_name = names(compound)
-         if (tmp_name .ne. '') then
+         if (tmp_name /= '') then
             reaction_line = trim(reaction_line)//" + "//trim(tmp_name)
          end if
       end do
@@ -480,7 +480,7 @@ contains
       integer, dimension(nstack) :: istack
       integer :: tmp_index
 
-      if (size(index) .ne. size(arr)) then
+      if (size(index) /= size(arr)) then
          write (error_unit, *) 'in get_sorted_index. size are different for the two arguments'
          call exit(24)
       end if

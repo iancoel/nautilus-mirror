@@ -90,13 +90,13 @@ program nautilus_select_outputs
    write (*, '(a)') 'No: 0   Yes: 1'
    read (*, *) ans
 
-   if (ans .ne. 0) then
+   if (ans /= 0) then
       open (10, file="selected_output.in", status='unknown')
       write (10, *) ans
    end if
 
    user_species_id = -1
-   if (spatial_resolution .eq. 1) then
+   if (spatial_resolution == 1) then
       use_ans = 1
       use_spe_nb = 0
       do while (use_ans == 1)
@@ -105,17 +105,17 @@ program nautilus_select_outputs
          do while (wrong_species)
             write (*, '(a)') 'Which species you want?'
             read (*, *) user_species
-            if (ans .ne. 0) then
+            if (ans /= 0) then
                write (10, *) user_species
             end if
 
             do i = 1, nb_species
-               if (user_species .eq. species_name(i)) then
+               if (user_species == species_name(i)) then
                   user_species_id(use_spe_nb) = i
                end if
             end do
 
-            if (user_species_id(use_spe_nb) .eq. -1) then
+            if (user_species_id(use_spe_nb) == -1) then
                write (*, *) "'", trim(user_species), "' doesn't exist"
             else
                wrong_species = .false.
@@ -124,7 +124,7 @@ program nautilus_select_outputs
          write (*, '(a)') "Continue?"
          write (*, '(a)') 'No: -1   Yes: 1'
          read (*, *) use_ans
-         if (ans .ne. 0) then
+         if (ans /= 0) then
             write (10, *) use_ans
          end if
       end do
@@ -148,7 +148,7 @@ program nautilus_select_outputs
       write (*, '(a)') 'Evolution with:'
       write (*, '(a)') '1: Av   2: Time'
       read (*, *) x_evol
-      if (ans .ne. 0) then
+      if (ans /= 0) then
          write (10, *) x_evol
       end if
       use_ans = 1
@@ -160,17 +160,17 @@ program nautilus_select_outputs
          do while (wrong_species)
             write (*, '(a)') 'Which species you want?'
             read (*, *) user_species
-            if (ans .ne. 0) then
+            if (ans /= 0) then
                write (10, *) user_species
             end if
 
             do i = 1, nb_species
-               if (user_species .eq. species_name(i)) then
+               if (user_species == species_name(i)) then
                   user_species_id(use_spe_nb) = i
                end if
             end do
 
-            if (user_species_id(use_spe_nb) .eq. -1) then
+            if (user_species_id(use_spe_nb) == -1) then
                write (*, *) "'", trim(user_species), "' doesn't exist"
             else
                wrong_species = .false.
@@ -179,7 +179,7 @@ program nautilus_select_outputs
          write (*, '(a)') "Continue?"
          write (*, '(a)') 'No: -1   Yes: 1'
          read (*, *) use_ans
-         if (ans .ne. 0) then
+         if (ans /= 0) then
             write (10, *) use_ans
          end if
       end do
@@ -228,7 +228,7 @@ program nautilus_select_outputs
       end if
    end if
 
-   if (ans .ne. 0) then
+   if (ans /= 0) then
       close (10)
    end if
 

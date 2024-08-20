@@ -140,7 +140,7 @@ PROGRAM Gasgrain
 
    call initialize_work_arrays()
 
-   if (is_structure_evolution .eq. 0) then
+   if (is_structure_evolution == 0) then
       select case (OUTPUT_TYPE)
       case ('linear') ! nb_output is used
          allocate (output_times(NB_OUTPUTS))
@@ -168,8 +168,8 @@ PROGRAM Gasgrain
    end if
 
    ! We do not want 0 as first output time.
-   if (is_structure_evolution .eq. 1) then
-      if (structure_time(1) .eq. 0.d0) then
+   if (is_structure_evolution == 1) then
+      if (structure_time(1) == 0.d0) then
          START_TIME = structure_time(2)
          STOP_TIME = structure_time(structure_sample)
          NB_OUTPUTS = structure_sample - 1
@@ -196,12 +196,12 @@ PROGRAM Gasgrain
 
       ! Loop on sub-timesteps. If diffusion (1D) then sub-timesteps are constrained by diffusion timescale.
   !! Else, only one step is done equal to the output_timestep
-      do while (current_time .lt. output_times(output_idx))
+      do while (current_time < output_times(output_idx))
 
          ! So far, structure read from ASCII file is not compatible with 1D.
     !! If this changes, this call must be included in the loop on 1D sample
     !! We thus assume that everything is stored in the first element of the array, since this can't be valid for nb > 1
-         if (spatial_resolution .eq. 1) then
+         if (spatial_resolution == 1) then
             call get_structure_properties(time=current_time, & ! Inputs
                                           av=visual_extinction(1), density=H_number_density(1), & ! Outputs
                                           gas_temperature=gas_temperature(1), zeta=CR_IONISATION_RATE_1D(1)) ! Outputs
@@ -217,7 +217,7 @@ PROGRAM Gasgrain
          do x_i = 1, spatial_resolution
 
             ! For the case of is_dust_1D, some grain parameters are changed according to the spatial point:
-            IF (is_dust_1D .eq. 1) THEN
+            IF (is_dust_1D == 1) THEN
                GTODN = GTODN_1D(x_i)
                grain_radius = grain_radius_1D(x_i)
                SPECIES_MASS(INDGRAIN) = 4.0*PI*grain_radius*grain_radius*grain_radius*GRAIN_DENSITY/3.0/AMU
@@ -232,8 +232,8 @@ PROGRAM Gasgrain
 
 ! VW Dec 2022: Modifications of the cosmic-ray ionization rate according to Av based on discussions
 ! with M. Chabot (emails Dec 2022)
-            IF (is_compute_zeta .EQ. 1) THEN
-               IF (actual_av .LT. 0.5D0) THEN
+            IF (is_compute_zeta == 1) THEN
+               IF (actual_av < 0.5D0) THEN
                   CR_IONISATION_RATE_1D(x_i) = 4.22d-16
                ELSE
                   CR_IONISATION_RATE_1D(x_i) = 10**(-0.7D0*dlog10(visual_extinction(x_i)) - 15.60d0)
@@ -247,11 +247,11 @@ PROGRAM Gasgrain
             actual_gas_density = H_number_density(x_i)
             actual_zeta = CR_IONISATION_RATE_1D(x_i)
 
-            IF ((actual_dust_temp .gt. 15.0d+00) .and. (is_er_cir .eq. 1)) THEN
+            IF ((actual_dust_temp > 15.0d+00) .and. (is_er_cir == 1)) THEN
                PRINT *, "Warning the temperature range is above the validity domain of the complex induced reaction mechanism..."
             end if
 
-            if ((x_i .eq. 1)) then
+            if ((x_i == 1)) then
 
                NH_z(x_i) = actual_av/AV_NH_ratio*abundances(indH, x_i)
                NH2_z(x_i) = actual_av/AV_NH_ratio*abundances(indH2, x_i)
@@ -280,17 +280,17 @@ PROGRAM Gasgrain
 
             reaction_rates_1D(x_i, 1:nb_reactions) = reaction_rates(1:nb_reactions)
 
-            if (istate .eq. -3) stop
+            if (istate == -3) stop
 
             ! Prevent too low abundances
             sumlaysurfsave = 0.0d0
             sumlaymantsave = 0.0d0
             do i = 1, nb_species
-            if (abundances(i, x_i) .le. 1.d-99) then
+            if (abundances(i, x_i) <= 1.d-99) then
                abundances(i, x_i) = 1.d-99
             end if
-            if (species_name(i) (1:1) .eq. "J") sumlaysurfsave = sumlaysurfsave + abundances(i, x_i)
-            if (species_name(i) (1:1) .eq. "K") sumlaymantsave = sumlaymantsave + abundances(i, x_i)
+            if (species_name(i) (1:1) == "J") sumlaysurfsave = sumlaysurfsave + abundances(i, x_i)
+            if (species_name(i) (1:1) == "K") sumlaymantsave = sumlaymantsave + abundances(i, x_i)
             end do
 
             sumlaysurfsave = sumlaysurfsave*GTODN/nb_sites_per_grain
@@ -303,7 +303,7 @@ PROGRAM Gasgrain
                "Av = ", actual_av, "[mag]"
             WRITE (*, '(4x,a19,ES13.6,1x,a6,4x,a19,ES13.6,1x,a6)') "Tgas = ", actual_gas_temp, "[K]", &
                "Tdust = ", actual_dust_temp, "[K]"
-            IF (is_3_phase .eq. 0) THEN
+            IF (is_3_phase == 0) THEN
                WRITE (*, '(2x,a)') "2 phase model (Rq. Nb. mant. layer should be equal to 0.00):"
             ELSE
                WRITE (*, '(2x,a,f5.2,a)') "3 phase model (Nb. surf. layer should never be >", nb_active_lay, "):"
@@ -317,7 +317,7 @@ PROGRAM Gasgrain
 
          call write_H2_CO_col_dens(index=output_idx)
 
-         if (spatial_resolution .eq. 1) then
+         if (spatial_resolution == 1) then
             call check_conservation(abundances(1:nb_species, 1))
          end if
 
@@ -335,10 +335,10 @@ PROGRAM Gasgrain
       code_elapsed_time = code_current_time - code_start_time
       remaining_time = code_elapsed_time*NB_OUTPUTS/output_idx - code_elapsed_time
 
-      if (remaining_time .lt. 60.d0) then
+      if (remaining_time < 60.d0) then
          write (Output_Unit, '(a,en11.2e2,a,f5.1,a,f5.1,a)') 'T =', current_time/YEAR, &
             ' years [', 100.d0*output_idx/NB_OUTPUTS, ' %] ; Estimated time remaining: ', remaining_time, ' s'
-      else if (remaining_time .lt. 3600.d0) then
+      else if (remaining_time < 3600.d0) then
          write (Output_Unit, '(a,en11.2e2,a,f5.1,a,f5.1,a)') 'T =', current_time/YEAR, &
             ' years [', 100.d0*output_idx/NB_OUTPUTS, ' %] ; Estimated time remaining: ', remaining_time/60.d0, ' min.'
       else
@@ -355,7 +355,7 @@ PROGRAM Gasgrain
       first_step_done = .true.
    end do
 
-   if (spatial_resolution .eq. 1) call write_abundances('abundances.tmp')
+   if (spatial_resolution == 1) call write_abundances('abundances.tmp')
 
 contains
 
@@ -419,7 +419,7 @@ contains
       t_stop_step = delta_t
       t = 0.d0
 
-      do while (t .lt. t_stop_step)
+      do while (t < t_stop_step)
 
          istate = 1
 
@@ -439,7 +439,7 @@ contains
 
          ! Whenever the solver fails converging, print the reason.
          ! cf odpkdmain.f for translation
-         if (istate .ne. 2) then
+         if (istate /= 2) then
             write (*, *) 'ISTATE = ', ISTATE
          end if
 

@@ -70,7 +70,7 @@ contains
          call get_linenumber(filename=filename, nb_lines=structure_sample)
          nb_columns = get_nb_columns(filename)
 
-         if (nb_columns .ge. 5) then
+         if (nb_columns >= 5) then
             read_dust = .true.
          else
             read_dust = .false.
@@ -94,7 +94,7 @@ contains
          structure_log_Av(1:structure_sample) = 0.d0
 
          if (read_dust) then
-            if ((GRAIN_TEMPERATURE_TYPE .ne. 'table_evolv') .and. (GRAIN_TEMPERATURE_TYPE .ne. 'table_1D')) then
+            if ((GRAIN_TEMPERATURE_TYPE /= 'table_evolv') .and. (GRAIN_TEMPERATURE_TYPE /= 'table_1D')) then
                write (Error_unit, *) 'Error: The grain temperature column exist'
                write (Error_unit, *) 'in structure_evolution.dat or 1D_static.dat but '
                write (Error_unit, *) 'GRAIN_TEMPERATURE_TYPE = ', trim(GRAIN_TEMPERATURE_TYPE)
@@ -119,11 +119,11 @@ contains
             comment_position = index(line, comment_character)
 
             ! if there are comments on the current line, we get rid of them
-            if (comment_position .ne. 0) then
+            if (comment_position /= 0) then
                line = line(1:comment_position - 1)
             end if
 
-            if (line .ne. '') then
+            if (line /= '') then
                if (read_dust) then
                   read (line, *) structure_time(i), structure_log_Av(i), structure_log_density(i), &
                      structure_log_gas_temperature(i), structure_log_dust_temperature(i)
@@ -657,7 +657,7 @@ contains
             read (10, '(a)', iostat=error) line
             if (error /= 0) exit
 
-            if (line(1:1) .ne. comment_character) then
+            if (line(1:1) /= comment_character) then
                i = i + 1
             end if
          end do
@@ -726,7 +726,7 @@ contains
             read (10, '(a)', iostat=error) line
             if (error /= 0) exit
 
-            if (line(1:1) .ne. comment_character) then
+            if (line(1:1) /= comment_character) then
                i = i + 1
                read (line, *, iostat=error) tmp_grid(i), tmp_density(i), tmp_gas_temperature(i), tmp_av(i),&
                    & tmp_grain_temperature(i), tmp_GTODN_1D(i), tmp_AV_NH_1D(i), tmp_grain_radius_1D(i), &

@@ -615,7 +615,7 @@ contains
       nb_gaseous_species = 0
       nb_surface_species = 0
       do i = 1, nb_species
-         if ((species_name(i) (1:1) .eq. 'J') .or. (species_name(i) (1:1) .eq. 'K')) then
+         if ((species_name(i) (1:1) == 'J') .or. (species_name(i) (1:1) == 'K')) then
             nb_surface_species = nb_surface_species + 1
          else
             nb_gaseous_species = nb_gaseous_species + 1

@@ -69,7 +69,7 @@ contains
       do
          read (15, '(a)', iostat=error) line
 
-         if (error .ne. 0) then
+         if (error /= 0) then
             exit
          end if
 
@@ -77,11 +77,11 @@ contains
          comment_position = index(line, comment_character)
 
          ! if there are comments on the current line, we get rid of them
-         if (comment_position .ne. 0) then
+         if (comment_position /= 0) then
             line = line(1:comment_position - 1)
          end if
 
-         if (trim(line) .ne. '') then
+         if (trim(line) /= '') then
             nb_lines = nb_lines + 1
          end if
       end do
@@ -124,7 +124,7 @@ contains
 
          ! We get the first data line (without taking into account commented or blanck lines)
          line = ''
-         do while (line .eq. '')
+         do while (line == '')
             read (10, '(a)', iostat=error) line
 
             if (error /= 0) exit
@@ -133,7 +133,7 @@ contains
             comment_position = index(line, comment_character)
 
             ! if there are comments on the current line, we get rid of them
-            if (comment_position .ne. 0) then
+            if (comment_position /= 0) then
                line = line(1:comment_position - 1)
             end if
          end do
