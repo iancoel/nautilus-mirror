@@ -91,7 +91,7 @@
 !
 ! -----------------------------------------------------------------------
 
-PROGRAM Gasgrain
+program Gasgrain
 
    use global_variables
    use iso_fortran_env
@@ -217,7 +217,7 @@ PROGRAM Gasgrain
          do x_i = 1, spatial_resolution
 
             ! For the case of is_dust_1D, some grain parameters are changed according to the spatial point:
-            IF (is_dust_1D == 1) THEN
+            if (is_dust_1D == 1) then
                GTODN = GTODN_1D(x_i)
                grain_radius = grain_radius_1D(x_i)
                SPECIES_MASS(INDGRAIN) = 4.0*PI*grain_radius*grain_radius*grain_radius*GRAIN_DENSITY/3.0/AMU
@@ -232,13 +232,13 @@ PROGRAM Gasgrain
 
 ! VW Dec 2022: Modifications of the cosmic-ray ionization rate according to Av based on discussions
 ! with M. Chabot (emails Dec 2022)
-            IF (is_compute_zeta == 1) THEN
-               IF (actual_av < 0.5D0) THEN
+            if (is_compute_zeta == 1) then
+               if (actual_av < 0.5D0) then
                   CR_IONISATION_RATE_1D(x_i) = 4.22d-16
-               ELSE
+               else
                   CR_IONISATION_RATE_1D(x_i) = 10**(-0.7D0*dlog10(visual_extinction(x_i)) - 15.60d0)
-               END IF
-            END IF
+               end if
+            end if
 
             ! We can't add input variables in dlsodes called routines, so we must store the values as global variables
             actual_gas_temp = gas_temperature(x_i)
@@ -247,8 +247,8 @@ PROGRAM Gasgrain
             actual_gas_density = H_number_density(x_i)
             actual_zeta = CR_IONISATION_RATE_1D(x_i)
 
-            IF ((actual_dust_temp > 15.0d+00) .and. (is_er_cir == 1)) THEN
-               PRINT *, "Warning the temperature range is above the validity domain of the complex induced reaction mechanism..."
+            if ((actual_dust_temp > 15.0d+00) .and. (is_er_cir == 1)) then
+               print *, "Warning the temperature range is above the validity domain of the complex induced reaction mechanism..."
             end if
 
             if ((x_i == 1)) then
@@ -297,21 +297,21 @@ PROGRAM Gasgrain
             sumlaymantsave = sumlaymantsave*GTODN/nb_sites_per_grain
             !    where(abundances <= 1.d-99) abundances=1.d-99
 
-            WRITE (*, '(a,4x,i4,4x,a)') " ---- Spatial point = ", x_i, "----"
-            WRITE (*, '(2x,a)') "Physical parameters :"
-            WRITE (*, '(4x,a19,ES13.6,1x,a6,4x,a19,ES13.6,1x,a6)') "Density = ", actual_gas_density, "[cm-3]", &
+            write (*, '(a,4x,i4,4x,a)') " ---- Spatial point = ", x_i, "----"
+            write (*, '(2x,a)') "Physical parameters :"
+            write (*, '(4x,a19,ES13.6,1x,a6,4x,a19,ES13.6,1x,a6)') "Density = ", actual_gas_density, "[cm-3]", &
                "Av = ", actual_av, "[mag]"
-            WRITE (*, '(4x,a19,ES13.6,1x,a6,4x,a19,ES13.6,1x,a6)') "Tgas = ", actual_gas_temp, "[K]", &
+            write (*, '(4x,a19,ES13.6,1x,a6,4x,a19,ES13.6,1x,a6)') "Tgas = ", actual_gas_temp, "[K]", &
                "Tdust = ", actual_dust_temp, "[K]"
-            IF (is_3_phase == 0) THEN
-               WRITE (*, '(2x,a)') "2 phase model (Rq. Nb. mant. layer should be equal to 0.00):"
-            ELSE
-               WRITE (*, '(2x,a,f5.2,a)') "3 phase model (Nb. surf. layer should never be >", nb_active_lay, "):"
-            END IF
-            WRITE (*, '(4x,a19,F9.3,11x,a19,F9.3)') "Nb. surf. layer = ", sumlaysurfsave, &
+            if (is_3_phase == 0) then
+               write (*, '(2x,a)') "2 phase model (Rq. Nb. mant. layer should be equal to 0.00):"
+            else
+               write (*, '(2x,a,f5.2,a)') "3 phase model (Nb. surf. layer should never be >", nb_active_lay, "):"
+            end if
+            write (*, '(4x,a19,F9.3,11x,a19,F9.3)') "Nb. surf. layer = ", sumlaysurfsave, &
                "Nb. tot.  layer = ", sumlaysurfsave + sumlaymantsave
-            WRITE (*, '(4x,a19,F9.3)') "Nb. mant. layer = ", sumlaymantsave
-            WRITE (*, '(a)') " "
+            write (*, '(4x,a19,F9.3)') "Nb. mant. layer = ", sumlaymantsave
+            write (*, '(a)') " "
 
          end do
 
@@ -450,4 +450,4 @@ contains
 
 ! ======================================================================
 ! ======================================================================
-END program gasgrain
+end program gasgrain

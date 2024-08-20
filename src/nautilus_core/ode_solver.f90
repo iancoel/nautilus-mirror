@@ -528,7 +528,7 @@ contains
          end if
 
          ! Used to compute the net rate of change in the total surface material
-         IF ((REACTION_TYPE(i) /= 40) .and. (REACTION_TYPE(i) /= 41)) THEN
+         if ((REACTION_TYPE(i) /= 40) .and. (REACTION_TYPE(i) /= 41)) then
             YD2(product1_idx) = YD2(product1_idx) + RATE
             YD2(product2_idx) = YD2(product2_idx) + RATE
             YD2(product3_idx) = YD2(product3_idx) + RATE
@@ -549,24 +549,24 @@ contains
             YDTMP2(reactant2_idx) = YDTMP2(reactant2_idx) - RATE
             YDTMP2(reactant3_idx) = YDTMP2(reactant3_idx) - RATE
 
-         END IF
+         end if
 
       end do
 
-      IF (is_3_phase == 1) then
+      if (is_3_phase == 1) then
 ! Compute the net rate of change in the total surface material
          rate_tot_acc = 0.0D+00
          rate_tot_des = 0.0D+00
-         DO i = nb_gaseous_species + 1, nb_species
-            IF ((species_name(i) (1:1) /= 'K') .and. (species_name(i) (1:1) /= 'J')) THEN
-               PRINT *, "Problem in the computation of rate_tot in get_temporal_derivatives..."
+         do i = nb_gaseous_species + 1, nb_species
+            if ((species_name(i) (1:1) /= 'K') .and. (species_name(i) (1:1) /= 'J')) then
+               print *, "Problem in the computation of rate_tot in get_temporal_derivatives..."
                stop
-            END IF
-            IF ((species_name(i) (1:1) == 'J')) THEN
+            end if
+            if ((species_name(i) (1:1) == 'J')) then
                rate_tot_acc = rate_tot_acc + YDTMP1(i)
                rate_tot_des = rate_tot_des + YDTMP2(i)
-            END IF
-         END DO
+            end if
+         end do
 
          rate_tot = rate_tot_acc + rate_tot_des
 
@@ -659,7 +659,7 @@ contains
 
       T300 = actual_gas_temp/300.d0
       TI = 1.0d00/actual_gas_temp
-      TSQ = SQRT(actual_gas_temp)
+      TSQ = sqrt(actual_gas_temp)
       EVAPORATION_RATES = 0.D0
       EVAPORATION_RATES_H2 = 0.D0
 
@@ -696,7 +696,7 @@ contains
             reaction_rates(J) = RATE_A(J)*1.186D7*exp(225.D0/actual_gas_temp)**(-1)*GTODN/actual_gas_density
             ! when the adhoc h2 formation is activated 1/2 of the adsorbed H are availables for grain reactions (other than h2 formation) and
             ! 1/2 for the formation of h2
-            IF (IS_H2_ADHOC_FORM == 1) reaction_rates(J) = 0.5D+00*reaction_rates(J)
+            if (IS_H2_ADHOC_FORM == 1) reaction_rates(J) = 0.5D+00*reaction_rates(J)
          end do
 
          do J = type_id_start(11), type_id_stop(11)
@@ -735,14 +735,14 @@ contains
          !---------------  Kooij (modified Arhenius) - formula = 3
          if (RATE_FORMULA(J) == 3) then
 
-            reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*EXP(-RATE_C(J)/actual_gas_temp)
+            reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*exp(-RATE_C(J)/actual_gas_temp)
 
             ! Check for temperature bounderies
             if (actual_gas_temp < REACTION_TMIN(J)) then
-               reaction_rates(J) = RATE_A(J)*((REACTION_TMIN(J)/300.D0)**RATE_B(J))*EXP(-RATE_C(J)/REACTION_TMIN(J))
+               reaction_rates(J) = RATE_A(J)*((REACTION_TMIN(J)/300.D0)**RATE_B(J))*exp(-RATE_C(J)/REACTION_TMIN(J))
             end if
             if (actual_gas_temp > REACTION_TMAX(J)) then
-               reaction_rates(J) = RATE_A(J)*((REACTION_TMAX(J)/300.D0)**RATE_B(J))*EXP(-RATE_C(J)/REACTION_TMAX(J))
+               reaction_rates(J) = RATE_A(J)*((REACTION_TMAX(J)/300.D0)**RATE_B(J))*exp(-RATE_C(J)/REACTION_TMAX(J))
             end if
 
             ! Check for the presence of several rate coefficients present in the network for the
@@ -771,10 +771,10 @@ contains
 
                   if (minval(abs(distmin)) < minval(abs(distmax))) then
                      N = indice(minloc(abs(distmin), dim=1))
-                     reaction_rates(N) = RATE_A(N)*((REACTION_TMIN(N)/300.D0)**RATE_B(N))*EXP(-RATE_C(N)/REACTION_TMIN(N))
+                     reaction_rates(N) = RATE_A(N)*((REACTION_TMIN(N)/300.D0)**RATE_B(N))*exp(-RATE_C(N)/REACTION_TMIN(N))
                   else
                      N = indice(minloc(abs(distmax), dim=1))
-                     reaction_rates(N) = RATE_A(N)*((REACTION_TMAX(N)/300.D0)**RATE_B(N))*EXP(-RATE_C(N)/REACTION_TMAX(N))
+                     reaction_rates(N) = RATE_A(N)*((REACTION_TMAX(N)/300.D0)**RATE_B(N))*exp(-RATE_C(N)/REACTION_TMAX(N))
                   end if
                end if
 
@@ -905,11 +905,11 @@ contains
 
          do J = type_id_start(15), type_id_stop(15)
             reaction_rates(J) = RATE_A(J)*branching_ratio(J)*VIBRATION_FREQUENCY(reactant_1_idx(J)) &
-                                *EXP(-BINDING_ENERGY(reactant_1_idx(J))/actual_dust_temp)
+                                *exp(-BINDING_ENERGY(reactant_1_idx(J))/actual_dust_temp)
             EVAPORATION_RATES(reactant_1_idx(J)) = EVAPORATION_RATES(reactant_1_idx(J)) + reaction_rates(J)
             if (species_name(reactant_1_idx(J)) == YJH2) then
                EVAPORATION_RATES_H2 = RATE_A(J)*branching_ratio(J)* &
-                                      VIBRATION_FREQUENCY(reactant_1_idx(J))*EXP(-ED_H2/actual_dust_temp)
+                                      VIBRATION_FREQUENCY(reactant_1_idx(J))*exp(-ED_H2/actual_dust_temp)
             end if
          end do
 
@@ -920,7 +920,7 @@ contains
          do J = type_id_start(16), type_id_stop(16)
             reaction_rates(J) = RATE_A(J)*branching_ratio(J)*((actual_zeta + X_IONISATION_RATE)/1.3D-17) &
                                 *VIBRATION_FREQUENCY(reactant_1_idx(J))*FE_IONISATION_RATE*CR_PEAK_DURATION &
-                                *EXP(-BINDING_ENERGY(reactant_1_idx(J))/CR_PEAK_GRAIN_TEMP)
+                                *exp(-BINDING_ENERGY(reactant_1_idx(J))/CR_PEAK_GRAIN_TEMP)
 
             if (grain_radius > 1.D-4) reaction_rates(J) = 0.D0
 
@@ -928,7 +928,7 @@ contains
             if (species_name(reactant_1_idx(J)) == YJH2) then
                EVAPORATION_RATES_H2 = EVAPORATION_RATES_H2 + RATE_A(J)*branching_ratio(J)* &
                                       ((actual_zeta + X_IONISATION_RATE)/1.3D-17)*VIBRATION_FREQUENCY(reactant_1_idx(J))* &
-                                      FE_IONISATION_RATE*CR_PEAK_DURATION*EXP(-ED_H2/CR_PEAK_GRAIN_TEMP)
+                                      FE_IONISATION_RATE*CR_PEAK_DURATION*exp(-ED_H2/CR_PEAK_GRAIN_TEMP)
             end if
          end do
 
@@ -947,7 +947,7 @@ contains
          !-------------------------------------------------------------
 
          do K = 1, nb_species
-            THERMAL_HOPING_RATE(K) = VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/actual_dust_temp)/nb_sites_per_grain
+            THERMAL_HOPING_RATE(K) = VIBRATION_FREQUENCY(K)*exp(-DIFFUSION_BARRIER(K)/actual_dust_temp)/nb_sites_per_grain
 !     CR_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/CR_PEAK_GRAIN_TEMP)/nb_sites_per_grain * &
 !     (actual_zeta / 1.3D-17) * FE_IONISATION_RATE * CR_PEAK_DURATION
 !     if (is_crid.NE.0) THERMAL_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/actual_dust_temp) &
@@ -961,8 +961,8 @@ contains
          !         a is set to 1 Angtrom for the moment (ACM in nls_control.d)
          !-------------------------------------------------------------
 
-         IF (type_id_start(31) /= 0) THEN
-            DO J = type_id_start(31), type_id_stop(31)
+         if (type_id_start(31) /= 0) then
+            do J = type_id_start(31), type_id_stop(31)
                tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
                BARR = 1.0d0
                ! --------- Calculate activation energy barrier multiplier
@@ -970,16 +970,16 @@ contains
                   ACTIV = RATE_C(J)/actual_dust_temp
                   ! ------------ Choose fastest of classical or tunnelling
                   if (ACTIV > SURF_REACT_PROBA(J)) ACTIV = SURF_REACT_PROBA(J)
-                  BARR = EXP(-ACTIV)
+                  BARR = exp(-ACTIV)
                end if
-               IF (tunneling_rate > THERMAL_HOPING_RATE(reactant_1_idx(J))) THEN
+               if (tunneling_rate > THERMAL_HOPING_RATE(reactant_1_idx(J))) then
                   reaction_rates(J) = RATE_A(J)*branching_ratio(J)*tunneling_rate*BARR
-               ELSE
+               else
                   reaction_rates(J) = RATE_A(J)*branching_ratio(J)*THERMAL_HOPING_RATE(reactant_1_idx(J))*BARR
-               END IF
-               IF (is_er_cir == 0) reaction_rates(J) = 0.0d+00
-            END DO
-         END IF
+               end if
+               if (is_er_cir == 0) reaction_rates(J) = 0.0d+00
+            end do
+         end if
 
       end if
 
@@ -1041,18 +1041,18 @@ contains
 !  integer :: i,k,n4, n5, n6
 !  real(double_precision), dimension(nb_species) :: SMASS
 
-      REAL(double_precision) :: ab_tot !< Sum of all abundances on grain (surface+mantle)
-      REAL(double_precision) :: ab_surf !< Sum of all abundances on grain surface
-      REAL(double_precision) :: ab_mant !< Sum of all abundances on grain mantle
+      real(double_precision) :: ab_tot !< Sum of all abundances on grain (surface+mantle)
+      real(double_precision) :: ab_surf !< Sum of all abundances on grain surface
+      real(double_precision) :: ab_mant !< Sum of all abundances on grain mantle
       real(double_precision) :: ab_lay !< Abundance in 1 layer
       real(double_precision) :: sumlaysurf
       real(double_precision) :: sumlaymant
 
-      REAL(double_precision) :: MLAY !< Number of layers from which species can desorb
-      REAL(double_precision) :: SUMLAY !< Total number of layers on the grain surface
-      REAL(double_precision) :: UVCR !< Scaling factor for CR generated UV
+      real(double_precision) :: MLAY !< Number of layers from which species can desorb
+      real(double_precision) :: SUMLAY !< Total number of layers on the grain surface
+      real(double_precision) :: UVCR !< Scaling factor for CR generated UV
                                    !! The reference used is 1.3x10^-17 s-1
-      REAL(double_precision) :: cond
+      real(double_precision) :: cond
 
       real(double_precision) :: abH2O !< H2O abundance on grains surface
       real(double_precision) :: abNH3 !< NH3 abundance on grains surface
@@ -1075,7 +1075,7 @@ contains
 ! Define a few parameters from the gas temperature
 !!  T300=actual_gas_temp/300.d0  ! not used anymore
 !!  TI=1.0d00/actual_gas_temp ! not used
-      TSQ = SQRT(actual_gas_temp) ! used in the accretion rate and Eley-Rideal calculation rate
+      TSQ = sqrt(actual_gas_temp) ! used in the accretion rate and Eley-Rideal calculation rate
 
 ! Setting to zero some temporary tables of evaporation rates (summing all evaporation types)
       EVAPORATION_RATES_TEMPO(:) = 0.D0
@@ -1083,10 +1083,10 @@ contains
 
 !!!!!!!!!
 ! Computation of coefficients of collision for the accretion rate for all species (itype 99)
-      cond = PI*grain_radius*grain_radius*SQRT(8.0d0*K_B/PI/AMU)
+      cond = PI*grain_radius*grain_radius*sqrt(8.0d0*K_B/PI/AMU)
       do J = 1, nb_species
-         ACC_RATES_PREFACTOR(J) = COND*STICK_SPEC(J)/SQRT(SPECIES_MASS(J))
-      END DO
+         ACC_RATES_PREFACTOR(J) = COND*STICK_SPEC(J)/sqrt(SPECIES_MASS(J))
+      end do
 !!!!!!!!!!
 
 ! Computing or storing the abundance of the main ice constituants, used for the Eley-Rideal calculations
@@ -1099,17 +1099,17 @@ contains
       abCH4 = 0.0D+00
       abCH3OH = 0.0D+00
 
-      DO J = nb_gaseous_species + 1, nb_species
+      do J = nb_gaseous_species + 1, nb_species
          ab_tot = ab_tot + Y(j)
-         IF (species_name(j) (1:1) == "J") ab_surf = ab_surf + Y(j)
-         IF (species_name(j) (1:1) == "K") ab_mant = ab_mant + Y(j)
-         IF (species_name(J) == 'JCO        ') abCO = Y(J)
-         IF (species_name(J) == 'JH2O       ') abH2O = Y(J)
-         IF (species_name(J) == 'JNH3       ') abNH3 = Y(J)
-         IF (species_name(J) == 'JCO2       ') abCO2 = Y(J)
-         IF (species_name(J) == 'JCH4       ') abCH4 = Y(J)
-         IF (species_name(J) == 'JCH3OH     ') abCH3OH = Y(J)
-      END DO
+         if (species_name(j) (1:1) == "J") ab_surf = ab_surf + Y(j)
+         if (species_name(j) (1:1) == "K") ab_mant = ab_mant + Y(j)
+         if (species_name(J) == 'JCO        ') abCO = Y(J)
+         if (species_name(J) == 'JH2O       ') abH2O = Y(J)
+         if (species_name(J) == 'JNH3       ') abNH3 = Y(J)
+         if (species_name(J) == 'JCO2       ') abCO2 = Y(J)
+         if (species_name(J) == 'JCH4       ') abCH4 = Y(J)
+         if (species_name(J) == 'JCH3OH     ') abCH3OH = Y(J)
+      end do
 
 ! Abundance of molecules that can be contained in one monolayer
       ab_lay = nb_sites_per_grain/GTODN
@@ -1169,7 +1169,7 @@ contains
 
       if (type_id_stop(3) /= 0) then
          do J = type_id_start(3), type_id_stop(3)
-            reaction_rates(J) = RATE_A(J)*EXP(-RATE_C(J)*actual_av)*UV_FLUX
+            reaction_rates(J) = RATE_A(J)*exp(-RATE_C(J)*actual_av)*UV_FLUX
 
             ! MODIFY THE H2, CO and N2 PHOTODISSOCIATION if flags are activated
             ! ====== H2 self-shielding
@@ -1230,10 +1230,10 @@ contains
                   int = 1.0D+00
                   if (nco > nco_co(47)) nco = nco_co(47) ! nco = max(nco_co) if greater than max(nco_co)
                   if (nh2 > nh2_co(42)) nh2 = nh2_co(42) ! nh2 = max(nh2_co) if greater than max(nh2_co)
-                  DO l = 1, 46
-                     IF ((nco_co(l) <= nco) .and. (nco_co(l + 1) >= nco)) THEN
-                        DO m = 1, 41
-                           IF ((NH2_co(m) <= nh2) .and. (NH2_co(m + 1) >= nh2)) THEN
+                  do l = 1, 46
+                     if ((nco_co(l) <= nco) .and. (nco_co(l + 1) >= nco)) then
+                        do m = 1, 41
+                           if ((NH2_co(m) <= nh2) .and. (NH2_co(m + 1) >= nh2)) then
 
                               ! Bilinear interpolation of the CO shielding function
                               xp = nh2
@@ -1260,10 +1260,10 @@ contains
                               int = (y2 - yp)*r1 + (yp - y1)*r2
                               int = int/denom
 
-                           END IF
-                        END DO
-                     END IF
-                  END DO
+                           end if
+                        end do
+                     end if
+                  end do
                   reaction_rates(J) = reaction_rates(J)*int
                end if
             end if
@@ -1273,10 +1273,10 @@ contains
                int = 1.0D+00
                if (nn2 > nn2_n2(46)) nn2 = nn2_n2(46) ! nn2 = max(nn2_n2) if greater than max(nn2_n2)
                if (nh2 > nh2_n2(46)) nh2 = nn2_n2(46) ! nh2 = max(nh2_n2) if greater than max(nh2_n2)
-               DO l = 1, 45
-                  IF ((nn2_n2(l) <= nn2) .and. (nn2_n2(l + 1) >= nn2)) THEN
-                     DO m = 1, 45
-                        IF ((nh2_n2(m) <= nh2) .and. (nh2_n2(m + 1) >= nh2)) THEN
+               do l = 1, 45
+                  if ((nn2_n2(l) <= nn2) .and. (nn2_n2(l + 1) >= nn2)) then
+                     do m = 1, 45
+                        if ((nh2_n2(m) <= nh2) .and. (nh2_n2(m + 1) >= nh2)) then
 
                            ! Bilinear interpolation of the N2 shielding function
                            xp = nh2
@@ -1302,10 +1302,10 @@ contains
                            denom = y2 - y1
                            int = (y2 - yp)*r1 + (yp - y1)*r2
                            int = int/denom
-                        END IF
-                     END DO
-                  END IF
-               END DO
+                        end if
+                     end do
+                  end if
+               end do
                reaction_rates(J) = reaction_rates(J)*int
             end if
          end do
@@ -1343,41 +1343,41 @@ contains
 
             ! when the adhoc h2 formation is activated 1/2 of the adsorbed H are availables for grain reactions (other than h2 formation) and
             ! 1/2 for the formation of h2
-            IF ((IS_H2_ADHOC_FORM == 1) .and. (species_name(reactant_1_idx(J)) == YH)) &
+            if ((IS_H2_ADHOC_FORM == 1) .and. (species_name(reactant_1_idx(J)) == YH)) &
                ACCRETION_RATES(reactant_1_idx(J)) = 0.5D+00*ACCRETION_RATES(reactant_1_idx(J))
 
             ! Special cases when Eley-Rideal and complex induced reactions are activated. The computation depends on the ice composition
-            IF (is_er_cir /= 0) THEN
+            if (is_er_cir /= 0) then
 
-               IF (REACTION_COMPOUNDS_NAMES(1, J) == "C          " .and. REACTION_COMPOUNDS_NAMES(4, J) == "JC         ") THEN
-                  IF (ab_surf <= ab_lay) THEN
+               if (REACTION_COMPOUNDS_NAMES(1, J) == "C          " .and. REACTION_COMPOUNDS_NAMES(4, J) == "JC         ") then
+                  if (ab_surf <= ab_lay) then
                      ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))* &
                                                           (1.0D+00 - (abH2O + abCO2 + abNH3 + abCH3OH + abCH4)/ab_lay)
-                  ELSE
+                  else
                      ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))* &
                                                           (1.0D+00 - (abH2O + abCO2 + abNH3 + abCH3OH + abCH4)/ab_surf)
-                  END IF
-               END IF
+                  end if
+               end if
 
-               IF (REACTION_COMPOUNDS_NAMES(1, J) == "CH         " .and. REACTION_COMPOUNDS_NAMES(4, J) == "JCH        ") THEN
-                  IF (ab_surf <= ab_lay) THEN
+               if (REACTION_COMPOUNDS_NAMES(1, J) == "CH         " .and. REACTION_COMPOUNDS_NAMES(4, J) == "JCH        ") then
+                  if (ab_surf <= ab_lay) then
                      ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))* &
                                                           (1.0D+00 - (abH2O + abNH3 + abCH3OH)/ab_lay)
-                  ELSE
+                  else
                      ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))* &
                                                           (1.0D+00 - (abH2O + abNH3 + abCH3OH)/ab_surf)
-                  END IF
-               END IF
+                  end if
+               end if
 
-               IF (REACTION_COMPOUNDS_NAMES(1, J) == "O          " .and. REACTION_COMPOUNDS_NAMES(4, J) == "JO         ") THEN
-                  IF (ab_surf <= ab_lay) THEN
+               if (REACTION_COMPOUNDS_NAMES(1, J) == "O          " .and. REACTION_COMPOUNDS_NAMES(4, J) == "JO         ") then
+                  if (ab_surf <= ab_lay) then
                      ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))*(1.0D+00 - abCO/ab_lay)
-                  ELSE
+                  else
                      ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))*(1.0D+00 - abCO/ab_surf)
-                  END IF
-               END IF
+                  end if
+               end if
 
-            END IF
+            end if
 
             ! in the case of ITYPE 99, reactant_2_idx(J) is not the second reactant of the reaction but the result of the
             ! adsorption
@@ -1395,7 +1395,7 @@ contains
          if (type_id_start(66) /= 0) then
             do J = type_id_start(66), type_id_stop(66)
                !---- Used for all species
-               reaction_rates(J) = RATE_A(J)/SURFACE_SITE_DENSITY*UV_FLUX*1.d8*EXP(-2.*actual_av)
+               reaction_rates(J) = RATE_A(J)/SURFACE_SITE_DENSITY*UV_FLUX*1.d8*exp(-2.*actual_av)
                reaction_rates(J) = reaction_rates(J)/10.D0
 
                !---- Specific cases
@@ -1459,7 +1459,7 @@ contains
                !   if (SUMLAY.LE.1.D0) SUMLAY2 = 1.D0
                ! Parameters for water ices
                reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*3.63* &
-                                   (1 - EXP(-(SUMLAY/3.25)**0.57))*PI*grain_radius**2/nb_sites_per_grain
+                                   (1 - exp(-(SUMLAY/3.25)**0.57))*PI*grain_radius**2/nb_sites_per_grain
 
                ! Parameters for CO2 ice
                !reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*21.9*(1-EXP(-(SUMLAY/56.3)**0.6))*PI*grain_radius**2/nb_sites_per_grain
@@ -1572,16 +1572,16 @@ contains
                ! Choose fastest of classical or tunnelling though the chemical barrier
                if (ACTIV > SURF_REACT_PROBA(J)) ACTIV = SURF_REACT_PROBA(J)
 
-               BARR = EXP(-ACTIV)
+               BARR = exp(-ACTIV)
 
                ! This barrier is modified if the competition between diffusion, reaction and
                ! evaporation is on. The parameter         is_reac_diff is defined in parameters.in.
                if (is_reac_diff == 1) then
                   prob_reac = max(VIBRATION_FREQUENCY(reactant_1_idx(J)), VIBRATION_FREQUENCY(reactant_2_idx(J)))* &
-                              EXP(-ACTIV)
+                              exp(-ACTIV)
                   prob_deso = EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) + &
                               EVAPORATION_RATES_TEMPO(reactant_2_idx(J))
-                  IF (ANY(REACTION_COMPOUNDS_NAMES(:, j) (1:1) == 'K')) prob_deso = 0.0D+00
+                  if (any(REACTION_COMPOUNDS_NAMES(:, j) (1:1) == 'K')) prob_deso = 0.0D+00
                   prob_diff = (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J))*nb_sites_per_grain
 
                   barr = prob_reac + prob_deso + prob_diff
@@ -1598,15 +1598,15 @@ contains
             ! Some modification of the rate probably from M. Ruaud
             ! If the number of mantle layer is > 1, we consider that t(diff) (the time required by a species to
             ! scan the entire grain sites) is given by the Number of sites on a layer time the number of layer time t(hop)
-            IF (any(REACTION_COMPOUNDS_NAMES(:, j) (1:1) == "K") .and. sumlaymant > 1.0d0) then
+            if (any(REACTION_COMPOUNDS_NAMES(:, j) (1:1) == "K") .and. sumlaymant > 1.0d0) then
                reaction_rates(J) = reaction_rates(J)/sumlaymant
             end if
 
             ! H2 formation by LH mechanism is turned off when the ad hoc formation of H2 is activated
             ! IS_H2_ADHOC_FORM is set in parameters.in
-            IF ((reaction_compounds_names(1, J) == YJH) .and. (reaction_compounds_names(2, J) == YJH)) then
-               IF (IS_H2_ADHOC_FORM == 1) reaction_rates(J) = 0.0D+00
-            END IF
+            if ((reaction_compounds_names(1, J) == YJH) .and. (reaction_compounds_names(2, J) == YJH)) then
+               if (IS_H2_ADHOC_FORM == 1) reaction_rates(J) = 0.0D+00
+            end if
 
             ! "Encounter desorption" process for JH2 (Hincelin et al. 2014,A&A)
             ! The reaction JH2+JH2->JH2+H2 must be in the grain_reactions.in file to be accounted
@@ -1614,15 +1614,15 @@ contains
             if ((reaction_compounds_names(1, J) == YJH2) .and. (reaction_compounds_names(2, J) == YJH2)) then
                PROBH2H2 = EVAPORATION_RATES_TEMPO_H2/ &
                           (VIBRATION_FREQUENCY(reactant_1_idx(J))* &
-                           EXP(-diff_binding_ratio_surf*ED_H2/ &
+                           exp(-diff_binding_ratio_surf*ED_H2/ &
                                actual_dust_temp)/nb_sites_per_grain + EVAPORATION_RATES_TEMPO_H2)
                reaction_rates(J) = reaction_rates(J)*PROBH2H2
             end if
 
             ! Changing the branching ratio my multiplying the original one by EVFRAC
-            IF (is_chem_des == 0) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD1(J)
-            IF ((is_chem_des == 1) .and. (SUMLAY <= 4.D0)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD2_bare(J)
-            IF ((is_chem_des == 1) .and. (SUMLAY > 4.D0)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD2_water(J)
+            if (is_chem_des == 0) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD1(J)
+            if ((is_chem_des == 1) .and. (SUMLAY <= 4.D0)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD2_bare(J)
+            if ((is_chem_des == 1) .and. (SUMLAY > 4.D0)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD2_water(J)
 
          end do
 
@@ -1636,7 +1636,7 @@ contains
 
          if (type_id_stop(20) /= 0) then
             do J = type_id_start(19), type_id_stop(20)
-               reaction_rates(J) = RATE_A(J)*EXP(-RATE_C(J)*actual_av)*UV_FLUX
+               reaction_rates(J) = RATE_A(J)*exp(-RATE_C(J)*actual_av)*UV_FLUX
             end do
          end if
 
@@ -1645,18 +1645,18 @@ contains
          !       Eley-Rideal process
          !-------------------------------------------------------------
 
-         IF (type_id_stop(30) /= 0) THEN
-            DO J = type_id_start(30), type_id_stop(30)
-               IF (ab_surf <= ab_lay) THEN
+         if (type_id_stop(30) /= 0) then
+            do J = type_id_start(30), type_id_stop(30)
+               if (ab_surf <= ab_lay) then
                   reaction_rates(J) = RATE_A(J)*branching_ratio(J)*ACC_RATES_PREFACTOR(reactant_1_idx(J))*TSQ/GTODN/ab_lay
-               ELSE
+               else
                   reaction_rates(J) = RATE_A(J)*branching_ratio(J)*ACC_RATES_PREFACTOR(reactant_1_idx(J))*TSQ/GTODN/ab_surf
-               END IF
+               end if
 
-               IF (is_er_cir == 0) reaction_rates(J) = 0.0d+00
-            END DO
+               if (is_er_cir == 0) reaction_rates(J) = 0.0d+00
+            end do
 
-         END IF
+         end if
 
       end if
 
@@ -1703,8 +1703,8 @@ contains
 
       real(double_precision), intent(in), dimension(nb_species) :: Y !< [in] abundances (relative to H) [number ratio]
 
-      REAL(double_precision) :: ab_surf !< Sum of all abundances on grain surface
-      REAL(double_precision) :: ab_mant !< Sum of all abundances on grain mantle
+      real(double_precision) :: ab_surf !< Sum of all abundances on grain surface
+      real(double_precision) :: ab_mant !< Sum of all abundances on grain mantle
 !  real(double_precision) :: ab_lay  !< Abundance in 1 layer
 
       real(double_precision) :: sumlaysurf
@@ -1712,16 +1712,16 @@ contains
 
       real(double_precision) :: rate_tot_tmp1, rate_tot_tmp2
 
-      REAL(double_precision) :: alpha_3_phase
+      real(double_precision) :: alpha_3_phase
       real(double_precision) :: rate_tot_mant_surf, rate_tot_surf_mant, rate_mant_to_surf, rate_surf_to_mant
       integer :: j
 
       ab_surf = 0.0d0
       ab_mant = 0.0d0
-      DO J = nb_gaseous_species + 1, nb_species
-         IF (species_name(j) (1:1) == "J") ab_surf = ab_surf + Y(j)
-         IF (species_name(j) (1:1) == "K") ab_mant = ab_mant + Y(j)
-      END DO
+      do J = nb_gaseous_species + 1, nb_species
+         if (species_name(j) (1:1) == "J") ab_surf = ab_surf + Y(j)
+         if (species_name(j) (1:1) == "K") ab_mant = ab_mant + Y(j)
+      end do
 
       sumlaysurf = ab_surf*GTODN/nb_sites_per_grain
       sumlaymant = ab_mant*GTODN/nb_sites_per_grain
@@ -1747,12 +1747,12 @@ contains
 
             ! From Garrod & Pauly 2011
             alpha_3_phase = ab_mant/ab_surf
-            IF (alpha_3_phase >= 1.0d0) alpha_3_phase = 1.0d0
+            if (alpha_3_phase >= 1.0d0) alpha_3_phase = 1.0d0
 
             reaction_rates(j) = -alpha_3_phase*rate_tot_des/ab_mant
 
             ! The swapping rates are added to the rate here
-            if (y(reactant_1_idx(J)) > 1.0d-99) THEN
+            if (y(reactant_1_idx(J)) > 1.0d-99) then
                rate_mant_to_surf = y(reactant_1_idx(J))*THERMAL_HOPING_RATE(reactant_1_idx(J))
                ! --- Based on Garrod 2013 (I don't really understande the multiplicative factor sumlaysurf here...)
                !if(sumlaysurf.le.sumlaymant) rate_mant_to_surf = rate_mant_to_surf * sumlaysurf / sumlaymant
@@ -1760,9 +1760,9 @@ contains
 
                rate_tot_mant_surf = rate_tot_mant_surf + rate_mant_to_surf
                rate_mant_to_surf = rate_mant_to_surf/y(reactant_1_idx(J))
-            ELSE
+            else
                rate_mant_to_surf = 0.0d0
-            END IF
+            end if
 
             reaction_rates(j) = reaction_rates(j) + rate_mant_to_surf
 
@@ -1781,13 +1781,13 @@ contains
             reaction_rates(j) = alpha_3_phase*rate_tot_acc/ab_surf
 
             ! The swapping rates are added to the rate here
-            if (y(reactant_1_idx(J)) > 1.0d-99) THEN
+            if (y(reactant_1_idx(J)) > 1.0d-99) then
                rate_surf_to_mant = y(reactant_1_idx(J))*rate_tot_mant_surf/ab_surf
                rate_tot_surf_mant = rate_tot_surf_mant + rate_surf_to_mant
                rate_surf_to_mant = rate_surf_to_mant/y(reactant_1_idx(J))
-            ELSE
+            else
                rate_surf_to_mant = 0.0d0
-            END IF
+            end if
 
             reaction_rates(j) = reaction_rates(j) + rate_surf_to_mant
 
@@ -1841,15 +1841,15 @@ contains
 !------ Photodesorption of CO2: photodesorbs as either CO2 or CO
       if (actual_dust_temp <= 3.5E+01) then
          if (product1 == 'CO2        ') then
-            reaction_rates(J) = reaction_rates(J)*1.2E-03*(1.d0 - EXP(-SUMLAY/2.9E+00))/RATE_A(J)
+            reaction_rates(J) = reaction_rates(J)*1.2E-03*(1.d0 - exp(-SUMLAY/2.9E+00))/RATE_A(J)
          end if
          if ((product1 == 'CO         ' .and. product2 == 'O          ') .or. &
              (product1 == 'O          ' .and. product2 == 'CO         ')) then
-            reaction_rates(J) = reaction_rates(J)*1.1E-03*(1.d0 - EXP(-SUMLAY/4.6E+00))/RATE_A(J)
+            reaction_rates(J) = reaction_rates(J)*1.1E-03*(1.d0 - exp(-SUMLAY/4.6E+00))/RATE_A(J)
          end if
       elseif (actual_dust_temp > 3.5E+01) then
          if (product1 == 'CO2        ') then
-            reaction_rates(J) = reaction_rates(J)*2.2E-03*(1.d0 - EXP(-SUMLAY/5.8E+00))/RATE_A(J)
+            reaction_rates(J) = reaction_rates(J)*2.2E-03*(1.d0 - exp(-SUMLAY/5.8E+00))/RATE_A(J)
          end if
          if ((product1 == 'CO         ' .and. product2 == 'O          ') .or. &
              (product1 == 'O          ' .and. product2 == 'CO         ')) then
@@ -1873,7 +1873,7 @@ contains
          LTD = 6.0E-01 + 2.4E-02*actual_dust_temp
          fH2O = 4.2E-01 + 2.0E-03*actual_dust_temp
          reaction_rates(J) = reaction_rates(J)*1.0E-03*(1.3E+00 + 3.2E-02*actual_dust_temp) &
-                            & *(1.d0 - EXP(-SUMLAY/LTD))*fH2O/RATE_A(J)
+                            & *(1.d0 - exp(-SUMLAY/LTD))*fH2O/RATE_A(J)
          if ((product1 == 'OH         ' .and. product2 == 'H          ') .or. &
              (product1 == 'H          ' .and. product2 == 'OH         ')) then
             reaction_rates(J) = reaction_rates(J)*(1.0E+00 - fH2O)/fH2O
@@ -1907,7 +1907,7 @@ contains
       real(double_precision) :: cond
       real(double_precision) :: stick, stick_ice, stick_bare
 
-      cond = PI*grain_radius*grain_radius*SQRT(8.0d0*K_B/PI/AMU)
+      cond = PI*grain_radius*grain_radius*sqrt(8.0d0*K_B/PI/AMU)
 
       if (species_name(reactant_1_idx(J)) == YH) then
          stick_bare = (1.0d+00 + 2.5d+00*actual_gas_temp/25.0d+00)/ &
@@ -1931,7 +1931,7 @@ contains
          stick = stick_ice
       end if
 
-      ACC_RATES_PREFACTOR(reactant_1_idx(J)) = COND*STICK/SQRT(SPECIES_MASS(reactant_1_idx(J)))
+      ACC_RATES_PREFACTOR(reactant_1_idx(J)) = COND*STICK/sqrt(SPECIES_MASS(reactant_1_idx(J)))
 
    end subroutine sticking_special_cases
 

@@ -876,7 +876,7 @@ contains
          end if
 
          ! ------ Check for electron species number
-         IF (species_name(J) == YE) then
+         if (species_name(J) == YE) then
             INDEL = J
          end if
       end do
@@ -989,7 +989,7 @@ contains
       ! COND is used to calculate R_acc = (sigma_d) * <v_i> * n_i * n_d
       ! Uses 'Mean' Maxwellian speed, rather than RMS (is this justifiable?)
 
-      COND = PI*grain_radius*grain_radius*SQRT(8.0d0*K_B/PI/AMU)
+      COND = PI*grain_radius*grain_radius*sqrt(8.0d0*K_B/PI/AMU)
 
       ! --- Evaluate sticking coeff and accretion rate factor for each species
       STICK = 0.d0
@@ -1089,10 +1089,10 @@ contains
          if (SMASS(I) /= 0) then
             SMA = dble(SMASS(I))
             ! --------- Set characteristic frequency
-            VIBRATION_FREQUENCY(I) = SQRT(2.0d0*K_B/PI/PI/AMU*SURFACE_SITE_DENSITY*BINDING_ENERGY(I)/SMA)
+            VIBRATION_FREQUENCY(I) = sqrt(2.0d0*K_B/PI/PI/AMU*SURFACE_SITE_DENSITY*BINDING_ENERGY(I)/SMA)
             ! --------- Set quantum rates
             TUNNELING_RATE_TYPE_2(I) = VIBRATION_FREQUENCY(I)* &
-                                       EXP(-2.0d0*DIFFUSION_BARRIER_THICKNESS/H_BARRE*SQRT(2.0d0*AMU*SMA*K_B*DIFFUSION_BARRIER(I)))
+                                       exp(-2.0d0*DIFFUSION_BARRIER_THICKNESS/H_BARRE*sqrt(2.0d0*AMU*SMA*K_B*DIFFUSION_BARRIER(I)))
          end if
       end do
 
@@ -1130,138 +1130,138 @@ contains
                branching_ratio(J) = 0.d0
             else
                !For Eley-Rideal reactions
-               IF (REACTION_COMPOUNDS_NAMES(1, J) == "JC-H2O     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
-                  IF (is_er_cir == 1) THEN
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH2OH     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH2OH      ") &
+               if (REACTION_COMPOUNDS_NAMES(1, J) == "JC-H2O     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
+                  if (is_er_cir == 1) then
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH2OH     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH2OH      ") &
                         branching_ratio(J) = branching_ratio(J)*0.490d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3O      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH3O       ") &
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3O      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH3O       ") &
                         branching_ratio(J) = branching_ratio(J)*0.490d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-H2O    ") &
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-H2O    ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JH2O       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JH2O       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                  END IF
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JC-CH3OH   " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
-                  IF (is_er_cir == 1) THEN
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3OCH2   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH3OCH2    ") &
+                  end if
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JC-CH3OH   " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
+                  if (is_er_cir == 1) then
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3OCH2   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH3OCH2    ") &
                         branching_ratio(J) = branching_ratio(J)*0.98d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-CH3OH  ") &
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-CH3OH  ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3OH     " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3OH     " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                  END IF
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JC-CO2     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
-                  IF (is_er_cir == 1) THEN
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHCOCO     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCOCO      ") &
+                  end if
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JC-CO2     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
+                  if (is_er_cir == 1) then
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JHCOCO     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCOCO      ") &
                         branching_ratio(J) = branching_ratio(J)*0.00d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHCO       " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCO        ") &
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JHCO       " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCO        ") &
                         branching_ratio(J) = branching_ratio(J)*0.98d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-CO2    ") &
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-CO2    ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCO2       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCO2       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                  END IF
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JC-NH3     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
-                  IF (is_er_cir == 1) THEN
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH2NH2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH2NH2     ") &
+                  end if
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JC-NH3     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
+                  if (is_er_cir == 1) then
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH2NH2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH2NH2     ") &
                         branching_ratio(J) = branching_ratio(J)*0.98d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-NH3    ") &
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-NH3    ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                  END IF
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JO-CO      ") THEN
-                  IF (is_er_cir == 1) THEN
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHOCO      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HOCO       ") &
+                  end if
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JO-CO      ") then
+                  if (is_er_cir == 1) then
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JHOCO      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HOCO       ") &
                         branching_ratio(J) = branching_ratio(J)*0.19d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO2       ") &
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO2       ") &
                         branching_ratio(J) = branching_ratio(J)*0.60d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JOH        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JOH        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
                         branching_ratio(J) = branching_ratio(J)*0.20d+00
-                     IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "OH         ") &
+                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "OH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                  END IF
+                  end if
 
                   !Added by Thomas VIDAL (26/02/16) HNCS and HNCO network developed by JC Loison
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHOCO      ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHCOOH     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCOOH      ") &
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHOCO      ") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JHCOOH     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCOOH      ") &
                      branching_ratio(J) = branching_ratio(J)*0.10d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JH2        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO2       ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JH2        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO2       ") &
                      branching_ratio(J) = branching_ratio(J)*0.70d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JH2O        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JH2O        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JN         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCO       ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCO      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HNCO        ") &
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JN         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCO       ") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCO      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HNCO        ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHOCN      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HOCN        ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JHOCN      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HOCN        ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JNH2CS     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH2CHS    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "NH2CHS      ") &
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JNH2CS     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH2CHS    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "NH2CHS      ") &
                      branching_ratio(J) = branching_ratio(J)*0.50d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCS        ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCS        ") &
                      branching_ratio(J) = branching_ratio(J)*0.30d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCS      " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH2        ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCS      " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH2        ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCS       ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JOCS       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH         ") &
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCS       ") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JOCS       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH         ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JHS        ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JHS        ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JS         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCO       ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JOCS       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH         ") &
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JS         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCO       ") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JOCS       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH         ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JHS        ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JHS        ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JNH2CO     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH2CHO    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "NH2CHO      ") &
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JNH2CO     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH2CHO    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "NH2CHO      ") &
                      branching_ratio(J) = branching_ratio(J)*0.50d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
                      branching_ratio(J) = branching_ratio(J)*0.30d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCO      " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH2        ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCO      " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH2        ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
 
                   !Added by Valentine Wakelam for C3Hx (july 2016)
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JC3        ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H      ") &
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JC3        ") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H      ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H      ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H      ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Jl-C3H     ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H2     ") &
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Jl-C3H     ") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H2     ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H2     ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H2     ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Jc-C3H     ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H2     ") &
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Jc-C3H     ") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H2     ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H2     ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H2     ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "JO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JCH3CHCH2  ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H6O   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H6O    ") &
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JCH3CHCH2  ") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H6O   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H6O    ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "JC2H5CHO   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "C2H5CHO    ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JC2H5CHO   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "C2H5CHO    ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "KC3        ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H     ") &
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "KC3        ") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H     ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H     ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H     ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Kl-C3H     ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H2    ") &
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Kl-C3H     ") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H2    ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H2    ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H2    ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Kc-C3H     ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H2    ") &
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Kc-C3H     ") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H2    ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H2    ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H2    ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-               ELSEIF (REACTION_COMPOUNDS_NAMES(1, J) == "KO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "KCH3CHCH2  ") THEN
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H6O   ") &
+               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "KO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "KCH3CHCH2  ") then
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H6O   ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-                  IF (REACTION_COMPOUNDS_NAMES(4, J) == "KC2H5CHO   ") &
+                  if (REACTION_COMPOUNDS_NAMES(4, J) == "KC2H5CHO   ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-               ELSE
+               else
                   branching_ratio(J) = branching_ratio(J)/dble(NPATH)
                end if
             end if
@@ -1300,7 +1300,7 @@ contains
             N5 = 0
             N6 = 0
             do I = nb_gaseous_species + 1, nb_species
-               IF (species_name(i) (1:1) /= "K") then
+               if (species_name(i) (1:1) /= "K") then
                   if (REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'J          ') then
                      if (REACTION_COMPOUNDS_NAMES(4, J) == species_name(I)) N4 = I
                      if (REACTION_COMPOUNDS_NAMES(5, J) == species_name(I)) N5 = I
@@ -1339,8 +1339,8 @@ contains
             ! in case of several productions. I do not know why since the reactions with several
             ! products are not evaporated (test below).
             if (N4 /= 0) SUM1 = BINDING_ENERGY(N4)
-            if (N5 /= 0) SUM1 = MAX(BINDING_ENERGY(N4), BINDING_ENERGY(N5))
-            if (N6 /= 0) SUM1 = MAX(BINDING_ENERGY(N4), BINDING_ENERGY(N5), BINDING_ENERGY(N6))
+            if (N5 /= 0) SUM1 = max(BINDING_ENERGY(N4), BINDING_ENERGY(N5))
+            if (N6 /= 0) SUM1 = max(BINDING_ENERGY(N4), BINDING_ENERGY(N5), BINDING_ENERGY(N6))
 
             ! Computing the number of atoms in the product (used for both Garrod and Minissale formula).
             ATOMS = 0
@@ -1350,7 +1350,7 @@ contains
 
             ! Computation of the evaporation fraction in case of the chemical desorption
             ! from Garrod et al. 2007
-            IF (is_chem_des == 0) then
+            if (is_chem_des == 0) then
                SUM2 = 1.0d0 - (SUM1/DHFSUM)
                if (ATOMS == 2) SUM2 = SUM2**(3*ATOMS - 5)
                if (ATOMS > 2) SUM2 = SUM2**(3*ATOMS - 6)
@@ -1362,7 +1362,7 @@ contains
                ! March 11 2022 VW I have added a test to switch from the bare grains formula to
                ! the ice one. The switch occurs when the number of monolayers on the grains
                ! is larger than 4.
-            ELSEIF (is_chem_des == 1) then
+            elseif (is_chem_des == 1) then
 
                ! Formalism for bare grains
                SUM1 = ((120.D0 - SPECIES_MASS(N4))**2.D0/(120.D0 + SPECIES_MASS(N4))**2.D0)*DHFSUM/3.0d0/ATOMS
@@ -1373,13 +1373,13 @@ contains
 
                ! Since Minissale formalism is based on experiments, we are using the
                ! experimental values for the studied systems.
-               IF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JO         ") &
+               if (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JO         ") &
                   EVFRAC_CD2_water(J) = 0.3D0
-               IF (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JOH        ") &
+               if (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JOH        ") &
                   EVFRAC_CD2_water(J) = 0.25D0
-               IF (REACTION_COMPOUNDS_NAMES(1, J) == "JN         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JN         ") &
+               if (REACTION_COMPOUNDS_NAMES(1, J) == "JN         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JN         ") &
                   EVFRAC_CD2_water(J) = 0.5D0
-            END IF
+            end if
 
             ! Some cases are considered and EVFRAC is set to zero in that case
 
@@ -1416,7 +1416,7 @@ contains
 
             ! ------ Calculate quantum activation energy
             REDMAS = SMASS(reactant_1_idx(J))*SMASS(reactant_2_idx(J))/(SMASS(reactant_1_idx(J)) + SMASS(reactant_2_idx(J)))
-            SURF_REACT_PROBA(J) = 2.0d0*CHEMICAL_BARRIER_THICKNESS/H_BARRE*SQRT(2.0d0*AMU*REDMAS*K_B*RATE_C(J))
+            SURF_REACT_PROBA(J) = 2.0d0*CHEMICAL_BARRIER_THICKNESS/H_BARRE*sqrt(2.0d0*AMU*REDMAS*K_B*RATE_C(J))
          end if
 
          ! === ITYPE 16 - C.R. DESORPTION

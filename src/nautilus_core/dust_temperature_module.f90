@@ -665,11 +665,11 @@ contains
             end if
 
             if (xtry /= 0.0d00) then
-               dxrel = ABS((xr - xl)/xtry)
+               dxrel = abs((xr - xl)/xtry)
             else
-               dxrel = ABS(xr - xl)
+               dxrel = abs(xr - xl)
             end if
-            if (dxrel < eps_in .and. ABS(ftry) < eps_in) then
+            if (dxrel < eps_in .and. abs(ftry) < eps_in) then
                etat = 1
             else if (i > imax) then
                etat = 2

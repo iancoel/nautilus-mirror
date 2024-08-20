@@ -9,7 +9,7 @@ enable-replacements: true
 c-relations: true
 
 # keywords, procedures/modules, operators and constants
-case: [0, 0, 1, 0] # 0: do nothing | 1:lowercase | 2: uppercase
+case: [1, 1, 1, 0] # 0: do nothing | 1:lowercase | 2: uppercase
 
 indent: 3
 line-length: 132

@@ -315,7 +315,7 @@ contains
       ! Outputs
       real(double_precision), intent(out) :: grain_temperature !<[out] Steady state dust temperature [K]
 
-      grain_temperature = (11.D0 + 5.7D0*TANH(0.61D0 - dlog10(av)))*uv_factor**(1.D0/5.9d0)
+      grain_temperature = (11.D0 + 5.7D0*tanh(0.61D0 - dlog10(av)))*uv_factor**(1.D0/5.9d0)
 
    end subroutine get_grain_temp_computed_hocuk
 

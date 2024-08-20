@@ -78,8 +78,8 @@ module global_variables
    integer :: INDGRAIN_MINUS !< Index corresponding to GRAIN- in nb_species length arrays
 
 ! 3 phase model
-   REAL(double_precision) :: sumlaysurfsave !< Total number of layers on the grain surface
-   REAL(double_precision) :: sumlaymantsave !< Total number of layers on the grain mantle
+   real(double_precision) :: sumlaysurfsave !< Total number of layers on the grain surface
+   real(double_precision) :: sumlaymantsave !< Total number of layers on the grain mantle
    real(double_precision) :: rate_tot_acc, rate_tot_des, rate_tot
    real(double_precision) :: nb_active_lay = 2.0D+00
 
