@@ -1,0 +1,13 @@
+---
+whitespace-comma: true
+whitespace-plusminus: 1
+whitespace-multdiv: 0
+
+strip-comments: true
+enable-decl: true
+enable-replacements: false
+
+indent: 3
+line-length: 132
+
+exclude: opkd

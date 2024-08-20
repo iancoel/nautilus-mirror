@@ -683,5 +683,7 @@ example_simulation/abundances_save.in
 
 .gitlab-ci-local
 
+!.vscode/.fprettify.yaml
+
 malt-*.json
 maqao-*

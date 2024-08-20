@@ -31,8 +31,8 @@
         "-Rr"
     ],
     "fortran.formatting.fprettifyArgs": [
-        "--whitespace-comma",
-        "--enable-decl"
+        "-c",
+        ".vscode/.fprettify.yaml"
     ],
     "dotnetAcquisitionExtension.sharedExistingDotnetPath": "/usr/share/dotnet/dotnet",
     "python.defaultInterpreterPath": "./.venv/bin/python",
@@ -51,4 +51,5 @@
     "python.analysis.diagnosticMode": "openFilesOnly",
     "python.analysis.importFormat": "relative",
     "autoDocstring.docstringFormat": "google-notypes",
+    "direnv.restart.automatic": true,
 }

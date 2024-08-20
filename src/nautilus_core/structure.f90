@@ -2,7 +2,7 @@
 ! MODULE: structure
 !******************************************************************************
 !
-! DESCRIPTION: 
+! DESCRIPTION:
 !> @brief Module that contains all the routines linked to the physical structure
 !! (cloud and such) and its properties
 !
@@ -10,34 +10,33 @@
 
 module structure
 
-use iso_fortran_env
-use numerical_types
-use global_variables
+   use iso_fortran_env
+   use numerical_types
+   use global_variables
 
-implicit none
+   implicit none
 
-integer :: structure_sample !< the number of points from structure_evolution.dat, about the time evolution of the physical structure properties
+   integer :: structure_sample !< the number of points from structure_evolution.dat, about the time evolution of the physical structure properties
 
-real(double_precision), allocatable, dimension(:) :: structure_time !< dim(structure_sample) time [s] read from structure_evolution.dat
-real(double_precision) :: structure_sample_step !< time [s] between each sample point for the structure evolution
+   real(double_precision), allocatable, dimension(:) :: structure_time !< dim(structure_sample) time [s] read from structure_evolution.dat
+   real(double_precision) :: structure_sample_step !< time [s] between each sample point for the structure evolution
 
-real(double_precision), allocatable, dimension(:) :: structure_log_Av !< dim(structure_sample) log10(Av) [log10(mag)] read from structure_evolution.dat
-real(double_precision), allocatable, dimension(:) :: structure_log_density !< dim(structure_sample) log10(density) [log10(part/cm^3)] read from structure_evolution.dat
-real(double_precision), allocatable, dimension(:) :: structure_log_gas_temperature !< dim(structure_sample) log10(gas temperature) [log10(K)] read from structure_evolution.dat
+   real(double_precision), allocatable, dimension(:) :: structure_log_Av !< dim(structure_sample) log10(Av) [log10(mag)] read from structure_evolution.dat
+   real(double_precision), allocatable, dimension(:) :: structure_log_density !< dim(structure_sample) log10(density) [log10(part/cm^3)] read from structure_evolution.dat
+   real(double_precision), allocatable, dimension(:) :: structure_log_gas_temperature !< dim(structure_sample) log10(gas temperature) [log10(K)] read from structure_evolution.dat
 
-logical :: read_dust !< If dust temperature must be read directly from the data file (or not)
-real(double_precision), allocatable, dimension(:) :: structure_log_dust_temperature !< dim(structure_sample) log10(dust temperature) [log10(K)] read from structure_evolution.dat
-
+   logical :: read_dust !< If dust temperature must be read directly from the data file (or not)
+   real(double_precision), allocatable, dimension(:) :: structure_log_dust_temperature !< dim(structure_sample) log10(dust temperature) [log10(K)] read from structure_evolution.dat
 
 contains
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author 
+!> @author
 !> Christophe Cossou
 !
 !> @date 2014
 !
-! DESCRIPTION: 
+! DESCRIPTION:
 !> @brief Read time evolution for the physical structure in structure_evolution.dat
 !! to initialize arrays. Thus, interpolation of physical structure properties
 !! throughout the simulation be possible.
@@ -47,284 +46,278 @@ contains
 !
 !> @warning Time sample MUST be linearly and equally spaced
 !
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine init_structure_evolution()
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   subroutine init_structure_evolution()
 
-use utilities
+      use utilities
 
-implicit none
+      implicit none
 
+      character(len=80) :: filename = 'structure_evolution.dat' !< name of the file in which time evolution is stored
+      character(len=80) :: line
+      character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
+      integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
+      integer :: error !< to store the state of a read instruction
+      integer :: nb_columns
 
-character(len=80) :: filename = 'structure_evolution.dat' !< name of the file in which time evolution is stored
-character(len=80) :: line
-character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
-integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
-integer :: error !< to store the state of a read instruction
-integer :: nb_columns
-
-integer :: i !< loop index
-logical :: isDefined
+      integer :: i !< loop index
+      logical :: isDefined
 !------------------------------------------------------------------------------
 
-inquire(file=filename, exist=isDefined)
-if (isDefined) then
-  
-  call get_linenumber(filename=filename, nb_lines=structure_sample)
-  nb_columns = get_nb_columns(filename)
-  
-  if (nb_columns.ge.5) then
-    read_dust = .true.
-  else
-    read_dust = .false.
-  endif
-  
-  ! If by any chance the routine is run several times, this test is here to avoid bugs
-  if (allocated(structure_time)) then
-    deallocate(structure_time)
-    deallocate(structure_log_density)
-    deallocate(structure_log_gas_temperature)
-    deallocate(structure_log_Av)
-  end if
-  allocate(structure_time(structure_sample))
-  allocate(structure_log_density(structure_sample))
-  allocate(structure_log_gas_temperature(structure_sample))
-  allocate(structure_log_Av(structure_sample))
-  
-  
-  structure_time(1:structure_sample) = 0.d0
-  structure_log_density(1:structure_sample) = 0.d0
-  structure_log_gas_temperature(1:structure_sample) = 0.d0
-  structure_log_Av(1:structure_sample) = 0.d0
-  
-  if (read_dust) then
-    if ((GRAIN_TEMPERATURE_TYPE.ne.'table_evolv').and.(GRAIN_TEMPERATURE_TYPE.ne.'table_1D')) then
-      write(Error_unit, *) 'Error: The grain temperature column exist'
-      write(Error_unit, *) 'in structure_evolution.dat or 1D_static.dat but '
-      write(Error_unit, *) 'GRAIN_TEMPERATURE_TYPE = ',trim(GRAIN_TEMPERATURE_TYPE)
-      call exit(10)
-    endif
-    
-    if (allocated(structure_log_dust_temperature)) then
-      deallocate(structure_log_dust_temperature)
-    endif
-    
-    allocate(structure_log_dust_temperature(structure_sample))
-    structure_log_dust_temperature(1:structure_sample) = 0.d0
-  endif
-  
-  open(10, file=filename, status='old')
-  i = 1
-  do 
-    read(10, '(a)', iostat=error) line
-    if (error /= 0) exit
-      
-    ! We get only what is on the left of an eventual comment parameter
-      comment_position = index(line, comment_character)
-    
-    ! if there are comments on the current line, we get rid of them
-    if (comment_position.ne.0) then
-      line = line(1:comment_position - 1)
-    end if
-    
-    if (line.ne.'') then
-      if (read_dust) then
-        read(line, *) structure_time(i), structure_log_Av(i), structure_log_density(i), structure_log_gas_temperature(i), &
-                      structure_log_dust_temperature(i)
-      else
-        read(line, *) structure_time(i), structure_log_Av(i), structure_log_density(i), structure_log_gas_temperature(i)
-      endif
-      i = i + 1
-    endif
-  enddo
-  close(10)
-  
-  ! We convert time in years to time in seconds
-  structure_time(1:structure_sample) = YEAR * structure_time(1:structure_sample)
-  
-  ! We get the space between all times for the structure evolution. This has some sense only if times are linearly and equally spaced.
-  structure_sample_step = (structure_time(structure_sample) - structure_time(1)) / dfloat(structure_sample - 1)
-  
-else
-  write (Error_Unit,*) 'Error: The file "structure_evolution.dat" does not exist.'
-  call exit(7)
-end if
+      inquire (file=filename, exist=isDefined)
+      if (isDefined) then
 
-return
-end subroutine init_structure_evolution
+         call get_linenumber(filename=filename, nb_lines=structure_sample)
+         nb_columns = get_nb_columns(filename)
+
+         if (nb_columns .ge. 5) then
+            read_dust = .true.
+         else
+            read_dust = .false.
+         end if
+
+         ! If by any chance the routine is run several times, this test is here to avoid bugs
+         if (allocated(structure_time)) then
+            deallocate (structure_time)
+            deallocate (structure_log_density)
+            deallocate (structure_log_gas_temperature)
+            deallocate (structure_log_Av)
+         end if
+         allocate (structure_time(structure_sample))
+         allocate (structure_log_density(structure_sample))
+         allocate (structure_log_gas_temperature(structure_sample))
+         allocate (structure_log_Av(structure_sample))
+
+         structure_time(1:structure_sample) = 0.d0
+         structure_log_density(1:structure_sample) = 0.d0
+         structure_log_gas_temperature(1:structure_sample) = 0.d0
+         structure_log_Av(1:structure_sample) = 0.d0
+
+         if (read_dust) then
+            if ((GRAIN_TEMPERATURE_TYPE .ne. 'table_evolv') .and. (GRAIN_TEMPERATURE_TYPE .ne. 'table_1D')) then
+               write (Error_unit, *) 'Error: The grain temperature column exist'
+               write (Error_unit, *) 'in structure_evolution.dat or 1D_static.dat but '
+               write (Error_unit, *) 'GRAIN_TEMPERATURE_TYPE = ', trim(GRAIN_TEMPERATURE_TYPE)
+               call exit(10)
+            end if
+
+            if (allocated(structure_log_dust_temperature)) then
+               deallocate (structure_log_dust_temperature)
+            end if
+
+            allocate (structure_log_dust_temperature(structure_sample))
+            structure_log_dust_temperature(1:structure_sample) = 0.d0
+         end if
+
+         open (10, file=filename, status='old')
+         i = 1
+         do
+            read (10, '(a)', iostat=error) line
+            if (error /= 0) exit
+
+            ! We get only what is on the left of an eventual comment parameter
+            comment_position = index(line, comment_character)
+
+            ! if there are comments on the current line, we get rid of them
+            if (comment_position .ne. 0) then
+               line = line(1:comment_position - 1)
+            end if
+
+            if (line .ne. '') then
+               if (read_dust) then
+                  read (line, *) structure_time(i), structure_log_Av(i), structure_log_density(i), &
+                     structure_log_gas_temperature(i), structure_log_dust_temperature(i)
+               else
+                  read (line, *) structure_time(i), structure_log_Av(i), structure_log_density(i), structure_log_gas_temperature(i)
+               end if
+               i = i + 1
+            end if
+         end do
+         close (10)
+
+         ! We convert time in years to time in seconds
+         structure_time(1:structure_sample) = YEAR*structure_time(1:structure_sample)
+
+         ! We get the space between all times for the structure evolution. This has some sense only if times are linearly and equally spaced.
+         structure_sample_step = (structure_time(structure_sample) - structure_time(1))/dfloat(structure_sample - 1)
+
+      else
+         write (Error_Unit, *) 'Error: The file "structure_evolution.dat" does not exist.'
+         call exit(7)
+      end if
+
+      return
+   end subroutine init_structure_evolution
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author 
+!> @author
 !> Christophe Cossou
 ! V. Wakelam
 !
 !> @date 2014
 ! !> @date 2015
 !
-! DESCRIPTION: 
+! DESCRIPTION:
 !> @brief Routine to get properties of the structure (Av, temperature, density)
-!! in function of the time. We must launch 'init_structure_evolution' 
+!! in function of the time. We must launch 'init_structure_evolution'
 !! beforehand to initialize arrays
 ! The interpolation from Christophe has been removed and now the code
-! uses only the points provided in the input file. This is up to the 
+! uses only the points provided in the input file. This is up to the
 ! user to check the time dependent structure that he/she is using.
 !
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_structure_properties_table(time, Av, density, gas_temperature, zeta)
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   subroutine get_structure_properties_table(time, Av, density, gas_temperature, zeta)
 
-  implicit none
+      implicit none
 
-  ! Inputs
-  real(double_precision), intent(in) :: time !<[in] Current time of the simulation [s]
-  
-  ! Outputs
-  real(double_precision), intent(out) :: Av !<[out] Visual extinction [mag]
-  real(double_precision), intent(out) :: gas_temperature !<[out] gas temperature [K]
-  real(double_precision), intent(out) :: density !<[out] gas density [part/cm^3]
-  real(double_precision), intent(out) :: zeta !<[out] cosmic-ray ionisation rate [s-1]
+      ! Inputs
+      real(double_precision), intent(in) :: time !<[in] Current time of the simulation [s]
 
-  
-  ! Local
-  integer :: closest_low_id ! the index of the first closest lower value of radius regarding the radius value given in parameter of the subroutine. 
-  !------------------------------------------------------------------------------
+      ! Outputs
+      real(double_precision), intent(out) :: Av !<[out] Visual extinction [mag]
+      real(double_precision), intent(out) :: gas_temperature !<[out] gas temperature [K]
+      real(double_precision), intent(out) :: density !<[out] gas density [part/cm^3]
+      real(double_precision), intent(out) :: zeta !<[out] cosmic-ray ionisation rate [s-1]
 
-    closest_low_id = minloc(abs(structure_time - time),1)
-    density = 10.0d0**(structure_log_density(closest_low_id))
-    Av = 10.0d0**(structure_log_Av(closest_low_id))
-    gas_temperature = 10.0d0**(structure_log_gas_temperature(closest_low_id))
-    zeta = INITIAL_CR_IONISATION_RATE
+      ! Local
+      integer :: closest_low_id ! the index of the first closest lower value of radius regarding the radius value given in parameter of the subroutine.
+      !------------------------------------------------------------------------------
 
-  return
-end subroutine get_structure_properties_table
+      closest_low_id = minloc(abs(structure_time - time), 1)
+      density = 10.0d0**(structure_log_density(closest_low_id))
+      Av = 10.0d0**(structure_log_Av(closest_low_id))
+      gas_temperature = 10.0d0**(structure_log_gas_temperature(closest_low_id))
+      zeta = INITIAL_CR_IONISATION_RATE
+
+      return
+   end subroutine get_structure_properties_table
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author 
+!> @author
 !> Christophe Cossou
 !
 !> @date 2014
 !
-! DESCRIPTION: 
+! DESCRIPTION:
 !> @brief Routine to get properties of the structure (Av, temperature, density)
 !! In this routine, everything is constant.
 !
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_structure_properties_fixed(time, Av, density, gas_temperature, zeta)
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   subroutine get_structure_properties_fixed(time, Av, density, gas_temperature, zeta)
 
-  implicit none
+      implicit none
 
-  ! Inputs
-  real(double_precision), intent(in) :: time !<[in] Current time of the simulation [s]
-  
-  ! Outputs
-  real(double_precision), intent(out) :: Av !<[out] Visual extinction [mag]
-  real(double_precision), intent(out) :: gas_temperature !<[out] gas temperature [K]
-  real(double_precision), intent(out) :: density !<[out] gas density [part/cm^3]
-  real(double_precision), intent(out) :: zeta !<[out] cosmic-ray ionisation rate [s-1]
-  
+      ! Inputs
+      real(double_precision), intent(in) :: time !<[in] Current time of the simulation [s]
 
-  !------------------------------------------------------------------------------
+      ! Outputs
+      real(double_precision), intent(out) :: Av !<[out] Visual extinction [mag]
+      real(double_precision), intent(out) :: gas_temperature !<[out] gas temperature [K]
+      real(double_precision), intent(out) :: density !<[out] gas density [part/cm^3]
+      real(double_precision), intent(out) :: zeta !<[out] cosmic-ray ionisation rate [s-1]
 
-  density = initial_gas_density
-  av = initial_visual_extinction 
-  gas_temperature = initial_gas_temperature
-  zeta = INITIAL_CR_IONISATION_RATE
-  
-  
-  return
-end subroutine get_structure_properties_fixed
+      !------------------------------------------------------------------------------
+
+      density = initial_gas_density
+      av = initial_visual_extinction
+      gas_temperature = initial_gas_temperature
+      zeta = INITIAL_CR_IONISATION_RATE
+
+      return
+   end subroutine get_structure_properties_fixed
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author 
+!> @author
 !> Christophe Cossou
 !
 !> @date 2014
 !
-! DESCRIPTION: 
-!> @brief Routine to get the grain temperature, here assumed to be equal to 
+! DESCRIPTION:
+!> @brief Routine to get the grain temperature, here assumed to be equal to
 !! the gas temperature
 !
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_grain_temperature_gas(space,time, gas_temperature, av,uv_factor, grain_temperature)
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   subroutine get_grain_temperature_gas(space, time, gas_temperature, av, uv_factor, grain_temperature)
 
-  implicit none
+      implicit none
 
-  ! Inputs
-  integer, intent(in) :: space !<[in] current spatial point in 1D.
-  real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
-  real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
-  real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
-  real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux 
-  
-  ! Outputs
-  real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
-  !------------------------------------------------------------------------------
-  
-  grain_temperature = gas_temperature
-  
-  return
-end subroutine get_grain_temperature_gas
+      ! Inputs
+      integer, intent(in) :: space !<[in] current spatial point in 1D.
+      real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
+      real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
+      real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+      real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux
+
+      ! Outputs
+      real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
+      !------------------------------------------------------------------------------
+
+      grain_temperature = gas_temperature
+
+      return
+   end subroutine get_grain_temperature_gas
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author 
+!> @author
 !> Christophe Cossou
 !
 !> @date 2014
 !
-! DESCRIPTION: 
-!> @brief Routine to get the grain temperature, here fixed to the initial 
+! DESCRIPTION:
+!> @brief Routine to get the grain temperature, here fixed to the initial
 !! dust temperature
 !
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_grain_temperature_fixed(space,time, gas_temperature, av,uv_factor, grain_temperature)
-
-  implicit none
-
-  ! Inputs
-  integer, intent(in) :: space !<[in] current spatial point in 1D.
-  real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
-  real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
-  real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
-  real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux 
-
-  
-  ! Outputs
-  real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
-  !------------------------------------------------------------------------------
-  
-  grain_temperature = initial_dust_temperature
-  
-  return
-end subroutine get_grain_temperature_fixed
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author 
+   subroutine get_grain_temperature_fixed(space, time, gas_temperature, av, uv_factor, grain_temperature)
+
+      implicit none
+
+      ! Inputs
+      integer, intent(in) :: space !<[in] current spatial point in 1D.
+      real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
+      real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
+      real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+      real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux
+
+      ! Outputs
+      real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
+      !------------------------------------------------------------------------------
+
+      grain_temperature = initial_dust_temperature
+
+      return
+   end subroutine get_grain_temperature_fixed
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+!> @author
 !> Valentine Wakelam
 !
 !> @date march 2022
 !
-! DESCRIPTION: 
-!> @brief This subroutine computes the dust temperature using the 
+! DESCRIPTION:
+!> @brief This subroutine computes the dust temperature using the
 ! approximation from Hocuk et al. (2017). They obtained an
-! expression for the dust temperature by semi-analytically solving the dust 
+! expression for the dust temperature by semi-analytically solving the dust
 ! thermal balance for different types of grains and compare
 ! to a collection of recent observational measurements.
-! Td = [11 + 5.7 × tanh(0.61 − log10(AV))] χ1/5.9uv 
+! Td = [11 + 5.7 × tanh(0.61 − log10(AV))] χ1/5.9uv
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-subroutine get_grain_temp_computed_hocuk(space, time, gas_temperature, av, uv_factor, grain_temperature)
+   subroutine get_grain_temp_computed_hocuk(space, time, gas_temperature, av, uv_factor, grain_temperature)
 
-implicit none
+      implicit none
 
-	! Inputs
-	integer, intent(in) :: space ![in] current spatial point for 1D
-	real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
-	real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
-	real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
-	real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux 
+      ! Inputs
+      integer, intent(in) :: space ![in] current spatial point for 1D
+      real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
+      real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
+      real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+      real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux
 
-	! Outputs
-	real(double_precision), intent(out) :: grain_temperature !<[out] Steady state dust temperature [K]
+      ! Outputs
+      real(double_precision), intent(out) :: grain_temperature !<[out] Steady state dust temperature [K]
 
-grain_temperature = (11.D0+5.7D0*TANH(0.61D0-dlog10(av)))*uv_factor**(1.D0/5.9d0)
+      grain_temperature = (11.D0 + 5.7D0*TANH(0.61D0 - dlog10(av)))*uv_factor**(1.D0/5.9d0)
 
-end subroutine get_grain_temp_computed_hocuk
+   end subroutine get_grain_temp_computed_hocuk
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !> @author
@@ -336,102 +329,102 @@ end subroutine get_grain_temp_computed_hocuk
 !> @brief Routine to get the grain temperature from the table in 1D static case
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-subroutine get_grain_temperature_table_1D(space, time, gas_temperature, av,uv_factor, grain_temperature)
+   subroutine get_grain_temperature_table_1D(space, time, gas_temperature, av, uv_factor, grain_temperature)
 
-implicit none
+      implicit none
 
 ! Inputs
-integer, intent(in) :: space !<[in] current spatial point in 1D.
-real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
-real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
-real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
-real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux 
+      integer, intent(in) :: space !<[in] current spatial point in 1D.
+      real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
+      real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
+      real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+      real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux
 
 ! Outputs
-real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
+      real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
 !------------------------------------------------------------------------------
 
-grain_temperature = tmp_grain_temperature(space)
+      grain_temperature = tmp_grain_temperature(space)
 !grain_temperature = 10.D0
 
-return
-end subroutine get_grain_temperature_table_1D
+      return
+   end subroutine get_grain_temperature_table_1D
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author 
+!> @author
 !> Christophe Cossou
 !
 !> @date 2014
 !
-! DESCRIPTION: 
-!> @brief Routine to get the grain temperature, here interpolated from 
+! DESCRIPTION:
+!> @brief Routine to get the grain temperature, here interpolated from
 !! the data read in structure_evolution.dat
 !
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_grain_temperature_table_evolv(space, time, gas_temperature, av,uv_factor, grain_temperature)
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   subroutine get_grain_temperature_table_evolv(space, time, gas_temperature, av, uv_factor, grain_temperature)
 
-  implicit none
+      implicit none
 
-  ! Inputs
-  integer, intent(in) :: space !<[in] current spatial point in 1D.
-  real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
-  real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
-  real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
-  real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux 
+      ! Inputs
+      integer, intent(in) :: space !<[in] current spatial point in 1D.
+      real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
+      real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
+      real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+      real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux
 
-  ! Outputs
-  real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
-  !------------------------------------------------------------------------------
-  
-  ! Local
-  integer :: closest_low_id ! the index of the first closest lower value of radius regarding the radius value given in parameter of the subroutine.
-  !------------------------------------------------------------------------------
+      ! Outputs
+      real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
+      !------------------------------------------------------------------------------
 
-   closest_low_id = minloc(abs(structure_time - time),1)
-   grain_temperature = 10.0d0**structure_log_dust_temperature(closest_low_id)
-    
-  return
-end subroutine get_grain_temperature_table_evolv
+      ! Local
+      integer :: closest_low_id ! the index of the first closest lower value of radius regarding the radius value given in parameter of the subroutine.
+      !------------------------------------------------------------------------------
+
+      closest_low_id = minloc(abs(structure_time - time), 1)
+      grain_temperature = 10.0d0**structure_log_dust_temperature(closest_low_id)
+
+      return
+   end subroutine get_grain_temperature_table_evolv
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author 
+!> @author
 !> Christophe Cossou
 !
 !> @date 2014
 !
-! DESCRIPTION: 
-!> @brief Version of the diffusion routine for 0D structure. Thus, 
+! DESCRIPTION:
+!> @brief Version of the diffusion routine for 0D structure. Thus,
 !! nothing is done here, just to point toward a "do nothing" procedure
 !
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine structure_no_diffusion(timestep, temp_abundances)
-  
-  implicit none
-  ! Inputs
-  real(double_precision), intent(in) :: timestep !<[in] timestep for the diffusion process [s]
-  
-  ! Inputs/Outputs
-  real(double_precision), dimension(:,:), intent(inout) :: temp_abundances !<[in,out] dim(nb_species, spatial_resolution) 
-  !! The abundances for all species, and 
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   subroutine structure_no_diffusion(timestep, temp_abundances)
+
+      implicit none
+      ! Inputs
+      real(double_precision), intent(in) :: timestep !<[in] timestep for the diffusion process [s]
+
+      ! Inputs/Outputs
+      real(double_precision), dimension(:, :), intent(inout) :: temp_abundances !<[in,out] dim(nb_species, spatial_resolution)
+  !! The abundances for all species, and
   !! all 1D mesh points (relative to H) [number ratio]
-  
-  ! Abundances stay equal here
-  
-end subroutine structure_no_diffusion
+
+      ! Abundances stay equal here
+
+   end subroutine structure_no_diffusion
 
 !!!!!!!!!!!!!TO BE REMOVED
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author 
+!> @author
 !> Franck Hersant & Christophe Cossou
 !
 !> @date 2014
 !
-! DESCRIPTION: 
+! DESCRIPTION:
 !> @brief 1D diffusion using a Crank Nicholson Scheme. Routine inspired by
 !! Numerical Recipes. In particular the tridiag routine to solve tridiagonal
 !! matrices
 !
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !subroutine crank_nicholson_1D(f,ny,dt,dy,nu,rho, ibc)
 ! A Crank-Nicholson scheme
 ! ibc is a flag for boundary conditions
@@ -467,7 +460,6 @@ end subroutine structure_no_diffusion
 !integer :: ind
 !real(double_precision), dimension(ny+1) :: s,Q,W,x,y,z,u,v, dd1d
 !real(double_precision) :: d !, nu
-
 
 !dd1d(1:ny+1) = nu(1:ny+1) * rho(1:ny+1)
 
@@ -515,89 +507,88 @@ end subroutine structure_no_diffusion
 
 !!!!!!!!!!!!!!!!!!!!! TO BE REMOVED
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author 
+!> @author
 !> Christophe Cossou
 !
 !> @date 2014
 !
-! DESCRIPTION: 
-!> @brief Version of the diffusion routine for 1D structure of a disk object. 
-!! The diffusion is done vertically, on the 'z' dimension. The first point is on the outside 
+! DESCRIPTION:
+!> @brief Version of the diffusion routine for 1D structure of a disk object.
+!! The diffusion is done vertically, on the 'z' dimension. The first point is on the outside
 !! TODO (check that once the procedure is written)
 !
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !subroutine structure_diffusion_1D (timestep, temp_abundances)
-!  
+!
 !  implicit none
 !  ! Inputs
 !  real(double_precision), intent(in) :: timestep !<[in] timestep for the diffusion process [s]
-  
+
 !  ! Inputs/Outputs
-!  real(double_precision), dimension(:,:), intent(inout) :: temp_abundances !<[in,out] dim(nb_species, spatial_resolution) 
-!  !! The abundances for all species, and 
+!  real(double_precision), dimension(:,:), intent(inout) :: temp_abundances !<[in,out] dim(nb_species, spatial_resolution)
+!  !! The abundances for all species, and
 !  !! all 1D mesh points (relative to H) [number ratio]
-  
+
 !  ! Locals
 !  integer :: reaction !< For loops
-  
+
 !  do reaction=1,nb_species
 !    call crank_nicholson_1D(f=temp_abundances(reaction, 1:spatial_resolution), &
 !    ny=spatial_resolution-1, dt=timestep, dy=grid_cell_size, nu=diffusion_coefficient(1:spatial_resolution),&
 !    rho=H_number_density(1:spatial_resolution), ibc=0)
-!  enddo  
-  
+!  enddo
+
 !end subroutine structure_diffusion_1D
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author 
+!> @author
 !> Christophe Cossou
 !
 !> @date 2014
 !
-! DESCRIPTION: 
+! DESCRIPTION:
 !> @brief Version of the timestep routine for 0D structure.
-!! Nothing is done here, there will be only one timestep, equal to the output one. 
+!! Nothing is done here, there will be only one timestep, equal to the output one.
 !! Indeed, subtimestep are defined by the diffusion process, and there's none in 0D
 !
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine get_timestep_0D(current_time, final_time, next_timestep)
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   subroutine get_timestep_0D(current_time, final_time, next_timestep)
 
-  implicit none
+      implicit none
 
-  ! Inputs
-  real(double_precision), intent(in) :: current_time !<[in] current time [s]
-  real(double_precision), intent(in) :: final_time !<[in] Final output time of the current 
+      ! Inputs
+      real(double_precision), intent(in) :: current_time !<[in] current time [s]
+      real(double_precision), intent(in) :: final_time !<[in] Final output time of the current
   !! loop occurence. The last sub-step must lead exactly to this time [s]
 
-  ! Outputs
-  real(double_precision), intent(out) :: next_timestep !<[out] The next integration sub timestep withing an output integration step [s]
+      ! Outputs
+      real(double_precision), intent(out) :: next_timestep !<[out] The next integration sub timestep withing an output integration step [s]
 
-  next_timestep = final_time - current_time
+      next_timestep = final_time - current_time
 
-end subroutine get_timestep_0D
-
+   end subroutine get_timestep_0D
 
 !!!!! TO BE REMOVED
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author 
+!> @author
 !> Christophe Cossou
 !
 !> @date 2014
 !
-! DESCRIPTION: 
-!> @brief Version of the timestep routine for 1D structure of a disk object 
-!! whose 1D diffusion is on the vertical dimension. 
+! DESCRIPTION:
+!> @brief Version of the timestep routine for 1D structure of a disk object
+!! whose 1D diffusion is on the vertical dimension.
 !! This routine provide a sub-timestep that allow accurate computation of the diffusion.
 !
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !subroutine get_timestep_1D_diff(current_time, final_time, next_timestep)
 !
 !  implicit none
 !
- ! ! Inputs
+   ! ! Inputs
 !  real(double_precision), intent(in) :: current_time !<[in] current time [s]
-!  real(double_precision), intent(in) :: final_time !<[in] Final output time of the current 
+!  real(double_precision), intent(in) :: final_time !<[in] Final output time of the current
 !  !! loop occurence. The last sub-step must lead exactly to this time [s]
 
 !  ! Outputs
@@ -612,14 +603,13 @@ end subroutine get_timestep_0D
 !end subroutine get_timestep_1D_diff
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author 
+!> @author
 !> Christophe Cossou
 !
 !> @date 2014
 !
-! DESCRIPTION: 
+! DESCRIPTION:
 !> @brief Read 1D structure in 1D_static.dat
 !! to initialize arrays. Thus, interpolation of physical structure properties
 !! throughout the simulation be possible.
@@ -628,142 +618,140 @@ end subroutine get_timestep_0D
 !! \n Z position (AU) ; Number density (part/cm3) ; Temperature (K) ; diffusion coeff (cm^2/s) ; Av (mag)
 !
 !
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
-subroutine init_1D_static()
+!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   subroutine init_1D_static()
 
-use utilities
+      use utilities
 
-implicit none
+      implicit none
 
+      character(len=80) :: filename = '1D_static.dat' !< name of the file in which time evolution is stored
+      character(len=200) :: line
+      character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
+      integer :: error !< to store the state of a read instruction
 
-character(len=80) :: filename = '1D_static.dat' !< name of the file in which time evolution is stored
-character(len=200) :: line
-character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
-integer :: error !< to store the state of a read instruction
-
-real(double_precision), dimension(:), allocatable :: tmp_grid !< Distance [cm] /!\ But read column is in AU
-real(double_precision), dimension(:), allocatable :: tmp_density !< Gas density [g/cm^3]
-real(double_precision), dimension(:), allocatable :: tmp_gas_temperature !< Gas temperature [K]
+      real(double_precision), dimension(:), allocatable :: tmp_grid !< Distance [cm] /!\ But read column is in AU
+      real(double_precision), dimension(:), allocatable :: tmp_density !< Gas density [g/cm^3]
+      real(double_precision), dimension(:), allocatable :: tmp_gas_temperature !< Gas temperature [K]
 !real(double_precision), dimension(:), allocatable :: tmp_grain_temperature !< Grain temperature [K]
-real(double_precision), dimension(:), allocatable :: tmp_av !< Visual extinction [mag]
-real(double_precision), dimension(:), allocatable :: tmp_GTODN_1D !< Abundance of dust [no unit]
-real(double_precision), dimension(:), allocatable :: tmp_grain_radius_1D !< Abundance of dust [no unit]
-real(double_precision), dimension(:), allocatable :: tmp_AV_NH_1D  !< AV to NH conversion factor [??]
-real(double_precision), dimension(:), allocatable :: tmp_CR_IONISATION_RATE_1D ! cosmic ray ionization rate give in the 1D structure (last column)
+      real(double_precision), dimension(:), allocatable :: tmp_av !< Visual extinction [mag]
+      real(double_precision), dimension(:), allocatable :: tmp_GTODN_1D !< Abundance of dust [no unit]
+      real(double_precision), dimension(:), allocatable :: tmp_grain_radius_1D !< Abundance of dust [no unit]
+      real(double_precision), dimension(:), allocatable :: tmp_AV_NH_1D !< AV to NH conversion factor [??]
+      real(double_precision), dimension(:), allocatable :: tmp_CR_IONISATION_RATE_1D ! cosmic ray ionization rate give in the 1D structure (last column)
 
-integer ::  nb_values
+      integer :: nb_values
 !real(double_precision) :: x1, x2, y1, y2
 
-integer :: i !< loop index
-logical :: isDefined
+      integer :: i !< loop index
+      logical :: isDefined
 !------------------------------------------------------------------------------
 
-inquire(file=filename, exist=isDefined)
-if (isDefined) then
-  
-  ! We get the total lines of the file
-  open(10, file=filename, status='old')
-  i = 0
-  do
-    read(10, '(a)', iostat=error) line
-    if (error /= 0) exit
-    
-    if (line(1:1).ne.comment_character) then
-      i = i + 1
-    end if
-  end do
-  close(10)
-  
-  ! We define the sizes of the arrays
-  nb_values = i
-  if (allocated(tmp_grid)) then
-    deallocate(tmp_grid)
-    deallocate(tmp_density)
-    deallocate(tmp_gas_temperature)
-    deallocate(tmp_grain_temperature)
-    deallocate(tmp_av)
-    deallocate(tmp_GTODN_1D)
-    deallocate(tmp_grain_radius_1D)
-    deallocate(tmp_AV_NH_1D)
-    deallocate(tmp_CR_IONISATION_RATE_1D)
-  end if
-  allocate(tmp_grid(nb_values))
-  allocate(tmp_density(nb_values))
-  allocate(tmp_gas_temperature(nb_values))
-  allocate(tmp_grain_temperature(nb_values))
-  allocate(tmp_av(nb_values))
-  allocate(tmp_GTODN_1D(nb_values))
-  allocate(tmp_grain_radius_1D(nb_values))
-  allocate(tmp_AV_NH_1D(nb_values))
-  allocate(tmp_CR_IONISATION_RATE_1D(nb_values))
+      inquire (file=filename, exist=isDefined)
+      if (isDefined) then
 
-  if (allocated(grid_sample)) then
-    deallocate(grid_sample)
-    deallocate(H_number_density)
-    deallocate(gas_temperature)
-    deallocate(visual_extinction)
-    deallocate(GTODN_1D)
-    deallocate(grain_radius_1D)
-    deallocate(AV_NH_1D)
-    deallocate(NH_z)
-    deallocate(NH2_z)
-    deallocate(NN2_z)
-    deallocate(NCO_z)
-    deallocate(CR_IONISATION_RATE_1D)
-  end if
-  allocate(grid_sample(nb_values))
-  allocate(H_number_density(nb_values))
-  allocate(gas_temperature(nb_values))
-  allocate(visual_extinction(nb_values))
-  allocate(GTODN_1D(nb_values))
-  allocate(grain_radius_1D(nb_values))
-  allocate(AV_NH_1D(nb_values))
-  allocate(NH_z(nb_values))
-  allocate(NH2_z(nb_values))
-  allocate(NN2_z(nb_values))
-  allocate(NCO_z(nb_values))
-  allocate(CR_IONISATION_RATE_1D(nb_values))
+         ! We get the total lines of the file
+         open (10, file=filename, status='old')
+         i = 0
+         do
+            read (10, '(a)', iostat=error) line
+            if (error /= 0) exit
 
-  spatial_resolution = nb_values
-  NH_z(1:nb_values) = 0.d0
-  NH2_z(1:nb_values) = 0.d0
-  NN2_z(1:nb_values) = 0.d0
-  NCO_z(1:nb_values) = 0.d0
+            if (line(1:1) .ne. comment_character) then
+               i = i + 1
+            end if
+         end do
+         close (10)
 
+         ! We define the sizes of the arrays
+         nb_values = i
+         if (allocated(tmp_grid)) then
+            deallocate (tmp_grid)
+            deallocate (tmp_density)
+            deallocate (tmp_gas_temperature)
+            deallocate (tmp_grain_temperature)
+            deallocate (tmp_av)
+            deallocate (tmp_GTODN_1D)
+            deallocate (tmp_grain_radius_1D)
+            deallocate (tmp_AV_NH_1D)
+            deallocate (tmp_CR_IONISATION_RATE_1D)
+         end if
+         allocate (tmp_grid(nb_values))
+         allocate (tmp_density(nb_values))
+         allocate (tmp_gas_temperature(nb_values))
+         allocate (tmp_grain_temperature(nb_values))
+         allocate (tmp_av(nb_values))
+         allocate (tmp_GTODN_1D(nb_values))
+         allocate (tmp_grain_radius_1D(nb_values))
+         allocate (tmp_AV_NH_1D(nb_values))
+         allocate (tmp_CR_IONISATION_RATE_1D(nb_values))
 
-  ! We get the values of the torque profile in the file
-  open(10, file=filename, status='old')
-  i = 0
-  do
-    read(10, '(a)', iostat=error) line
-    if (error /= 0) exit
-    
-    if(line(1:1).ne.comment_character) then
-      i = i + 1
-      read(line, *, iostat=error) tmp_grid(i), tmp_density(i), tmp_gas_temperature(i), tmp_av(i),&
-          & tmp_grain_temperature(i),tmp_GTODN_1D(i),tmp_AV_NH_1D(i),tmp_grain_radius_1D(i), &
-           & tmp_CR_IONISATION_RATE_1D(i)
-    end if
-  end do
-  
-  ! Convert distances from AU to cm
-  tmp_grid(1:nb_values) = tmp_grid(1:nb_values) * AU
+         if (allocated(grid_sample)) then
+            deallocate (grid_sample)
+            deallocate (H_number_density)
+            deallocate (gas_temperature)
+            deallocate (visual_extinction)
+            deallocate (GTODN_1D)
+            deallocate (grain_radius_1D)
+            deallocate (AV_NH_1D)
+            deallocate (NH_z)
+            deallocate (NH2_z)
+            deallocate (NN2_z)
+            deallocate (NCO_z)
+            deallocate (CR_IONISATION_RATE_1D)
+         end if
+         allocate (grid_sample(nb_values))
+         allocate (H_number_density(nb_values))
+         allocate (gas_temperature(nb_values))
+         allocate (visual_extinction(nb_values))
+         allocate (GTODN_1D(nb_values))
+         allocate (grain_radius_1D(nb_values))
+         allocate (AV_NH_1D(nb_values))
+         allocate (NH_z(nb_values))
+         allocate (NH2_z(nb_values))
+         allocate (NN2_z(nb_values))
+         allocate (NCO_z(nb_values))
+         allocate (CR_IONISATION_RATE_1D(nb_values))
 
-  grid_sample(1:nb_values) = tmp_grid(1:nb_values)
-  H_number_density(1:nb_values) = tmp_density(1:nb_values)
-  gas_temperature(1:nb_values) = tmp_gas_temperature(1:nb_values)
-  visual_extinction(1:nb_values) = tmp_av(1:nb_values)
-  GTODN_1D(1:nb_values)=tmp_GTODN_1D(1:nb_values)
-  grain_radius_1D(1:nb_values)=tmp_grain_radius_1D(1:nb_values)
-  AV_NH_1D(1:nb_values)=tmp_AV_NH_1D(1:nb_values)
-  CR_IONISATION_RATE_1D(1:nb_values)=tmp_CR_IONISATION_RATE_1D(1:nb_values)
+         spatial_resolution = nb_values
+         NH_z(1:nb_values) = 0.d0
+         NH2_z(1:nb_values) = 0.d0
+         NN2_z(1:nb_values) = 0.d0
+         NCO_z(1:nb_values) = 0.d0
 
-else
-  write (Error_Unit,*) 'Error: The file "',trim(filename),'" does not exist.'
-  call exit(25)
-end if
+         ! We get the values of the torque profile in the file
+         open (10, file=filename, status='old')
+         i = 0
+         do
+            read (10, '(a)', iostat=error) line
+            if (error /= 0) exit
 
-return
-end subroutine init_1D_static
+            if (line(1:1) .ne. comment_character) then
+               i = i + 1
+               read (line, *, iostat=error) tmp_grid(i), tmp_density(i), tmp_gas_temperature(i), tmp_av(i),&
+                   & tmp_grain_temperature(i), tmp_GTODN_1D(i), tmp_AV_NH_1D(i), tmp_grain_radius_1D(i), &
+                    & tmp_CR_IONISATION_RATE_1D(i)
+            end if
+         end do
+
+         ! Convert distances from AU to cm
+         tmp_grid(1:nb_values) = tmp_grid(1:nb_values)*AU
+
+         grid_sample(1:nb_values) = tmp_grid(1:nb_values)
+         H_number_density(1:nb_values) = tmp_density(1:nb_values)
+         gas_temperature(1:nb_values) = tmp_gas_temperature(1:nb_values)
+         visual_extinction(1:nb_values) = tmp_av(1:nb_values)
+         GTODN_1D(1:nb_values) = tmp_GTODN_1D(1:nb_values)
+         grain_radius_1D(1:nb_values) = tmp_grain_radius_1D(1:nb_values)
+         AV_NH_1D(1:nb_values) = tmp_AV_NH_1D(1:nb_values)
+         CR_IONISATION_RATE_1D(1:nb_values) = tmp_CR_IONISATION_RATE_1D(1:nb_values)
+
+      else
+         write (Error_Unit, *) 'Error: The file "', trim(filename), '" does not exist.'
+         call exit(25)
+      end if
+
+      return
+   end subroutine init_1D_static
 
 end module structure
