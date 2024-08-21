@@ -15,6 +15,7 @@ variables:
   PACKAGE_REGISTRY_URL_DOC: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/documentation/${CI_COMMIT_TAG}"
 
 stages:
+  - linter
   - build
   - doc
   - test
@@ -37,6 +38,18 @@ default:
     - echo $(pwd)
     - cmake --build .
     - cmake --install . -v
+
+fprettify:
+  stage: linter
+  image: python:3.12-alpine
+  before_script:
+    - pip install fprettify
+  script:
+    - fprettify -c .vscode/.fprettify.yaml -d -r src tests > out.diff
+    - cat out.diff
+    # [ -s out.diff ] && echo "File is not empty" || echo "File is empty"
+    - |
+      [ -s out.diff ] && exit 1 || exit 0
 
 build-debug:
   extends:

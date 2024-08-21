@@ -22,7 +22,9 @@
     "fortran.linter.compiler": "gfortran",
     "fortran.linter.modOutput": "${workspaceFolder}/.vscode/.linter",
     "fortran.linter.includePaths": [
-        "/usr/include/**"
+        "/usr/include/**",
+        "${workspaceFolder}/build/include/**",
+        "${workspaceFolder}/.vscode/.linter"
     ],
     // Formatter
     "fortran.formatting.formatter": "fprettify",
@@ -34,9 +36,10 @@
         "-c",
         ".vscode/.fprettify.yaml"
     ],
-    "dotnetAcquisitionExtension.sharedExistingDotnetPath": "/usr/share/dotnet/dotnet",
+    "dotnetAcquisitionExtension.sharedExistingDotnetPath": "/usr/bin/dotnet",
     "python.defaultInterpreterPath": "./.venv/bin/python",
     "python.terminal.activateEnvInCurrentTerminal": true,
+    "terminal.integrated.showExitAlert": false,
     // Let's improve completion
     "editor.wordBasedSuggestions": "off",
     "editor.suggestSelection": "first",
@@ -52,4 +55,9 @@
     "python.analysis.importFormat": "relative",
     "autoDocstring.docstringFormat": "google-notypes",
     "direnv.restart.automatic": true,
+    "fortran.fortls.directories": [
+        "src"
+    ],
+    "fortran.fortls.notifyInit": true,
+    "fortran.fortls.sortKeywords": true,
 }

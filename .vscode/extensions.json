@@ -8,6 +8,8 @@
         "bar.python-import-helper",
         "ms-python.isort",
         "mkhl.direnv",
-        "ms-vscode.live-server"
+        "ms-vscode.live-server",
+        "gitlab.gitlab-workflow",
+        "redhat.vscode-yaml"
     ]
 }
