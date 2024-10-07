@@ -19,6 +19,7 @@ endif ()
 
 # Testing
 enable_testing()
+include(CTest)
 
 # include(CTest)
 add_subdirectory(vendors)

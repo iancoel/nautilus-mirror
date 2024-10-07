@@ -1,0 +1,294 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+# https://taskfile.dev/
+
+vars:
+  package_name: nautilus_scripts
+
+  bandit_baseline: .gitlab/ci/bandit-baseline.json
+  bandit_report: bandit-report.html
+
+  mypy_report_path: mypy-report
+
+  sphinx_opts: -j auto
+
+  __shell__: # The following deduce the shell used
+    sh: basename $SHELL
+
+dotenv: [ ]
+
+env: { }
+
+tasks:
+  # Use `pipx` to manage `uv` installation.
+  setup:
+    desc: Setup `uv` and start the project.
+    run: once
+    deps:
+      - setup:pipx
+      - setup:completions
+    cmds:
+      - task: uv:sync
+
+  setup:pipx:
+    aliases: [ pipx ]
+    desc: Setup `uv` using `pipx`.
+    run: once
+    preconditions:
+      - sh: command -v pipx
+        msg: "`pipx` is missing from your system. Please look on how to install it on `https://pipx.pypa.io/stable/`"
+    cmds:
+      - pipx install uv
+    status:
+      # Check that `uv` is present in the path.
+      - command -v uv
+
+  setup:completions:
+    desc: Install completions.
+    deps:
+      - task: 'setup:completions:{{ .__shell__ }}'
+
+  setup:completions:*:
+    desc: This task catch all shells that were not specified.
+    deps: [ setup:pipx ]
+    internal: true
+    run: once
+    ignore_error: true
+    cmd: echo "{{index .MATCH 0}}" && exit 1
+  setup:completions:fish:
+    deps: [ setup:pipx ]
+    internal: true
+    run: once
+    vars:
+      filename: '~/.config/fish/completions/uv.fish'
+    status:
+      - test -f {{ .filename }}
+    cmds:
+      - uv generate-shell-completion fish > {{ .filename }}
+
+  setup:update:
+    desc: Upgrade the `pipx` version of `uv` and its extensions.
+    run: once
+    deps: [ setup:pipx ]
+    cmd: pipx upgrade uv
+
+
+  # uv
+  uv:lock:
+    aliases: [ lock ]
+    desc: Update lock file.
+    deps: [ pipx ]
+    run: once
+    cmd: uv lock
+
+  uv:sync:
+    aliases: [ venv, sync ]
+    desc: Install and sync `uv` venv.
+    deps: [ pipx ]
+    run: once
+    cmd: uv sync --all-groups
+
+  uv:update:
+    desc: Update dependencies in lock file.
+    deps: [ pipx ]
+    run: once
+    cmd: uv lock --upgrade
+
+  uv:build:
+    desc: Build package.
+    deps: [ pipx ]
+    run: once
+    cmd: uv build
+
+  # Python
+  ## Python - deps
+  py:deps:deptry:
+    aliases: [ deptry ]
+    desc: Run `deptry`.
+    cmd: uv run deptry .
+
+  ## Python - linting
+  py:lint:bandit:
+    aliases: [ bandit ]
+    desc: Run `bandit`.
+    cmd:
+      cmd: uv run bandit  -r . -c pyproject.toml {{ .opts }}
+  py:lint:bandit:from-baseline:
+    desc: Run `bandit` using a baseline.
+    preconditions:
+      - sh: test -f {{ .bandit_baseline }}
+        msg: "You need to create a baseline first: `task py:lint:bandit:create-baseline`"
+    cmd:
+      task: py:lint:bandit
+      vars:
+        opts: -b {{ .bandit_baseline }} {{ .opts }}
+  py:lint:bandit:create-baseline:
+    desc: Create a baseline for `bandit`.
+    ignore_error: true
+    run: once
+    cmd:
+      task: py:lint:bandit
+      vars:
+        opts: -f json -o {{ .bandit_baseline }}
+  py:lint:bandit:report:
+    aliases: [ bandit-report ]
+    desc: Create a html report from `bandit`.
+    ignore_error: true
+    vars:
+      WITH_BASELINE: '{{.WITH_BASELINE| default nil}}'
+    cmd:
+      task: 'py:lint:bandit{{if .WITH_BASELINE}}:from-baseline{{end}}'
+      vars:
+        opts: -f html -o {{.bandit_report}}
+
+  py:lint:isort:
+    desc: Run `isort`.
+    aliases: [ isort ]
+    cmd: uv run isort {{if not .NOT_CHECK_ONLY}}--check-only{{end}} {{if .DIFF}}--diff{{end}} .
+  py:lint:isort:check:
+    aliases: [ isort-check ]
+    desc: Run `isort` in checking mode.
+    cmd:
+      task: py:lint:isort
+  py:lint:isort:diff:
+    aliases: [ isort-diff ]
+    desc: Show the diff with the linted state.
+    cmd:
+      task: py:lint:isort
+      vars:
+        DIFF: true
+  py:lint:isort:format:
+    aliases: [ isort-format ]
+    desc: Format the code with `isort`.
+    prompt: &prompt-format
+      - This will modify the source files. Do you want to continue?
+    cmd:
+      task: py:lint:isort
+      vars:
+        NOT_CHECK_ONLY: true
+
+  py:lint:pyproject-fmt:
+    desc: Run `pyproject-fmt`.
+    aliases: [ pyproject-fmt ]
+    cmd: uv run pyproject-fmt {{if not .NOT_CHECK_ONLY}}--check{{end}} {{.opts}} pyproject.toml
+  py:lint:pyproject-fmt:check:
+    desc:  Run `pyproject-fmt` in checking mode.
+    aliases: [ pyproject-fmt-check ]
+    cmd:
+      task: py:lint:pyproject-fmt
+      vars:
+        opts: --no-print-diff
+  py:lint:pyproject-fmt:diff:
+    desc:  Run `pyproject-fmt` in checking mode.
+    aliases: [ pyproject-fmt-diff ]
+    cmd:
+      task: py:lint:pyproject-fmt
+  py:lint:pyproject-fmt:format:
+    desc: Format the code with `pyproject-fmt`.
+    prompt: *prompt-format
+    aliases: [ pyproject-fmt-format ]
+    cmd:
+      task: py:lint:pyproject-fmt
+      vars:
+        NOT_CHECK_ONLY: true
+
+  py:lint:ruff:
+    desc: Run `ruff`.
+    aliases: [ ruff ]
+    cmd: uv run ruff format {{if not .NOT_CHECK_ONLY}}--check{{end}} {{if .DIFF}}--diff{{end}}
+  py:lint:ruff:check:
+    aliases: [ ruff-check ]
+    desc: Run `ruff` in checking mode.
+    cmd:
+      task: py:lint:ruff
+  py:lint:ruff:diff:
+    aliases: [ ruff-diff ]
+    desc: Show the diff with the linted state.
+    cmd:
+      task: py:lint:ruff
+      vars:
+        DIFF: 1
+  py:lint:ruff:format:
+    desc: Format the code with `ruff`.
+    prompt: *prompt-format
+    aliases: [ ruff-format ]
+    cmd:
+      task: py:lint:ruff
+      vars:
+        NOT_CHECK_ONLY: true
+
+  py:lint:pydocstyle:
+    aliases: [ pydocstyle ]
+    desc: Run `pydocstyle`.
+    cmd: uv run pydocstyle {{ .package_name }}
+
+  py:lint:typos:
+    aliases: [ typos ]
+    desc: Run `typos`.
+    cmd: uv run typos {{.opts}} {{.CLI_ARGS}}
+  py:lint:typos:diff:
+    aliases: [ typos-diff ]
+    desc: Show the diff with the linted state.
+    cmd:
+      task: py:lint:typos
+      vars:
+        opts: --diff
+
+  py:lint:vulture:
+    aliases: [ vulture ]
+    desc: Run `vulture`.
+    deps:
+      - for: [ '{{ .package_name }}', tests ]
+        task: py:lint:vulture:dir
+        vars:
+          DIR: '{{.ITEM}}'
+  py:lint:vulture:dir:
+    internal: true
+    ignore_error: true
+    requires:
+      vars:
+        - DIR
+    cmd: uv run vulture {{ .DIR }}
+
+  ## Pyhon - typing
+  py:typing:mypy:
+    aliases: [ mypy ]
+    desc: Run `mypy`.
+    cmd: uv run mypy {{ .package_name }} {{ .opts }}
+  py:typing:mypy:report:
+    aliases: [ mypy-report ]
+    desc: Create a html report from `mypy`.
+    cmd:
+      task: py:typing:mypy
+      vars:
+        opts: --html-report {{ .mypy_report_path }}
+
+  py:format:
+    desc: Run formatting tasks.
+    cmds:
+      - task: py:lint:isort:format
+      - task: py:lint:pyproject-fmt:format
+
+
+  ## Python - tests
+  py:test:pytest:
+    aliases: [ pytest ]
+    desc: Run `pytest`.
+    cmd: uv run pytest {{ .opts }} {{.CLI_ARGS}}
+  py:test:pytest:coverage:
+    aliases: [ pytest-cov ]
+    desc: Run `pytest` with coverage support.
+    cmd:
+      task: py:test:pytest
+      vars:
+        opts: --cov {{.opts}}
+
+  # CI
+  ci:pytest:
+    desc: Provide `pytest` command with reporting for gitlab.
+    cmd:
+      task: py:test:pytest:coverage
+      vars:
+        opts: --cov-report term --cov-report xml:coverage.xml --junitxml=report.xml

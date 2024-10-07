@@ -22,7 +22,10 @@
     "fortran.linter.compiler": "gfortran",
     "fortran.linter.modOutput": "${workspaceFolder}/.vscode/.linter",
     "fortran.linter.includePaths": [
+        "/usr/include/",
+        "/usr/include/hdf5/serial",
         "/usr/include/**",
+        "${workspaceFolder}/build/_deps/*-build/include/",
         "${workspaceFolder}/build/include/**",
         "${workspaceFolder}/.vscode/.linter"
     ],
@@ -36,7 +39,13 @@
         "-c",
         ".vscode/.fprettify.yaml"
     ],
-    "dotnetAcquisitionExtension.sharedExistingDotnetPath": "/usr/bin/dotnet",
+    "fortran.fortls.directories": [
+        "src/**"
+    ],
+    "fortran.fortls.notifyInit": true,
+    "fortran.fortls.sortKeywords": true,
+    "direnv.restart.automatic": true,
+    "dotnetAcquisitionExtension.sharedExistingDotnetPath": "/usr/share/dotnet/dotnet",
     "python.defaultInterpreterPath": "./.venv/bin/python",
     "python.terminal.activateEnvInCurrentTerminal": true,
     "terminal.integrated.showExitAlert": false,
@@ -45,19 +54,21 @@
     "editor.suggestSelection": "first",
     "editor.snippetSuggestions": "bottom",
     "editor.suggest.snippetsPreventQuickSuggestions": false,
+    "autoDocstring.docstringFormat": "numpy-notypes",
     "python.globalModuleInstallation": false,
     "python.terminal.activateEnvironment": true,
     "python.testing.pytestEnabled": true,
-    "python.analysis.autoFormatStrings": false,
+    "python.analysis.autoFormatStrings": true,
     "python.analysis.autoImportCompletions": true,
     "python.analysis.completeFunctionParens": true,
-    "python.analysis.diagnosticMode": "openFilesOnly",
+    "python.analysis.diagnosticMode": "workspace",
     "python.analysis.importFormat": "relative",
-    "autoDocstring.docstringFormat": "google-notypes",
-    "direnv.restart.automatic": true,
-    "fortran.fortls.directories": [
-        "src"
-    ],
-    "fortran.fortls.notifyInit": true,
-    "fortran.fortls.sortKeywords": true,
+    "python.analysis.inlayHints.callArgumentNames": "all",
+    "python.analysis.inlayHints.functionReturnTypes": false,
+    "python.analysis.inlayHints.pytestParameters": true,
+    "python.analysis.inlayHints.variableTypes": true,
+    "python.analysis.typeEvaluation.strictDictionaryInference": false,
+    "debugpy.showPythonInlineValues": true,
+    "cmake.languageSupport.enableFileAPI": true,
+    "output.smartScroll.enabled": true,
 }
