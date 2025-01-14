@@ -1,0 +1,1 @@
+from .hardcoded_values import MAX_COMPOUNDS, MAX_PRODUCTS, MAX_REACTANTS, NB_PRIME_ELEMENTS
