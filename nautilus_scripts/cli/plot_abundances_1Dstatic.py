@@ -1,10 +1,13 @@
 # Script that show abundances Vs position in log-log for a given list of species
 
-import os, pdb
+import os
+import pdb
+import sys  # to be able to retrieve arguments of the script
+
 import numpy as np
-import sys # to be able to retrieve arguments of the script
 import pylab as pl
 from matplotlib.ticker import FormatStrFormatter
+
 
 ###############################################
 ## Beginning of the program

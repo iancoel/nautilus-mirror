@@ -1,12 +1,14 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-import subprocess
-import git_infos
-import os
-import sys
 import glob
+import os
 import string
+import subprocess
+import sys
+
+import git_infos
+
 
 LOG_NAME = 'compilation.log'
 SIMULATION_FOLDER = "tests"

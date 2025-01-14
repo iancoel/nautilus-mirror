@@ -1,12 +1,14 @@
 # Script that show abundances Vs time in log-log for a given list of species
 
-import os, pdb
+import colorsys
+import os
+import pdb
+import sys  # to be able to retrieve arguments of the script
+
 import numpy as np
-import sys # to be able to retrieve arguments of the script
 import pylab as pl
 from matplotlib.ticker import FormatStrFormatter
 
-import colorsys
 
 def get_N_HexCol(number):
   """Generate equally spaced colors using HUE color space 

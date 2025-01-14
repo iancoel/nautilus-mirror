@@ -1,6 +1,7 @@
-from pathlib import Path
 import glob
 import shutil
+from pathlib import Path
+
 
 def guard():
     """Ensure that the current directory is safe to be processed."""

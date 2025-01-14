@@ -1,10 +1,13 @@
 # Script that show abundances Vs time in log-log for a given list of species
 
-import os, pdb
+import os
+import pdb
+import sys  # to be able to retrieve arguments of the script
+
 import numpy as np
-import sys # to be able to retrieve arguments of the script
 import pylab as pl
 from matplotlib.ticker import FormatStrFormatter
+
 
 ###############################################
 ## Beginning of the program
@@ -116,7 +119,7 @@ def main():
   # and that the active plot is the first, starting from top left (for 6 plots in total)
   plot_ab = fig.add_subplot(1, 1, 1)
 
-  plot = plot_ab.semilogy
+  plot = plot_ab.loglog
 
   for species in species_name:
     plot(ref_time[point_selection], abundances[species][point_selection], label=species)
