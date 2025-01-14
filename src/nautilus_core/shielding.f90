@@ -12,9 +12,7 @@
 !******************************************************************************
 
 module shielding
-
    use numerical_types
-
    implicit none
 
    integer, parameter :: NL1 = 105

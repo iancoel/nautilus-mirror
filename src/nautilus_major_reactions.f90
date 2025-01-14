@@ -1,7 +1,7 @@
 program nautilus_major_reactions
+   use, intrinsic :: iso_fortran_env
 
    use numerical_types
-   use iso_fortran_env
    use utilities
    use nautilus_main
 

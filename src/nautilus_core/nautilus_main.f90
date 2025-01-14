@@ -10,8 +10,9 @@
 !******************************************************************************
 
 module nautilus_main
+   use, intrinsic :: iso_fortran_env
 
-   use iso_fortran_env
+   use nautilus_io, only : write_elemental_abundances, write_species
    use global_variables
    use structure
    use input_output
@@ -959,10 +960,10 @@ contains
 !! from datafiles
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-    subroutine init_reaction_rates()
-        use global_variables
-
-        implicit none
+   subroutine init_reaction_rates()
+      use global_variables
+      use utilities, only: get_linenumber
+      implicit none
 
         ! Locals
         real(double_precision), dimension(nb_species) :: REA1, REA2, REA4

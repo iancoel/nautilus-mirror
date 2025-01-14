@@ -9,10 +9,11 @@
 !******************************************************************************
 
 module utilities
-
-   use iso_fortran_env
-
+   use, intrinsic :: iso_fortran_env
    implicit none
+
+   private
+   public get_linenumber, get_nb_columns
 
 contains
 

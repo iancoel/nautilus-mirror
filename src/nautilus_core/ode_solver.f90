@@ -1,7 +1,4 @@
 module ode_solver
-
-   use shielding
-
    implicit none
 
 contains
@@ -1336,7 +1333,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
    ! during the run of one model
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine set_dependant_rates(Y)
-
+      use shielding
       use global_variables
 
       implicit none

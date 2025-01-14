@@ -12,8 +12,8 @@
 !******************************************************************************
 
 module dust_temperature_module
+   use, intrinsic :: iso_fortran_env, only: error_unit
 
-   use iso_fortran_env, only: error_unit
    use global_variables
 
    implicit none

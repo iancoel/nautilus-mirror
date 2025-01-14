@@ -9,11 +9,7 @@
 !******************************************************************************
 
 module structure
-
-   use iso_fortran_env
    use numerical_types
-   use global_variables
-
    implicit none
 
    integer :: structure_sample !< the number of points from structure_evolution.dat, about the time evolution of the physical structure properties
@@ -48,7 +44,8 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine init_structure_evolution()
-
+      use, intrinsic :: iso_fortran_env
+      use global_variables
       use utilities
 
       implicit none
@@ -167,7 +164,8 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_structure_properties_table(time, Av, density, gas_temperature, zeta)
-
+      use numerical_types
+      use global_variables, only: INITIAL_CR_IONISATION_RATE
       implicit none
 
       ! Inputs
@@ -204,7 +202,7 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_structure_properties_fixed(time, Av, density, gas_temperature, zeta)
-
+      use global_variables, only : initial_gas_density, initial_visual_extinction, initial_gas_temperature, INITIAL_CR_IONISATION_RATE
       implicit none
 
       ! Inputs
@@ -269,7 +267,7 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_grain_temperature_fixed(space, time, gas_temperature, av, uv_factor, grain_temperature)
-
+      use global_variables, only : initial_dust_temperature
       implicit none
 
       ! Inputs
@@ -302,7 +300,6 @@ contains
 ! Td = [11 + 5.7 × tanh(0.61 − log10(AV))] χ1/5.9uv
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_grain_temp_computed_hocuk(space, time, gas_temperature, av, uv_factor, grain_temperature)
-
       implicit none
 
       ! Inputs
@@ -330,7 +327,7 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_grain_temperature_table_1D(space, time, gas_temperature, av, uv_factor, grain_temperature)
-
+      use global_variables, only : tmp_grain_temperature
       implicit none
 
 ! Inputs
@@ -398,7 +395,7 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine structure_no_diffusion(timestep, temp_abundances)
-
+      use global_variables
       implicit none
       ! Inputs
       real(double_precision), intent(in) :: timestep !<[in] timestep for the diffusion process [s]
@@ -620,7 +617,7 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine init_1D_static()
-
+      use global_variables
       use utilities
 
       implicit none

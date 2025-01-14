@@ -8,15 +8,18 @@
 !******************************************************************************
 
 module global_variables
+   use, intrinsic :: iso_fortran_env
    use numerical_types
-   use iso_fortran_env
-   use utilities
-
    implicit none
 
+   character(len = :), allocatable :: netcdf_filename !< If present, the name of the file to use with netcdf.
+   logical :: enable_netcdf_support = .false. !< Will be set to `.true.` if `netcdf_filename` have been set.
+
+   logical :: silence_log_write = .true.
+
    ! Theses 3 parameters are only intended to easy the transition when one want to add a reactant or a
-  !! product (product are fairly easy, reactant are not). But some things needed to be modified in the
-  !! code anyway when you want to add either a reactant or a product
+!! product (product are fairly easy, reactant are not). But some things needed to be modified in the
+!! code anyway when you want to add either a reactant or a product
    integer, parameter :: MAX_REACTANTS = 3 !< The maximum number of reactants for one reaction.
   !! Do not think that changing this parameter alone is sufficient to allow the code to handle it directly !!
    integer, parameter :: MAX_PRODUCTS = 5 !< The maximum number of products for one reaction.
@@ -405,7 +408,7 @@ contains
    !
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_array_sizes()
-
+      use utilities, only: get_linenumber
       implicit none
 
       ! We get the number of reactions and species

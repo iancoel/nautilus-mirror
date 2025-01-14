@@ -11,10 +11,8 @@
 !******************************************************************************
 
 module numerical_types
-
+   use, intrinsic :: iso_fortran_env, only : simple_precision => real32, double_precision => real64
    implicit none
-
-   integer, parameter :: simple_precision = selected_real_kind(6, 37) !< simple precision parameter (used with real(sp) :: arg)
-   integer, parameter :: double_precision = selected_real_kind(15, 307) !< double precision parameter (used with real(dp) :: arg)
+   ! To be used as `real(simple_precision) :: arg` or `real(double_precision) :: arg`.
 
 end module numerical_types
