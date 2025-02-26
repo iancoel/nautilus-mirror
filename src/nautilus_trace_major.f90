@@ -6,65 +6,65 @@ program nautilus_trace_major
    use nautilus_main
    use nautilus_io
 
-   implicit none
+   implicit none (type, external)
 
 ! Parameters
-   real(double_precision), parameter :: PERCENTAGE_THRESHOLD = 1.d0 !< Percentage below which the reaction will not be displayed
+   real(double_precision), parameter :: PERCENTAGE_THRESHOLD = 1.d0  !< Percentage below which the reaction will not be displayed
 
 ! Locals
    character(len=80) :: filename_output
-   integer :: output, reaction, i, i_back ! index for loops
+   integer :: output, reaction, i, i_back  ! index for loops
    logical :: isDefined
-   real(double_precision) :: tmp !< temporary variable
+   real(double_precision) :: tmp  !< temporary variable
 
 ! /!\ Variable names with _out are variable that already exist in the nautilus code, but here they are arrays, one value per output.
 
-   real(double_precision), dimension(:, :, :), allocatable :: abundances_out !< abundances_out over time for each species. (nb_outputs, nb_species)
+   real(double_precision), dimension(:, :, :), allocatable :: abundances_out  !< abundances_out over time for each species. (nb_outputs, nb_species)
 
    real(double_precision), dimension(:), allocatable :: time
    real(double_precision), dimension(:, :), allocatable :: gas_temperature_out
    real(double_precision), dimension(:, :), allocatable :: dust_temperature_out
    real(double_precision), dimension(:, :), allocatable :: density
-   real(double_precision), dimension(:, :), allocatable :: visual_extinction_out !< visual extinction
+   real(double_precision), dimension(:, :), allocatable :: visual_extinction_out  !< visual extinction
    real(double_precision), dimension(:, :), allocatable :: zeta_out
 
 ! For rates
-   real(double_precision), allocatable, dimension(:, :, :) :: reaction_rates_out ! (spatial_reesolution,nb_outputs, nb_reactions)
+   real(double_precision), allocatable, dimension(:, :, :) :: reaction_rates_out  ! (spatial_reesolution,nb_outputs, nb_reactions)
 
 ! For storing info about production and destruction reaction of a given species through time
-   integer :: major_prod_size = 512 ! Default minimum size of some arrays
-   integer :: major_dest_size = 512 ! Default minimum size of some arrays
-   integer, allocatable, dimension(:) :: trace_prod_reaction !< The list of reaction ID's that are relevant to produce a given species
-   integer, allocatable, dimension(:) :: trace_dest_reaction !< The list of reaction ID's that are relevant to destruct a given species
-   real(double_precision), allocatable, dimension(:, :) :: trace_prod_percentage !< dim(nb_outputs, major_prod_size) the percentage of
+   integer :: major_prod_size = 512  ! Default minimum size of some arrays
+   integer :: major_dest_size = 512  ! Default minimum size of some arrays
+   integer, allocatable, dimension(:) :: trace_prod_reaction  !< The list of reaction ID's that are relevant to produce a given species
+   integer, allocatable, dimension(:) :: trace_dest_reaction  !< The list of reaction ID's that are relevant to destruct a given species
+   real(double_precision), allocatable, dimension(:, :) :: trace_prod_percentage  !< dim(nb_outputs, major_prod_size) the percentage of
 !! total production for the n-th species, the index being the same as in trace_prod_reaction
-   real(double_precision), allocatable, dimension(:, :) :: trace_dest_percentage !< dim(nb_outputs, major_prod_size) the percentage of
+   real(double_precision), allocatable, dimension(:, :) :: trace_dest_percentage  !< dim(nb_outputs, major_prod_size) the percentage of
 !! total destruction for the n-th species, the index being the same as in trace_dest_reaction
-   integer :: nb_major_prod !< Actual number of relevant production reaction (less than 'major_prod_size')
-   integer :: nb_major_dest !< Actual number of relevant destruction reaction (less than 'major_dest_size')
-   integer :: store_id !< Corresponding index of the current reaction ID in the arrays
+   integer :: nb_major_prod  !< Actual number of relevant production reaction (less than 'major_prod_size')
+   integer :: nb_major_dest  !< Actual number of relevant destruction reaction (less than 'major_dest_size')
+   integer :: store_id  !< Corresponding index of the current reaction ID in the arrays
 
 ! Temp values to increase array size if needed
-   integer :: error !< In case of errors while allocating
+   integer :: error  !< In case of errors while allocating
    integer, allocatable, dimension(:) :: reaction_temp
    real(double_precision), allocatable, dimension(:, :) :: percentage_temp
 
 ! User asked values
-   logical :: wrong_species, wrong_1D !< Flags for while loops when asking the user something
-   character(len=11) :: user_species !< The species designed by the user
-   integer :: user_species_id !< corresponding id of the desired species of the user
-   integer :: output_id !< for loops
-   integer :: user_1D_id !< designed spatial id by the user
+   logical :: wrong_species, wrong_1D  !< Flags for while loops when asking the user something
+   character(len=11) :: user_species  !< The species designed by the user
+   integer :: user_species_id  !< corresponding id of the desired species of the user
+   integer :: output_id  !< for loops
+   integer :: user_1D_id  !< designed spatial id by the user
 
 ! For outputs
-   real(double_precision), allocatable, dimension(:) :: destructions !< production rates for one given species. Reactions where this species is not involved have 0 value
-   integer, allocatable, dimension(:) :: destructions_id !< corresponding ID sorted from the lest important to the most importants at the end
-   real(double_precision), allocatable, dimension(:) :: productions !< destruction rates for one given species. Reactions where this species is not involved have 0 value
-   integer, allocatable, dimension(:) :: productions_id !< corresponding ID sorted from the lest important to the most importants at the end
+   real(double_precision), allocatable, dimension(:) :: destructions  !< production rates for one given species. Reactions where this species is not involved have 0 value
+   integer, allocatable, dimension(:) :: destructions_id  !< corresponding ID sorted from the lest important to the most importants at the end
+   real(double_precision), allocatable, dimension(:) :: productions  !< destruction rates for one given species. Reactions where this species is not involved have 0 value
+   integer, allocatable, dimension(:) :: productions_id  !< corresponding ID sorted from the lest important to the most importants at the end
    real(double_precision) :: destructions_sum
    real(double_precision) :: productions_sum
    real(double_precision) :: percentage
-   character(len=35) :: reaction_line ! the longest reaction so far is the line 239 of gas_reactions.in, involving CH2CHCHCH2.
+   character(len=35) :: reaction_line  ! the longest reaction so far is the line 239 of gas_reactions.in, involving CH2CHCHCH2.
 !! This short value is to align reactions correctly, but limiting the number of extra spaces
 
 ! Initialise all variables from the global_variables module. Only some of them are used here.
@@ -95,7 +95,7 @@ program nautilus_trace_major
    allocate (visual_extinction_out(spatial_resolution, nb_outputs))
    allocate (zeta_out(spatial_resolution, nb_outputs))
 
-   allocate (abundances_out(nb_outputs, nb_species + 1, spatial_resolution)) ! We create an extra species that will always have an abundance of 1
+   allocate (abundances_out(nb_outputs, nb_species + 1, spatial_resolution))  ! We create an extra species that will always have an abundance of 1
 
    allocate (reaction_rates_out(spatial_resolution, nb_outputs, nb_reactions))
 
@@ -193,8 +193,8 @@ program nautilus_trace_major
    trace_prod_percentage(1:nb_outputs, 1:major_prod_size) = 0.d0
    trace_dest_percentage(1:nb_outputs, 1:major_dest_size) = 0.d0
 
-   nb_major_prod = 0 ! To count the number of relevant reactions to make sure we do not cross the array size
-   nb_major_dest = 0 ! To count the number of relevant reactions to make sure we do not cross the array size
+   nb_major_prod = 0  ! To count the number of relevant reactions to make sure we do not cross the array size
+   nb_major_dest = 0  ! To count the number of relevant reactions to make sure we do not cross the array size
 
    do output_id = 1, nb_outputs
 
@@ -235,7 +235,7 @@ program nautilus_trace_major
 
       !--------------- PRODUCTION (cm-3 s-1) -----------------    ------
       percentage = 100.d0
-      i_back = nb_reactions ! We're counting backward
+      i_back = nb_reactions  ! We're counting backward
 
       ! For first element
       reaction = productions_id(i_back)
@@ -269,7 +269,7 @@ program nautilus_trace_major
             deallocate (percentage_temp, stat=error)
          end if
 
-         store_id = nb_major_prod + 1 ! By default, we consider the current reaction do not exist in the list.
+         store_id = nb_major_prod + 1  ! By default, we consider the current reaction do not exist in the list.
          ! We test if it exist
          do i = 1, nb_major_prod
             if (trace_prod_reaction(i) == reaction) then
@@ -301,7 +301,7 @@ program nautilus_trace_major
 
       !--------------- DESTRUCTION (cm-3 s-1) ----------------    ------
       percentage = 100.d0
-      i_back = nb_reactions ! We're counting backward
+      i_back = nb_reactions  ! We're counting backward
 
       ! For first element
       reaction = destructions_id(i_back)
@@ -335,7 +335,7 @@ program nautilus_trace_major
             deallocate (percentage_temp, stat=error)
          end if
 
-         store_id = nb_major_dest + 1 ! By default, we consider the current reaction do not exist in the list.
+         store_id = nb_major_dest + 1  ! By default, we consider the current reaction do not exist in the list.
          ! We test if it exist
          do i = 1, nb_major_dest
             if (trace_dest_reaction(i) == reaction) then
@@ -425,13 +425,12 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine display_reaction(names, reaction_line)
-      implicit none
 
 ! Input
-      character(len=11), dimension(MAX_COMPOUNDS), intent(in) :: names !<[in] REACTION_COMPOUNDS_NAMES for a given reaction
+      character(len=11), dimension(MAX_COMPOUNDS), intent(in) :: names  !<[in] REACTION_COMPOUNDS_NAMES for a given reaction
 
 ! Output
-      character(len=*), intent(out) :: reaction_line !<[out] String that represent the reaction
+      character(len=*), intent(out) :: reaction_line  !<[out] String that represent the reaction
 
 ! Locals
       character(len=11) :: tmp_name
@@ -472,9 +471,8 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_sorted_index(arr, index)
-      implicit none
-      real(double_precision), dimension(:), intent(in) :: arr !<[in] the input array for the sorted process
-      integer, dimension(:), intent(out) :: index !<[out] the index of the elements, from lowest to highest corresponding values
+      real(double_precision), dimension(:), intent(in) :: arr  !<[in] the input array for the sorted process
+      integer, dimension(:), intent(out) :: index  !<[out] the index of the elements, from lowest to highest corresponding values
       integer, parameter :: nn = 15, nstack = 50
       real(double_precision) :: a
       integer :: n, k, i, j, indext, jstack, l, r
@@ -574,8 +572,8 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine icomp_xchg(arr, i, j)
-      real(double_precision), dimension(:), intent(in) :: arr !<[in] the reference array
-      integer, intent(inout) :: i, j !<[in,out] index we will swap if necessary
+      real(double_precision), dimension(:), intent(in) :: arr  !<[in] the reference array
+      integer, intent(inout) :: i, j  !<[in,out] index we will swap if necessary
       integer :: swp
       if (arr(j) < arr(i)) then
          swp = i

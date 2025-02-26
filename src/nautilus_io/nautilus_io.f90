@@ -8,24 +8,23 @@
 !******************************************************************************
 
 module nautilus_io
-   implicit none
+   implicit none (type, external)
 contains
    subroutine init_output()
       use global_variables
-      use nautilus_netcdf_io, only : init_netcdf, nautilus_output_shape
-      implicit none
+      use nautilus_netcdf_io, only: init_netcdf, nautilus_output_shape
       type(nautilus_output_shape) :: output_shape
 
       if (enable_netcdf_support) then
          output_shape = nautilus_output_shape(NB_OUTPUTS, spatial_resolution, nb_species, nb_reactions, NB_PRIME_ELEMENTS)
-         call init_netcdf(filename = netcdf_filename, shapes = output_shape)
+         call init_netcdf(filename=netcdf_filename, shapes=output_shape)
       end if
    end subroutine init_output
 
    subroutine write_species()
-      use, intrinsic :: iso_fortran_env, only : error_unit
-      use global_variables, only : enable_netcdf_support
-      use nautilus_default_io, only : write_species_txt => write_species
+      use, intrinsic :: iso_fortran_env, only: error_unit
+      use global_variables, only: enable_netcdf_support
+      use nautilus_default_io, only: write_species_txt => write_species
 
       if (.not. enable_netcdf_support) then
          call write_species_txt()
@@ -35,14 +34,13 @@ contains
    end subroutine write_species
 
    subroutine write_elemental_abundances(filename, el_abundances)
-      use, intrinsic :: iso_fortran_env, only : error_unit
+      use, intrinsic :: iso_fortran_env, only: error_unit
       use numerical_types
-      use global_variables, only : NB_PRIME_ELEMENTS, enable_netcdf_support
-      use nautilus_default_io, only : write_elemental_abundances_txt => write_elemental_abundances
-      implicit none
+      use global_variables, only: NB_PRIME_ELEMENTS, enable_netcdf_support
+      use nautilus_default_io, only: write_elemental_abundances_txt => write_elemental_abundances
       ! Input
-      character(len = *), intent(in) :: filename !< [in] the name of the output file
-      real(double_precision), intent(in), dimension(NB_PRIME_ELEMENTS) :: el_abundances !< [in] Elemental abundances, either initial or current ones
+      character(len=*), intent(in) :: filename  !< [in] the name of the output file
+      real(double_precision), intent(in), dimension(NB_PRIME_ELEMENTS) :: el_abundances  !< [in] Elemental abundances, either initial or current ones
       if (.not. enable_netcdf_support) then
          call write_elemental_abundances_txt(filename, el_abundances)
       else
@@ -50,16 +48,14 @@ contains
       end if
    end subroutine write_elemental_abundances
 
-
    subroutine write_current_output(index)
       use global_variables
 
-      use nautilus_netcdf_io, only : write_current_output_netcdf => write_current_output
-      use nautilus_default_io, only : write_current_output_txt => write_current_output
+      use nautilus_netcdf_io, only: write_current_output_netcdf => write_current_output
+      use nautilus_default_io, only: write_current_output_txt => write_current_output
 
-      implicit none
 
-      integer, intent(in) :: index !<[in] The reference index of the current output
+      integer, intent(in) :: index  !<[in] The reference index of the current output
 
       if (enable_netcdf_support) then
          call write_current_output_netcdf(index)
@@ -71,12 +67,11 @@ contains
 
    subroutine write_current_rates(index)
       use global_variables
-      use nautilus_netcdf_io, only : write_current_rates_netcdf => write_current_rates
-      use nautilus_default_io, only : write_current_rates_txt => write_current_rates
-      implicit none
+      use nautilus_netcdf_io, only: write_current_rates_netcdf => write_current_rates
+      use nautilus_default_io, only: write_current_rates_txt => write_current_rates
 
       ! Input
-      integer, intent(in) :: index !<[in] The reference index of the current output
+      integer, intent(in) :: index  !<[in] The reference index of the current output
 
       if (enable_netcdf_support) then
          call write_current_rates_netcdf(index)
@@ -88,12 +83,11 @@ contains
 
    subroutine write_H2_CO_col_dens(index)
       use global_variables
-      use nautilus_netcdf_io, only : write_H2_CO_col_dens_netcdf => write_H2_CO_col_dens
-      use nautilus_default_io, only : write_H2_CO_col_dens_txt => write_H2_CO_col_dens
-      implicit none
+      use nautilus_netcdf_io, only: write_H2_CO_col_dens_netcdf => write_H2_CO_col_dens
+      use nautilus_default_io, only: write_H2_CO_col_dens_txt => write_H2_CO_col_dens
 
       ! Input
-      integer, intent(in) :: index !<[in] The reference index of the current output
+      integer, intent(in) :: index  !<[in] The reference index of the current output
 
       if (enable_netcdf_support) then
          call write_H2_CO_col_dens_netcdf(index)
@@ -105,11 +99,10 @@ contains
 
    subroutine write_abundances(filename)
       use global_variables
-      use nautilus_default_io, only : write_abundances_txt => write_abundances
-      implicit none
+      use nautilus_default_io, only: write_abundances_txt => write_abundances
 
       ! Input
-      character(len = *), intent(in) :: filename !<[in] the name of the output file
+      character(len=*), intent(in) :: filename  !<[in] the name of the output file
 
       if (.not. enable_netcdf_support) then
          call write_abundances_txt(filename)

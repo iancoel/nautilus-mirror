@@ -5,11 +5,11 @@ program nautilus_select_outputs
    use utilities
    use nautilus_main
 
-   implicit none
+   implicit none (type, external)
 
 ! Locals
    character(len=80) :: filename_output
-   integer :: species, output, idx_1D, j ! index for loops
+   integer :: species, output, idx_1D, j  ! index for loops
    logical :: isDefined
    logical :: wrong_species
    integer :: use_ans
@@ -21,16 +21,16 @@ program nautilus_select_outputs
    integer, dimension(:), allocatable :: user_species_id
    real(double_precision), dimension(:, :, :), allocatable :: user_ab
 
-   character(len=80) :: output_format !< format used to output data
+   character(len=80) :: output_format  !< format used to output data
 
-   real(double_precision), dimension(:, :, :), allocatable :: abundances_out !< abundances over time for each species. (nb_outputs, nb_species)
+   real(double_precision), dimension(:, :, :), allocatable :: abundances_out  !< abundances over time for each species. (nb_outputs, nb_species)
 
-   real(double_precision), dimension(:), allocatable :: time !< Simulation time [s]
-   real(double_precision), dimension(:, :), allocatable :: gas_temperature_out !< [K]
-   real(double_precision), dimension(:, :), allocatable :: dust_temperature_out !< [K]
-   real(double_precision), dimension(:, :), allocatable :: density !< [part/cm^3]
-   real(double_precision), dimension(:, :), allocatable :: visual_extinction_out !< visual extinction [mag]
-   real(double_precision), dimension(:, :), allocatable :: zeta_out !< Cosmic-ray ionization rate [s-1]
+   real(double_precision), dimension(:), allocatable :: time  !< Simulation time [s]
+   real(double_precision), dimension(:, :), allocatable :: gas_temperature_out  !< [K]
+   real(double_precision), dimension(:, :), allocatable :: dust_temperature_out  !< [K]
+   real(double_precision), dimension(:, :), allocatable :: density  !< [part/cm^3]
+   real(double_precision), dimension(:, :), allocatable :: visual_extinction_out  !< visual extinction [mag]
+   real(double_precision), dimension(:, :), allocatable :: zeta_out  !< Cosmic-ray ionization rate [s-1]
 
    integer, dimension(:), allocatable :: compt
 

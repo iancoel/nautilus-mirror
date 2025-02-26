@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Iterator, Mapping
+from collections.abc import Iterator, Mapping
 
 from nautilus_scripts.hdf5 import Parameter, iterator
 
@@ -27,8 +27,7 @@ class Grid:
         return self.__parameters[key]
 
     def parameters(self) -> Iterator[Parameter]:
-        for parameter in self.__parameters.values():
-            yield parameter
+        yield from self.__parameters.values()
 
     @property
     def filename_template(self) -> str:

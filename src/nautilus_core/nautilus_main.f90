@@ -12,14 +12,14 @@
 module nautilus_main
    use, intrinsic :: iso_fortran_env
 
-   use nautilus_io, only : write_elemental_abundances, write_species
+   use nautilus_io, only: write_elemental_abundances, write_species
    use global_variables
    use structure
    use input_output
    use ode_solver
    use dust_temperature_module
 
-   implicit none
+   implicit none (type, external)
 
 contains
 
@@ -37,10 +37,9 @@ contains
    subroutine check_conservation(temp_abundances)
       use global_variables
 
-      implicit none
 
       ! Inputs/outputs
-      real(double_precision), intent(inout), dimension(nb_species) :: temp_abundances !< [in,out] The list of abundances for all species.
+      real(double_precision), intent(inout), dimension(nb_species) :: temp_abundances  !< [in,out] The list of abundances for all species.
 !! Can be overwritten if CONSERVATION_TYPE is on, and force conservation.
 
       ! Locals
@@ -124,13 +123,12 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_elemental_abundance(all_abundances, el_abundances)
 
-      implicit none
 
 ! Inputs
-      real(double_precision), intent(in), dimension(nb_species) :: all_abundances !< [in] List of abundances for all existing species
+      real(double_precision), intent(in), dimension(nb_species) :: all_abundances  !< [in] List of abundances for all existing species
 
 ! Outputs
-      real(double_precision), intent(out), dimension(NB_PRIME_ELEMENTS) :: el_abundances !< [out] list of abundances for all fundamental elements
+      real(double_precision), intent(out), dimension(NB_PRIME_ELEMENTS) :: el_abundances  !< [out] list of abundances for all fundamental elements
 
 ! Locals
       integer :: i, j
@@ -170,38 +168,37 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine preliminary_tests()
 
-      implicit none
 
 ! Parameters
-      character(len=80), parameter :: information_file = 'info.out' !< File in which all warnings will be displayed
+      character(len=80), parameter :: information_file = 'info.out'  !< File in which all warnings will be displayed
 
 ! Locals
-      integer :: i, j, species, reaction, compound, element !< For loops
+      integer :: i, j, species, reaction, compound, element  !< For loops
 
 ! To check production and destruction reactions for each species
-      integer :: nb_production_reactions !< Number of reactions that produce a given species.
-      integer :: nb_destruction_reactions !< Number of reactions that destruct a given species.
-      integer :: production_reaction_id !< last reaction id for production of a given species
-      integer :: destruction_reaction_id !< last reaction id for destruction of a given species
-      character(len=11) :: tmp_name !< Name of one species. Only a local temporary variable used to construct the reaction string line
-      character(len=80) :: reaction_line !< will store the line of a given reaction, that will be constructed by concatenation
+      integer :: nb_production_reactions  !< Number of reactions that produce a given species.
+      integer :: nb_destruction_reactions  !< Number of reactions that destruct a given species.
+      integer :: production_reaction_id  !< last reaction id for production of a given species
+      integer :: destruction_reaction_id  !< last reaction id for destruction of a given species
+      character(len=11) :: tmp_name  !< Name of one species. Only a local temporary variable used to construct the reaction string line
+      character(len=80) :: reaction_line  !< will store the line of a given reaction, that will be constructed by concatenation
 
 ! To check if reactions are equilibrated
-      integer :: left_sum, right_sum !< The sum of one prime element for each side of a reaction
+      integer :: left_sum, right_sum  !< The sum of one prime element for each side of a reaction
 
 ! To check reactions with identical ID's
-      integer reaction2 !< Index for the reaction second loop
-      integer :: ref_id !< reference ID to find twin reactions
-      real(double_precision) :: range1_max, range2_min !< To test overlap between temperature ranges of reactions
+      integer :: reaction2  !< Index for the reaction second loop
+      integer :: ref_id  !< reference ID to find twin reactions
+      real(double_precision) :: range1_max, range2_min  !< To test overlap between temperature ranges of reactions
 
 ! To check reactions with alpha = 0
-      logical :: alpha_equal_zero !< If any (at least one) reaction has alpha = 0, then display a warning.
+      logical :: alpha_equal_zero  !< If any (at least one) reaction has alpha = 0, then display a warning.
 
 ! To check gas and grain species
-      logical :: no_grain_equivalent !< true if a gas species has no grain equivalent.
+      logical :: no_grain_equivalent  !< true if a gas species has no grain equivalent.
 
 ! To check that some species are at least reactant of one reaction of a given type
-      logical :: no_itype !< False if one species is the reactant of at least one reaction of a given type
+      logical :: no_itype  !< False if one species is the reactant of at least one reaction of a given type
 
 ! To check reaction_ID index start and stop
       integer :: id_start, id_stop
@@ -477,7 +474,7 @@ contains
             end if
 
             ! Check that each gas neutral species has an ITYPE=99 reaction
-            no_itype = .true. !<There is no itype 99 reaction while we do not find a reactant of one reaction witht he correct ID
+            no_itype = .true.  !<There is no itype 99 reaction while we do not find a reactant of one reaction witht he correct ID
             do reaction = type_id_start(99), type_id_stop(99)
                if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) == species)) then
                   no_itype = .false.
@@ -498,7 +495,7 @@ contains
             if (species_name(species) (1:1) /= 'K') then
 
                ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
-               no_itype = .true. !< There is no itype 15 reaction while we do not find a reactant of one reaction with the correct ID
+               no_itype = .true.  !< There is no itype 15 reaction while we do not find a reactant of one reaction with the correct ID
                do reaction = type_id_start(15), type_id_stop(15)
                   if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) == species)) then
                      no_itype = .false.
@@ -512,7 +509,7 @@ contains
                end if
 
                ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
-               no_itype = .true. !< There is no itype 16 reaction while we do not find a reactant of one reaction with the correct ID
+               no_itype = .true.  !< There is no itype 16 reaction while we do not find a reactant of one reaction with the correct ID
                do reaction = type_id_start(16), type_id_stop(16)
                   if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) == species)) then
                      no_itype = .false.
@@ -526,7 +523,7 @@ contains
                end if
 
                ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
-               no_itype = .true. !< There is no itype 66 reaction while we do not find a reactant of one reaction with the correct ID
+               no_itype = .true.  !< There is no itype 66 reaction while we do not find a reactant of one reaction with the correct ID
                do reaction = type_id_start(66), type_id_stop(66)
                   if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) == species)) then
                      no_itype = .false.
@@ -540,7 +537,7 @@ contains
                end if
 
                ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
-               no_itype = .true. !< There is no itype 67 reaction while we do not find a reactant of one reaction with the correct ID
+               no_itype = .true.  !< There is no itype 67 reaction while we do not find a reactant of one reaction with the correct ID
                do reaction = type_id_start(67), type_id_stop(67)
                   if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) == species)) then
                      no_itype = .false.
@@ -560,7 +557,7 @@ contains
          ! Check reactions id indexes (if they overlap, or miss some indexes)
          do i = 0, MAX_NUMBER_REACTION_TYPE - 1
             if ((type_id_start(i) == 0) .and. (type_id_stop(i) == 0)) then
-               cycle ! Reaction type not defined
+               cycle  ! Reaction type not defined
             end if
 
             if ((type_id_start(i) > type_id_stop(i))) then
@@ -572,11 +569,11 @@ contains
 
          ! To reconstruct the range of indexes only by sub-ranges of each ITYPE. We must then get the total range or reactions ID
          ! We assume that type_id_start(j) < type_id_stop(j)
-         id_start = -1 !< We must not initialize to 0 because 0 is expected to be the final value. Thus, to avoid problems, -1 is a safe value
+         id_start = -1  !< We must not initialize to 0 because 0 is expected to be the final value. Thus, to avoid problems, -1 is a safe value
          id_stop = -1
          do i = 0, MAX_NUMBER_REACTION_TYPE - 1
             if (type_id_stop(i) == 0) then
-               cycle ! Reaction type not defined
+               cycle  ! Reaction type not defined
             end if
 
             !< We must not initialize to 0 because 0 is expected to be the final value. Thus, to avoid problems, -1 is a safe value
@@ -631,11 +628,10 @@ contains
    subroutine initialisation()
       use global_variables
 
-      implicit none
 
 ! Locals
-      integer :: i, j ! For loops
-      real(double_precision), dimension(:), allocatable :: temp_abundances !< Temporary variable to store abundances summed over all 1D points
+      integer :: i, j  ! For loops
+      real(double_precision), dimension(:), allocatable :: temp_abundances  !< Temporary variable to store abundances summed over all 1D points
       real(double_precision) :: CHASUM
 
 ! Initializing global time
@@ -669,22 +665,22 @@ contains
 
 ! Initialize grain temperature
       select case (GRAIN_TEMPERATURE_TYPE)
-      case ('fixed') !Tgrain = initial_Tgrain
+      case ('fixed')  !Tgrain = initial_Tgrain
          get_grain_temperature => get_grain_temperature_fixed
 
-      case ('table_evolv') ! Tgrain read from a table
+      case ('table_evolv')  ! Tgrain read from a table
          get_grain_temperature => get_grain_temperature_table_evolv
 
-      case ('table_1D') ! Tgrain read from a table
+      case ('table_1D')  ! Tgrain read from a table
          get_grain_temperature => get_grain_temperature_table_1D
 
-      case ('gas') ! Tgrain = Tgas
+      case ('gas')  ! Tgrain = Tgas
          get_grain_temperature => get_grain_temperature_gas
 
-      case ('computed') ! Tgrain computed consistently
+      case ('computed')  ! Tgrain computed consistently
          get_grain_temperature => get_grain_temperature_computed
 
-      case ('computed_hocuk') ! Tgrain computed consistently
+      case ('computed_hocuk')  ! Tgrain computed consistently
          get_grain_temperature => get_grain_temp_computed_hocuk
 
       case default
@@ -700,7 +696,7 @@ contains
 !0D, 1D_no_diff
 ! Initialize structure pointers
       select case (STRUCTURE_TYPE)
-      case ('0D') ! No structure at all. Point towards routines that do almost nothing.
+      case ('0D')  ! No structure at all. Point towards routines that do almost nothing.
          get_timestep => get_timestep_0D
          structure_diffusion => structure_no_diffusion
 
@@ -709,7 +705,7 @@ contains
 !    get_timestep => get_timestep_1D_diff
 !    structure_diffusion => structure_diffusion_1D
 
-      case ('1D_no_diff') ! 1D structure but without species diffusion
+      case ('1D_no_diff')  ! 1D structure but without species diffusion
          call init_1D_static()
          get_timestep => get_timestep_0D
          structure_diffusion => structure_no_diffusion
@@ -791,14 +787,14 @@ contains
          call check_conservation(abundances(1:nb_species, 1))
 
          ! physical structure evolving with time
-         call get_structure_properties(time=current_time, & ! Inputs
-                                       Av=visual_extinction(1), density=H_number_density(1), & ! Outputs
-                                       gas_temperature=gas_temperature(1), zeta=CR_IONISATION_RATE_1D(1)) ! Outputs
+         call get_structure_properties(time=current_time, &  ! Inputs
+                                       Av=visual_extinction(1), density=H_number_density(1), &  ! Outputs
+                                       gas_temperature=gas_temperature(1), zeta=CR_IONISATION_RATE_1D(1))  ! Outputs
       end if
 
       call get_grain_temperature(space=1, time=current_time, gas_temperature=gas_temperature(1), Av=visual_extinction(1), &
-                                 uv_factor=UV_FLUX, & ! Inputs
-                                 grain_temperature=dust_temperature(1)) ! Outputs
+                                 uv_factor=UV_FLUX, &  ! Inputs
+                                 grain_temperature=dust_temperature(1))  ! Outputs
 
 ! We can't add input variables in dlsodes called routines, so we must store the values as global variables
       actual_gas_temp = gas_temperature(1)
@@ -846,12 +842,11 @@ contains
    subroutine index_datas()
       use global_variables
 
-      implicit none
 
 ! Locals
       real(double_precision) :: MSUM
       integer :: ILAB, j, k, i, isptemp
-      integer :: KSUM ! sum of number of primary element composing the species. If equal to 1, the current species is elemental
+      integer :: KSUM  ! sum of number of primary element composing the species. If equal to 1, the current species is elemental
 
 ! Set elements' characteristics=========================================
 ! --- Find the atomic species associated with a given element
@@ -907,7 +902,7 @@ contains
             MSUM = MSUM + elemental_mass(K)*species_composition(K, I)
          end do
          SPECIES_MASS(I) = MSUM
-         if (species_name(I) == YE) SPECIES_MASS(I) = ELECTRON_MASS ! electron mass in amu
+         if (species_name(I) == YE) SPECIES_MASS(I) = ELECTRON_MASS  ! electron mass in amu
          if (species_name(I) == YGRAIN .or. species_name(I) == 'GRAIN-      ') &
             SPECIES_MASS(I) = 4.0*PI*grain_radius*grain_radius*grain_radius*GRAIN_DENSITY/3.0/AMU
       end do
@@ -963,7 +958,6 @@ contains
    subroutine init_reaction_rates()
       use global_variables
       use utilities, only: get_linenumber
-      implicit none
 
         ! Locals
         real(double_precision), dimension(nb_species) :: REA1, REA2, REA4

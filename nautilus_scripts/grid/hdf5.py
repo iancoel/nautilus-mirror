@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Mapping
+from collections.abc import Mapping
 
 import astropy.units as u
 import h5py as h5

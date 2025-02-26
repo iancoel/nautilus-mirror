@@ -1,4 +1,5 @@
-from typing import Mapping, Type
+from typing import Type
+from collections.abc import Mapping
 
 import astropy.units as u
 from h5py import Dataset, Group
@@ -6,7 +7,7 @@ from h5py import Dataset, Group
 from .scale import attach_scales
 
 
-def create_dataset(g: Group, *, name: str, dtype: Type, unit: u.UnitBase,
+def create_dataset(g: Group, *, name: str, dtype: type, unit: u.UnitBase,
                    dims: tuple[str, ...], indexes: Mapping[str, Dataset],
                    **kwargs) -> Dataset:
     """Create a dataset from its dimension scales.

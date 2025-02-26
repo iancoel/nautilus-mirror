@@ -13,11 +13,11 @@ class Parameter:
     units: u.UnitBase  # Units of the parameter
     short_name: str | None = None  # Used to generate filename
 
-    dtype_hdf5: Type | None = None
+    dtype_hdf5: type | None = None
 
     @classmethod
-    def from_shape(cls, name: str, shape: tuple[int, ...], dtype: Type, units: u.UnitBase,
-                   short_name: str | None = None, dtype_hdf5: Type | None = None, default=None):
+    def from_shape(cls, name: str, shape: tuple[int, ...], dtype: type, units: u.UnitBase,
+                   short_name: str | None = None, dtype_hdf5: type | None = None, default=None):
         assert len(shape) == 1, 'Should be 1 dimensional!'
 
         value = np.empty(shape=shape, dtype=dtype)
@@ -39,5 +39,5 @@ class Parameter:
         return self.value.size
 
     @property
-    def dtype(self) -> Type:
+    def dtype(self) -> type:
         return self.dtype_hdf5 or self.value.dtype

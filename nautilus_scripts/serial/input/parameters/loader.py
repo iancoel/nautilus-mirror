@@ -8,7 +8,7 @@ def read_parameters_file(file: Path) -> dict[str, str]:
     parameters = {}
 
     # Read parameters to a dict.
-    with open(file, 'r') as file:
+    with open(file) as file:
         for line in read_fortran_lines(file):
 
             if '=' not in line:

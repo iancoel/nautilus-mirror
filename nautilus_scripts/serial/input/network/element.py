@@ -39,5 +39,5 @@ class Elements(BaseModel):
         if not file.is_file():
             raise FileNotFoundError
 
-        with open(file, 'r') as file:
+        with open(file) as file:
             return cls(items=[ElementLine.from_line(line)for line in read_fortran_lines(file)])

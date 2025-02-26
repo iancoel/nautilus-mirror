@@ -24,7 +24,7 @@ def main():
   species_name = None
 
   isProblem = False
-  problem_message = """AIM : Display in log-log the evolution of abundances for a set of species.
+  problem_message = r"""AIM : Display in log-log the evolution of abundances for a set of species.
   The script must be launched in a folder that contain a simulation.
 
   The script can take various arguments :
@@ -41,7 +41,7 @@ def main():
   > nautilus-plot-abundances.py species=CO,H20 tmin=1. tmax=1e6""" % (index_1D, OUTPUT_EXTENSION)
 
 
-  value_message = "/!\ Warning: %s does not need any value, but you defined '%s=%s' ; value ignored."
+  value_message = r"/!\ Warning: %s does not need any value, but you defined '%s=%s' ; value ignored."
 
   # We get arguments from the script
   for arg in sys.argv[1:]:
@@ -86,7 +86,7 @@ def main():
     filename = "%s.ab" % name
     filePath = os.path.join(AB_FOLDER,filename)
     if (not(os.path.isfile(filePath))):
-      raise NameError("The file %s doesn't exists in %s/" % (filename, AB_FOLDER))
+      raise NameError(f"The file {filename} doesn't exists in {AB_FOLDER}/")
     
     try:
       (ref_time, tmp_abundance) = np.loadtxt(filePath, skiprows=1, usecols=(0,index_1D), dtype=float, unpack=True)
@@ -135,7 +135,7 @@ def main():
 
 
   nom_fichier_plot = "abundances"
-  fig.savefig('%s.%s' % (nom_fichier_plot, OUTPUT_EXTENSION), format=OUTPUT_EXTENSION)
+  fig.savefig(f'{nom_fichier_plot}.{OUTPUT_EXTENSION}', format=OUTPUT_EXTENSION)
 
   #~ pdb.set_trace()
 

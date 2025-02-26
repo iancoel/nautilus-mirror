@@ -10,7 +10,7 @@
 
 module utilities
    use, intrinsic :: iso_fortran_env
-   implicit none
+   implicit none (type, external)
 
    private
    public get_linenumber, get_nb_columns
@@ -30,22 +30,21 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_linenumber(filename, nb_lines, opt_comment)
 
-      implicit none
 
       ! Input
-      character(len=*), intent(in) :: filename !< [in] the filename of the file we want the number of lines
-      character(len=1), intent(in), optional :: opt_comment !< [in] optional input parameter to define a
+      character(len=*), intent(in) :: filename  !< [in] the filename of the file we want the number of lines
+      character(len=1), intent(in), optional :: opt_comment  !< [in] optional input parameter to define a
   !! commenting character different from the default one '!'
 
       ! Output
-      integer, intent(out) :: nb_lines !< [out] the number of line of the input file
+      integer, intent(out) :: nb_lines  !< [out] the number of line of the input file
 
       ! Local
       integer :: error
-      logical test
+      logical :: test
       character(len=80) :: line
-      character(len=1) :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
-      integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
+      character(len=1) :: comment_character = '!'  !< character that will indicate that the rest of the line is a comment
+      integer :: comment_position  !< the index of the comment character on the line. if zero, there is none on the current string
 
       ! Treating options
       if (present(opt_comment)) then
@@ -104,17 +103,16 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    integer function get_nb_columns(filename)
-      implicit none
 
 ! Inputs
-      character(len=*), intent(in) :: filename !< [in] datafile name we want to get the number of columns
+      character(len=*), intent(in) :: filename  !< [in] datafile name we want to get the number of columns
 
 ! Locals
       integer :: i, n, toks
       character(len=200) :: line
-      character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
-      integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error !< to store the state of a read instruction
+      character(len=1), parameter :: comment_character = '!'  !< character that will indicate that the rest of the line is a comment
+      integer :: comment_position  !< the index of the comment character on the line. if zero, there is none on the current string
+      integer :: error  !< to store the state of a read instruction
 
       logical :: isDefined
 

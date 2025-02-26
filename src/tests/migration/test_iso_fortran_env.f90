@@ -1,35 +1,35 @@
 program test_io_netcdf
    use, intrinsic :: iso_fortran_env
 
-   if  (Character_Storage_Size /= 8)then
+   if (Character_Storage_Size /= 8) then
       error stop
    end if
 
-   if  (Error_Unit /= 0)then
+   if (Error_Unit /= 0) then
       error stop
    end if
 
-   if  (File_Storage_Size /= 8)then
+   if (File_Storage_Size /= 8) then
       error stop
    end if
 
-   if  (Input_Unit /= 5)then
+   if (Input_Unit /= 5) then
       error stop
    end if
 
-   if  (IOSTAT_END /= -1)then
+   if (IOSTAT_END /= -1) then
       error stop
    end if
 
-   if  (IOSTAT_EOR /= -2)then
+   if (IOSTAT_EOR /= -2) then
       error stop
    end if
 
-   if  (Numeric_Storage_Size /= 32)then
+   if (Numeric_Storage_Size /= 32) then
       error stop
    end if
 
-   if  (Output_Unit /= 6)then
+   if (Output_Unit /= 6) then
       error stop
 
    end if

@@ -1,11 +1,10 @@
 program test_io_netcdf
-   use nautilus_netcdf_io, only : nautilus_output_shape, init_netcdf
+   use nautilus_netcdf_io, only: nautilus_output_shape, init_netcdf
    use global_variables
-   implicit none
+   implicit none (type, external)
 
    type(nautilus_output_shape) :: output_shape
-   LOGICAL :: file_exists
-
+   logical :: file_exists
 
    ! Globals needed to be set
    netcdf_filename = "test_io_netcdf.h5"
@@ -14,12 +13,12 @@ program test_io_netcdf
    allocate (element_name(NB_PRIME_ELEMENTS))
    allocate (elemental_mass(NB_PRIME_ELEMENTS))
 
-   call init_netcdf(filename = netcdf_filename, shapes = output_shape)
+   call init_netcdf(filename=netcdf_filename, shapes=output_shape)
 
-   INQUIRE(FILE = netcdf_filename, EXIST = file_exists)
+   inquire (FILE=netcdf_filename, EXIST=file_exists)
 
    if (.not. file_exists) then
-      error stop ! File does not exist.
+      error stop  ! File does not exist.
    end if
 
 end program test_io_netcdf

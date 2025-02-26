@@ -13,7 +13,7 @@
 !******************************************************************************
 
 module input_output
-   implicit none
+   implicit none (type, external)
 
 contains
 
@@ -33,16 +33,15 @@ contains
       use, intrinsic :: iso_fortran_env
       use global_variables
 
-      implicit none
 
 ! Locals
       integer :: i, k, j, jk
 
-      character(len=80) :: filename !< name of the file to be read
+      character(len=80) :: filename  !< name of the file to be read
       character(len=200) :: line
-      character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
-      integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error !< to store the state of a read instruction
+      character(len=1), parameter :: comment_character = '!'  !< character that will indicate that the rest of the line is a comment
+      integer :: comment_position  !< the index of the comment character on the line. if zero, there is none on the current string
+      integer :: error  !< to store the state of a read instruction
 
       logical :: isDefined
 
@@ -59,7 +58,7 @@ contains
       real(double_precision), dimension(nb_reactions) :: AUO, BUO, CUO
       integer, dimension(nb_reactions) :: itypeUO, TminUO, TmaxUO, FORMULAUO, NUMUO
 
-      character(len=80) :: line_format !< format of one line of gas_reaction.in or grain_reaction.in
+      character(len=80) :: line_format  !< format of one line of gas_reaction.in or grain_reaction.in
 
 ! Definition of the line format, common to gas_reaction.in and grain_reaction.in
       write (line_format, '(a,i0,a,i0,a)') '(', MAX_REACTANTS, 'A11,1x,', MAX_PRODUCTS, 'A11,3D11.3,23x,I3,2i7,i3,i6)'
@@ -216,16 +215,15 @@ contains
 
       use global_variables
 
-      implicit none
 
 ! Locals
       integer :: i, k
 
-      character(len=80) :: filename !< name of the file to be read
+      character(len=80) :: filename  !< name of the file to be read
       character(len=80) :: line
-      character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
-      integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error !< to store the state of a read instruction
+      character(len=1), parameter :: comment_character = '!'  !< character that will indicate that the rest of the line is a comment
+      integer :: comment_position  !< the index of the comment character on the line. if zero, there is none on the current string
+      integer :: error  !< to store the state of a read instruction
 
       logical :: isDefined
 
@@ -339,13 +337,12 @@ contains
       use, intrinsic :: iso_fortran_env
       use global_variables
 
-      implicit none
 
-      character(len=80) :: filename = 'parameters.in' !< name of the file in which parameters are stored
+      character(len=80) :: filename = 'parameters.in'  !< name of the file in which parameters are stored
       character(len=80) :: line
-      character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
-      integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error !< to store the state of a read instruction
+      character(len=1), parameter :: comment_character = '!'  !< character that will indicate that the rest of the line is a comment
+      integer :: comment_position  !< the index of the comment character on the line. if zero, there is none on the current string
+      integer :: error  !< to store the state of a read instruction
 
       logical :: isParameter, isDefined
       character(len=80) :: identificator, value
@@ -582,7 +579,6 @@ contains
       use, intrinsic :: iso_fortran_env
       use global_variables
 
-      implicit none
 
       character(len=80) :: filename = 'parameters.in'
       character(len=80) :: cp_command
@@ -758,7 +754,6 @@ contains
       use global_variables
       use git_infos
 
-      implicit none
 
       character(len=80) :: filename = 'info.out'
 
@@ -778,7 +773,6 @@ contains
 
    end subroutine write_general_infos
 
-
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 !> @author
 !> Christophe Cossou
@@ -794,23 +788,22 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_parameter_value(line, isParameter, id, value)
       use, intrinsic :: iso_fortran_env
-      implicit none
 
       ! Input
-      character(len=80), intent(in) :: line !< [in] Input line in which we want to retrieve a parameter and its value
+      character(len=80), intent(in) :: line  !< [in] Input line in which we want to retrieve a parameter and its value
 
       ! Output
-      logical, intent(out) :: isParameter !< [out] a boolean to say whether or not there is a parameter on this line.
+      logical, intent(out) :: isParameter  !< [out] a boolean to say whether or not there is a parameter on this line.
 !! i.e if there is an occurence of the separator in the input line
-      character(len=80), intent(out) :: id !< [out] the name of the parameter
-      character(len=80), intent(out) :: value !< [out] a string that contains the value(s) associated with the parameter name.
+      character(len=80), intent(out) :: id  !< [out] the name of the parameter
+      character(len=80), intent(out) :: value  !< [out] a string that contains the value(s) associated with the parameter name.
 !!         Note that a special attention is given to the fact that the first character of 'value' must NOT be a 'space'
 
       ! Local
-      character(len=1), parameter :: SEP = '=' ! the separator of a parameter line
+      character(len=1), parameter :: SEP = '='  ! the separator of a parameter line
       character(len=1) :: first_character
       integer :: id_first_char
-      integer :: sep_position ! an integer to get the position of the separator
+      integer :: sep_position  ! an integer to get the position of the separator
 
       !------------------------------------------------------------------------------
 
@@ -850,7 +843,6 @@ contains
       use global_variables
       use utilities, only: get_linenumber
 
-      implicit none
 
 ! Locals
       character(len=80), parameter :: filename = 'abundances.in'
@@ -861,9 +853,9 @@ contains
       integer :: nb_lines
 
       character(len=80) :: line
-      character(len=1), parameter :: comment_character = '!' ! character that will indicate that the rest of the line is a comment
-      integer :: comment_position ! the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error ! to store the state of a read instruction
+      character(len=1), parameter :: comment_character = '!'  ! character that will indicate that the rest of the line is a comment
+      integer :: comment_position  ! the index of the comment character on the line. if zero, there is none on the current string
+      integer :: error  ! to store the state of a read instruction
 
       logical :: isParameter, isDefined
       character(len=80) :: identificator, value
@@ -911,7 +903,7 @@ contains
          error = 1
          do i = 1, nb_species
             if (temp_names(j) == species_name(i)) then
-               error = 0 ! The species exist
+               error = 0  ! The species exist
             end if
          end do
 
@@ -959,16 +951,15 @@ contains
       use global_variables
       use utilities
 
-      implicit none
 
 ! Locals
       character(len=80), parameter :: filename = 'element.in'
       integer :: i
 
       character(len=80) :: line
-      character(len=1), parameter :: comment_character = '!' ! character that will indicate that the rest of the line is a comment
-      integer :: comment_position ! the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error ! to store the state of a read instruction
+      character(len=1), parameter :: comment_character = '!'  ! character that will indicate that the rest of the line is a comment
+      integer :: comment_position  ! the index of the comment character on the line. if zero, there is none on the current string
+      integer :: error  ! to store the state of a read instruction
 
       logical :: isDefined
 

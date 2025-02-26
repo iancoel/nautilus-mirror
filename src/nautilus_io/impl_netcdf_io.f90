@@ -8,16 +8,16 @@
 !******************************************************************************
 
 module nautilus_netcdf_io
-   implicit none
+   implicit none (type, external)
    private
 
    type nautilus_output_shape
       ! This struct store the shape of the outputs.
-      integer :: nb_outputs = 64! Number of timesteps.
-      integer :: nb_spatial = 1! Number of spatial point.
-      integer :: nb_species = 1094! Number of species.
-      integer :: nb_reactions = 13112 ! Number of reactions.
-      integer :: nb_elemental_species = 13 ! Number of elemental species.
+      integer :: nb_outputs = 64  ! Number of timesteps.
+      integer :: nb_spatial = 1  ! Number of spatial point.
+      integer :: nb_species = 1094  ! Number of species.
+      integer :: nb_reactions = 13112  ! Number of reactions.
+      integer :: nb_elemental_species = 13  ! Number of elemental species.
       integer :: nb_mol_column_density = 4
    end type nautilus_output_shape
 
@@ -34,50 +34,48 @@ contains
    !
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine init_netcdf(filename, shapes)
-      use, intrinsic :: iso_fortran_env, only : fp => real64
-      use netcdf, only : NF90_FP => NF90_DOUBLE
+      use, intrinsic :: iso_fortran_env, only: fp => real64
+      use netcdf, only: NF90_FP => NF90_DOUBLE
 
-      use netcdf, only : nf90_netcdf4, nf90_create, nf90_enddef, nf90_close
-      use netcdf, only : NF90_INT, NF90_STRING, NF90_CHAR
-      use netcdf, only : nf90_put_att, nf90_def_var, nf90_def_dim
-      use netcdf, only : nf90_def_var_fill, nf90_nofill, nf90_fill
-      use netcdf, only : nf90_put_var, nf90_inq_varid
+      use netcdf, only: nf90_netcdf4, nf90_create, nf90_enddef, nf90_close
+      use netcdf, only: NF90_INT, NF90_STRING, NF90_CHAR
+      use netcdf, only: nf90_put_att, nf90_def_var, nf90_def_dim
+      use netcdf, only: nf90_def_var_fill, nf90_nofill, nf90_fill
+      use netcdf, only: nf90_put_var, nf90_inq_varid
 
-      use global_variables, only : elemental_mass, grid_sample, species_name, element_name, REACTION_ID
-      implicit none
+      use global_variables, only: elemental_mass, grid_sample, species_name, element_name, REACTION_ID
 
       ! Arguments
-      character(len = *), intent(in) :: filename
+      character(len=*), intent(in) :: filename
       type(nautilus_output_shape) :: shapes
 
       ! `id` for the netcdf file.
       integer :: ncid
       ! `id` for the dimensions.
       integer :: dimid_time, dimid_spatial, dimid_species, dimid_reactions, dimid_mol_column_density, &
-         dimid_mol_column_density_len, dimid_elemental_species
+                 dimid_mol_column_density_len, dimid_elemental_species
       integer :: dimid__str_11, dimid__str_20
       ! `id` for the coordinates.
       integer :: varid_time, varid_spatial, varid_species, varid_reactions, varid_mol_column_density, &
-         varid_elemental_species
+                 varid_elemental_species
 
       integer :: varid
 
       integer :: shared_dims(2)
 
       real(fp) :: default_fill_value = -1.
-      CHARACTER(LEN = 20), DIMENSION(4) :: mol_column_density_default
+      character(LEN=20), dimension(4) :: mol_column_density_default
 
       mol_column_density_default(1) = "H_column_density"
       mol_column_density_default(2) = "H2_column_density"
       mol_column_density_default(3) = "CO_column_density"
       mol_column_density_default(4) = "N2_column_density"
 
-
       ! Open the file setting `ncid`.
       call check(nf90_create(filename, nf90_netcdf4, ncid))
 
       ! Create the dimensions
-      call check(nf90_def_dim(ncid = ncid, name = 'time', len = shapes%nb_outputs, dimid = dimid_time))
+      call check(nf90_def_dim(ncid=ncid, name='time', len=shapes%nb_outputs, dimid=dimid_time))
       call check(nf90_def_dim(ncid, 'spatial', shapes%nb_spatial, dimid_spatial))
       call check(nf90_def_dim(ncid, 'species', shapes%nb_species, dimid_species))
       call check(nf90_def_dim(ncid, 'reactions', shapes%nb_reactions, dimid_reactions))
@@ -89,42 +87,41 @@ contains
       call check(nf90_def_dim(ncid, '__str_20', 20, dimid__str_20))
 
       ! Create the coordinate variables.
-      call check(nf90_def_var(ncid = ncid, name = 'time', xtype = NF90_FP, dimids = dimid_time, varid = varid_time))
+      call check(nf90_def_var(ncid=ncid, name='time', xtype=NF90_FP, dimids=dimid_time, varid=varid_time))
       call check(nf90_def_var(ncid, 'spatial', NF90_FP, dimid_spatial, varid_spatial))
       call check(nf90_def_var(ncid, 'reactions', NF90_INT, dimid_reactions, varid_reactions))
 
-      call check(nf90_def_var(ncid, 'mol_column_density', NF90_CHAR, (/dimid__str_20, dimid_mol_column_density/), &
-         varid_mol_column_density))
-      call check(nf90_def_var(ncid, 'species', NF90_CHAR, (/dimid__str_11, dimid_species/), varid_species))
-      call check(nf90_def_var(ncid, 'elemental_species', NF90_CHAR, (/dimid__str_11, dimid_elemental_species/), &
-         varid_elemental_species))
+      call check(nf90_def_var(ncid, 'mol_column_density', NF90_CHAR, [dimid__str_20, dimid_mol_column_density], &
+                              varid_mol_column_density))
+      call check(nf90_def_var(ncid, 'species', NF90_CHAR, [dimid__str_11, dimid_species], varid_species))
+      call check(nf90_def_var(ncid, 'elemental_species', NF90_CHAR, [dimid__str_11, dimid_elemental_species], &
+                              varid_elemental_species))
 
       ! Set default value, disable filling
-      call check(nf90_def_var_fill(ncid = ncid, varid = varid_time, no_fill = nf90_nofill, fill = 0.))
+      call check(nf90_def_var_fill(ncid=ncid, varid=varid_time, no_fill=nf90_nofill, fill=0.))
       call check(nf90_def_var_fill(ncid, varid_spatial, nf90_fill, 0.))
       call check(nf90_def_var_fill(ncid, varid_species, nf90_nofill, 0))
       call check(nf90_def_var_fill(ncid, varid_reactions, nf90_nofill, 0))
 
       ! Assign units to the coordinate variables.
       ! Setting `''` or `' '` seem to not be supported.
-      call check(nf90_put_att(ncid = ncid, varid = varid_time, name = 'units', values = 's'))
+      call check(nf90_put_att(ncid=ncid, varid=varid_time, name='units', values='s'))
       call check(nf90_put_att(ncid, varid_spatial, 'units', 'm'))
       ! call check(nf90_put_att(ncid, varid_species, 'units', ''))
       ! call check(nf90_put_att(ncid, varid_reactions, 'units', ''))
       ! call check(nf90_put_att(ncid, varid_mol_column_density, 'units', '' ))
 
-
       !  Create the netCDF variables.
       ! https://docs.unidata.ucar.edu/netcdf-fortran/current/f90-variables.html
       call check(nf90_def_var(ncid, 'rates', NF90_FP, &
-         (/ dimid_spatial, dimid_reactions, dimid_time/), varid))
+                              [dimid_spatial, dimid_reactions, dimid_time], varid))
       call check(nf90_def_var_fill(ncid, varid, nf90_fill, default_fill_value))
 
       call check(nf90_def_var(ncid, 'abundances', NF90_FP, &
-         (/ dimid_species, dimid_spatial, dimid_time/), varid))
+                              [dimid_species, dimid_spatial, dimid_time], varid))
       call check(nf90_def_var_fill(ncid, varid, nf90_fill, default_fill_value))
 
-      shared_dims = (/dimid_spatial, dimid_time/)
+      shared_dims = [dimid_spatial, dimid_time]
       call check(nf90_def_var(ncid, 'gas_temperature', NF90_FP, shared_dims, varid))
       call check(nf90_put_att(ncid, varid, 'units', 'K'))
       call check(nf90_def_var_fill(ncid, varid, nf90_fill, default_fill_value))
@@ -146,14 +143,13 @@ contains
       call check(nf90_def_var_fill(ncid, varid, nf90_fill, default_fill_value))
 
       call check(nf90_def_var(ncid, 'col_dens', NF90_FP, &
-         (/ dimid_spatial, dimid_mol_column_density, dimid_time/), varid))
+                              [dimid_spatial, dimid_mol_column_density, dimid_time], varid))
       call check(nf90_put_att(ncid, varid, 'units', 'cm-2'))
       call check(nf90_def_var_fill(ncid, varid, nf90_fill, default_fill_value))
 
       call check(nf90_def_var(ncid, 'elemental_mass', NF90_FP, dimid_elemental_species, varid))
       call check(nf90_put_att(ncid, varid, 'units', 'AMU'))
       call check(nf90_def_var_fill(ncid, varid, nf90_fill, default_fill_value))
-
 
       ! End definition
       call check(nf90_enddef(ncid))
@@ -164,7 +160,7 @@ contains
       !! Improve when `NF90_STRING` work.
       call check(nf90_put_var(ncid, varid_species, species_name))
       call check(nf90_put_var(ncid, varid_elemental_species, element_name))
-      call check(nf90_put_var(ncid = ncid, varid = varid_mol_column_density, values = mol_column_density_default))
+      call check(nf90_put_var(ncid=ncid, varid=varid_mol_column_density, values=mol_column_density_default))
 
       ! Fill datas !
       ! Fill `elemental_mass`
@@ -179,10 +175,9 @@ contains
       use netcdf
       use global_variables
 
-      implicit none
 
       ! Input
-      integer, intent(in) :: index !<[in] The reference index of the current output
+      integer, intent(in) :: index  !<[in] The reference index of the current output
 
       integer :: ncid, varid
       integer :: start(3), count(3)
@@ -190,25 +185,23 @@ contains
       call check(nf90_open(netcdf_filename, NF90_WRITE, ncid))
       call check(nf90_inq_varid(ncid, 'rates', varid))
 
-      call check(nf90_put_var(ncid, varid, reaction_rates_1D, start = (/1, 1, index/), &
-         count = (/spatial_resolution, nb_reactions, 1/)))
+      call check(nf90_put_var(ncid, varid, reaction_rates_1D, start=[1, 1, index], &
+                              count=[spatial_resolution, nb_reactions, 1]))
 
       call check(nf90_close(ncid))
    end subroutine write_current_rates
-
 
    subroutine write_current_output(index)
       use netcdf
       use global_variables
 
-      implicit none
       ! Input
-      integer, intent(in) :: index !<[in] The reference index of the current output
+      integer, intent(in) :: index  !<[in] The reference index of the current output
 
       integer :: ncid
       integer :: varid_time
       integer :: varid_gas_temperature, varid_dust_temperature, varid_H_number_density, varid_visual_extinction, &
-         varid_CR_IONISATION_RATE_1D
+                 varid_CR_IONISATION_RATE_1D
       integer :: varid_abundances
 
       call check(nf90_open(netcdf_filename, NF90_WRITE, ncid))
@@ -225,21 +218,21 @@ contains
       call check(nf90_inq_varid(ncid, 'abundances', varid_abundances))
 
       ! Fill the variables
-      call check(nf90_put_var(ncid, varid_time, current_time, start = (/index/)))
+      call check(nf90_put_var(ncid, varid_time, current_time, start=[index]))
 
-      call check(nf90_put_var(ncid, varid_gas_temperature, gas_temperature, start = (/1, index/), &
-         count = (/spatial_resolution, 1/)))
-      call check(nf90_put_var(ncid, varid_dust_temperature, dust_temperature, start = (/1, index/), &
-         count = (/spatial_resolution, 1/)))
-      call check(nf90_put_var(ncid, varid_H_number_density, H_number_density, start = (/1, index/), &
-         count = (/spatial_resolution, 1/)))
-      call check(nf90_put_var(ncid, varid_visual_extinction, visual_extinction, start = (/1, index/), &
-         count = (/spatial_resolution, 1/)))
-      call check(nf90_put_var(ncid, varid_CR_IONISATION_RATE_1D, CR_IONISATION_RATE_1D, start = (/1, index/), &
-         count = (/spatial_resolution, 1/)))
+      call check(nf90_put_var(ncid, varid_gas_temperature, gas_temperature, start=[1, index], &
+                              count=[spatial_resolution, 1]))
+      call check(nf90_put_var(ncid, varid_dust_temperature, dust_temperature, start=[1, index], &
+                              count=[spatial_resolution, 1]))
+      call check(nf90_put_var(ncid, varid_H_number_density, H_number_density, start=[1, index], &
+                              count=[spatial_resolution, 1]))
+      call check(nf90_put_var(ncid, varid_visual_extinction, visual_extinction, start=[1, index], &
+                              count=[spatial_resolution, 1]))
+      call check(nf90_put_var(ncid, varid_CR_IONISATION_RATE_1D, CR_IONISATION_RATE_1D, start=[1, index], &
+                              count=[spatial_resolution, 1]))
 
-      call check(nf90_put_var(ncid, varid_abundances, abundances, start = (/1, 1, index/), &
-         count = (/ nb_species, spatial_resolution, 1/)))
+      call check(nf90_put_var(ncid, varid_abundances, abundances, start=[1, 1, index], &
+                              count=[nb_species, spatial_resolution, 1]))
 
       call check(nf90_close(ncid))
 
@@ -249,9 +242,8 @@ contains
       use netcdf
       use global_variables
 
-      implicit none
       ! Input
-      integer, intent(in) :: index !<[in] The reference index of the current output
+      integer, intent(in) :: index  !<[in] The reference index of the current output
 
       integer :: ncid
       integer :: varid
@@ -259,19 +251,17 @@ contains
       call check(nf90_open(netcdf_filename, NF90_WRITE, ncid))
       call check(nf90_inq_varid(ncid, 'col_dens', varid))
 
-      call check(nf90_put_var(ncid, varid, NH_z, start = (/1, 1, index/), count = (/spatial_resolution, 1, 1/)))
-      call check(nf90_put_var(ncid, varid, NH2_z, start = (/1, 2, index/), count = (/spatial_resolution, 1, 1/)))
-      call check(nf90_put_var(ncid, varid, NCO_z, start = (/1, 3, index/), count = (/spatial_resolution, 1, 1/)))
-      call check(nf90_put_var(ncid, varid, NN2_z, start = (/1, 4, index/), count = (/spatial_resolution, 1, 1/)))
+      call check(nf90_put_var(ncid, varid, NH_z, start=[1, 1, index], count=[spatial_resolution, 1, 1]))
+      call check(nf90_put_var(ncid, varid, NH2_z, start=[1, 2, index], count=[spatial_resolution, 1, 1]))
+      call check(nf90_put_var(ncid, varid, NCO_z, start=[1, 3, index], count=[spatial_resolution, 1, 1]))
+      call check(nf90_put_var(ncid, varid, NN2_z, start=[1, 4, index], count=[spatial_resolution, 1, 1]))
 
       call check(nf90_close(ncid))
    end subroutine write_H2_CO_col_dens
 
-
    ! Internal function to manage netcdf status code.
    subroutine check(istatus)
-      use netcdf, only : nf90_noerr, nf90_strerror
-      implicit none
+      use netcdf, only: nf90_noerr, nf90_strerror
       integer, intent(IN) :: istatus
       if (istatus /= nf90_noerr) then
          write (*, *) istatus, ":", trim(adjustl(nf90_strerror(istatus)))

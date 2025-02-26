@@ -16,11 +16,11 @@ module dust_temperature_module
 
    use global_variables
 
-   implicit none
+   implicit none (type, external)
 
    integer, parameter :: nb_wavelengths = 500
    !&<
-   real(double_precision), dimension(nb_wavelengths) :: wavelength = [ & !< Wavelength [Angstrom]
+   real(double_precision), dimension(nb_wavelengths) :: wavelength = [ &  !< Wavelength [Angstrom]
    9.118d+02, 9.433d+02, 9.759d+02, 1.010d+03, 1.045d+03, 1.081d+03, 1.118d+03, 1.157d+03, 1.197d+03, 1.238d+03, 1.281d+03, &
    1.325d+03, 1.371d+03, 1.418d+03, 1.468d+03, 1.518d+03, 1.571d+03, 1.625d+03, 1.681d+03, 1.739d+03, 1.800d+03, 1.862d+03, &
    1.926d+03, 1.993d+03, 2.062d+03, 2.133d+03, 2.207d+03, 2.283d+03, 2.362d+03, 2.444d+03, 2.528d+03, 2.616d+03, 2.706d+03, &
@@ -68,7 +68,7 @@ module dust_temperature_module
    1.277d+10, 1.321d+10, 1.367d+10, 1.414d+10, 1.463d+10, 1.514d+10, 1.566d+10, 1.620d+10, 1.676d+10, 1.734d+10, 1.794d+10, &
    1.856d+10, 1.920d+10, 1.987d+10, 2.055d+10, 2.126d+10]
 
-   real(double_precision), dimension(nb_wavelengths) :: incident_dust_flux = [ & !< incident dust flux [erg.cm-2.s-1.A-1.sr-1]
+   real(double_precision), dimension(nb_wavelengths) :: incident_dust_flux = [ &  !< incident dust flux [erg.cm-2.s-1.A-1.sr-1]
    0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, &
    0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, &
    0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, &
@@ -116,7 +116,7 @@ module dust_temperature_module
    0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, &
    0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00, 0.000d+00]
 
-   real(double_precision), dimension(nb_wavelengths) :: Qabs_si = [ & !< Absorption coefficient for silicate grains from Draine]
+   real(double_precision), dimension(nb_wavelengths) :: Qabs_si = [ &  !< Absorption coefficient for silicate grains from Draine]
    1.164E+00, 1.176E+00, 1.190E+00, 1.204E+00, 1.220E+00, 1.238E+00, 1.259E+00, 1.272E+00, 1.286E+00, 1.304E+00, 1.320E+00, &
    1.333E+00, 1.340E+00, 1.345E+00, 1.344E+00, 1.359E+00, 1.395E+00, 1.411E+00, 1.418E+00, 1.366E+00, 1.295E+00, 1.189E+00, &
    1.016E+00, 8.034E-01, 7.517E-01, 6.763E-01, 5.258E-01, 4.228E-01, 3.560E-01, 3.702E-01, 3.934E-01, 4.082E-01, 3.981E-01, &
@@ -164,7 +164,7 @@ module dust_temperature_module
    7.606E-12, 7.103E-12, 6.633E-12, 6.194E-12, 5.785E-12, 5.402E-12, 5.045E-12, 4.711E-12, 4.399E-12, 4.108E-12, 3.837E-12, &
    3.583E-12, 3.346E-12, 3.125E-12, 2.918E-12, 2.725E-12]
 
-   real(double_precision), dimension(nb_wavelengths) :: Qabs_gr = [ & !< Absorption coefficient for graphite grains from Draine]
+   real(double_precision), dimension(nb_wavelengths) :: Qabs_gr = [ &  !< Absorption coefficient for graphite grains from Draine]
    1.070E+00, 1.078E+00, 1.095E+00, 1.113E+00, 1.129E+00, 1.159E+00, 1.198E+00, 1.247E+00, 1.295E+00, 1.333E+00, 1.359E+00, &
    1.373E+00, 1.362E+00, 1.344E+00, 1.328E+00, 1.312E+00, 1.297E+00, 1.288E+00, 1.282E+00, 1.270E+00, 1.261E+00, 1.257E+00, &
    1.266E+00, 1.282E+00, 1.308E+00, 1.330E+00, 1.337E+00, 1.333E+00, 1.320E+00, 1.312E+00, 1.305E+00, 1.304E+00, 1.314E+00, &
@@ -213,12 +213,12 @@ module dust_temperature_module
    4.859E-12, 4.540E-12, 4.243E-12, 3.964E-12, 3.705E-12]
    !&>
    real(double_precision), dimension(nb_wavelengths) :: Qabs
-   real(double_precision), dimension(nb_wavelengths) :: Iinc !< sum of the 4 composant in the incident flux, 3 parts of the spectrum, and dust
+   real(double_precision), dimension(nb_wavelengths) :: Iinc  !< sum of the 4 composant in the incident flux, 3 parts of the spectrum, and dust
    real(double_precision) :: rate_abs
 
    private
 
-   public :: get_grain_temperature_computed !< Only get_grain_temperature_computed routine will be available outside the module.
+   public :: get_grain_temperature_computed  !< Only get_grain_temperature_computed routine will be available outside the module.
 
 contains
 
@@ -235,23 +235,22 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_grain_temperature_computed(space, time, gas_temperature, av, uv_factor, grain_temperature)
 
-      implicit none
 
 ! Inputs
-      integer, intent(in) :: space ![in] current spatial point for 1D
-      real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
-      real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
-      real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
-      real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux
+      integer, intent(in) :: space  ![in] current spatial point for 1D
+      real(double_precision), intent(in) :: time  !<[in] current time of the simulation [s]
+      real(double_precision), intent(in) :: gas_temperature  !<[in] gas temperature [K]
+      real(double_precision), intent(in) :: av  !<[in] visual extinction [mag]
+      real(double_precision), intent(in) :: uv_factor  !< Scale factor for the UV flux, in unit of the reference flux
 
 ! Outputs
-      real(double_precision), intent(out) :: grain_temperature !<[out] Steady state dust temperature [K]
+      real(double_precision), intent(out) :: grain_temperature  !<[out] Steady state dust temperature [K]
 
 ! Locals
-      real(double_precision) :: Tleft, Tright ! Temperature boundary
-      real(double_precision), parameter :: eps = 1.0D-08 ! Tolerance
-      real(double_precision) :: fss ! Rq: fss should be equal to zero
-      integer :: etat ! flag
+      real(double_precision) :: Tleft, Tright  ! Temperature boundary
+      real(double_precision), parameter :: eps = 1.0D-08  ! Tolerance
+      real(double_precision) :: fss  ! Rq: fss should be equal to zero
+      integer :: etat  ! flag
 
 !----
 ! We use Qabs for silicates
@@ -293,14 +292,13 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine compute_Iinc(x, av, Iout)
 
-      implicit none
 
 ! Inputs
-      real(double_precision), dimension(nb_wavelengths), intent(in) :: x !<[in] Wavelength [Angstrom]
-      real(double_precision), intent(in) :: av !< Visual extinction [mag]
+      real(double_precision), dimension(nb_wavelengths), intent(in) :: x  !<[in] Wavelength [Angstrom]
+      real(double_precision), intent(in) :: av  !< Visual extinction [mag]
 
 ! Outputs
-      real(double_precision), dimension(nb_wavelengths), intent(out) :: Iout !<[out] Incident flux after dust screening [erg cm-2 s-1 Angstrom-1 sr-1]
+      real(double_precision), dimension(nb_wavelengths), intent(out) :: Iout  !<[out] Incident flux after dust screening [erg cm-2 s-1 Angstrom-1 sr-1]
 
 ! Locals
       integer :: i
@@ -326,7 +324,6 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine compute_abs(x, Iin, Q, dustabs)
 
-      implicit none
 
 ! Inputs
       real(double_precision), dimension(nb_wavelengths), intent(in) :: x
@@ -366,7 +363,6 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    real(double_precision) function get_ss_grain(Tss)
 
-      implicit none
 
 ! Inputs
       real(double_precision), intent(in) :: Tss
@@ -408,10 +404,9 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    real(double_precision) function get_local_UV_flux(x)
 
-      implicit none
 
 ! Inputs
-      real(double_precision), intent(in) :: x !<[in] Wavelength (Angstrom)
+      real(double_precision), intent(in) :: x  !<[in] Wavelength (Angstrom)
 
       if (x >= 1340.0 .and. x < 2460.0) then
          get_local_UV_flux = 2.373D-14*(x/1e4)**(-0.6678)
@@ -445,10 +440,9 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    real(double_precision) function get_starlight_flux(x)
 
-      implicit none
 
 ! Inputs
-      real(double_precision), intent(in) :: x !<[in] Wavelength (Angstrom)
+      real(double_precision), intent(in) :: x  !<[in] Wavelength (Angstrom)
 
       get_starlight_flux = 1.0d-14*get_black_body_flux(x, 7500.d0) &
                            + 1.65d-13*get_black_body_flux(x, 4000.d0) &
@@ -473,10 +467,9 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    real(double_precision) function get_CMB_flux(x)
 
-      implicit none
 
 ! Inputs
-      real(double_precision), intent(in) :: x !<[in] Wavelength (Angstrom)
+      real(double_precision), intent(in) :: x  !<[in] Wavelength (Angstrom)
 
       get_CMB_flux = get_black_body_flux(x, 2.725d0)
 
@@ -497,11 +490,10 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    real(double_precision) function get_black_body_flux(x, T)
 
-      implicit none
 
 ! Inputs
-      real(double_precision), intent(in) :: x !<[in] Wavelength  [Angstrom]
-      real(double_precision), intent(in) :: T !<[in] Temperature [K]
+      real(double_precision), intent(in) :: x  !<[in] Wavelength  [Angstrom]
+      real(double_precision), intent(in) :: T  !<[in] Temperature [K]
 
       get_black_body_flux = 2.d0*PLANCK_CONSTANT*SPEED_OF_LIGHT**2*1.0d32/ &
                             (x**5*(exp((PLANCK_CONSTANT*SPEED_OF_LIGHT/K_B)*1.0d8/(x*T)) - 1.d0))
@@ -523,10 +515,9 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    real(double_precision) function ext(wl)
 
-      implicit none
 
 ! Inputs
-      real(double_precision), intent(in) :: wl !< Wavelength [Angstrom]
+      real(double_precision), intent(in) :: wl  !< Wavelength [Angstrom]
 
 ! Locals
       real(double_precision) :: x
@@ -581,7 +572,6 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine trap_int(n, x, f, res)
 
-      implicit none
 
 ! Inputs
       integer, intent(in) :: n
@@ -617,21 +607,20 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine dicho(xl_in, xr_in, eps_in, xtry, ftry, etat)
 
-      implicit none
 
 ! Inputs
-      real(double_precision), intent(in) :: xl_in, xr_in !<[in] Borne gauche et droite initiale
-      real(double_precision), intent(in) :: eps_in !<[in] Precision
+      real(double_precision), intent(in) :: xl_in, xr_in  !<[in] Borne gauche et droite initiale
+      real(double_precision), intent(in) :: eps_in  !<[in] Precision
 
 ! Outputs
-      real(double_precision), intent(out) :: xtry, ftry !<[out] Point milieu
-      integer, intent(out) :: etat !<[out] Flag
+      real(double_precision), intent(out) :: xtry, ftry  !<[out] Point milieu
+      integer, intent(out) :: etat  !<[out] Flag
 
 ! Locals
-      real(double_precision) :: xl, xr ! Borne gauche et droite
-      real(double_precision) :: fl, fr ! f(xl) et f(xr)
-      real(double_precision) :: dxrel ! Variation
-      integer :: i ! Compteur
+      real(double_precision) :: xl, xr  ! Borne gauche et droite
+      real(double_precision) :: fl, fr  ! f(xl) et f(xr)
+      real(double_precision) :: dxrel  ! Variation
+      integer :: i  ! Compteur
       integer, parameter :: imax = 10000
 
 !--- Initialisation
@@ -649,8 +638,8 @@ contains
          stop
       end if
 
-      if (fl*fr < 0.0d00) then ! The zero is between xl and xr
-         etat = 0 ! No solution found yet
+      if (fl*fr < 0.0d00) then  ! The zero is between xl and xr
+         etat = 0  ! No solution found yet
          i = 0
          do while (etat == 0)
             i = i + 1

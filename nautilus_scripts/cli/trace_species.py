@@ -37,7 +37,7 @@ def main():
   > nautilus-trace-species.py species=CO""" % (OUTPUT_EXTENSION)
 
 
-  value_message = "/!\ Warning: %s does not need any value, but you defined '%s=%s' ; value ignored."
+  value_message = r"/!\ Warning: %s does not need any value, but you defined '%s=%s' ; value ignored."
 
   # We get arguments from the script
   for arg in sys.argv[1:]:
@@ -80,7 +80,7 @@ def main():
   destruction_fraction = []
 
   # Read production reactions
-  object_file = open('trace_prod_%s.percentage' % species_name, 'r')
+  object_file = open('trace_prod_%s.percentage' % species_name)
 
   # First header
   dummy = object_file.readline()
@@ -110,7 +110,7 @@ def main():
   # Read destruction reactions
 
   time = [] # We reset the time array because we assume the same times are valid both for production AND destruction !
-  object_file = open('trace_dest_%s.percentage' % species_name, 'r')
+  object_file = open('trace_dest_%s.percentage' % species_name)
 
   # First header
   dummy = object_file.readline()
@@ -190,7 +190,7 @@ def main():
 
 
   nom_fichier_plot = "major_reaction_%s" % species_name
-  fig.savefig('%s.%s' % (nom_fichier_plot, OUTPUT_EXTENSION), format=OUTPUT_EXTENSION)
+  fig.savefig(f'{nom_fichier_plot}.{OUTPUT_EXTENSION}', format=OUTPUT_EXTENSION)
 
   #~ pdb.set_trace()
 

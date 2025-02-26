@@ -1,5 +1,5 @@
 from itertools import product
-from typing import Iterator
+from collections.abc import Iterator
 
 from h5py import Dataset, Group
 

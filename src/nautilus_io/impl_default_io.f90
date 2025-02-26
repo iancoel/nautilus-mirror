@@ -7,12 +7,11 @@
 !
 !******************************************************************************
 
-
 module nautilus_default_io
-   implicit none
+   implicit none (type, external)
    private
-   public write_species, write_elemental_abundances, write_current_output, write_current_rates, write_H2_CO_col_dens,&
-    write_abundances
+   public write_species, write_elemental_abundances, write_current_output, write_current_rates, write_H2_CO_col_dens, &
+      write_abundances
 contains
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    !> @author
@@ -28,19 +27,17 @@ contains
    subroutine write_species()
       use global_variables
 
-      implicit none
 
       ! Locals
       integer :: i
 
-      open (10, file = 'species.out')
+      open (10, file='species.out')
       ! Write 'ggo_spec.d': 5 columns of numbered species=====================
-      write (10, '(5(I4,")",1X,A11,1X))') (I, species_name(I), I = 1, nb_species)
+      write (10, '(5(I4,")",1X,A11,1X))') (I, species_name(I), I=1, nb_species)
       close (10)
 
       return
    end subroutine write_species
-
 
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    !> @author
@@ -56,16 +53,15 @@ contains
 
       use global_variables
 
-      implicit none
 
       ! Input
-      character(len = *), intent(in) :: filename !< [in] the name of the output file
-      real(double_precision), intent(in), dimension(NB_PRIME_ELEMENTS) :: el_abundances !< [in] Elemental abundances, either initial or current ones
+      character(len=*), intent(in) :: filename  !< [in] the name of the output file
+      real(double_precision), intent(in), dimension(NB_PRIME_ELEMENTS) :: el_abundances  !< [in] Elemental abundances, either initial or current ones
 
       ! Locals
       integer :: i
 
-      open (10, file = filename)
+      open (10, file=filename)
       write (10, '(a)') '! Species name ; abundance (relative to H) ; mass (AMU)'
       do i = 1, NB_PRIME_ELEMENTS
 
@@ -76,7 +72,6 @@ contains
 
       return
    end subroutine write_elemental_abundances
-
 
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    !> @author
@@ -95,17 +90,16 @@ contains
       ! Writes 1D outputs
       use global_variables
 
-      implicit none
 
       ! Input
-      integer, intent(in) :: index !<[in] The reference index of the current output
+      integer, intent(in) :: index  !<[in] The reference index of the current output
 
       ! Locals
-      character(len = 80) :: filename_output
+      character(len=80) :: filename_output
 
       write (filename_output, '(a,i0.6,a)') 'abundances.', index, '.out'
 
-      open (UNIT = 35, file = filename_output, form = 'unformatted')
+      open (UNIT=35, file=filename_output, form='unformatted')
 
       write (35) current_time
       write (35) gas_temperature(1:spatial_resolution), dust_temperature(1:spatial_resolution), &
@@ -134,17 +128,16 @@ contains
 
       use global_variables
 
-      implicit none
 
       ! Input
-      integer, intent(in) :: index !<[in] The reference index of the current output
+      integer, intent(in) :: index  !<[in] The reference index of the current output
 
       ! Locals
-      character(len = 80) :: filename_output
+      character(len=80) :: filename_output
 
       write (filename_output, '(a,i0.6,a)') 'rates.', index, '.out'
 
-      open (45, file = filename_output, form = 'unformatted')
+      open (45, file=filename_output, form='unformatted')
 
       write (45) reaction_rates_1D
 
@@ -168,18 +161,17 @@ contains
 
       use global_variables
 
-      implicit none
 
       ! Input
-      integer, intent(in) :: index !<[in] The reference index of the current output
+      integer, intent(in) :: index  !<[in] The reference index of the current output
 
       ! Locals
-      character(len = 80) :: filename_output
+      character(len=80) :: filename_output
       integer :: i
 
       write (filename_output, '(a,i0.6,a)') 'col_dens.', index, '.out'
 
-      open (55, file = filename_output)
+      open (55, file=filename_output)
 
       ! Header
       write (55, '(50a)') 'H column density (cm-2) H2 column density (cm-2)  CO column density (cm-2)  N2 column density (cm-2)'
@@ -209,16 +201,15 @@ contains
 
       use global_variables
 
-      implicit none
 
       ! Input
-      character(len = *), intent(in) :: filename !<[in] the name of the output file
+      character(len=*), intent(in) :: filename  !<[in] the name of the output file
 
       ! Locals
       integer :: i
-      character(len = 80) :: line_format
+      character(len=80) :: line_format
 
-      open (13, file = filename)
+      open (13, file=filename)
 
       ! Header
       write (13, '(5(a,es10.3e2),a)') '!time =', current_time, ' s ; density = ', H_number_density, &

@@ -7,7 +7,7 @@ from pydantic import BaseModel
 T = TypeVar('T', bound=BaseModel)
 
 
-def fill_model(Model: Type[T], parameters: dict[str, str], mutate_parameters: bool = False) -> T:
+def fill_model(Model: type[T], parameters: dict[str, str], mutate_parameters: bool = False) -> T:
     """Fill a model recursively, by taking arguments from a dict."""
     if mutate_parameters is False:
         parameters = parameters.copy()

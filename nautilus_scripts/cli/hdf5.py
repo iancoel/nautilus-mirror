@@ -15,7 +15,7 @@ def read_species_out(file: Path) -> list[str]:
     """Helper to retrieve the name of the species."""
     import re
 
-    with open(file, "r") as file:
+    with open(file) as file:
         lines = file.readlines()
     molecule_names = []
 

@@ -11,8 +11,8 @@
 !******************************************************************************
 
 module numerical_types
-   use, intrinsic :: iso_fortran_env, only : simple_precision => real32, double_precision => real64
-   implicit none
+   use, intrinsic :: iso_fortran_env, only: simple_precision => real32, double_precision => real64
+   implicit none (type, external)
    ! To be used as `real(simple_precision) :: arg` or `real(double_precision) :: arg`.
 
 end module numerical_types

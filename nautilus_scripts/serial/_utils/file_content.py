@@ -13,8 +13,8 @@ class FileContentByLine(BaseModel, Generic[LineType]):
     lines: list[LineType]
 
     @classmethod
-    def from_file(cls, file: Path, line_type: Type[LineType]):
-        with open(file, mode='r') as f:
+    def from_file(cls, file: Path, line_type: type[LineType]):
+        with open(file) as f:
             return cls(lines=[line_type.from_line(line)
                               for line in read_fortran_lines(f)])
 

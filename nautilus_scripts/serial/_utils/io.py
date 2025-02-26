@@ -1,4 +1,5 @@
-from typing import Iterator, TextIO
+from typing import TextIO
+from collections.abc import Iterator
 
 
 def read_fortran_lines(f: TextIO) -> Iterator[str]:

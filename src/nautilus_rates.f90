@@ -5,39 +5,39 @@ program nautilus_rates
    use utilities
    use nautilus_main
 
-   implicit none
+   implicit none (type, external)
 
 ! Locals
    character(len=80) :: filename_output
-   integer :: species, output, reaction, i ! index for loops
+   integer :: species, output, reaction, i  ! index for loops
    logical :: isDefined
-   real(double_precision) :: tmp !< temporary variable
+   real(double_precision) :: tmp  !< temporary variable
 
-   character(len=80) :: rate_format, time_format !< string to store specific format used to output datas
+   character(len=80) :: rate_format, time_format  !< string to store specific format used to output datas
 
 ! /!\ Variable names with _out are variable that already exist in the nautilus code, but here they are arrays, one value per output.
 
-   real(double_precision), dimension(:, :, :), allocatable :: abundances_out !< abundances_out over time for each species. (spatial_resolution,nb_outputs, nb_species)
+   real(double_precision), dimension(:, :, :), allocatable :: abundances_out  !< abundances_out over time for each species. (spatial_resolution,nb_outputs, nb_species)
 
-   real(double_precision), dimension(:, :), allocatable :: densities_spec_out !< species densities over time for each species. (nb_outputs, nb_species)
+   real(double_precision), dimension(:, :), allocatable :: densities_spec_out  !< species densities over time for each species. (nb_outputs, nb_species)
 
    real(double_precision), dimension(:), allocatable :: time
    real(double_precision), dimension(:, :), allocatable :: gas_temperature_out
    real(double_precision), dimension(:, :), allocatable :: dust_temperature_out
    real(double_precision), dimension(:, :), allocatable :: density
-   real(double_precision), dimension(:, :), allocatable :: visual_extinction_out !< visual extinction
+   real(double_precision), dimension(:, :), allocatable :: visual_extinction_out  !< visual extinction
    real(double_precision), dimension(:, :), allocatable :: zeta_out
 
 ! For rates
-   real(double_precision), allocatable, dimension(:, :, :) :: reaction_rates_out ! (spatial_resolution,nb_outputs, nb_reactions)
+   real(double_precision), allocatable, dimension(:, :, :) :: reaction_rates_out  ! (spatial_resolution,nb_outputs, nb_reactions)
 
 ! Output of the code
    real(double_precision), allocatable, dimension(:, :) :: reaction_fluxes
 
 ! User asked values
-   logical :: change_space = .true. !< If true, ask the user for a value
-   logical :: wrong_1D !< Flags for while loops when asking the user something
-   integer :: user_1D_id !< designed spatial id by the user
+   logical :: change_space = .true.  !< If true, ask the user for a value
+   logical :: wrong_1D  !< Flags for while loops when asking the user something
+   integer :: user_1D_id  !< designed spatial id by the user
 
 ! Initialise all variables from the global_variables module. Only some of them are used here.
    call initialisation()
@@ -67,9 +67,9 @@ program nautilus_rates
    allocate (visual_extinction_out(spatial_resolution, nb_outputs))
    allocate (zeta_out(spatial_resolution, nb_outputs))
 
-   allocate (abundances_out(nb_outputs, nb_species + 1, spatial_resolution)) ! We create an extra species that will always have an abundance of 1
+   allocate (abundances_out(nb_outputs, nb_species + 1, spatial_resolution))  ! We create an extra species that will always have an abundance of 1
 
-   allocate (densities_spec_out(nb_outputs, nb_species + 1)) ! We create an extra species that will always have an abundance of 1
+   allocate (densities_spec_out(nb_outputs, nb_species + 1))  ! We create an extra species that will always have an abundance of 1
 
    allocate (reaction_rates_out(spatial_resolution, nb_outputs, nb_reactions))
 
