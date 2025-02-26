@@ -5,116 +5,96 @@ version: "3"
 # https://taskfile.dev/
 
 vars:
-  package_name: nautilus_scripts
+  package_name:
+    sh: python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['name'].lower().replace('-', '_'))"
+  kernel_name: '{{ .package_name }}-uv'
 
   bandit_baseline: .gitlab/ci/bandit-baseline.json
   bandit_report: bandit-report.html
 
   mypy_report_path: mypy-report
 
-  sphinx_opts: -j auto
+  pyupgrade_minimum_python:
+    # The following read the minimum version and make it a proper string for pyupgrade (ex: 310,311,312. ).
+    sh: python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['requires-python'].lstrip('^~><= ').replace('.', ''))"
 
-  __shell__: # The following deduce the shell used
-    sh: basename $SHELL
+  current_python_version:
+    # This script read the current python version and make a string python<MAJOR>.<MINOR> (ex: python3.13).
+    sh: python -V 2>&1 | sed -E 's/Python ([0-9]+\.[0-9]+).*/python\1/'
+  PYTHONPATH: '.venv/lib/{{ .current_python_version }}/site-packages/'
 
 dotenv: [ ]
 
 env: { }
 
 tasks:
-  # Use `pipx` to manage `uv` installation.
   setup:
     desc: Setup `uv` and start the project.
     run: once
     deps:
-      - setup:pipx
-      - setup:completions
+      - setup:uv
+      - setup:python
     cmds:
       - task: uv:sync
+      - task: nb:jupyter-kernel
 
-  setup:pipx:
-    aliases: [ pipx ]
-    desc: Setup `uv` using `pipx`.
-    run: once
+  setup:uv:
+    desc: Setup `uv` using the official curl command.
     preconditions:
-      - sh: command -v pipx
-        msg: "`pipx` is missing from your system. Please look on how to install it on `https://pipx.pypa.io/stable/`"
-    cmds:
-      - pipx install uv
+      - sh: command -v curl
+        msg: "`curl` is missing from your system."
+    cmd: curl -LsSf https://astral.sh/uv/install.sh | sh
     status:
-      # Check that `uv` is present in the path.
       - command -v uv
 
-  setup:completions:
-    desc: Install completions.
+  setup:python:
+    desc: Use `uv` to install missing version of Python.
     deps:
-      - task: 'setup:completions:{{ .__shell__ }}'
-
-  setup:completions:*:
-    desc: This task catch all shells that were not specified.
-    deps: [ setup:pipx ]
-    internal: true
-    run: once
-    ignore_error: true
-    cmd: echo "{{index .MATCH 0}}" && exit 1
-  setup:completions:fish:
-    deps: [ setup:pipx ]
-    internal: true
-    run: once
-    vars:
-      filename: '~/.config/fish/completions/uv.fish'
-    status:
-      - test -f {{ .filename }}
-    cmds:
-      - uv generate-shell-completion fish > {{ .filename }}
-
-  setup:update:
-    desc: Upgrade the `pipx` version of `uv` and its extensions.
-    run: once
-    deps: [ setup:pipx ]
-    cmd: pipx upgrade uv
+      - setup:uv
+    cmd: uv python install
 
 
   # uv
   uv:lock:
     aliases: [ lock ]
     desc: Update lock file.
-    deps: [ pipx ]
+    deps: [ setup:uv ]
     run: once
     cmd: uv lock
 
   uv:sync:
     aliases: [ venv, sync ]
     desc: Install and sync `uv` venv.
-    deps: [ pipx ]
+    deps: [ uv:lock ]
     run: once
-    cmd: uv sync --all-groups
-
-  uv:update:
-    desc: Update dependencies in lock file.
-    deps: [ pipx ]
-    run: once
-    cmd: uv lock --upgrade
+    cmd: uv sync
 
   uv:build:
     desc: Build package.
-    deps: [ pipx ]
+    deps: [ setup:uv ]
     run: once
     cmd: uv build
+
+  # Notebooks
+  nb:jupyter-kernel:
+    desc: Register a jupyter kernel to be used with `papermill`.
+    run: once
+    cmd: uv run ipython kernel install --user --name={{ .kernel_name }}
 
   # Python
   ## Python - deps
   py:deps:deptry:
     aliases: [ deptry ]
     desc: Run `deptry`.
-    cmd: uv run deptry .
+    env:
+      PYTHONPATH: '{{ .PYTHONPATH }}'
+    cmd: uv tool run deptry@latest .
 
   ## Python - linting
   py:lint:bandit:
     aliases: [ bandit ]
     desc: Run `bandit`.
-    cmd:
-      cmd: uv run bandit  -r . -c pyproject.toml {{ .opts }}
+    cmd: uvx --with "bandit[baseline,toml]" bandit@latest -r {{ .package_name }} -c pyproject.toml {{ .opts }}
   py:lint:bandit:from-baseline:
     desc: Run `bandit` using a baseline.
     preconditions:
@@ -146,7 +126,7 @@ tasks:
   py:lint:isort:
     desc: Run `isort`.
     aliases: [ isort ]
-    cmd: uv run isort {{if not .NOT_CHECK_ONLY}}--check-only{{end}} {{if .DIFF}}--diff{{end}} .
+    cmd: uvx isort@latest {{if not .NOT_CHECK_ONLY}}--check-only{{end}} {{if .DIFF}}--diff{{end}} .
   py:lint:isort:check:
     aliases: [ isort-check ]
     desc: Run `isort` in checking mode.
@@ -172,16 +152,16 @@ tasks:
   py:lint:pyproject-fmt:
     desc: Run `pyproject-fmt`.
     aliases: [ pyproject-fmt ]
-    cmd: uv run pyproject-fmt {{if not .NOT_CHECK_ONLY}}--check{{end}} {{.opts}} pyproject.toml
+    cmd: uvx pyproject-fmt@latest {{if not .NOT_CHECK_ONLY}}--check{{end}} {{.opts}} pyproject.toml
   py:lint:pyproject-fmt:check:
-    desc:  Run `pyproject-fmt` in checking mode.
+    desc: Run `pyproject-fmt` in checking mode.
     aliases: [ pyproject-fmt-check ]
     cmd:
       task: py:lint:pyproject-fmt
       vars:
         opts: --no-print-diff
   py:lint:pyproject-fmt:diff:
-    desc:  Run `pyproject-fmt` in checking mode.
+    desc: Run `pyproject-fmt` in checking mode.
     aliases: [ pyproject-fmt-diff ]
     cmd:
       task: py:lint:pyproject-fmt
@@ -197,7 +177,7 @@ tasks:
   py:lint:ruff:
     desc: Run `ruff`.
     aliases: [ ruff ]
-    cmd: uv run ruff format {{if not .NOT_CHECK_ONLY}}--check{{end}} {{if .DIFF}}--diff{{end}}
+    cmd: uvx ruff@latest format {{if not .NOT_CHECK_ONLY}}--check{{end}} {{if .DIFF}}--diff{{end}}
   py:lint:ruff:check:
     aliases: [ ruff-check ]
     desc: Run `ruff` in checking mode.
@@ -222,12 +202,22 @@ tasks:
   py:lint:pydocstyle:
     aliases: [ pydocstyle ]
     desc: Run `pydocstyle`.
-    cmd: uv run pydocstyle {{ .package_name }}
+    cmd: uvx --with 'pydocstyle[toml]' pydocstyle@latest {{ .package_name }}
+
+  py:lint:pyupgrade:
+    aliases: [ pyupgrade ]
+    desc: Run `pyupgrade`.
+    shopt:
+      - globstar
+    cmd: uvx pyupgrade --py{{ .pyupgrade_minimum_python }}-plus {{.package_name }}/**/*.py
+  py:lint:pyupgrade:diff:
+    desc: Show the diff with the linted state. Using `pyupgrade` through `pre-commit`.
+    cmd: uvx pre-commit run pyupgrade --all-files --show-diff-on-failure
 
   py:lint:typos:
     aliases: [ typos ]
     desc: Run `typos`.
-    cmd: uv run typos {{.opts}} {{.CLI_ARGS}}
+    cmd: uvx typos@latest {{.opts}} {{.CLI_ARGS}}
   py:lint:typos:diff:
     aliases: [ typos-diff ]
     desc: Show the diff with the linted state.
@@ -250,7 +240,7 @@ tasks:
     requires:
       vars:
         - DIR
-    cmd: uv run vulture {{ .DIR }}
+    cmd: uvx vulture@latest {{ .DIR }}
 
   ## Pyhon - typing
   py:typing:mypy:
@@ -289,6 +279,16 @@ tasks:
   ci:pytest:
     desc: Provide `pytest` command with reporting for gitlab.
     cmd:
-      task: py:test:pytest:coverage
+      task: pytest-cov
       vars:
         opts: --cov-report term --cov-report xml:coverage.xml --junitxml=report.xml
+
+  # commit
+  commit:fmt:
+    aliases: [ check-commit ]
+    cmds:
+      - task: py:lint:pyupgrade
+      - task: py:lint:pyproject-fmt:format
+      - task: py:deps:deptry
+      - task: py:lint:isort:format
+      - task: py:test:pytest
