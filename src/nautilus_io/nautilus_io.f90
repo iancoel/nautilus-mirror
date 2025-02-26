@@ -30,7 +30,7 @@ contains
       if (.not. enable_netcdf_support) then
          call write_species_txt()
       else
-         write(error_unit, *)'Warning: `write_species` not supported in netcdf mode.'
+!         write(error_unit, *)'Warning: `write_species` not supported in netcdf mode.'
       end if
    end subroutine write_species
 
@@ -46,7 +46,7 @@ contains
       if (.not. enable_netcdf_support) then
          call write_elemental_abundances_txt(filename, el_abundances)
       else
-         write(error_unit, *) 'Warning: `write_elemental_abundances` not supported in netcdf mode.'
+!         write(error_unit, *) 'Warning: `write_elemental_abundances` not supported in netcdf mode.'
       end if
    end subroutine write_elemental_abundances
 

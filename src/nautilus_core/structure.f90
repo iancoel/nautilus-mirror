@@ -202,7 +202,8 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_structure_properties_fixed(time, Av, density, gas_temperature, zeta)
-      use global_variables, only : initial_gas_density, initial_visual_extinction, initial_gas_temperature, INITIAL_CR_IONISATION_RATE
+      use global_variables, only : initial_gas_density, initial_visual_extinction, initial_gas_temperature,&
+       INITIAL_CR_IONISATION_RATE
       implicit none
 
       ! Inputs

@@ -11,7 +11,8 @@
 module nautilus_default_io
    implicit none
    private
-   public write_species, write_elemental_abundances, write_current_output, write_current_rates, write_H2_CO_col_dens, write_abundances
+   public write_species, write_elemental_abundances, write_current_output, write_current_rates, write_H2_CO_col_dens,&
+    write_abundances
 contains
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    !> @author

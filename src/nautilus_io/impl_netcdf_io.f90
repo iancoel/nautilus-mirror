@@ -93,9 +93,11 @@ contains
       call check(nf90_def_var(ncid, 'spatial', NF90_FP, dimid_spatial, varid_spatial))
       call check(nf90_def_var(ncid, 'reactions', NF90_INT, dimid_reactions, varid_reactions))
 
-      call check(nf90_def_var(ncid, 'mol_column_density', NF90_CHAR, (/dimid__str_20, dimid_mol_column_density/), varid_mol_column_density))
+      call check(nf90_def_var(ncid, 'mol_column_density', NF90_CHAR, (/dimid__str_20, dimid_mol_column_density/), &
+         varid_mol_column_density))
       call check(nf90_def_var(ncid, 'species', NF90_CHAR, (/dimid__str_11, dimid_species/), varid_species))
-      call check(nf90_def_var(ncid, 'elemental_species', NF90_CHAR, (/dimid__str_11, dimid_elemental_species/), varid_elemental_species))
+      call check(nf90_def_var(ncid, 'elemental_species', NF90_CHAR, (/dimid__str_11, dimid_elemental_species/), &
+         varid_elemental_species))
 
       ! Set default value, disable filling
       call check(nf90_def_var_fill(ncid = ncid, varid = varid_time, no_fill = nf90_nofill, fill = 0.))
@@ -188,7 +190,8 @@ contains
       call check(nf90_open(netcdf_filename, NF90_WRITE, ncid))
       call check(nf90_inq_varid(ncid, 'rates', varid))
 
-      call check(nf90_put_var(ncid, varid, reaction_rates_1D, start = (/1, 1, index/), count = (/spatial_resolution, nb_reactions, 1/)))
+      call check(nf90_put_var(ncid, varid, reaction_rates_1D, start = (/1, 1, index/), &
+         count = (/spatial_resolution, nb_reactions, 1/)))
 
       call check(nf90_close(ncid))
    end subroutine write_current_rates
@@ -204,7 +207,8 @@ contains
 
       integer :: ncid
       integer :: varid_time
-      integer :: varid_gas_temperature, varid_dust_temperature, varid_H_number_density, varid_visual_extinction, varid_CR_IONISATION_RATE_1D
+      integer :: varid_gas_temperature, varid_dust_temperature, varid_H_number_density, varid_visual_extinction, &
+         varid_CR_IONISATION_RATE_1D
       integer :: varid_abundances
 
       call check(nf90_open(netcdf_filename, NF90_WRITE, ncid))
@@ -223,13 +227,19 @@ contains
       ! Fill the variables
       call check(nf90_put_var(ncid, varid_time, current_time, start = (/index/)))
 
-      call check(nf90_put_var(ncid, varid_gas_temperature, gas_temperature, start = (/1, index/), count = (/spatial_resolution, 1/)))
-      call check(nf90_put_var(ncid, varid_dust_temperature, dust_temperature, start = (/1, index/), count = (/spatial_resolution, 1/)))
-      call check(nf90_put_var(ncid, varid_H_number_density, H_number_density, start = (/1, index/), count = (/spatial_resolution, 1/)))
-      call check(nf90_put_var(ncid, varid_visual_extinction, visual_extinction, start = (/1, index/), count = (/spatial_resolution, 1/)))
-      call check(nf90_put_var(ncid, varid_CR_IONISATION_RATE_1D, CR_IONISATION_RATE_1D, start = (/1, index/), count = (/spatial_resolution, 1/)))
+      call check(nf90_put_var(ncid, varid_gas_temperature, gas_temperature, start = (/1, index/), &
+         count = (/spatial_resolution, 1/)))
+      call check(nf90_put_var(ncid, varid_dust_temperature, dust_temperature, start = (/1, index/), &
+         count = (/spatial_resolution, 1/)))
+      call check(nf90_put_var(ncid, varid_H_number_density, H_number_density, start = (/1, index/), &
+         count = (/spatial_resolution, 1/)))
+      call check(nf90_put_var(ncid, varid_visual_extinction, visual_extinction, start = (/1, index/), &
+         count = (/spatial_resolution, 1/)))
+      call check(nf90_put_var(ncid, varid_CR_IONISATION_RATE_1D, CR_IONISATION_RATE_1D, start = (/1, index/), &
+         count = (/spatial_resolution, 1/)))
 
-      call check(nf90_put_var(ncid, varid_abundances, abundances, start = (/1, 1, index/), count = (/ nb_species, spatial_resolution, 1/)))
+      call check(nf90_put_var(ncid, varid_abundances, abundances, start = (/1, 1, index/), &
+         count = (/ nb_species, spatial_resolution, 1/)))
 
       call check(nf90_close(ncid))
 
