@@ -7,6 +7,8 @@ from .hardcoded_values import MAX_COMPOUNDS, MAX_PRODUCTS, MAX_REACTANTS, NB_PRI
 
 reaction_format: Final[FortranRecordReader] = FortranRecordReader(
     f'({MAX_REACTANTS}A11,1x,{MAX_PRODUCTS}A11,3D11.3,23x,I3,2i7,i3,i6)')
+reaction_format_full: Final[FortranRecordReader] = FortranRecordReader(
+    f'({MAX_REACTANTS}A11,1x,{MAX_PRODUCTS}A11,3D11.3,23x,I3,2i7,i3,i6,i3,i3)')
 
 element_format: Final[FortranRecordReader] = FortranRecordReader('(a11, f8.3)')
 species_format: Final[FortranRecordReader] = FortranRecordReader(

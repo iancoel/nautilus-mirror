@@ -6,7 +6,7 @@ version: "3"
 
 vars:
   package_name:
-    sh: python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['name'].lower().replace('-', '_'))"
+    sh: uv run python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['name'].lower().replace('-', '_'))"
   kernel_name: '{{ .package_name }}-uv'
 
   bandit_baseline: .gitlab/ci/bandit-baseline.json
@@ -16,11 +16,11 @@ vars:
 
   pyupgrade_minimum_python:
     # The following read the minimum version and make it a proper string for pyupgrade (ex: 310,311,312. ).
-    sh: python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['requires-python'].lstrip('^~><= ').replace('.', ''))"
+    sh: uv run python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['requires-python'].lstrip('^~><= ').replace('.', ''))"
 
   current_python_version:
     # This script read the current python version and make a string python<MAJOR>.<MINOR> (ex: python3.13).
-    sh: python -V 2>&1 | sed -E 's/Python ([0-9]+\.[0-9]+).*/python\1/'
+    sh: uv run python -V 2>&1 | sed -E 's/Python ([0-9]+\.[0-9]+).*/python\1/'
   PYTHONPATH: '.venv/lib/{{ .current_python_version }}/site-packages/'
 
 dotenv: [ ]
@@ -89,6 +89,20 @@ tasks:
     env:
       PYTHONPATH: '{{ .PYTHONPATH }}'
     cmd: uv tool run deptry@latest .
+
+  ## Fortran - linting
+  f90:lint:fprettify:
+    desc: Run `fprettify`.
+    aliases: [ fprettify ]
+    cmd: uvx fprettify@latest -c .vscode/.fprettify.yaml {{if .DIFF}}-d{{end}} -r src
+  f90:lint:fprettify:diff:
+    aliases: [ fprettify-diff ]
+    desc: Show the diff with the linted state.
+    cmd:
+      task: f90:lint:fprettify
+      vars:
+        DIFF: true
+
 
   ## Python - linting
   py:lint:bandit:
@@ -249,7 +263,7 @@ tasks:
     cmd: uv run mypy {{ .package_name }} {{ .opts }}
   py:typing:mypy:report:
     aliases: [ mypy-report ]
-    desc: Create a html report from `mypy`.
+    desc: Create a html reportrom `mypy`.
     cmd:
       task: py:typing:mypy
       vars:

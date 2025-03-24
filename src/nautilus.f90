@@ -101,7 +101,7 @@ program Gasgrain
    use dust_temperature_module
    use nautilus_main
 
-   implicit none
+   implicit none (type, external)
 
    ! Parameters for DLSODES. RTOL is the RELATIVE_ABUNDANCE parameter in global_variables.f90
    integer :: itol = 2  !< ITOL = 1 or 2 according as ATOL (below) is a scalar or array.
@@ -394,7 +394,7 @@ contains
    subroutine integrate_chemical_scheme(delta_t, temp_abundances, itol, atol, itask, iopt, mf, istate)
 
       use global_variables
-
+      external dlsodes
 
       ! Inputs
       real(double_precision), intent(in) :: delta_t  !<[in] time during which we must integrate

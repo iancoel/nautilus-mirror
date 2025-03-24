@@ -15,8 +15,8 @@ def read_species_out(file: Path) -> list[str]:
     """Helper to retrieve the name of the species."""
     import re
 
-    with open(file) as file:
-        lines = file.readlines()
+    with open(file) as f:
+        lines = f.readlines()
     molecule_names = []
 
     # Regular expression to match words (molecule names) and ignore the numeric prefixes like '1)', '2)', etc.
