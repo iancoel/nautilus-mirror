@@ -1826,8 +1826,20 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          !  Add by Tianyu Tu on 20th, Jan., 2025
          !-------------------------------------------------------------
 
-         do J = type_id_start(88), type_id_stop(88)
-            reaction_rates(J) = RATE_A(J)*actual_zeta !*Y(INDH2)
+         do J = type_id_start(89), type_id_stop(89)
+            !        reaction_rates(J)=RATE_A(J) * (VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
+            !                                 VIBRATION_FREQUENCY(reactant_2_idx(J))) / &
+            !                    (nb_sites_per_grain * actual_gas_density / GTODN) * exp(- RATE_C(J) / actual_dust_temp )
+
+          if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'J') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
+                              VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_surf)*actual_gas_density)* &
+                                                                                 exp(-RATE_C(J)/actual_dust_temp)
+          if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'K') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
+                              VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)* &
+                                                                                 exp(-RATE_C(J)/actual_dust_temp)
+
+            reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + VIBRATION_FREQUENCY(reactant_2_idx(J)))/ &
+                                (max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)*exp(-RATE_C(J)/actual_dust_temp)
          end do
 
          !-------------------------------------------------------------
