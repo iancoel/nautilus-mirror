@@ -1878,6 +1878,15 @@ end subroutine get_temporal_derivatives
       	!	reaction_rates(J)=RATE_A(J) * (VIBRATION_FREQUENCY(reactant_1_idx(J)) + & 
         !                                 VIBRATION_FREQUENCY(reactant_2_idx(J))) / &
         !                    (nb_sites_per_grain * actual_gas_density / GTODN) * exp(- RATE_C(J) / actual_dust_temp )
+        
+         if (REACTION_COMPOUNDS_NAMES(1,j)(1:1).eq.'J')  reaction_rates(J)=RATE_A(J) * (VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
+             VIBRATION_FREQUENCY(reactant_2_idx(J))) / (max(nb_sites_per_grain/GTODN,ab_surf) * actual_gas_density) * &
+             exp(- RATE_C(J) / actual_dust_temp )
+        if (REACTION_COMPOUNDS_NAMES(1,j)(1:1).eq.'K')  reaction_rates(J)=RATE_A(J) * (VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
+             VIBRATION_FREQUENCY(reactant_2_idx(J))) / (max(nb_sites_per_grain/GTODN,ab_mant) * actual_gas_density) * &
+             exp(- RATE_C(J) / actual_dust_temp )
+       
+        
         reaction_rates(J)=RATE_A(J) * (VIBRATION_FREQUENCY(reactant_1_idx(J)) + VIBRATION_FREQUENCY(reactant_2_idx(J))) / &
             (max(nb_sites_per_grain/GTODN,ab_mant) * actual_gas_density) * exp(- RATE_C(J) / actual_dust_temp )
       enddo
