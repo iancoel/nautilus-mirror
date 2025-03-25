@@ -195,6 +195,7 @@ PDJ2(1:nb_species+1) = 0.d0
 
 do i=1,nb_reactions_using_species(j)
   reaction_idx = relevant_reactions(i, j) ! j being the species index, given as a parameter
+  if ((REACTION_TYPE(reaction_idx).ne.90)) then 
 
   reactant1_idx = REACTION_COMPOUNDS_ID(1, reaction_idx)
   reactant2_idx = REACTION_COMPOUNDS_ID(2, reaction_idx)
@@ -223,8 +224,8 @@ do i=1,nb_reactions_using_species(j)
     endif
   
   ! Two bodies reaction
-  else if (reactant3_idx.eq.no_species) then
-    if (reactant1_idx.eq.J) then 
+  else if ((reactant3_idx.eq.no_species)) then
+    if ((reactant1_idx.eq.J).and.(REACTION_TYPE(reaction_idx).ne.90)) then 
       tmp_value = reaction_rates(reaction_idx) * Y(reactant2_idx) * actual_gas_density
       PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
       PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
@@ -234,8 +235,8 @@ do i=1,nb_reactions_using_species(j)
       PDJ2(reactant1_idx) = PDJ2(reactant1_idx) - tmp_value
       PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
     endif
-
-    if (reactant2_idx.eq.J) then 
+  
+    if ((reactant2_idx.eq.J).and.(REACTION_TYPE(reaction_idx).ne.90)) then 
       tmp_value = reaction_rates(reaction_idx) * Y(reactant1_idx) * actual_gas_density
       PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
       PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
@@ -245,7 +246,7 @@ do i=1,nb_reactions_using_species(j)
       PDJ2(reactant1_idx) = PDJ2(reactant1_idx) - tmp_value
       PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
     endif
-  
+ 
   ! Three bodies reaction
   else
     if (reactant1_idx.eq.J) then 
@@ -283,10 +284,117 @@ do i=1,nb_reactions_using_species(j)
       PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
       PDJ2(reactant3_idx) = PDJ2(reactant3_idx) - tmp_value
     endif
-
+Endif
   endif
 
 enddo
+do i=1,nb_reactions_using_species(j)
+  reaction_idx = relevant_reactions(i, j) ! j being the species index, given as a parameter
+  if ((REACTION_TYPE(reaction_idx).eq.90)) then 
+  ! Special treatment for the non-diffusive chemistry as the rates are not a typical multiplication but a 
+  ! sum and that both terms can be dependent on the reactants and products abundances.
+
+    reactant1_idx = REACTION_COMPOUNDS_ID(1, reaction_idx)
+    reactant2_idx = REACTION_COMPOUNDS_ID(2, reaction_idx)
+    reactant3_idx = REACTION_COMPOUNDS_ID(3, reaction_idx)
+  
+    product1_idx = REACTION_COMPOUNDS_ID(4, reaction_idx)
+    product2_idx = REACTION_COMPOUNDS_ID(5, reaction_idx)
+    product3_idx = REACTION_COMPOUNDS_ID(6, reaction_idx)
+    product4_idx = REACTION_COMPOUNDS_ID(7, reaction_idx)
+    product5_idx = REACTION_COMPOUNDS_ID(8, reaction_idx)
+  
+    if ((reactant1_idx.eq.J)) then 
+      tmp_value =  (BARR_nodiff(reaction_idx)*(1.D0/RATE_APP(reactant2_idx)+tAB_nodiff(reaction_idx)) + &
+                   BARR_nodiff(reaction_idx)*Y(reactant1_idx)*(RATE_APP_prop(2,1,reaction_idx)/RATE_APP(reactant2_idx)**2.D0))/&
+                   ((1.D0/RATE_APP(reactant2_idx)+tAB_nodiff(reaction_idx))**2.D0)
+      PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
+      PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
+      PDJ2(product3_idx) = PDJ2(product3_idx) + tmp_value
+      PDJ2(product4_idx) = PDJ2(product4_idx) + tmp_value
+      PDJ2(product5_idx) = PDJ2(product5_idx) + tmp_value
+      PDJ2(reactant1_idx) = PDJ2(reactant1_idx) - tmp_value
+      PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
+   endif
+  if ((reactant2_idx.eq.J)) then 
+      tmp_value =  (BARR_nodiff(reaction_idx)*(1.D0/RATE_APP(reactant1_idx)+tAB_nodiff(reaction_idx)) + &
+                   BARR_nodiff(reaction_idx)*Y(reactant2_idx)*(RATE_APP_prop(1,2,reaction_idx)/RATE_APP(reactant1_idx)**2.D0))/&
+                   ((1.D0/RATE_APP(reactant1_idx)+tAB_nodiff(reaction_idx))**2.D0)
+      PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
+      PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
+      PDJ2(product3_idx) = PDJ2(product3_idx) + tmp_value
+      PDJ2(product4_idx) = PDJ2(product4_idx) + tmp_value
+      PDJ2(product5_idx) = PDJ2(product5_idx) + tmp_value
+      PDJ2(reactant1_idx) = PDJ2(reactant1_idx) - tmp_value
+      PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
+   endif
+ if ((product1_idx.eq.J)) then 
+      tmp_value =  (BARR_nodiff(reaction_idx)*Y(reactant1_idx)*RATE_APP_prop(2,3,reaction_idx)/(RATE_APP(reactant2_idx)**2.D0*&
+      (1.D0/RATE_APP(reactant2_idx)+tAB_nodiff(reaction_idx))**2.D0))+(BARR_nodiff(reaction_idx)*Y(reactant2_idx)*&
+      RATE_APP_prop(1,3,reaction_idx)/&
+      (RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx)+tAB_nodiff(reaction_idx))**2.D0))
+      PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
+      PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
+      PDJ2(product3_idx) = PDJ2(product3_idx) + tmp_value
+      PDJ2(product4_idx) = PDJ2(product4_idx) + tmp_value
+      PDJ2(product5_idx) = PDJ2(product5_idx) + tmp_value
+      PDJ2(reactant1_idx) = PDJ2(reactant1_idx) - tmp_value
+      PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
+   endif
+if ((product2_idx.eq.J)) then 
+      tmp_value =  (BARR_nodiff(reaction_idx)*Y(reactant1_idx)*RATE_APP_prop(2,4,reaction_idx)/(RATE_APP(reactant2_idx)**2.D0*&
+      (1.D0/RATE_APP(reactant2_idx)+tAB_nodiff(reaction_idx))**2.D0))+(BARR_nodiff(reaction_idx)*Y(reactant2_idx)*&
+      RATE_APP_prop(1,4,reaction_idx)/&
+      (RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx)+tAB_nodiff(reaction_idx))**2.D0))
+      PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
+      PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
+      PDJ2(product3_idx) = PDJ2(product3_idx) + tmp_value
+      PDJ2(product4_idx) = PDJ2(product4_idx) + tmp_value
+      PDJ2(product5_idx) = PDJ2(product5_idx) + tmp_value
+      PDJ2(reactant1_idx) = PDJ2(reactant1_idx) - tmp_value
+      PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
+   endif
+if ((product3_idx.eq.J)) then 
+      tmp_value =  (BARR_nodiff(reaction_idx)*Y(reactant1_idx)*RATE_APP_prop(2,5,reaction_idx)/(RATE_APP(reactant2_idx)**2.D0*&
+      (1.D0/RATE_APP(reactant2_idx)+tAB_nodiff(reaction_idx))**2.D0))+(BARR_nodiff(reaction_idx)*Y(reactant2_idx)*&
+      RATE_APP_prop(1,5,reaction_idx)/&
+      (RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx)+tAB_nodiff(reaction_idx))**2.D0))
+      PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
+      PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
+      PDJ2(product3_idx) = PDJ2(product3_idx) + tmp_value
+      PDJ2(product4_idx) = PDJ2(product4_idx) + tmp_value
+      PDJ2(product5_idx) = PDJ2(product5_idx) + tmp_value
+      PDJ2(reactant1_idx) = PDJ2(reactant1_idx) - tmp_value
+      PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
+   endif
+if ((product4_idx.eq.J)) then 
+      tmp_value =  (BARR_nodiff(reaction_idx)*Y(reactant1_idx)*RATE_APP_prop(2,6,reaction_idx)/(RATE_APP(reactant2_idx)**2.D0*&
+      (1.D0/RATE_APP(reactant2_idx)+tAB_nodiff(reaction_idx))**2.D0))+(BARR_nodiff(reaction_idx)*Y(reactant2_idx)*&
+      RATE_APP_prop(1,6,reaction_idx)/&
+      (RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx)+tAB_nodiff(reaction_idx))**2.D0))
+      PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
+      PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
+      PDJ2(product3_idx) = PDJ2(product3_idx) + tmp_value
+      PDJ2(product4_idx) = PDJ2(product4_idx) + tmp_value
+      PDJ2(product5_idx) = PDJ2(product5_idx) + tmp_value
+      PDJ2(reactant1_idx) = PDJ2(reactant1_idx) - tmp_value
+      PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
+   endif
+if ((product5_idx.eq.J)) then 
+      tmp_value =  (BARR_nodiff(reaction_idx)*Y(reactant1_idx)*RATE_APP_prop(2,7,reaction_idx)/(RATE_APP(reactant2_idx)**2.D0*&
+      (1.D0/RATE_APP(reactant2_idx)+tAB_nodiff(reaction_idx))**2.D0))+(BARR_nodiff(reaction_idx)*Y(reactant2_idx)*&
+      RATE_APP_prop(1,7,reaction_idx)/&
+      (RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx)+tAB_nodiff(reaction_idx))**2.D0))
+      PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
+      PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
+      PDJ2(product3_idx) = PDJ2(product3_idx) + tmp_value
+      PDJ2(product4_idx) = PDJ2(product4_idx) + tmp_value
+      PDJ2(product5_idx) = PDJ2(product5_idx) + tmp_value
+      PDJ2(reactant1_idx) = PDJ2(reactant1_idx) - tmp_value
+      PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
+   endif
+  endif
+enddo  
 
 PDJ(1:nb_species)=PDJ2(1:nb_species)
 
@@ -490,18 +598,27 @@ real(double_precision), intent(out), dimension(nb_species) :: YDOT !<[out] deriv
 integer :: no_species
 real(double_precision), dimension(nb_species+1) :: YD2
 real(double_precision), dimension(nb_species+1) :: YDTMP1,YDTMP2
-integer :: i
+integer :: I, j
 integer :: reactant1_idx, reactant2_idx, reactant3_idx, product1_idx, product2_idx, product3_idx, product4_idx, product5_idx
+integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, product2_idx2, product3_idx2, product4_idx2,product5_idx2
+
 real(double_precision) :: rate
 
 call set_dependant_rates(y)
 
 no_species = nb_species + 1
 
-ydot(1:nb_species) = 0.d0
-yd2(1:nb_species) = 0.d0
-YDTMP1(1:nb_species) = 0.d0
-YDTMP2(1:nb_species) = 0.d0
+ydot(1:nb_species+1) = 0.d0
+yd2(1:nb_species+1) = 0.d0
+YDTMP1(1:nb_species+1) = 0.d0
+YDTMP2(1:nb_species+1) = 0.d0
+
+! Addition for non-diffusive chemistry / March 2025 VW
+RATE_APP_prop(:,:,:) = 0.d0
+RATE_APP(:) = 0.d0
+Rcomp_1(:) = 0.D0
+Rcomp_2(:) = 0.D0 
+
 
 ! The differential equations are calculated in a loop here
 do I=1,nb_reactions
@@ -516,21 +633,33 @@ do I=1,nb_reactions
   product4_idx = REACTION_COMPOUNDS_ID(7, i)
   product5_idx = REACTION_COMPOUNDS_ID(8, i)
 
-  ! One reactant only
-  if (reactant2_idx.eq.no_species) then
-    RATE = reaction_rates(I) * Y(reactant1_idx)  
-  else
-    if (reactant3_idx.eq.no_species) then
-      ! Two bodies reactions
-      RATE = reaction_rates(I) * Y(reactant1_idx) * Y(reactant2_idx) * actual_gas_density
-    else 
-      ! Three bodies reactions
-      RATE = reaction_rates(I)*Y(reactant1_idx) * Y(reactant2_idx) * Y(reactant3_idx) * actual_gas_density * actual_gas_density
+! Reaction type 90 is the non-diffusive surface chemistry computed differently from the classic diffusive one
+  if (REACTION_TYPE(i).ne.90) then
+    ! One reactant only
+    if (reactant2_idx.eq.no_species) then
+      RATE = reaction_rates(I) * Y(reactant1_idx)  
+    else
+      if (reactant3_idx.eq.no_species) then
+        ! Two bodies reactions
+        RATE = reaction_rates(I) * Y(reactant1_idx) * Y(reactant2_idx) * actual_gas_density
+      else 
+        ! Three bodies reactions
+        RATE = reaction_rates(I)*Y(reactant1_idx) * Y(reactant2_idx) * Y(reactant3_idx) * actual_gas_density * actual_gas_density
+      endif
     endif
   endif
 
+
   ! Used to compute the net rate of change in the total surface material
-  IF ((REACTION_TYPE(i).ne.40).and.(REACTION_TYPE(i).ne.41)) THEN
+  IF ((REACTION_TYPE(i).ne.40).and.(REACTION_TYPE(i).ne.41).and.(REACTION_TYPE(i).ne.90)) THEN
+    
+    ! We store the rate of appearance for each species computed from all types of reactions except 40, 41 and 90
+     RATE_APP(product1_idx) = RATE_APP(product1_idx) + RATE
+     RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
+     RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
+     RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
+     RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
+
      YD2(product1_idx) = YD2(product1_idx) + RATE
      YD2(product2_idx) = YD2(product2_idx) + RATE
      YD2(product3_idx) = YD2(product3_idx) + RATE
@@ -550,10 +679,11 @@ do I=1,nb_reactions
      YDTMP2(reactant1_idx) = YDTMP2(reactant1_idx) - RATE
      YDTMP2(reactant2_idx) = YDTMP2(reactant2_idx) - RATE
      YDTMP2(reactant3_idx) = YDTMP2(reactant3_idx) - RATE
-
+    
   ENDIF
 
 enddo
+
 
 IF(is_3_phase.eq.1) then
 ! Compute the net rate of change in the total surface material
@@ -587,6 +717,12 @@ do i=type_id_start(40),type_id_stop(40)
 
   RATE = reaction_rates(I) * Y(reactant1_idx)
 
+  RATE_APP(product1_idx) = RATE_APP(product1_idx) + RATE
+  RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
+  RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
+  RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
+  RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
+ 
   YD2(product1_idx) = YD2(product1_idx) + RATE
   YD2(product2_idx) = YD2(product2_idx) + RATE
   YD2(product3_idx) = YD2(product3_idx) + RATE
@@ -612,6 +748,12 @@ do i=type_id_start(41),type_id_stop(41)
 
   RATE = reaction_rates(I) * Y(reactant1_idx)
 
+  RATE_APP(product1_idx) = RATE_APP(product1_idx) + RATE
+  RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
+  RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
+  RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
+  RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
+
   YD2(product1_idx) = YD2(product1_idx) + RATE
   YD2(product2_idx) = YD2(product2_idx) + RATE
   YD2(product3_idx) = YD2(product3_idx) + RATE
@@ -625,6 +767,204 @@ do i=type_id_start(41),type_id_stop(41)
 enddo
 endif
 
+! Special treatment for the non-diffusive chemistry 
+do i=type_id_start(90),type_id_stop(90)
+
+  reactant1_idx = REACTION_COMPOUNDS_ID(1, i)
+  reactant2_idx = REACTION_COMPOUNDS_ID(2, i)
+  reactant3_idx = REACTION_COMPOUNDS_ID(3, i)
+
+  product1_idx = REACTION_COMPOUNDS_ID(4, i)
+  product2_idx = REACTION_COMPOUNDS_ID(5, i)
+  product3_idx = REACTION_COMPOUNDS_ID(6, i)
+  product4_idx = REACTION_COMPOUNDS_ID(7, i)
+  product5_idx = REACTION_COMPOUNDS_ID(8, i)
+
+ 
+  Rcomp_1(I) = BARR_nodiff(I)/(1.D0/RATE_APP(reactant2_idx)+tAB_nodiff(I))
+  Rcomp_2(I) = BARR_nodiff(I)/(1.D0/RATE_APP(reactant1_idx)+tAB_nodiff(I))
+
+  RATE  =  (Rcomp_1(I)*Y(reactant1_idx) + Rcomp_2(I)*Y(reactant2_idx))
+
+  YD2(product1_idx) = YD2(product1_idx) + RATE
+  YD2(product2_idx) = YD2(product2_idx) + RATE
+  YD2(product3_idx) = YD2(product3_idx) + RATE
+  YD2(product4_idx) = YD2(product4_idx) + RATE
+  YD2(product5_idx) = YD2(product5_idx) + RATE
+
+  YD2(reactant1_idx) = YD2(reactant1_idx) - RATE
+  YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
+  YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
+  
+  !   YDTMP1(product1_idx) = YDTMP1(product1_idx) + RATE
+  !   YDTMP1(product2_idx) = YDTMP1(product2_idx) + RATE
+  !!   YDTMP1(product3_idx) = YDTMP1(product3_idx) + RATE
+  !!   YDTMP1(product4_idx) = YDTMP1(product4_idx) + RATE
+  !   YDTMP1(product5_idx) = YDTMP1(product5_idx) + RATE
+
+  ! YDTMP2(reactant1_idx) = YDTMP2(reactant1_idx) - RATE
+  !!   YDTMP2(reactant2_idx) = YDTMP2(reactant2_idx) - RATE
+  !  YDTMP2(reactant3_idx) = YDTMP2(reactant3_idx) - RATE
+
+  ! After computing the rates, we have to compute the parts of the appearance rates of that depend on the species 
+  ! abundances involved in the reaction
+
+  do J=1,nb_reactions
+    ! We excude the non-diffusive reactions 
+    if (REACTION_TYPE(i).ne.90) then
+        reactant1_idx2 = REACTION_COMPOUNDS_ID(1, j)
+        reactant2_idx2 = REACTION_COMPOUNDS_ID(2, j)
+        reactant3_idx2 = REACTION_COMPOUNDS_ID(3, j)
+
+        product1_idx2 = REACTION_COMPOUNDS_ID(4, j)
+        product2_idx2 = REACTION_COMPOUNDS_ID(5, j)
+        product3_idx2 = REACTION_COMPOUNDS_ID(6, j)
+        product4_idx2 = REACTION_COMPOUNDS_ID(7, j)
+        product5_idx2 = REACTION_COMPOUNDS_ID(8, j)
+
+       if (ANY(REACTION_COMPOUNDS_ID(4:8,J) == reactant1_idx)) then 
+          ! Then we look at the reactions producing reactant1 in which the reactant2  
+          ! is a reactant and are unimolecular reactions
+          if (ANY(REACTION_COMPOUNDS_ID(1:3, J) == reactant2_idx)) then
+            if (reactant2_idx2 == no_species) then
+                 !we then compute the rate of apperance of reactant1 removing the abundance of reactant2
+                 RATE_APP_prop(1,2,I) = RATE_APP_prop(1,2,I) + reaction_rates(J) 
+              else
+              ! For bimolecular reactions
+               RATE_APP_prop(1,2,I) = RATE_APP_prop(1,2,I) + reaction_rates(J) * Y(reactant1_idx2) * Y(reactant2_idx2) * &
+                     actual_gas_density/Y(reactant2_idx)
+            endif
+          endif  
+          if (ANY(REACTION_COMPOUNDS_ID(1:3, J) == product1_idx)) then
+             ! Then we look at the reactions producing reactant1 in which product1 is a reactant
+             if (reactant2_idx2.eq.no_species) then
+                 !we then compute the rate of apperance of reactant1 removing the abundance of product1
+                 RATE_APP_prop(1,3,I) = RATE_APP_prop(1,3,I) + reaction_rates(J) 
+              else
+              ! For bimolecular reactions
+               RATE_APP_prop(1,3,I) = RATE_APP_prop(1,3,I) + reaction_rates(J) * Y(reactant1_idx2) * Y(reactant2_idx2) * &
+                     actual_gas_density/Y(product1_idx)
+            endif
+          endif  
+          if (ANY(REACTION_COMPOUNDS_ID(1:3, J) == product2_idx)) then
+             ! Then we look at the reactions producing reactant1 in which product2 is a reactant
+             if (reactant2_idx2.eq.no_species) then
+                 !we then compute the rate of apperance of reactant1 removing the abundance of product2
+                 RATE_APP_prop(1,4,I) = RATE_APP_prop(1,4,I) + reaction_rates(J) 
+              else
+              ! For bimolecular reactions
+               RATE_APP_prop(1,4,I) = RATE_APP_prop(1,4,I) + reaction_rates(J) * Y(reactant1_idx2) * Y(reactant2_idx2) * &
+                     actual_gas_density/Y(product2_idx)
+            endif
+          endif  
+          
+          if (ANY(REACTION_COMPOUNDS_ID(1:3, J) == product3_idx)) then
+             if (reactant2_idx2.eq.no_species) then
+                 !we then compute the rate of apperance of reactant1 removing the abundance of product3
+                 RATE_APP_prop(1,5,I) = RATE_APP_prop(1,5,I) + reaction_rates(J) 
+              else
+              ! For bimolecular reactions
+               RATE_APP_prop(1,5,I) = RATE_APP_prop(1,5,I) + reaction_rates(J) * Y(reactant1_idx2) * Y(reactant2_idx2) * &
+                     actual_gas_density/Y(product3_idx)
+            endif
+          endif  
+
+          if (ANY(REACTION_COMPOUNDS_ID(1:3, J) == product4_idx)) then
+             if (reactant2_idx2.eq.no_species) then
+                 !we then compute the rate of apperance of reactant1 removing the abundance of product4
+                 RATE_APP_prop(1,6,I) = RATE_APP_prop(1,6,I) + reaction_rates(J) 
+              else
+              ! For bimolecular reactions
+               RATE_APP_prop(1,6,I) = RATE_APP_prop(1,6,I) + reaction_rates(J) * Y(reactant1_idx2) * Y(reactant2_idx2) * &
+                     actual_gas_density/Y(product4_idx)
+            endif
+          endif  
+  
+          if (ANY(REACTION_COMPOUNDS_ID(1:3, J) == product5_idx)) then
+             if (reactant2_idx2.eq.no_species) then
+                 !we then compute the rate of apperance of reactant1 removing the abundance of product5
+                 RATE_APP_prop(1,7,I) = RATE_APP_prop(1,7,I) + reaction_rates(J) 
+              else
+              ! For bimolecular reactions
+               RATE_APP_prop(1,7,I) = RATE_APP_prop(i,7,I) + reaction_rates(J) * Y(reactant1_idx2) * Y(reactant2_idx2) * &
+                     actual_gas_density/Y(product5_idx)
+            endif
+          endif  
+       endif
+  ! We do the same for the second reactant
+       if (ANY(REACTION_COMPOUNDS_ID(4:8, J) == reactant2_idx)) then 
+         ! Then we look at the reactions producing reactant2 in which the reactant1 is a reactant
+         ! and are unimolecular reactions
+          if (ANY(REACTION_COMPOUNDS_ID(1:3, J) == reactant1_idx)) then
+             if (reactant2_idx2.eq.no_species) then
+                 !we then compute the rate of apperance of reactant1 removing the abundance of reactant1
+                 RATE_APP_prop(2,1,I) = RATE_APP_prop(2,1,I) + reaction_rates(J) 
+              else
+              ! For bimolecular reactions
+               RATE_APP_prop(2,1,I) = RATE_APP_prop(2,1,I) + reaction_rates(J) * Y(reactant1_idx2) * Y(reactant2_idx2) * &
+                     actual_gas_density/Y(reactant1_idx)
+            endif
+          endif  
+          if (ANY(REACTION_COMPOUNDS_ID(1:3, J) == product1_idx)) then
+             if (reactant2_idx2.eq.no_species) then
+                 !we then compute the rate of apperance of reactant2 removing the abundance of product1
+                 RATE_APP_prop(2,3,I) = RATE_APP_prop(2,3,I) + reaction_rates(J) 
+              else
+              ! For bimolecular reactions
+               RATE_APP_prop(2,3,I) = RATE_APP_prop(2,3,I) + reaction_rates(J) * Y(reactant1_idx2) * Y(reactant2_idx2) * &
+                     actual_gas_density/Y(product1_idx)
+            endif
+          endif  
+          if (ANY(REACTION_COMPOUNDS_ID(1:3, J) == product2_idx)) then
+             if (reactant2_idx2.eq.no_species) then
+                 !we then compute the rate of apperance of reactant2 removing the abundance of product2
+                 RATE_APP_prop(2,4,I) = RATE_APP_prop(2,4,I) + reaction_rates(J) 
+              else
+              ! For bimolecular reactions
+               RATE_APP_prop(2,4,I) = RATE_APP_prop(2,4,I) + reaction_rates(J) * Y(reactant1_idx2) * Y(reactant2_idx2) * &
+                     actual_gas_density/Y(product2_idx)
+            endif
+          endif  
+          
+          if (ANY(REACTION_COMPOUNDS_ID(1:3, J) == product3_idx)) then
+             if (reactant2_idx2.eq.no_species) then
+                 !we then compute the rate of apperance of reactant2 removing the abundance of product3
+                 RATE_APP_prop(2,5,I) = RATE_APP_prop(2,5,I) + reaction_rates(J) 
+              else
+              ! For bimolecular reactions
+               RATE_APP_prop(2,5,I) = RATE_APP_prop(2,5,I) + reaction_rates(J) * Y(reactant1_idx2) * Y(reactant2_idx2) * &
+                     actual_gas_density/Y(product3_idx)
+            endif
+          endif  
+
+          if (ANY(REACTION_COMPOUNDS_ID(1:3, J) == product4_idx)) then
+             if (reactant2_idx2.eq.no_species) then
+                 !we then compute the rate of apperance of reactant2 removing the abundance of product4
+                 RATE_APP_prop(2,6,I) = RATE_APP_prop(2,6,I) + reaction_rates(J) 
+              else
+              ! For bimolecular reactions
+               RATE_APP_prop(2,6,I) = RATE_APP_prop(2,6,I) + reaction_rates(J) * Y(reactant1_idx2) * Y(reactant2_idx2) * &
+                     actual_gas_density/Y(product4_idx)
+            endif
+          endif  
+  
+          if (ANY(REACTION_COMPOUNDS_ID(1:3, J) == product5_idx)) then
+             if (reactant2_idx2.eq.no_species) then
+                 !we then compute the rate of apperance of reactant2 removing the abundance of product5
+                 RATE_APP_prop(2,7,I) = RATE_APP_prop(2,7,I) + reaction_rates(J) 
+              else
+              ! For bimolecular reactions
+               RATE_APP_prop(2,7,I) = RATE_APP_prop(2,7,I) + reaction_rates(J) * Y(reactant1_idx2) * Y(reactant2_idx2) * &
+                     actual_gas_density/Y(product5_idx)
+            endif
+          endif  
+         endif
+
+   
+   endif
+  enddo
+  enddo
+  
 YDOT(1:nb_species) = YD2(1:nb_species)
 
 return
@@ -1087,8 +1427,6 @@ end subroutine get_temporal_derivatives
 
 
 ! Define a few parameters from the gas temperature
-!!  T300=actual_gas_temp/300.d0  ! not used anymore
-!!  TI=1.0d00/actual_gas_temp ! not used
   TSQ=SQRT(actual_gas_temp) ! used in the accretion rate and Eley-Rideal calculation rate
 
 ! Setting to zero some temporary tables of evaporation rates (summing all evaporation types)
@@ -1213,7 +1551,7 @@ end subroutine get_temporal_derivatives
       			if(is_absorption_co.eq.1) then
 
        				TETABIS1=1.D0
-					TETABIS2=1.D0
+					    TETABIS2=1.D0
         			TETABIS3=1.D0
 
         			! Linear extrapolation of the three shileding factors
@@ -1253,30 +1591,30 @@ end subroutine get_temporal_derivatives
              				DO m=1,41
                 				IF((NH2_co(m).le.nh2).AND.(NH2_co(m+1).ge.nh2)) THEN
 
-                  					! Bilinear interpolation of the CO shielding function
+                  				! Bilinear interpolation of the CO shielding function
                  	 				xp = nh2
-                  					yp = nco
+                  				yp = nco
 
-                  					x1 = nh2_co(m)
-                  					x2 = nh2_co(m+1)
+                  				x1 = nh2_co(m)
+                  				x2 = nh2_co(m+1)
 
-                  					y1 = nco_co(l)
-                  					y2 = nco_co(l+1)
+                  				y1 = nco_co(l)
+                  				y2 = nco_co(l+1)
 
-                  					f11 = shielding_function_co(m,l)
-                  					f21 = shielding_function_co(m+1,l)
-                  					f12 = shielding_function_co(m,l+1)
-                  					f22 = shielding_function_co(m+1,l+1)
+                  				f11 = shielding_function_co(m,l)
+                  				f21 = shielding_function_co(m+1,l)
+                  				f12 = shielding_function_co(m,l+1)
+                  				f22 = shielding_function_co(m+1,l+1)
 
-                  					denom = x2 - x1
-                  					r1 = (x2 - xp) * f11 + (xp - x1) * f21
+                  				denom = x2 - x1
+                  				r1 = (x2 - xp) * f11 + (xp - x1) * f21
                  	 				r1 = r1 / denom
-                  					r2 = (x2 - xp) * f12 + (xp - x1) * f22
-                  					r2 = r2 / denom
+                  				r2 = (x2 - xp) * f12 + (xp - x1) * f22
+                  				r2 = r2 / denom
 
-                  					denom = y2 - y1
-                  					int = (y2 - yp) * r1 + (yp - y1) * r2
-                  					int = int / denom
+                  				denom = y2 - y1
+                  				int = (y2 - yp) * r1 + (yp - y1) * r2
+                  				int = int / denom
 
                 				ENDIF
              				ENDDO
@@ -1397,7 +1735,7 @@ end subroutine get_temporal_derivatives
              			ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))*(1.0D+00-abCO/ab_surf)
           			ENDIF
        			ENDIF
-
+            
     		ENDIF
 
     		! in the case of ITYPE 99, reactant_2_idx(J) is not the second reactant of the reaction but the result of the 
@@ -1432,8 +1770,9 @@ end subroutine get_temporal_derivatives
           		! Storing the evaporation rate for further computation (diffusion/reaction competition ?)
           		EVAPORATION_RATES_TEMPO(reactant_1_idx(J))=EVAPORATION_RATES(reactant_1_idx(J))+reaction_rates(J)
           		if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_TEMPO_H2=EVAPORATION_RATES_H2+reaction_rates(J)
-      		enddo
-  		endif
+      		
+  		  enddo
+      endif
 
 
   		!-------------------------------------------------------------
@@ -1464,7 +1803,8 @@ end subroutine get_temporal_derivatives
            		! Storing the evaporation rate for further computation (diffusion/reaction competition ?)
           		EVAPORATION_RATES_TEMPO(reactant_1_idx(J))=EVAPORATION_RATES_TEMPO(reactant_1_idx(J))+reaction_rates(J)
 		    	if (species_name(reactant_1_idx(J)).EQ.YJH2) EVAPORATION_RATES_TEMPO_H2=EVAPORATION_RATES_H2+1.D30*reaction_rates(J)
-      		enddo
+
+          enddo
   		endif
 
 		
@@ -1498,7 +1838,7 @@ end subroutine get_temporal_derivatives
 
 		do J=type_id_start(17),type_id_stop(17)
       		reaction_rates(J)=RATE_A(J)*(actual_zeta + X_IONISATION_RATE)*Y(INDH2)/0.5D0
-   		enddo
+   	enddo
 
 
   		!-------------------------------------------------------------
@@ -1509,13 +1849,46 @@ end subroutine get_temporal_derivatives
       		reaction_rates(J)=RATE_A(J)*(actual_zeta+X_IONISATION_RATE)*Y(INDH2)/0.5D0
    		enddo
 
+     !-------------------------------------------------------------
+  		!  (88) Radiolysis by direct cosmic rays(s-1)
+      !  Add by Tianyu Tu on 20th, Jan., 2025
+  		!-------------------------------------------------------------
+
+		  do J=type_id_start(88),type_id_stop(88)
+      		reaction_rates(J)=RATE_A(J)*actual_zeta !*Y(INDH2)
+   		enddo
+
+      !-------------------------------------------------------------
+  		!  (87) Quenching of excited species(s-1)
+      !  Add by Tianyu Tu on 20th, Jan., 2025
+  		!-------------------------------------------------------------
+
+		  do J=type_id_start(87),type_id_stop(87)
+      		reaction_rates(J)=RATE_A(J) * VIBRATION_FREQUENCY(reactant_1_idx(J))!*1e6
+   		enddo
+
+      !-------------------------------------------------------------
+  		!  (89) Grain surface reactions involving excited species
+      !  Add by Tianyu Tu on 20th, Jan., 2025
+      !  Modified on March 20th to take into account the dilution rather 
+      !  than just the number of sites on grains
+  		!-------------------------------------------------------------
+
+		  do J=type_id_start(89),type_id_stop(89)
+      	!	reaction_rates(J)=RATE_A(J) * (VIBRATION_FREQUENCY(reactant_1_idx(J)) + & 
+        !                                 VIBRATION_FREQUENCY(reactant_2_idx(J))) / &
+        !                    (nb_sites_per_grain * actual_gas_density / GTODN) * exp(- RATE_C(J) / actual_dust_temp )
+        reaction_rates(J)=RATE_A(J) * (VIBRATION_FREQUENCY(reactant_1_idx(J)) + VIBRATION_FREQUENCY(reactant_2_idx(J))) / &
+            (max(nb_sites_per_grain/GTODN,ab_mant) * actual_gas_density) * exp(- RATE_C(J) / actual_dust_temp )
+      enddo
+
   		!-------------------------------------------------------------
   		!  (14) Grain surface reactions
   		!-------------------------------------------------------------
 
 		do J=type_id_start(14),type_id_stop(14)
     		
-    		! Not sure yet what is IMOD
+    		! These are used to identify if the reactants are H or H2
     		IMOD1=0 !FOR MODIFIED RATES
     		IMOD2=0  !FOR MODIFIED RATES
 
@@ -1604,7 +1977,7 @@ end subroutine get_temporal_derivatives
            			IF (ANY(REACTION_COMPOUNDS_NAMES(:,j)(1:1).eq.'K')) prob_deso = 0.0D+00
            			prob_diff = (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J)) * nb_sites_per_grain
 
-           			barr = prob_reac+prob_deso+prob_diff
+           			barr = prob_reac+prob_diff+prob_deso
            			barr = prob_reac / barr
         		endif
 			endif
@@ -1639,7 +2012,6 @@ end subroutine get_temporal_derivatives
     		IF (is_chem_des==0) reaction_rates(J)=reaction_rates(J)*EVFRAC_CD1(J)
     		IF ((is_chem_des==1).and.(SUMLAY.le.4.D0)) reaction_rates(J)=reaction_rates(J)*EVFRAC_CD2_bare(J)
     		IF ((is_chem_des==1).and.(SUMLAY.gt.4.D0)) reaction_rates(J)=reaction_rates(J)*EVFRAC_CD2_water(J)
-
 
 		enddo
 
@@ -1676,8 +2048,120 @@ end subroutine get_temporal_derivatives
 
   		ENDIF
 
-	endif
+ 		  !-------------------------------------------------------------
+  		!  (90) Non-diffusive chemistry - Formalism from Jin & Garrod 2020
+      ! We duplicate the computation of the probablity reaction for reactions with 
+      ! activation barriers. Although there is no diffusion in this process, we still 
+      ! compute the diffusion rates depending on the setting of parameters.in to 
+      ! compute the rates.
+  		!-------------------------------------------------------------
 
+      IF(type_id_stop(90).ne.0) THEN
+     		DO J=type_id_start(90),type_id_stop(90)
+        		! These are used to identify if the reactants are H or H2
+    		IMOD1=0 !FOR MODIFIED RATES
+    		IMOD2=0  !FOR MODIFIED RATES
+
+			!!!!!
+			! Calculation of the reactant diffusion rates
+			!!!!!
+			 
+    		! --------- Thermal hopping diffusion method
+    		! Computation of the diffusion rates of the two reactants
+    		DIFFUSION_RATE_1(J)=THERMAL_HOPING_RATE(reactant_1_idx(J))
+    		DIFFUSION_RATE_2(J)=THERMAL_HOPING_RATE(reactant_2_idx(J))
+
+    		! --------- Check for JH,JH2
+    		if ((REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH).OR.(REACTION_COMPOUNDS_NAMES(1,J).EQ.YKH))  IMOD1=1
+    		if ((REACTION_COMPOUNDS_NAMES(1,J).EQ.YJH2).OR.(REACTION_COMPOUNDS_NAMES(1,J).EQ.YKH2)) IMOD1=2
+ !   		if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJO)  IMOD1=3
+    		if ((REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH).OR.(REACTION_COMPOUNDS_NAMES(2,J).EQ.YKH))  IMOD2=1
+    		if ((REACTION_COMPOUNDS_NAMES(2,J).EQ.YJH2).OR.(REACTION_COMPOUNDS_NAMES(2,J).EQ.YKH2)) IMOD2=2
+  !  		if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJO)  IMOD2=3
+
+    		! --------- If one the reactants is H, H2 we compute the diffusion 
+    		! rate by quantum tunneling. There are possibly two methods. See Reboussin et 
+    		! al 2014 for explanations on the formula of quantum tunneling. The quantum tunneling 
+    		! rate is used if larger than the thermal hopping.
+    		if (IMOD1+IMOD2.NE.0) then
+      			      
+				! If GRAIN_TUNNELING_DIFFUSION is set to 1 in the parameters.in
+				!  QM - Tunnelling for JH, JH2, KJ, KH2 only: use estimated width of 
+				! lowest energy band (if it's faster than thermal)
+      			if (GRAIN_TUNNELING_DIFFUSION.EQ.1) then
+        			! Computation of tunneling rate for reactant 1. 
+					!TUNNELING_RATE_TYPE2 is computed in nautilus_main.f90
+        			tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
+        			        		
+        			! If the first reactant is H or H2 and the tunneling rate is larger than the thermal
+        			! hopping rate then the diffusion rate is set to the tunneling rate
+        			if ((IMOD1.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_1(J))) DIFFUSION_RATE_1(J)=tunneling_rate
+         			
+        			! Computation of tunneling rate for reactant 2. 
+					!TUNNELING_RATE_TYPE2 is computed in nautilus_main.f90
+        			tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
+         			! If the second reactant is H or H2 and the tunneling rate is larger than the thermal
+        			! hopping rate then the diffusion rate is set to the tunneling rate
+        			if ((IMOD2.NE.0).AND.(tunneling_rate.GT.DIFFUSION_RATE_2(J))) DIFFUSION_RATE_2(J)=tunneling_rate
+        
+      			endif
+
+			endif
+			
+			! If GRAIN_TUNNELING_DIFFUSION is set to 2 in the parameters.in
+			! QM - Tunnelling for all species - Done for J and K species
+    		if (GRAIN_TUNNELING_DIFFUSION.EQ.2) then
+        		! reactant 1
+        		tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
+        		if (tunneling_rate.GT.DIFFUSION_RATE_1(J)) DIFFUSION_RATE_1(J)=tunneling_rate
+        		!reactant 2
+        		tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
+        		if (tunneling_rate.GT.DIFFUSION_RATE_2(J)) DIFFUSION_RATE_2(J)=tunneling_rate
+    		endif
+
+        ! Setting initial values for the case there is no activation barrier
+        BARR=1.0d0
+        ACTIV = 0.D0
+
+    	  ! Calculate activation energy barrier multiplier to take into account the competition 
+        ! reactions/diffusion/evaporation
+    	  if (RATE_C(J).GE.1.0D-40) then  ! If the activation barrier is not zero
+        	ACTIV = RATE_C(J) / actual_dust_temp
+        		
+        	! Choose fastest of classical or tunnelling though the chemical barrier. SURF_REACT_PROBA is computed in 
+          ! nautilus_main
+        	if (ACTIV.GT.SURF_REACT_PROBA(J)) ACTIV = SURF_REACT_PROBA(J)
+        
+        	BARR=EXP(-ACTIV)
+        			
+        	! This barrier is modified if the competition between diffusion, reaction and 
+        	! evaporation is on. The parameter 	is_reac_diff is defined in parameters.in.
+        	if(is_reac_diff==1) then
+           	prob_reac = max(VIBRATION_FREQUENCY(reactant_1_idx(J)),VIBRATION_FREQUENCY(reactant_2_idx(J))) * EXP(-ACTIV)
+           	prob_deso = EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) + EVAPORATION_RATES_TEMPO(reactant_2_idx(J))
+           	! If the reactants are in the mantle, the probability of desorption is set to zero. PROBABLY SHOULD BE CHANGED BECAUSE
+            ! WE HAVE THE SPUTTERING THAT CAN DESORB THESE SPECIIES 
+            IF (ANY(REACTION_COMPOUNDS_NAMES(:,j)(1:1).eq.'K')) prob_deso = 0.0D+00
+            ! Here the probablility of diffusion is only the nu*exp(-Eb/T) while in DIFFUSION_RATE this term is divided by 
+            ! nb_sites_per_grain so we multiply it here.
+           	prob_diff = (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J)) * nb_sites_per_grain
+
+           	barr = prob_reac+prob_diff+prob_deso
+           	barr = prob_reac / barr
+        	endif
+			  endif
+          
+        barr_nodiff(J) = RATE_A(J) * branching_ratio(J) * barr 
+
+        if (REACTION_COMPOUNDS_NAMES(1,j)(1:1).eq.'J')  barr_nodiff(J) = barr_nodiff(J)/ max(nb_sites_per_grain/GTODN,ab_surf)
+        if (REACTION_COMPOUNDS_NAMES(1,j)(1:1).eq.'K') barr_nodiff(J) = barr_nodiff(J)/ max(nb_sites_per_grain/GTODN,ab_mant)
+          
+          
+        tAB_nodiff(J) = 1.D0/(max(VIBRATION_FREQUENCY(reactant_1_idx(J)),VIBRATION_FREQUENCY(reactant_2_idx(J))) * &
+                       EXP(-ACTIV) + (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J)) * nb_sites_per_grain)
+        enddo
+     endif   
+   endif  
   ! Continually time-dependent gas phase rates============================
   ! H2 formation
   ! branching_ratio(1) and branching_ratio(2) are zero if IS_GRAIN_REACTIONS=1

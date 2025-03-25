@@ -143,6 +143,18 @@ integer, allocatable, dimension(:) :: REACTION_ID !< dim(nb_reactions) index of 
 !! declaring a given number for each reaction, like a hashtag. Some reactions may have the same ID though, when different 
 !! temperature regimes are defined for instance
 
+! variables for non-diffusive chemistry from Jin & Garrod 2020
+real(double_precision), allocatable, dimension(:) :: barr_nodiff  !< dim(nb_reactions) This factor is computed for the 
+! non-diffusive chemistry. It is a complicated term that includes the probability of surface reaction 
+! and the branching ratio.
+real(double_precision), allocatable, dimension(:) :: tab_nodiff  !< dim(nb_reactions) paremeter tAB (equation 7 of the paper) to compute the non-diffusive chemistry 
+real(double_precision), allocatable, dimension(:) :: Rcomp_1  !< dim(nb_reactions) This is the completion rate for reactant 1 
+real(double_precision), allocatable, dimension(:) :: Rcomp_2  !< dim(nb_reactions) This is the completion rate for reactant 2
+real(double_precision), allocatable, dimension(:,:,:) :: RATE_APP_prop  !< dim(2,7,nb_reactions) This is the partial rate of appearance
+! of the species reactings and produced for each reaction of non-diffusive chemistry. Used for the jacobian. 
+real(double_precision), allocatable, dimension(:) :: RATE_APP !< dim(nb_species) This is the total appearance rate of each species
+
+
 ! Specific variables for first or second reactant of each reactions
 integer, allocatable, dimension(:) :: reactant_1_idx !< dim(nb_reactions) Index of the first reactant species involved in the reaction
 integer, allocatable, dimension(:) :: reactant_2_idx !< dim(nb_reactions) Index of the second reactant species involved in the reaction
@@ -501,6 +513,24 @@ reaction_rates(1:nb_reactions) = 0.d0
 
 allocate(reaction_rates_1D(spatial_resolution,nb_reactions))
 reaction_rates_1D(1:spatial_resolution,1:nb_reactions) = 0.d0
+
+allocate(barr_nodiff(nb_reactions))
+barr_nodiff(1:nb_reactions) = 0.d0
+
+allocate(tab_nodiff(nb_reactions))
+tab_nodiff(1:nb_reactions) = 0.d0
+
+allocate(Rcomp_1(nb_reactions))
+Rcomp_1(1:nb_reactions) = 0.d0
+
+allocate(Rcomp_2(nb_reactions))
+Rcomp_2(1:nb_reactions) = 0.d0
+
+allocate(RATE_APP_prop(2,7,nb_reactions))
+RATE_APP_prop(1:2,1:7,1:nb_reactions) = 0.D0
+
+allocate(RATE_APP(nb_species))
+RATE_APP(1:nb_species) = 0.D0
 
 allocate(DIFFUSION_RATE_1(nb_reactions))
 DIFFUSION_RATE_1(1:nb_reactions) = 0.d0

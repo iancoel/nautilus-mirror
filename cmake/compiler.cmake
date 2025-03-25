@@ -30,7 +30,7 @@ endif ()
 # Add default compile options.
 add_compile_options($<$<Fortran_COMPILER_ID:GNU>:-std=gnu>
         $<$<Fortran_COMPILER_ID:Intel>:-diag-disable=10448>
-        $<$<Fortran_COMPILER_ID:GNU>:-pipe> $<$<Fortran_COMPILER_ID:Intel>:-Qparallel>
+        $<$<Fortran_COMPILER_ID:Intel>:-Qparallel>
         $<$<Fortran_COMPILER_ID:GNU>:-fimplicit-none>
 )
 if (CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
