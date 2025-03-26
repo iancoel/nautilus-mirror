@@ -6,29 +6,29 @@ module ode_solver
 
 contains
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Franck Hersant
-!
-!> @date 2003
-!
-! DESCRIPTION:
-!> @brief Initialize reactants and products of all reactions
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Franck Hersant
+   !
+   !> @date 2003
+   !
+   ! DESCRIPTION:
+   !> @brief Initialize reactants and products of all reactions
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine set_chemical_reactants()
       use global_variables
 
       implicit none
 
-! Locals
+      ! Locals
       integer :: I, J, L
 
       integer :: no_species
 
       no_species = nb_species + 1
 
-! By default, non existing reactants (dummy species) will be assigned (nb_species+1)
+      ! By default, non existing reactants (dummy species) will be assigned (nb_species+1)
       REACTION_COMPOUNDS_ID(1:MAX_COMPOUNDS, 1:nb_reactions) = no_species
 
       do I = 1, nb_reactions
@@ -46,25 +46,25 @@ contains
       return
    end subroutine set_chemical_reactants
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Christophe Cossou
-!
-!> @date 2014
-!
-! DESCRIPTION:
-!> @brief Count the number of non-zeros elements in each line of the jacobian
-!! to dimension the arrays used in ODEPACK.
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Christophe Cossou
+   !
+   !> @date 2014
+   !
+   ! DESCRIPTION:
+   !> @brief Count the number of non-zeros elements in each line of the jacobian
+   !! to dimension the arrays used in ODEPACK.
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine count_nonzeros()
       use global_variables
       implicit none
 
-! Locals
+      ! Locals
       integer :: i
 
-! Dummy parameters for restricted call of get_jacobian
+      ! Dummy parameters for restricted call of get_jacobian
       real(double_precision), dimension(nb_species) :: DUMMYPDJ, DUMMYY
       integer IDUMMY
       integer, parameter :: dummy_n = 3
@@ -73,13 +73,13 @@ contains
 
       integer :: max_nonzeros, NUMBERJAC
 
-! TODO comment not needed anymore maybe include it in the routine doxygen documentation
-! Dimension of the work arrays for the solver
-! The number of non zero values is checked with the testjac flag
-! nb_nonzeros_values should be around the largest printed value
+      ! TODO comment not needed anymore maybe include it in the routine doxygen documentation
+      ! Dimension of the work arrays for the solver
+      ! The number of non zero values is checked with the testjac flag
+      ! nb_nonzeros_values should be around the largest printed value
 
-! Forced initialisation of global variables that will be needed, especially for the 'set_constant_rates' part. We donc care about specific values,
-!! all that counts is that we can retrieve the number of non-zeros elements.
+      ! Forced initialisation of global variables that will be needed, especially for the 'set_constant_rates' part. We donc care about specific values,
+      !! all that counts is that we can retrieve the number of non-zeros elements.
 
       max_nonzeros = 0
 
@@ -110,72 +110,72 @@ contains
       return
    end subroutine count_nonzeros
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Christophe Cossou & Franck Hersant
-!
-!> @date 2014
-!
-! DESCRIPTION:
-!> @brief Computes a column (for the J-th species) of the chemical jacobian.
-!!\n Documentation from ODEPACK:\nuser-supplied subroutine defining the
-!!\n ODE system.  The system must be put in the first-order
-!!\n form dy/dt = f(t,y), where f is a vector-valued function
-!!\n of the scalar t and the vector y.  Subroutine F is to
-!!\n compute the function f.  It is to have the form
-!!\n      SUBROUTINE F (NEQ, T, Y, YDOT)
-!!\n      DOUBLE PRECISION T, Y(*), YDOT(*)
-!!\n where NEQ, T, and Y are input, and the array YDOT = f(t,y)
-!!\n is output.  Y and YDOT are arrays of length NEQ.
-!!\n Subroutine F should not alter y(1),...,y(NEQ).
-!!\n F must be declared External in the calling program.
-!!\n
-!!\n Subroutine F may access user-defined quantities in
-!!\n NEQ(2),... and/or in Y(NEQ(1)+1),... if NEQ is an array
-!!\n (dimensioned in F) and/or Y has length exceeding NEQ(1).
-!!\n See the descriptions of NEQ and Y below.
-!!\n
-!!\n If quantities computed in the F routine are needed
-!!\n externally to DLSODES, an extra call to F should be made
-!!\n for this purpose, for consistent and accurate results.
-!!\n If only the derivative dy/dt is needed, use DINTDY instead.
-!
-!> @warning Even if N, T, IAN, and JAN are not actually used, they are needed
-!! because ODEPACK need a routine with a specific format, and specific inputs
-!! and outputs
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Christophe Cossou & Franck Hersant
+   !
+   !> @date 2014
+   !
+   ! DESCRIPTION:
+   !> @brief Computes a column (for the J-th species) of the chemical jacobian.
+   !!\n Documentation from ODEPACK:\nuser-supplied subroutine defining the
+   !!\n ODE system.  The system must be put in the first-order
+   !!\n form dy/dt = f(t,y), where f is a vector-valued function
+   !!\n of the scalar t and the vector y.  Subroutine F is to
+   !!\n compute the function f.  It is to have the form
+   !!\n      SUBROUTINE F (NEQ, T, Y, YDOT)
+   !!\n      DOUBLE PRECISION T, Y(*), YDOT(*)
+   !!\n where NEQ, T, and Y are input, and the array YDOT = f(t,y)
+   !!\n is output.  Y and YDOT are arrays of length NEQ.
+   !!\n Subroutine F should not alter y(1),...,y(NEQ).
+   !!\n F must be declared External in the calling program.
+   !!\n
+   !!\n Subroutine F may access user-defined quantities in
+   !!\n NEQ(2),... and/or in Y(NEQ(1)+1),... if NEQ is an array
+   !!\n (dimensioned in F) and/or Y has length exceeding NEQ(1).
+   !!\n See the descriptions of NEQ and Y below.
+   !!\n
+   !!\n If quantities computed in the F routine are needed
+   !!\n externally to DLSODES, an extra call to F should be made
+   !!\n for this purpose, for consistent and accurate results.
+   !!\n If only the derivative dy/dt is needed, use DINTDY instead.
+   !
+   !> @warning Even if N, T, IAN, and JAN are not actually used, they are needed
+   !! because ODEPACK need a routine with a specific format, and specific inputs
+   !! and outputs
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_jacobian(N, T, Y, J, IAN, JAN, PDJ)
       use global_variables
       implicit none
 
-! Inputs
+      ! Inputs
       integer, intent(in) :: N !<[in] number of first order ODEs.
       integer, intent(in) :: J !<[in] Index representing the J-th column of the jacobian
       real(double_precision), intent(in) :: T !<[in] the initial value of the independent variable t.
       real(double_precision), intent(in), dimension(N) :: IAN !<[in] structure descriptor array of size N + 1.
       real(double_precision), intent(in), dimension(N) :: JAN !<[in] structure descriptor array of size NNZ.
-!!\n IAN and JAN together describe the sparsity
-!!\n structure of the Jacobian matrix, as used by
-!!\n DLSODES when MITER = 1 or 2.
-!!\n JAN contains the row indices of the nonzero
-!!\n locations, reading in columnwise order, and
-!!\n IAN contains the starting locations in JAN of
-!!\n the descriptions of columns 1,...,NEQ, in
-!!\n that order, with IAN(1) = 1.  Thus for each
-!!\n j = 1,...,NEQ, the row indices i of the
-!!\n nonzero locations in column j are
-!!\n i = JAN(k),  IAN(j) .le. k .lt. IAN(j+1).
-!!\n Note that IAN(NEQ+1) = NNZ + 1.
-!!\n (If MOSS = 0, IAN/JAN may differ from the
-!!\n input IA/JA because of a different ordering
-!!\n in each column, and added diagonal entries.)
+      !!\n IAN and JAN together describe the sparsity
+      !!\n structure of the Jacobian matrix, as used by
+      !!\n DLSODES when MITER = 1 or 2.
+      !!\n JAN contains the row indices of the nonzero
+      !!\n locations, reading in columnwise order, and
+      !!\n IAN contains the starting locations in JAN of
+      !!\n the descriptions of columns 1,...,NEQ, in
+      !!\n that order, with IAN(1) = 1.  Thus for each
+      !!\n j = 1,...,NEQ, the row indices i of the
+      !!\n nonzero locations in column j are
+      !!\n i = JAN(k),  IAN(j) .le. k .lt. IAN(j+1).
+      !!\n Note that IAN(NEQ+1) = NNZ + 1.
+      !!\n (If MOSS = 0, IAN/JAN may differ from the
+      !!\n input IA/JA because of a different ordering
+      !!\n in each column, and added diagonal entries.)
       real(double_precision), intent(in), dimension(nb_species) :: Y !< [in] abundances
 
-! Outputs
+      ! Outputs
       real(double_precision), intent(out), dimension(nb_species) :: PDJ !<[out] J-th column of df/dy
 
-! Locals
+      ! Locals
       integer :: no_species
 
       real(double_precision), dimension(nb_species + 1) :: PDJ2
@@ -183,7 +183,7 @@ contains
       integer :: reactant1_idx, reactant2_idx, reactant3_idx, product1_idx, product2_idx, product3_idx, product4_idx, product5_idx
       integer :: reaction_idx ! The index of a given reaction
 
-! Temp values to increase speed
+      ! Temp values to increase speed
       real(double_precision) :: H_number_density_squared ! H_number_density*H_number_density, to gain speed
       real(double_precision) :: tmp_value ! To optimize speed, temporary variable is created to avoid multiple calculation of the same thing
 
@@ -208,8 +208,8 @@ contains
             product5_idx = REACTION_COMPOUNDS_ID(8, reaction_idx)
 
             ! if statements are written in a specific order to increase speed. The goal is to test first the most probable event, and
-  !! then always go to 'else' statement, not to test if we have already found our case. One, then two bodies reactions are the most
-  !! abundants reactions.
+            !! then always go to 'else' statement, not to test if we have already found our case. One, then two bodies reactions are the most
+            !! abundants reactions.
 
             ! One reactant only
             if (reactant2_idx == no_species) then
@@ -401,27 +401,27 @@ contains
       return
    end subroutine get_jacobian
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Christophe Cossou
-!
-!> @date 2014
-!
-! DESCRIPTION:
-!> @brief Read the full list of reactions and retrieve, for each species
-!! the list of reactions involving it. This will be used in get_jacobian
-!! to increase speed.
-!!\n\n
-!! max_reactions_same_species is set here. nb_reactions_using_species and relevant_reactions array are set here.
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Christophe Cossou
+   !
+   !> @date 2014
+   !
+   ! DESCRIPTION:
+   !> @brief Read the full list of reactions and retrieve, for each species
+   !! the list of reactions involving it. This will be used in get_jacobian
+   !! to increase speed.
+   !!\n\n
+   !! max_reactions_same_species is set here. nb_reactions_using_species and relevant_reactions array are set here.
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine init_relevant_reactions()
       use global_variables
       implicit none
 
-! Locals
+      ! Locals
       integer, dimension(nb_reactions, nb_species + 1) :: is_species_used ! For each species, tell which reactions use it or not
-!! (0 if not used, 1 if used at least once)
+      !! (0 if not used, 1 if used at least once)
 
       integer :: reaction, species, idx
       integer :: reactant1_idx, reactant2_idx, reactant3_idx
@@ -440,20 +440,20 @@ contains
 
       end do
 
-! We get the total number of reactions in which each species can be involved
-! We skip the 'nb_species+1' species that is only a fake species for "no reactant"
+      ! We get the total number of reactions in which each species can be involved
+      ! We skip the 'nb_species+1' species that is only a fake species for "no reactant"
       nb_reactions_using_species(1:nb_species) = sum(is_species_used(1:nb_reactions, 1:nb_species), 1)
 
-! What is the maximum number of reactions involving one particular species?
+      ! What is the maximum number of reactions involving one particular species?
       max_reactions_same_species = maxval(nb_reactions_using_species(1:nb_species))
 
       allocate (relevant_reactions(max_reactions_same_species, nb_species))
 
       relevant_reactions(1:max_reactions_same_species, 1:nb_species) = 0 ! For the extra elements (because not all species
-!! will have 'max_reactions' reactions involving it).
+      !! will have 'max_reactions' reactions involving it).
 
-! For each species, we get the references of reactions that have it as a reactant. The number of reactions is different for each species
-!! Thus, at least one species will have a full line of meaningfull indexes. The other will have the rest of their line completed by zeros.
+      ! For each species, we get the references of reactions that have it as a reactant. The number of reactions is different for each species
+      !! Thus, at least one species will have a full line of meaningfull indexes. The other will have the rest of their line completed by zeros.
       do species = 1, nb_species
          idx = 1
          do reaction = 1, nb_reactions
@@ -467,17 +467,17 @@ contains
       return
    end subroutine init_relevant_reactions
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Christophe Cossou
-!
-!> @date 2014
-!
-! DESCRIPTION:
-!> @brief Initialize working arrays used for ODEPACK. We must know
-!! in advance the maximum number of non-zeros elements.
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Christophe Cossou
+   !
+   !> @date 2014
+   !
+   ! DESCRIPTION:
+   !> @brief Initialize working arrays used for ODEPACK. We must know
+   !! in advance the maximum number of non-zeros elements.
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine initialize_work_arrays()
       use global_variables
       implicit none
@@ -494,35 +494,35 @@ contains
       return
    end subroutine initialize_work_arrays
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Franck Hersant
-!
-!> @date 2008
-!
-! DESCRIPTION:
-!> @brief Calculates the position of non-zero values in the jacobian.
-!! Set the global variables iwork and rwork
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Franck Hersant
+   !
+   !> @date 2008
+   !
+   ! DESCRIPTION:
+   !> @brief Calculates the position of non-zero values in the jacobian.
+   !! Set the global variables iwork and rwork
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine set_work_arrays(Y)
       use global_variables
       implicit none
 
-! Inputs
+      ! Inputs
       real(double_precision), intent(in), dimension(nb_species) :: Y !< [in] abundances
 
-! Locals
+      ! Locals
       integer :: i, j, k
       real(double_precision), dimension(nb_species) :: PDJ
       integer :: NNZ
 
-! Dummy parameters for restricted call of get_jacobian
+      ! Dummy parameters for restricted call of get_jacobian
       integer, parameter :: dummy_n = 3
       real(double_precision), parameter :: dummy_t = 0.d0
       real(double_precision), dimension(dummy_n) :: dummy_ian, dummy_jan
 
-! For IA and JA
+      ! For IA and JA
       integer, dimension(nb_species + 1) :: IA !< For each species, the number (minus 1) of non-zeros values for the previous species
       integer, dimension(liw) :: JA !< List the non-zeros values. For each non-zeros values, tell to what species it correspond
 
@@ -530,7 +530,7 @@ contains
       call set_dependant_rates(Y)
       if (is_3_phase == 1) call set_dependant_rates_3phase(Y)
 
-! Initialize work arrays
+      ! Initialize work arrays
 
       iwork(1:liw) = 0
       rwork(1:lrw) = 0.d0
@@ -568,35 +568,35 @@ contains
       return
    end subroutine set_work_arrays
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Franck Hersant
-!
-!> @date 2008
-!
-! DESCRIPTION:
-!> @brief Computes the chemical evolution. In particular, calculate all the
-!! derivatives for abundances.
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Franck Hersant
+   !
+   !> @date 2008
+   !
+   ! DESCRIPTION:
+   !> @brief Computes the chemical evolution. In particular, calculate all the
+   !! derivatives for abundances.
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_temporal_derivatives(N, T, Y, YDOT)
       use global_variables
 
       implicit none
 
-! Inputs
+      ! Inputs
       integer, intent(in) :: N !<[in] number of first order ODEs.
       real(double_precision), intent(in), dimension(nb_species) :: Y !< [in] abundances
       real(double_precision), intent(in) :: T !<[in] Not used by the code, but needed for the ODEPACK call format expected for FCHEM in dlsodes
 
-! Outputs
+      ! Outputs
       real(double_precision), intent(out), dimension(nb_species) :: YDOT !<[out] derivative of the abundances
 
-! Locals
+      ! Locals
       integer :: no_species
       real(double_precision), dimension(nb_species + 1) :: YD2
       real(double_precision), dimension(nb_species + 1) :: YDTMP1, YDTMP2
-      integer :: i, j
+      integer :: I, j
       integer :: reactant1_idx, reactant2_idx, reactant3_idx, product1_idx, product2_idx, product3_idx, product4_idx, product5_idx
 integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, product2_idx2, product3_idx2, product4_idx2, product5_idx2
 
@@ -606,10 +606,10 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
       no_species = nb_species + 1
 
-      ydot(1:nb_species+1) = 0.d0
-      yd2(1:nb_species+1) = 0.d0
-      YDTMP1(1:nb_species+1) = 0.d0
-      YDTMP2(1:nb_species+1) = 0.d0
+      ydot(1:nb_species + 1) = 0.d0
+      yd2(1:nb_species + 1) = 0.d0
+      YDTMP1(1:nb_species + 1) = 0.d0
+      YDTMP2(1:nb_species + 1) = 0.d0
 
       ! Addition for non-diffusive chemistry / March 2025 VW
       RATE_APP_prop(:, :, :) = 0.d0
@@ -617,7 +617,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       Rcomp_1(:) = 0.D0
       Rcomp_2(:) = 0.D0
 
-! The differential equations are calculated in a loop here
+      ! The differential equations are calculated in a loop here
       do I = 1, nb_reactions
 
          reactant1_idx = REACTION_COMPOUNDS_ID(1, i)
@@ -630,7 +630,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          product4_idx = REACTION_COMPOUNDS_ID(7, i)
          product5_idx = REACTION_COMPOUNDS_ID(8, i)
 
-! Reaction type 90 is the non-diffusive surface chemistry computed differently from the classic diffusive one
+         ! Reaction type 90 is the non-diffusive surface chemistry computed differently from the classic diffusive one
          if (REACTION_TYPE(i) /= 90) then
             ! One reactant only
             if (reactant2_idx == no_species) then
@@ -648,6 +648,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
          ! Used to compute the net rate of change in the total surface material
          if ((REACTION_TYPE(i) /= 40) .and. (REACTION_TYPE(i) /= 41) .and. (REACTION_TYPE(i) /= 90)) then
+
             ! We store the rate of appearance for each species computed from all types of reactions except 40, 41 and 90
             RATE_APP(product1_idx) = RATE_APP(product1_idx) + RATE
             RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
@@ -680,7 +681,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       end do
 
       if (is_3_phase == 1) then
-! Compute the net rate of change in the total surface material
+         ! Compute the net rate of change in the total surface material
          rate_tot_acc = 0.0D+00
          rate_tot_des = 0.0D+00
          do i = nb_gaseous_species + 1, nb_species
@@ -761,7 +762,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          end do
       end if
 
-! Special treatment for the non-diffusive chemistry
+      ! Special treatment for the non-diffusive chemistry
       do i = type_id_start(90), type_id_stop(90)
 
          reactant1_idx = REACTION_COMPOUNDS_ID(1, i)
@@ -791,12 +792,12 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
          !   YDTMP1(product1_idx) = YDTMP1(product1_idx) + RATE
          !   YDTMP1(product2_idx) = YDTMP1(product2_idx) + RATE
-  !!   YDTMP1(product3_idx) = YDTMP1(product3_idx) + RATE
-  !!   YDTMP1(product4_idx) = YDTMP1(product4_idx) + RATE
+         !!   YDTMP1(product3_idx) = YDTMP1(product3_idx) + RATE
+         !!   YDTMP1(product4_idx) = YDTMP1(product4_idx) + RATE
          !   YDTMP1(product5_idx) = YDTMP1(product5_idx) + RATE
 
          ! YDTMP2(reactant1_idx) = YDTMP2(reactant1_idx) - RATE
-  !!   YDTMP2(reactant2_idx) = YDTMP2(reactant2_idx) - RATE
+         !!   YDTMP2(reactant2_idx) = YDTMP2(reactant2_idx) - RATE
          !  YDTMP2(reactant3_idx) = YDTMP2(reactant3_idx) - RATE
 
          ! After computing the rates, we have to compute the parts of the appearance rates of that depend on the species
@@ -962,19 +963,19 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       return
    end subroutine get_temporal_derivatives
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Valentine Wakelam
-!
-!> @date 2012
-!
-! DESCRIPTION:
-!> @brief Constant reactions rates with respect to abundances.
-!! Reactions coefficient formally dependent on the abundances Y are
-!! computed in a companion subroutine: set_dependant_rates
-!! Grain surface reactions, self shielding, etc...
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Valentine Wakelam
+   !
+   !> @date 2012
+   !
+   ! DESCRIPTION:
+   !> @brief Constant reactions rates with respect to abundances.
+   !! Reactions coefficient formally dependent on the abundances Y are
+   !! computed in a companion subroutine: set_dependant_rates
+   !! Grain surface reactions, self shielding, etc...
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine set_constant_rates()
 
       use global_variables
@@ -1185,7 +1186,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             end if
 
             ! Check for the presence of several rate coefficients present in the network for the
-      !! the same reaction
+            !! the same reaction
             if (REACTION_ID(J + 1) == REACTION_ID(J)) then
                INDICE(W) = J
                distmin(w) = REACTION_TMIN(j) - actual_gas_temp
@@ -1238,13 +1239,11 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          !-------------------------------------------------------------
 
          do J = type_id_start(15), type_id_stop(15)
-            reaction_rates(J) = RATE_A(J)*branching_ratio(J)*VIBRATION_FREQUENCY(reactant_1_idx(J)) &
-                                *exp(-BINDING_ENERGY(reactant_1_idx(J))/actual_dust_temp)
+   reaction_rates(J) = RATE_A(J)*branching_ratio(J)*VIBRATION_FREQUENCY(reactant_1_idx(J))*exp(-BINDING_ENERGY(reactant_1_idx(J))/ &
+                                                                                                        actual_dust_temp)
             EVAPORATION_RATES(reactant_1_idx(J)) = EVAPORATION_RATES(reactant_1_idx(J)) + reaction_rates(J)
-            if (species_name(reactant_1_idx(J)) == YJH2) then
-               EVAPORATION_RATES_H2 = RATE_A(J)*branching_ratio(J)* &
-                                      VIBRATION_FREQUENCY(reactant_1_idx(J))*exp(-ED_H2/actual_dust_temp)
-            end if
+            if (species_name(reactant_1_idx(J)) == YJH2) EVAPORATION_RATES_H2 = RATE_A(J)*branching_ratio(J)* &
+                                                                 VIBRATION_FREQUENCY(reactant_1_idx(J))*exp(-ED_H2/actual_dust_temp)
          end do
 
          !-------------------------------------------------------------
@@ -1259,22 +1258,21 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             if (grain_radius > 1.D-4) reaction_rates(J) = 0.D0
 
             EVAPORATION_RATES(reactant_1_idx(J)) = EVAPORATION_RATES(reactant_1_idx(J)) + reaction_rates(J)
-            if (species_name(reactant_1_idx(J)) == YJH2) then
-               EVAPORATION_RATES_H2 = EVAPORATION_RATES_H2 + RATE_A(J)*branching_ratio(J)* &
-                                      ((actual_zeta + X_IONISATION_RATE)/1.3D-17)*VIBRATION_FREQUENCY(reactant_1_idx(J))* &
-                                      FE_IONISATION_RATE*CR_PEAK_DURATION*exp(-ED_H2/CR_PEAK_GRAIN_TEMP)
-            end if
+          if (species_name(reactant_1_idx(J)) == YJH2) EVAPORATION_RATES_H2 = EVAPORATION_RATES_H2 + RATE_A(J)*branching_ratio(J)* &
+                                               ((actual_zeta + X_IONISATION_RATE)/1.3D-17)*VIBRATION_FREQUENCY(reactant_1_idx(J))* &
+                                                                  FE_IONISATION_RATE*CR_PEAK_DURATION*exp(-ED_H2/CR_PEAK_GRAIN_TEMP)
+
          end do
 
          !-------------------------------------------------------------
          !  (98) Test the storage of H2S under a refractory form
          !-------------------------------------------------------------
 
-!  if (type_id_start(98).ne.0) then
-!    do j=type_id_start(98),type_id_stop(98)
-!      reaction_rates(J)=RATE_A(J)*(T300**RATE_B(J))*EXP(-RATE_C(J)*TI)
-!    enddo
-!  endif
+         !  if (type_id_start(98).ne.0) then
+         !    do j=type_id_start(98),type_id_stop(98)
+         !      reaction_rates(J)=RATE_A(J)*(T300**RATE_B(J))*EXP(-RATE_C(J)*TI)
+         !    enddo
+         !  endif
 
          !-------------------------------------------------------------
          !  Set diffusion and evaporation rates (s-1)
@@ -1282,10 +1280,10 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
          do K = 1, nb_species
             THERMAL_HOPING_RATE(K) = VIBRATION_FREQUENCY(K)*exp(-DIFFUSION_BARRIER(K)/actual_dust_temp)/nb_sites_per_grain
-!     CR_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/CR_PEAK_GRAIN_TEMP)/nb_sites_per_grain * &
-!     (actual_zeta / 1.3D-17) * FE_IONISATION_RATE * CR_PEAK_DURATION
-!     if (is_crid.NE.0) THERMAL_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/actual_dust_temp) &
-!                       /nb_sites_per_grain + CR_HOPING_RATE(K)
+            !     CR_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/CR_PEAK_GRAIN_TEMP)/nb_sites_per_grain * &
+            !     (actual_zeta / 1.3D-17) * FE_IONISATION_RATE * CR_PEAK_DURATION
+            !     if (is_crid.NE.0) THERMAL_HOPING_RATE(K)=VIBRATION_FREQUENCY(K)*EXP(-DIFFUSION_BARRIER(K)/actual_dust_temp) &
+            !                       /nb_sites_per_grain + CR_HOPING_RATE(K)
          end do
 
          !-------------------------------------------------------------
@@ -1331,19 +1329,19 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       return
    end subroutine set_constant_rates
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Valentine Wakelam
-!
-!> @date 2012
-!
-! DESCRIPTION:
-!> @brief Set Reactions coefficient formally dependent on the abundances Y.
-!! Grain surface reactions, self shielding, etc...
-!
-! EVAPORATION_RATES_TEMPO was created because this subroutine is called several times
-! during the run of one model
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Valentine Wakelam
+   !
+   !> @date 2012
+   !
+   ! DESCRIPTION:
+   !> @brief Set Reactions coefficient formally dependent on the abundances Y.
+   !! Grain surface reactions, self shielding, etc...
+   !
+   ! EVAPORATION_RATES_TEMPO was created because this subroutine is called several times
+   ! during the run of one model
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine set_dependant_rates(Y)
 
       use global_variables
@@ -1357,23 +1355,23 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       real(double_precision) :: ACTIV !< [no unit] ratio between the energy barrier (in K) and the temperature of the grain
       real(double_precision) :: BARR !< Probability to cross the barrier (interrim calculation variable) TODO unit?
       real(double_precision) :: DIFF !< TODO description/units ???
-!  real(double_precision) :: ACTIVCR !< [no unit] ratio between the energy barrier (in K) and the peak temperature of the grain when hit by a cosmic ray
-!  real(double_precision) :: BARRCR !< TODO description/units ???
-!  real(double_precision) :: DIFFCR !< TODO description/units ???
+      !  real(double_precision) :: ACTIVCR !< [no unit] ratio between the energy barrier (in K) and the peak temperature of the grain when hit by a cosmic ray
+      !  real(double_precision) :: BARRCR !< TODO description/units ???
+      !  real(double_precision) :: DIFFCR !< TODO description/units ???
       real(double_precision) :: PROBH2H2 ! probability for the encounter desorption process.
       real(double_precision) :: TETABIS, TETABIS1, TETABIS2, TETABIS3
-!!  real(double_precision) :: T300, TI, TSQ
+      !!  real(double_precision) :: T300, TI, TSQ
       real(double_precision) :: TSQ
-!  real(double_precision) :: YMOD1, YMOD2
+      !  real(double_precision) :: YMOD1, YMOD2
       integer :: IMOD1 !< modify rate flag for reactant 1
       integer :: IMOD2 !< modify rate flag for reactant 2
       integer :: j, l, m
       real(double_precision) :: tunneling_rate
-!  integer :: NGS,NEA,NPATH,NEVAP,ATOMS
-!  real(double_precision) :: SMA,REDMAS,EVFRAC,DHFSUM,SUM1,SUM2
-!  real(double_precision) :: SUM1,SUM2
-!  integer :: i,k,n4, n5, n6
-!  real(double_precision), dimension(nb_species) :: SMASS
+      !  integer :: NGS,NEA,NPATH,NEVAP,ATOMS
+      !  real(double_precision) :: SMA,REDMAS,EVFRAC,DHFSUM,SUM1,SUM2
+      !  real(double_precision) :: SUM1,SUM2
+      !  integer :: i,k,n4, n5, n6
+      !  real(double_precision), dimension(nb_species) :: SMASS
 
       real(double_precision) :: ab_tot !< Sum of all abundances on grain (surface+mantle)
       real(double_precision) :: ab_surf !< Sum of all abundances on grain surface
@@ -1385,7 +1383,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       real(double_precision) :: MLAY !< Number of layers from which species can desorb
       real(double_precision) :: SUMLAY !< Total number of layers on the grain surface
       real(double_precision) :: UVCR !< Scaling factor for CR generated UV
-                                   !! The reference used is 1.3x10^-17 s-1
+      !! The reference used is 1.3x10^-17 s-1
       real(double_precision) :: cond
 
       real(double_precision) :: abH2O !< H2O abundance on grains surface
@@ -1406,22 +1404,22 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       real(double_precision) :: r1, r2
       real(double_precision) :: f11, f21, f12, f22
 
-! Define a few parameters from the gas temperature
+      ! Define a few parameters from the gas temperature
       TSQ = sqrt(actual_gas_temp) ! used in the accretion rate and Eley-Rideal calculation rate
 
-! Setting to zero some temporary tables of evaporation rates (summing all evaporation types)
+      ! Setting to zero some temporary tables of evaporation rates (summing all evaporation types)
       EVAPORATION_RATES_TEMPO(:) = 0.D0
       EVAPORATION_RATES_TEMPO_H2 = 0.D0
 
-!!!!!!!!!
-! Computation of coefficients of collision for the accretion rate for all species (itype 99)
+      !!!!!!!!!
+      ! Computation of coefficients of collision for the accretion rate for all species (itype 99)
       cond = PI*grain_radius*grain_radius*sqrt(8.0d0*K_B/PI/AMU)
       do J = 1, nb_species
          ACC_RATES_PREFACTOR(J) = COND*STICK_SPEC(J)/sqrt(SPECIES_MASS(J))
       end do
-!!!!!!!!!!
+      !!!!!!!!!!
 
-! Computing or storing the abundance of the main ice constituants, used for the Eley-Rideal calculations
+      ! Computing or storing the abundance of the main ice constituants, used for the Eley-Rideal calculations
       ab_tot = 0.0D+00
       ab_surf = 0.0D+00
       ab_mant = 0.0D+00
@@ -1443,22 +1441,22 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          if (species_name(J) == 'JCH3OH     ') abCH3OH = Y(J)
       end do
 
-! Abundance of molecules that can be contained in one monolayer
+      ! Abundance of molecules that can be contained in one monolayer
       ab_lay = nb_sites_per_grain/GTODN
 
-! Number of monolayers defining the surface
+      ! Number of monolayers defining the surface
       MLAY = 2.d0
 
-! Calculation of the number of total monolayers on the grains
+      ! Calculation of the number of total monolayers on the grains
       SUMLAY = ab_tot*GTODN/nb_sites_per_grain
 
-! Calculation of the number of monolayers on the surface
+      ! Calculation of the number of monolayers on the surface
       sumlaysurf = ab_surf*GTODN/nb_sites_per_grain
 
-! Calculation of the number of total monolayers in the mantle
+      ! Calculation of the number of total monolayers in the mantle
       sumlaymant = ab_mant*GTODN/nb_sites_per_grain
 
-! Scaling of UVCR with the actual zeta
+      ! Scaling of UVCR with the actual zeta
       UVCR = actual_zeta/1.000d-17
 
       !------------------------------------------------------------
@@ -1743,6 +1741,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
                ! Storing the evaporation rate for further computation (diffusion/reaction competition ?)
                EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) = EVAPORATION_RATES(reactant_1_idx(J)) + reaction_rates(J)
                if (species_name(reactant_1_idx(J)) == YJH2) EVAPORATION_RATES_TEMPO_H2 = EVAPORATION_RATES_H2 + reaction_rates(J)
+
             end do
          end if
 
@@ -1773,9 +1772,8 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
                ! Storing the evaporation rate for further computation (diffusion/reaction competition ?)
                EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) = EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) + reaction_rates(J)
-               if (species_name(reactant_1_idx(J)) == YJH2) then
-                  EVAPORATION_RATES_TEMPO_H2 = EVAPORATION_RATES_H2 + 1.D30*reaction_rates(J)
-               end if
+            if (species_name(reactant_1_idx(J)) == YJH2) EVAPORATION_RATES_TEMPO_H2 = EVAPORATION_RATES_H2 + 1.D30*reaction_rates(J)
+
             end do
          end if
 
@@ -1790,8 +1788,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
                !---- Used for all species
                !   if (SUMLAY.LE.1.D0) SUMLAY2 = 1.D0
                ! Parameters for water ices
-               reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*3.63* &
-                                   (1 - exp(-(SUMLAY/3.25)**0.57))*PI*grain_radius**2/nb_sites_per_grain
+       reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*3.63*(1 - exp(-(SUMLAY/3.25)**0.57))*PI*grain_radius**2/nb_sites_per_grain
 
                ! Parameters for CO2 ice
                !reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*21.9*(1-EXP(-(SUMLAY/56.3)**0.6))*PI*grain_radius**2/nb_sites_per_grain
@@ -1799,9 +1796,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
                !if (is_sputtering.eq.0) reaction_rates(J) = 0.D0
                ! Storing the evaporation rate for further computation (diffusion/reaction competition ?)
                EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) = EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) + reaction_rates(J)
-               if (species_name(reactant_1_idx(J)) == YJH2) then
-                  EVAPORATION_RATES_TEMPO_H2 = EVAPORATION_RATES_H2 + 1.D30*reaction_rates(J)
-               end if
+            if (species_name(reactant_1_idx(J)) == YJH2) EVAPORATION_RATES_TEMPO_H2 = EVAPORATION_RATES_H2 + 1.D30*reaction_rates(J)
             end do
          end if
 
@@ -1826,20 +1821,8 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          !  Add by Tianyu Tu on 20th, Jan., 2025
          !-------------------------------------------------------------
 
-         do J = type_id_start(89), type_id_stop(89)
-            !        reaction_rates(J)=RATE_A(J) * (VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
-            !                                 VIBRATION_FREQUENCY(reactant_2_idx(J))) / &
-            !                    (nb_sites_per_grain * actual_gas_density / GTODN) * exp(- RATE_C(J) / actual_dust_temp )
-
-          if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'J') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
-                              VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_surf)*actual_gas_density)* &
-                                                                                 exp(-RATE_C(J)/actual_dust_temp)
-          if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'K') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
-                              VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)* &
-                                                                                 exp(-RATE_C(J)/actual_dust_temp)
-
-            reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + VIBRATION_FREQUENCY(reactant_2_idx(J)))/ &
-                                (max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)*exp(-RATE_C(J)/actual_dust_temp)
+         do J = type_id_start(88), type_id_stop(88)
+            reaction_rates(J) = RATE_A(J)*actual_zeta !*Y(INDH2)
          end do
 
          !-------------------------------------------------------------
@@ -1862,6 +1845,14 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             !        reaction_rates(J)=RATE_A(J) * (VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
             !                                 VIBRATION_FREQUENCY(reactant_2_idx(J))) / &
             !                    (nb_sites_per_grain * actual_gas_density / GTODN) * exp(- RATE_C(J) / actual_dust_temp )
+
+          if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'J') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
+                              VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_surf)*actual_gas_density)* &
+                                                                                 exp(-RATE_C(J)/actual_dust_temp)
+          if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'K') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
+                              VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)* &
+                                                                                 exp(-RATE_C(J)/actual_dust_temp)
+
             reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + VIBRATION_FREQUENCY(reactant_2_idx(J)))/ &
                                 (max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)*exp(-RATE_C(J)/actual_dust_temp)
          end do
@@ -1876,9 +1867,9 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             IMOD1 = 0 !FOR MODIFIED RATES
             IMOD2 = 0 !FOR MODIFIED RATES
 
-                        !!!!!
+            !!!!!
             ! Calculation of the reactant diffusion rates
-                        !!!!!
+            !!!!!
 
             ! --------- Thermal hopping diffusion method
             ! Computation of the diffusion rates of the two reactants
@@ -1933,12 +1924,12 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
                if (tunneling_rate > DIFFUSION_RATE_2(J)) DIFFUSION_RATE_2(J) = tunneling_rate
             end if
 
-                        !!!!
+            !!!!
             ! Calculation of the surface activation barriers BARR
             ! The codes takes into account the quantum tunneling through the
             ! chemical energy barrier of surface reactions. See Hasegawa et al. 1992
             ! Do not confuse with the surface diffusion by quantum tunneling.
-                    !!!!
+            !!!!
 
             BARR = 1.0d0
 
@@ -1961,7 +1952,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
                   if (any(REACTION_COMPOUNDS_NAMES(:, j) (1:1) == 'K')) prob_deso = 0.0D+00
                   prob_diff = (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J))*nb_sites_per_grain
 
-                  barr = prob_reac + prob_deso + prob_diff
+                  barr = prob_reac + prob_diff + prob_deso
                   barr = prob_reac/barr
                end if
             end if
@@ -1975,9 +1966,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             ! Some modification of the rate probably from M. Ruaud
             ! If the number of mantle layer is > 1, we consider that t(diff) (the time required by a species to
             ! scan the entire grain sites) is given by the Number of sites on a layer time the number of layer time t(hop)
-            if (any(REACTION_COMPOUNDS_NAMES(:, j) (1:1) == "K") .and. sumlaymant > 1.0d0) then
-               reaction_rates(J) = reaction_rates(J)/sumlaymant
-            end if
+     if (any(REACTION_COMPOUNDS_NAMES(:, j) (1:1) == "K") .and. sumlaymant > 1.0d0) reaction_rates(J) = reaction_rates(J)/sumlaymant
 
             ! H2 formation by LH mechanism is turned off when the ad hoc formation of H2 is activated
             ! IS_H2_ADHOC_FORM is set in parameters.in
@@ -1989,10 +1978,8 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             ! The reaction JH2+JH2->JH2+H2 must be in the grain_reactions.in file to be accounted
             ! in practice the dominant processes are really the thermal hoping and thermal desorption of H2.
             if ((reaction_compounds_names(1, J) == YJH2) .and. (reaction_compounds_names(2, J) == YJH2)) then
-               PROBH2H2 = EVAPORATION_RATES_TEMPO_H2/ &
-                          (VIBRATION_FREQUENCY(reactant_1_idx(J))* &
-                           exp(-diff_binding_ratio_surf*ED_H2/ &
-                               actual_dust_temp)/nb_sites_per_grain + EVAPORATION_RATES_TEMPO_H2)
+               PROBH2H2 = EVAPORATION_RATES_TEMPO_H2/(VIBRATION_FREQUENCY(reactant_1_idx(J))*exp(-diff_binding_ratio_surf*ED_H2/ &
+                                                                  actual_dust_temp)/nb_sites_per_grain + EVAPORATION_RATES_TEMPO_H2)
                reaction_rates(J) = reaction_rates(J)*PROBH2H2
             end if
 
@@ -2033,120 +2020,120 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
                if (is_er_cir == 0) reaction_rates(J) = 0.0d+00
             end do
 
-            !-------------------------------------------------------------
-            !  (90) Non-diffusive chemistry - Formalism from Jin & Garrod 2020
-            ! We duplicate the computation of the probablity reaction for reactions with
-            ! activation barriers. Although there is no diffusion in this process, we still
-            ! compute the diffusion rates depending on the setting of parameters.in to
-            ! compute the rates.
-            !-------------------------------------------------------------
+         end if
 
-            if (type_id_stop(90) /= 0) then
-               do J = type_id_start(90), type_id_stop(90)
-                  ! These are used to identify if the reactants are H or H2
-                  IMOD1 = 0 !FOR MODIFIED RATES
-                  IMOD2 = 0 !FOR MODIFIED RATES
+         !-------------------------------------------------------------
+         !  (90) Non-diffusive chemistry - Formalism from Jin & Garrod 2020
+         ! We duplicate the computation of the probablity reaction for reactions with
+         ! activation barriers. Although there is no diffusion in this process, we still
+         ! compute the diffusion rates depending on the setting of parameters.in to
+         ! compute the rates.
+         !-------------------------------------------------------------
 
-                        !!!!!
-                  ! Calculation of the reactant diffusion rates
-                        !!!!!
+         if (type_id_stop(90) /= 0) then
+            do J = type_id_start(90), type_id_stop(90)
+               ! These are used to identify if the reactants are H or H2
+               IMOD1 = 0 !FOR MODIFIED RATES
+               IMOD2 = 0 !FOR MODIFIED RATES
 
-                  ! --------- Thermal hopping diffusion method
-                  ! Computation of the diffusion rates of the two reactants
-                  DIFFUSION_RATE_1(J) = THERMAL_HOPING_RATE(reactant_1_idx(J))
-                  DIFFUSION_RATE_2(J) = THERMAL_HOPING_RATE(reactant_2_idx(J))
+               !!!!!
+               ! Calculation of the reactant diffusion rates
+               !!!!!
 
-                  ! --------- Check for JH,JH2
-                  if ((REACTION_COMPOUNDS_NAMES(1, J) == YJH) .or. (REACTION_COMPOUNDS_NAMES(1, J) == YKH)) IMOD1 = 1
-                  if ((REACTION_COMPOUNDS_NAMES(1, J) == YJH2) .or. (REACTION_COMPOUNDS_NAMES(1, J) == YKH2)) IMOD1 = 2
-                  !                   if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJO)  IMOD1=3
-                  if ((REACTION_COMPOUNDS_NAMES(2, J) == YJH) .or. (REACTION_COMPOUNDS_NAMES(2, J) == YKH)) IMOD2 = 1
-                  if ((REACTION_COMPOUNDS_NAMES(2, J) == YJH2) .or. (REACTION_COMPOUNDS_NAMES(2, J) == YKH2)) IMOD2 = 2
-                  !                  if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJO)  IMOD2=3
+               ! --------- Thermal hopping diffusion method
+               ! Computation of the diffusion rates of the two reactants
+               DIFFUSION_RATE_1(J) = THERMAL_HOPING_RATE(reactant_1_idx(J))
+               DIFFUSION_RATE_2(J) = THERMAL_HOPING_RATE(reactant_2_idx(J))
 
-                  ! --------- If one the reactants is H, H2 we compute the diffusion
-                  ! rate by quantum tunneling. There are possibly two methods. See Reboussin et
-                  ! al 2014 for explanations on the formula of quantum tunneling. The quantum tunneling
-                  ! rate is used if larger than the thermal hopping.
-                  if (IMOD1 + IMOD2 /= 0) then
+               ! --------- Check for JH,JH2
+               if ((REACTION_COMPOUNDS_NAMES(1, J) == YJH) .or. (REACTION_COMPOUNDS_NAMES(1, J) == YKH)) IMOD1 = 1
+               if ((REACTION_COMPOUNDS_NAMES(1, J) == YJH2) .or. (REACTION_COMPOUNDS_NAMES(1, J) == YKH2)) IMOD1 = 2
+               !                   if (REACTION_COMPOUNDS_NAMES(1,J).EQ.YJO)  IMOD1=3
+               if ((REACTION_COMPOUNDS_NAMES(2, J) == YJH) .or. (REACTION_COMPOUNDS_NAMES(2, J) == YKH)) IMOD2 = 1
+               if ((REACTION_COMPOUNDS_NAMES(2, J) == YJH2) .or. (REACTION_COMPOUNDS_NAMES(2, J) == YKH2)) IMOD2 = 2
+               !                  if (REACTION_COMPOUNDS_NAMES(2,J).EQ.YJO)  IMOD2=3
 
-                     ! If GRAIN_TUNNELING_DIFFUSION is set to 1 in the parameters.in
-                     !  QM - Tunnelling for JH, JH2, KJ, KH2 only: use estimated width of
-                     ! lowest energy band (if it's faster than thermal)
-                     if (GRAIN_TUNNELING_DIFFUSION == 1) then
-                        ! Computation of tunneling rate for reactant 1.
-                        !TUNNELING_RATE_TYPE2 is computed in nautilus_main.f90
-                        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
+               ! --------- If one the reactants is H, H2 we compute the diffusion
+               ! rate by quantum tunneling. There are possibly two methods. See Reboussin et
+               ! al 2014 for explanations on the formula of quantum tunneling. The quantum tunneling
+               ! rate is used if larger than the thermal hopping.
+               if (IMOD1 + IMOD2 /= 0) then
 
-                        ! If the first reactant is H or H2 and the tunneling rate is larger than the thermal
-                        ! hopping rate then the diffusion rate is set to the tunneling rate
-                        if ((IMOD1 /= 0) .and. (tunneling_rate > DIFFUSION_RATE_1(J))) DIFFUSION_RATE_1(J) = tunneling_rate
-
-                        ! Computation of tunneling rate for reactant 2.
-                        !TUNNELING_RATE_TYPE2 is computed in nautilus_main.f90
-                        tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
-                        ! If the second reactant is H or H2 and the tunneling rate is larger than the thermal
-                        ! hopping rate then the diffusion rate is set to the tunneling rate
-                        if ((IMOD2 /= 0) .and. (tunneling_rate > DIFFUSION_RATE_2(J))) DIFFUSION_RATE_2(J) = tunneling_rate
-
-                     end if
-
-                  end if
-
-                  ! If GRAIN_TUNNELING_DIFFUSION is set to 2 in the parameters.in
-                  ! QM - Tunnelling for all species - Done for J and K species
-                  if (GRAIN_TUNNELING_DIFFUSION == 2) then
-                     ! reactant 1
+                  ! If GRAIN_TUNNELING_DIFFUSION is set to 1 in the parameters.in
+                  !  QM - Tunnelling for JH, JH2, KJ, KH2 only: use estimated width of
+                  ! lowest energy band (if it's faster than thermal)
+                  if (GRAIN_TUNNELING_DIFFUSION == 1) then
+                     ! Computation of tunneling rate for reactant 1.
+                     !TUNNELING_RATE_TYPE2 is computed in nautilus_main.f90
                      tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
-                     if (tunneling_rate > DIFFUSION_RATE_1(J)) DIFFUSION_RATE_1(J) = tunneling_rate
-                     !reactant 2
+
+                     ! If the first reactant is H or H2 and the tunneling rate is larger than the thermal
+                     ! hopping rate then the diffusion rate is set to the tunneling rate
+                     if ((IMOD1 /= 0) .and. (tunneling_rate > DIFFUSION_RATE_1(J))) DIFFUSION_RATE_1(J) = tunneling_rate
+
+                     ! Computation of tunneling rate for reactant 2.
+                     !TUNNELING_RATE_TYPE2 is computed in nautilus_main.f90
                      tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
-                     if (tunneling_rate > DIFFUSION_RATE_2(J)) DIFFUSION_RATE_2(J) = tunneling_rate
+                     ! If the second reactant is H or H2 and the tunneling rate is larger than the thermal
+                     ! hopping rate then the diffusion rate is set to the tunneling rate
+                     if ((IMOD2 /= 0) .and. (tunneling_rate > DIFFUSION_RATE_2(J))) DIFFUSION_RATE_2(J) = tunneling_rate
+
                   end if
 
-                  ! Setting initial values for the case there is no activation barrier
-                  BARR = 1.0d0
-                  ACTIV = 0.D0
+               end if
 
-                  ! Calculate activation energy barrier multiplier to take into account the competition
-                  ! reactions/diffusion/evaporation
-                  if (RATE_C(J) >= 1.0D-40) then ! If the activation barrier is not zero
-                     ACTIV = RATE_C(J)/actual_dust_temp
+               ! If GRAIN_TUNNELING_DIFFUSION is set to 2 in the parameters.in
+               ! QM - Tunnelling for all species - Done for J and K species
+               if (GRAIN_TUNNELING_DIFFUSION == 2) then
+                  ! reactant 1
+                  tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_1_idx(J))/nb_sites_per_grain
+                  if (tunneling_rate > DIFFUSION_RATE_1(J)) DIFFUSION_RATE_1(J) = tunneling_rate
+                  !reactant 2
+                  tunneling_rate = TUNNELING_RATE_TYPE_2(reactant_2_idx(J))/nb_sites_per_grain
+                  if (tunneling_rate > DIFFUSION_RATE_2(J)) DIFFUSION_RATE_2(J) = tunneling_rate
+               end if
 
-                     ! Choose fastest of classical or tunnelling though the chemical barrier. SURF_REACT_PROBA is computed in
-                     ! nautilus_main
-                     if (ACTIV > SURF_REACT_PROBA(J)) ACTIV = SURF_REACT_PROBA(J)
+               ! Setting initial values for the case there is no activation barrier
+               BARR = 1.0d0
+               ACTIV = 0.D0
 
-                     BARR = exp(-ACTIV)
+               ! Calculate activation energy barrier multiplier to take into account the competition
+               ! reactions/diffusion/evaporation
+               if (RATE_C(J) >= 1.0D-40) then ! If the activation barrier is not zero
+                  ACTIV = RATE_C(J)/actual_dust_temp
 
-                     ! This barrier is modified if the competition between diffusion, reaction and
-                     ! evaporation is on. The parameter         is_reac_diff is defined in parameters.in.
-                     if (is_reac_diff == 1) then
-                        prob_reac = max(VIBRATION_FREQUENCY(reactant_1_idx(J)), VIBRATION_FREQUENCY(reactant_2_idx(J)))*exp(-ACTIV)
-                        prob_deso = EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) + EVAPORATION_RATES_TEMPO(reactant_2_idx(J))
-                        ! If the reactants are in the mantle, the probability of desorption is set to zero. PROBABLY SHOULD BE CHANGED BECAUSE
-                        ! WE HAVE THE SPUTTERING THAT CAN DESORB THESE SPECIIES
-                        if (any(REACTION_COMPOUNDS_NAMES(:, j) (1:1) == 'K')) prob_deso = 0.0D+00
-                        ! Here the probablility of diffusion is only the nu*exp(-Eb/T) while in DIFFUSION_RATE this term is divided by
-                        ! nb_sites_per_grain so we multiply it here.
-                        prob_diff = (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J))*nb_sites_per_grain
+                  ! Choose fastest of classical or tunnelling though the chemical barrier. SURF_REACT_PROBA is computed in
+                  ! nautilus_main
+                  if (ACTIV > SURF_REACT_PROBA(J)) ACTIV = SURF_REACT_PROBA(J)
 
-                        barr = prob_reac + prob_diff + prob_deso
-                        barr = prob_reac/barr
-                     end if
+                  BARR = exp(-ACTIV)
+
+                  ! This barrier is modified if the competition between diffusion, reaction and
+                  ! evaporation is on. The parameter         is_reac_diff is defined in parameters.in.
+                  if (is_reac_diff == 1) then
+                     prob_reac = max(VIBRATION_FREQUENCY(reactant_1_idx(J)), VIBRATION_FREQUENCY(reactant_2_idx(J)))*exp(-ACTIV)
+                     prob_deso = EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) + EVAPORATION_RATES_TEMPO(reactant_2_idx(J))
+                     ! If the reactants are in the mantle, the probability of desorption is set to zero. PROBABLY SHOULD BE CHANGED BECAUSE
+                     ! WE HAVE THE SPUTTERING THAT CAN DESORB THESE SPECIIES
+                     if (any(REACTION_COMPOUNDS_NAMES(:, j) (1:1) == 'K')) prob_deso = 0.0D+00
+                     ! Here the probablility of diffusion is only the nu*exp(-Eb/T) while in DIFFUSION_RATE this term is divided by
+                     ! nb_sites_per_grain so we multiply it here.
+                     prob_diff = (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J))*nb_sites_per_grain
+
+                     barr = prob_reac + prob_diff + prob_deso
+                     barr = prob_reac/barr
                   end if
+               end if
 
-                  barr_nodiff(J) = RATE_A(J)*branching_ratio(J)*barr
+               barr_nodiff(J) = RATE_A(J)*branching_ratio(J)*barr
 
              if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'J') barr_nodiff(J) = barr_nodiff(J)/max(nb_sites_per_grain/GTODN, ab_surf)
              if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'K') barr_nodiff(J) = barr_nodiff(J)/max(nb_sites_per_grain/GTODN, ab_mant)
 
-                  tAB_nodiff(J) = 1.D0/(max(VIBRATION_FREQUENCY(reactant_1_idx(J)), VIBRATION_FREQUENCY(reactant_2_idx(J)))* &
-                                        exp(-ACTIV) + (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J))*nb_sites_per_grain)
-               end do
-            end if
+               tAB_nodiff(J) = 1.D0/(max(VIBRATION_FREQUENCY(reactant_1_idx(J)), VIBRATION_FREQUENCY(reactant_2_idx(J)))* &
+                                     exp(-ACTIV) + (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J))*nb_sites_per_grain)
+            end do
          end if
-
       end if
       ! Continually time-dependent gas phase rates============================
       ! H2 formation
@@ -2170,19 +2157,19 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       return
    end subroutine set_dependant_rates
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Valentine Wakelam
-!
-!> @date 2012
-!
-! DESCRIPTION:
-!> @brief Set Reactions coefficient formally dependent on the abundances Y.
-!! Grain surface reactions, self shielding, etc...
-!
-! EVAPORATION_RATES_TEMPO was created because this subroutine is called several times
-! during the run of one model
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Valentine Wakelam
+   !
+   !> @date 2012
+   !
+   ! DESCRIPTION:
+   !> @brief Set Reactions coefficient formally dependent on the abundances Y.
+   !! Grain surface reactions, self shielding, etc...
+   !
+   ! EVAPORATION_RATES_TEMPO was created because this subroutine is called several times
+   ! during the run of one model
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine set_dependant_rates_3phase(Y)
 
       use global_variables
@@ -2193,7 +2180,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
       real(double_precision) :: ab_surf !< Sum of all abundances on grain surface
       real(double_precision) :: ab_mant !< Sum of all abundances on grain mantle
-!  real(double_precision) :: ab_lay  !< Abundance in 1 layer
+      !  real(double_precision) :: ab_lay  !< Abundance in 1 layer
 
       real(double_precision) :: sumlaysurf
       real(double_precision) :: sumlaymant
@@ -2214,13 +2201,13 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       sumlaysurf = ab_surf*GTODN/nb_sites_per_grain
       sumlaymant = ab_mant*GTODN/nb_sites_per_grain
 
-!-------------------------------------------------------------
-!  (40-41) 3 phase model
-!          - 40 : Surface to Mantle
-!          - 41 : Mantle to Surface
-!  The mantle to surface reactions need to be calculated first
-!  for the swapping rates
-!-------------------------------------------------------------
+      !-------------------------------------------------------------
+      !  (40-41) 3 phase model
+      !          - 40 : Surface to Mantle
+      !          - 41 : Mantle to Surface
+      !  The mantle to surface reactions need to be calculated first
+      !  for the swapping rates
+      !-------------------------------------------------------------
 
       if ((type_id_start(40) /= 0) .and. (type_id_start(41) /= 0)) then
 
@@ -2292,31 +2279,31 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       return
    end subroutine set_dependant_rates_3phase
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Maxime Ruaud
-!
-!> @date 2014
-!
-! DESCRIPTION:
-!> @brief Treat special cases of photodesorption such as CO2, CO, H2O, CH3OH and N2
-!!\n Data from Oberg et al. 2009:
-!!\n      a - A&A, 496, 281-293
-!!\n      b - ApJ, 693, 1209-1218
-!!\n      c - A&A, 504, 891-913
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Maxime Ruaud
+   !
+   !> @date 2014
+   !
+   ! DESCRIPTION:
+   !> @brief Treat special cases of photodesorption such as CO2, CO, H2O, CH3OH and N2
+   !!\n Data from Oberg et al. 2009:
+   !!\n      a - A&A, 496, 281-293
+   !!\n      b - ApJ, 693, 1209-1218
+   !!\n      c - A&A, 504, 891-913
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine photodesorption_special_cases(J, SUMLAY)
 
       use global_variables
 
       implicit none
 
-! Inputs
+      ! Inputs
       integer, intent(in) :: J !<[in] index of a given reaction
       real(double_precision), intent(in) :: SUMLAY !<[in] TODO description/units ???
 
-! Locals
+      ! Locals
       real(double_precision) :: LTD
       real(double_precision) :: fH2O
       character(len=11) :: reactant1, product1, product2 !< species names for first reactant, and first and second products of a given reaction
@@ -2325,8 +2312,8 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       product1 = REACTION_COMPOUNDS_NAMES(MAX_REACTANTS + 1, J)
       product2 = REACTION_COMPOUNDS_NAMES(MAX_REACTANTS + 2, J)
 
-! TODO are extra spaces in names really necessary? Test that.
-!------ Photodesorption of CO2: photodesorbs as either CO2 or CO
+      ! TODO are extra spaces in names really necessary? Test that.
+      !------ Photodesorption of CO2: photodesorbs as either CO2 or CO
       if (actual_dust_temp <= 3.5E+01) then
          if (product1 == 'CO2        ') then
             reaction_rates(J) = reaction_rates(J)*1.2E-03*(1.d0 - exp(-SUMLAY/2.9E+00))/RATE_A(J)
@@ -2344,19 +2331,19 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             reaction_rates(J) = reaction_rates(J)*2.2E-04*SUMLAY/RATE_A(J)
          end if
       end if
-!------ Photodesorption of CO
+      !------ Photodesorption of CO
       if (reactant1 == 'JCO        ' .and. product1 == 'CO         ') then
          reaction_rates(J) = reaction_rates(J)*(2.7E-03 - 1.7E-04*(actual_dust_temp - 15E+00))/RATE_A(J)
       end if
-!------ Photodesorption of N2
+      !------ Photodesorption of N2
       if (reactant1 == 'JN2        ' .and. product1 == 'N2         ') then
          reaction_rates(J) = reaction_rates(J)*4.0E-04/RATE_A(J)
       end if
-!------ Photodesorption of CH3OH
+      !------ Photodesorption of CH3OH
       if (reactant1 == 'JCH3OH     ' .and. product1 == 'CH3OH      ') then
          reaction_rates(J) = reaction_rates(J)*2.1E-03/RATE_A(J)
       end if
-!------ Photodesorption of H2O
+      !------ Photodesorption of H2O
       if (reactant1 == 'JH2O       ') then
          LTD = 6.0E-01 + 2.4E-02*actual_dust_temp
          fH2O = 4.2E-01 + 2.0E-03*actual_dust_temp
@@ -2370,28 +2357,28 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
    end subroutine photodesorption_special_cases
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Maxime Ruaud
-!
-!> @date 2014
-!
-! DESCRIPTION:
-!> @brief Treat H and H2 sticking coefficient from Chaabouni et al. 2012
-!!\n url: http://cdsads.u-strasbg.fr/abs/2012A%26A...538A.128C
-!!\n A smooth transition between bare grains and ices is computed
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Maxime Ruaud
+   !
+   !> @date 2014
+   !
+   ! DESCRIPTION:
+   !> @brief Treat H and H2 sticking coefficient from Chaabouni et al. 2012
+   !!\n url: http://cdsads.u-strasbg.fr/abs/2012A%26A...538A.128C
+   !!\n A smooth transition between bare grains and ices is computed
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine sticking_special_cases(J, SUMLAY)
 
       use global_variables
 
       implicit none
 
-! Inputs
+      ! Inputs
       integer, intent(in) :: J !<[in] index of a given reaction
       real(double_precision), intent(in) :: SUMLAY
 
-! Local
+      ! Local
       real(double_precision) :: cond
       real(double_precision) :: stick, stick_ice, stick_bare
 
@@ -2411,11 +2398,11 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
                      (1.0d+00 + actual_gas_temp/87.0d+00)**2.5d+00
       end if
 
-! When the grain coverage is less than 1 ML we use the "silicates" expression and slowely tends to the "ASW ice" expression
+      ! When the grain coverage is less than 1 ML we use the "silicates" expression and slowely tends to the "ASW ice" expression
       if (sumlay <= 1.0d+00) then
          stick = (1.0d+00 - sumlay)*stick_bare + sumlay*stick_ice
       else
-! When the grain coverage is more than 1 ML we use the "ASW ice" expression
+         ! When the grain coverage is more than 1 ML we use the "ASW ice" expression
          stick = stick_ice
       end if
 
@@ -2423,6 +2410,6 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
    end subroutine sticking_special_cases
 
-! ======================================================================
+   ! ======================================================================
 
 end module ode_solver
