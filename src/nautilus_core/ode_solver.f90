@@ -607,9 +607,9 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       no_species = nb_species + 1
 
       ydot(1:nb_species) = 0.d0
-      yd2(1:nb_species + 1) = 0.d0
-      YDTMP1(1:nb_species + 1) = 0.d0
-      YDTMP2(1:nb_species + 1) = 0.d0
+      yd2(1:nb_species) = 0.d0
+      YDTMP1(1:nb_species) = 0.d0
+      YDTMP2(1:nb_species) = 0.d0
 
       ! Addition for non-diffusive chemistry / March 2025 VW
       RATE_APP_prop(:, :, :) = 0.d0
@@ -651,30 +651,30 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
             ! We store the rate of appearance for each species computed from all types of reactions except 40, 41 and 90
             RATE_APP(product1_idx) = RATE_APP(product1_idx) + RATE
-            RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
-            RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
-            RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
-            RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
+            if (product2_idx /= no_species) RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
+            if (product3_idx /= no_species) RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
+            if (product4_idx /= no_species) RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
+            if (product5_idx /= no_species) RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
 
             YD2(product1_idx) = YD2(product1_idx) + RATE
-            YD2(product2_idx) = YD2(product2_idx) + RATE
-            YD2(product3_idx) = YD2(product3_idx) + RATE
-            YD2(product4_idx) = YD2(product4_idx) + RATE
-            YD2(product5_idx) = YD2(product5_idx) + RATE
+            if (product2_idx /= no_species) YD2(product2_idx) = YD2(product2_idx) + RATE
+            if (product3_idx /= no_species) YD2(product3_idx) = YD2(product3_idx) + RATE
+            if (product4_idx /= no_species) YD2(product4_idx) = YD2(product4_idx) + RATE
+            if (product5_idx /= no_species) YD2(product5_idx) = YD2(product5_idx) + RATE
 
             YD2(reactant1_idx) = YD2(reactant1_idx) - RATE
-            YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
-            YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
+            if (reactant2_idx /= no_species) YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
+            if (reactant3_idx /= no_species) YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
 
             YDTMP1(product1_idx) = YDTMP1(product1_idx) + RATE
-            YDTMP1(product2_idx) = YDTMP1(product2_idx) + RATE
-            YDTMP1(product3_idx) = YDTMP1(product3_idx) + RATE
-            YDTMP1(product4_idx) = YDTMP1(product4_idx) + RATE
-            YDTMP1(product5_idx) = YDTMP1(product5_idx) + RATE
+            if (product2_idx /= no_species) YDTMP1(product2_idx) = YDTMP1(product2_idx) + RATE
+            if (product3_idx /= no_species) YDTMP1(product3_idx) = YDTMP1(product3_idx) + RATE
+            if (product4_idx /= no_species) YDTMP1(product4_idx) = YDTMP1(product4_idx) + RATE
+            if (product5_idx /= no_species) YDTMP1(product5_idx) = YDTMP1(product5_idx) + RATE
 
             YDTMP2(reactant1_idx) = YDTMP2(reactant1_idx) - RATE
-            YDTMP2(reactant2_idx) = YDTMP2(reactant2_idx) - RATE
-            YDTMP2(reactant3_idx) = YDTMP2(reactant3_idx) - RATE
+            if (reactant2_idx /= no_species) YDTMP2(reactant2_idx) = YDTMP2(reactant2_idx) - RATE
+            if (reactant3_idx /= no_species) YDTMP2(reactant3_idx) = YDTMP2(reactant3_idx) - RATE
 
          end if
 
@@ -713,20 +713,20 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             RATE = reaction_rates(I)*Y(reactant1_idx)
 
             RATE_APP(product1_idx) = RATE_APP(product1_idx) + RATE
-            RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
-            RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
-            RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
-            RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
+            if (product2_idx /= no_species) RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
+            if (product3_idx /= no_species) RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
+            if (product4_idx /= no_species) RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
+            if (product5_idx /= no_species) RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
 
             YD2(product1_idx) = YD2(product1_idx) + RATE
-            YD2(product2_idx) = YD2(product2_idx) + RATE
-            YD2(product3_idx) = YD2(product3_idx) + RATE
-            YD2(product4_idx) = YD2(product4_idx) + RATE
-            YD2(product5_idx) = YD2(product5_idx) + RATE
+            if (product2_idx /= no_species) YD2(product2_idx) = YD2(product2_idx) + RATE
+            if (product3_idx /= no_species) YD2(product3_idx) = YD2(product3_idx) + RATE
+            if (product4_idx /= no_species) YD2(product4_idx) = YD2(product4_idx) + RATE
+            if (product5_idx /= no_species) YD2(product5_idx) = YD2(product5_idx) + RATE
 
             YD2(reactant1_idx) = YD2(reactant1_idx) - RATE
-            YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
-            YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
+            if (reactant2_idx /= no_species) YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
+            if (reactant3_idx /= no_species) YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
 
          end do
 
@@ -736,33 +736,34 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             reactant3_idx = REACTION_COMPOUNDS_ID(3, i)
 
             product1_idx = REACTION_COMPOUNDS_ID(4, i)
-            product2_idx = REACTION_COMPOUNDS_ID(5, i)
-            product3_idx = REACTION_COMPOUNDS_ID(6, i)
-            product4_idx = REACTION_COMPOUNDS_ID(7, i)
-            product5_idx = REACTION_COMPOUNDS_ID(8, i)
+            if (product2_idx /= no_species) product2_idx = REACTION_COMPOUNDS_ID(5, i)
+            if (product3_idx /= no_species) product3_idx = REACTION_COMPOUNDS_ID(6, i)
+            if (product4_idx /= no_species) product4_idx = REACTION_COMPOUNDS_ID(7, i)
+            if (product5_idx /= no_species) product5_idx = REACTION_COMPOUNDS_ID(8, i)
 
             RATE = reaction_rates(I)*Y(reactant1_idx)
 
             RATE_APP(product1_idx) = RATE_APP(product1_idx) + RATE
-            RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
-            RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
-            RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
-            RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
+            if (product2_idx /= no_species) RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
+            if (product3_idx /= no_species) RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
+            if (product4_idx /= no_species) RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
+            if (product5_idx /= no_species) RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
 
             YD2(product1_idx) = YD2(product1_idx) + RATE
-            YD2(product2_idx) = YD2(product2_idx) + RATE
-            YD2(product3_idx) = YD2(product3_idx) + RATE
-            YD2(product4_idx) = YD2(product4_idx) + RATE
-            YD2(product5_idx) = YD2(product5_idx) + RATE
+            if (product2_idx /= no_species) YD2(product2_idx) = YD2(product2_idx) + RATE
+            if (product3_idx /= no_species) YD2(product3_idx) = YD2(product3_idx) + RATE
+            if (product4_idx /= no_species) YD2(product4_idx) = YD2(product4_idx) + RATE
+            if (product5_idx /= no_species) YD2(product5_idx) = YD2(product5_idx) + RATE
 
             YD2(reactant1_idx) = YD2(reactant1_idx) - RATE
-            YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
-            YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
+            if (reactant2_idx /= no_species) YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
+            if (reactant3_idx /= no_species) YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
 
          end do
       end if
 
       ! Special treatment for the non-diffusive chemistry
+      if (type_id_start(90) /= 0) then
       do i = type_id_start(90), type_id_stop(90)
 
          reactant1_idx = REACTION_COMPOUNDS_ID(1, i)
@@ -781,14 +782,14 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          RATE = (Rcomp_1(I)*Y(reactant1_idx) + Rcomp_2(I)*Y(reactant2_idx))
 
          YD2(product1_idx) = YD2(product1_idx) + RATE
-         YD2(product2_idx) = YD2(product2_idx) + RATE
-         YD2(product3_idx) = YD2(product3_idx) + RATE
-         YD2(product4_idx) = YD2(product4_idx) + RATE
-         YD2(product5_idx) = YD2(product5_idx) + RATE
+         if (product2_idx /= no_species) YD2(product2_idx) = YD2(product2_idx) + RATE
+         if (product3_idx /= no_species) YD2(product3_idx) = YD2(product3_idx) + RATE
+         if (product4_idx /= no_species) YD2(product4_idx) = YD2(product4_idx) + RATE
+         if (product5_idx /= no_species) YD2(product5_idx) = YD2(product5_idx) + RATE
 
          YD2(reactant1_idx) = YD2(reactant1_idx) - RATE
-         YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
-         YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
+         if (reactant2_idx /= no_species) YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
+         if (reactant3_idx /= no_species) YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
 
          !   YDTMP1(product1_idx) = YDTMP1(product1_idx) + RATE
          !   YDTMP1(product2_idx) = YDTMP1(product2_idx) + RATE
@@ -957,6 +958,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             end if
          end do
       end do
+      end if
 
       YDOT(1:nb_species) = YD2(1:nb_species)
 
