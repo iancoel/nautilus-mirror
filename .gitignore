@@ -687,3 +687,7 @@ example_simulation/abundances_save.in
 
 malt-*.json
 maqao-*
+
+profilage
+
+example_simulation_**
