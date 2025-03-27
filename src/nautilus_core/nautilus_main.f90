@@ -1345,7 +1345,7 @@ contains
             ! Computing the number of atoms in the product (used for both Garrod and Minissale formula).
             ATOMS = 0
             do K = 1, NB_PRIME_ELEMENTS
-               ATOMS = ATOMS + species_composition(K, N4)
+               if (N4 /= 0) ATOMS = ATOMS + species_composition(K, N4)
             end do
 
             ! Computation of the evaporation fraction in case of the chemical desorption
@@ -1365,11 +1365,11 @@ contains
             elseif (is_chem_des == 1) then
 
                ! Formalism for bare grains
-               SUM1 = ((120.D0 - SPECIES_MASS(N4))**2.D0/(120.D0 + SPECIES_MASS(N4))**2.D0)*DHFSUM/3.0d0/ATOMS
-               EVFRAC_CD2_bare(J) = exp(-BINDING_ENERGY(N4)/SUM1)
+               if (N4 /= 0) SUM1 = ((120.D0 - SPECIES_MASS(N4))**2.D0/(120.D0 + SPECIES_MASS(N4))**2.D0)*DHFSUM/3.0d0/ATOMS
+               if (N4 /= 0) EVFRAC_CD2_bare(J) = exp(-BINDING_ENERGY(N4)/SUM1)
 
                ! For water ices, we use the recommandation from Minissale:
-               EVFRAC_CD2_water(J) = exp(-BINDING_ENERGY(N4)/SUM1)/10.D0
+               if (N4 /= 0) EVFRAC_CD2_water(J) = exp(-BINDING_ENERGY(N4)/SUM1)/10.D0
 
                ! Since Minissale formalism is based on experiments, we are using the
                ! experimental values for the studied systems.
@@ -1385,11 +1385,13 @@ contains
 
             ! If there is no enthalpy of formation provided in surface_parameters.in
             ! or there is more than one product
+            if (N4 /= 0) then
             if ((FORMATION_ENTHALPY(reactant_1_idx(J)) <= -999.0) .or. (FORMATION_ENTHALPY(reactant_2_idx(J)) <= -999.0) &
                 .or. (FORMATION_ENTHALPY(N4) <= -999.0) .or. (N5 /= 0) .or. (N6 /= 0)) then
                EVFRAC_CD1(J) = 0.d0
                EVFRAC_CD2_bare(J) = 0.d0
                EVFRAC_CD2_water(J) = 0.d0
+            end if
             end if
 
             ! If some values of EVFRAC are not good enough (I do not know why they would be)

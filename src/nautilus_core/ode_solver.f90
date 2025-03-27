@@ -606,7 +606,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
       no_species = nb_species + 1
 
-      ydot(1:nb_species + 1) = 0.d0
+      ydot(1:nb_species) = 0.d0
       yd2(1:nb_species + 1) = 0.d0
       YDTMP1(1:nb_species + 1) = 0.d0
       YDTMP2(1:nb_species + 1) = 0.d0
@@ -1821,18 +1821,21 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          !  Add by Tianyu Tu on 20th, Jan., 2025
          !-------------------------------------------------------------
 
-         do J = type_id_start(88), type_id_stop(88)
-            reaction_rates(J) = RATE_A(J)*actual_zeta !*Y(INDH2)
-         end do
+         if (type_id_start(88) /= 0) then
+            do J = type_id_start(88), type_id_stop(88)
+               reaction_rates(J) = RATE_A(J)*actual_zeta !*Y(INDH2)
+            end do
+         end if
 
          !-------------------------------------------------------------
          !  (87) Quenching of excited species(s-1)
          !  Add by Tianyu Tu on 20th, Jan., 2025
          !-------------------------------------------------------------
-
+         if (type_id_start(87) /= 0) then
          do J = type_id_start(87), type_id_stop(87)
             reaction_rates(J) = RATE_A(J)*VIBRATION_FREQUENCY(reactant_1_idx(J)) !*1e6
          end do
+         end if
 
          !-------------------------------------------------------------
          !  (89) Grain surface reactions involving excited species
@@ -1840,23 +1843,23 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          !  Modified on March 20th to take into account the dilution rather
          !  than just the number of sites on grains
          !-------------------------------------------------------------
-
-         do J = type_id_start(89), type_id_stop(89)
-            !        reaction_rates(J)=RATE_A(J) * (VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
-            !                                 VIBRATION_FREQUENCY(reactant_2_idx(J))) / &
-            !                    (nb_sites_per_grain * actual_gas_density / GTODN) * exp(- RATE_C(J) / actual_dust_temp )
+         if (type_id_start(89) /= 0) then
+            do J = type_id_start(89), type_id_stop(89)
+               !        reaction_rates(J)=RATE_A(J) * (VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
+               !                                 VIBRATION_FREQUENCY(reactant_2_idx(J))) / &
+               !                    (nb_sites_per_grain * actual_gas_density / GTODN) * exp(- RATE_C(J) / actual_dust_temp )
 
           if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'J') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
                               VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_surf)*actual_gas_density)* &
-                                                                                 exp(-RATE_C(J)/actual_dust_temp)
+                                                                                    exp(-RATE_C(J)/actual_dust_temp)
           if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'K') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
                               VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)* &
-                                                                                 exp(-RATE_C(J)/actual_dust_temp)
+                                                                                    exp(-RATE_C(J)/actual_dust_temp)
 
-            reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + VIBRATION_FREQUENCY(reactant_2_idx(J)))/ &
-                                (max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)*exp(-RATE_C(J)/actual_dust_temp)
-         end do
-
+               reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + VIBRATION_FREQUENCY(reactant_2_idx(J)))/ &
+                                   (max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)*exp(-RATE_C(J)/actual_dust_temp)
+            end do
+         end if
          !-------------------------------------------------------------
          !  (14) Grain surface reactions
          !-------------------------------------------------------------
