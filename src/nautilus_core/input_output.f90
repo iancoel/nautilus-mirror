@@ -731,7 +731,7 @@ contains
       write (10, '(a)') '! linear: Output times are linearly spaced'
       write (10, '(a)') '! log   : Outputs times are log-spaced'
       write (10, '(a,es10.3e2, a)') 'relative_tolerance = ', RELATIVE_TOLERANCE, ' ! Relative tolerance of the solver'
-      write (10, '(a,es10.3e2,a)') 'minimum_initial_abundance = ', MINIMUM_INITIAL_ABUNDANCE, ' ! default minimum initial &
+      write (10, '(a,es10.4e2,a)') 'minimum_initial_abundance = ', MINIMUM_INITIAL_ABUNDANCE, ' ! default minimum initial &
                                  &fraction abundance'
       close (10)
 
