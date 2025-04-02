@@ -1858,8 +1858,8 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
                               VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)* &
                                                                                     exp(-RATE_C(J)/actual_dust_temp)
 
-               reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + VIBRATION_FREQUENCY(reactant_2_idx(J)))/ &
-                                   (max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)*exp(-RATE_C(J)/actual_dust_temp)
+              ! reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + VIBRATION_FREQUENCY(reactant_2_idx(J)))/ &
+              !                     (max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)*exp(-RATE_C(J)/actual_dust_temp)
             end do
          end if
          !-------------------------------------------------------------
