@@ -15,7 +15,7 @@ module global_variables
    character(len=:), allocatable :: netcdf_filename  !< If present, the name of the file to use with netcdf.
    logical :: enable_netcdf_support = .false.  !< Will be set to `.true.` if `netcdf_filename` have been set.
 
-   logical :: silence_log_write = .true.
+   logical :: silence_log_write = .false.
 
    ! Theses 3 parameters are only intended to easy the transition when one want to add a reactant or a
 !! product (product are fairly easy, reactant are not). But some things needed to be modified in the
