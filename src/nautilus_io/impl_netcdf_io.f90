@@ -33,6 +33,50 @@ contains
    !> @brief Init netcdf file. Create dimensions and variables.
    !
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+   pure function fstring_to_carray(string_f03) result(array_c)
+      ! > This function take a fortran string a make it a c-string, performing triming.
+      ! > Used valgrind to check that `transfer` does not do ivlaid read or write.
+      use, intrinsic :: iso_c_binding, only : c_char, c_null_char
+
+      character(len = *), intent(in) :: string_f03
+      character(kind = c_char) :: array_c(len_trim(string_f03) + 1)
+      integer l
+
+      l = size(array_c)
+
+      array_c = transfer(source = string_f03, mold = array_c, size = l - 1)
+      array_c(l) = c_null_char
+   end function
+
+
+   subroutine fill_dataset_strings(ncid, varid, array_strings)
+      use netcdf, only : nf90_put_var
+
+      integer, intent(in) :: ncid
+      integer, intent(in) :: varid
+      character(len = *), dimension(:), intent(in) :: array_strings
+
+      integer :: start(2), count(2)
+      integer :: i
+
+      integer nb_string
+
+      nb_string = size(array_strings)
+
+      count = (/  20, 1 /) ! Represent the length of one string, will be set to the actual length to prevent garbage.
+      start = (/ 1, 1 /)
+
+      do i = 1,nb_string
+         start(2) = i
+         count(1) = len_trim(array_strings(i))
+
+         call check(nf90_put_var(ncid = ncid, varid = varid, start = start, count = count, &
+            values = fstring_to_carray(array_strings(i))))
+      end do
+
+   end subroutine fill_dataset_strings
+
    subroutine init_netcdf(filename, shapes)
       use, intrinsic :: iso_fortran_env, only: fp => real64
       use netcdf, only: NF90_FP => NF90_DOUBLE
@@ -91,11 +135,17 @@ contains
       call check(nf90_def_var(ncid, 'spatial', NF90_FP, dimid_spatial, varid_spatial))
       call check(nf90_def_var(ncid, 'reactions', NF90_INT, dimid_reactions, varid_reactions))
 
+      ! String coordinates
       call check(nf90_def_var(ncid, 'mol_column_density', NF90_CHAR, [dimid__str_20, dimid_mol_column_density], &
                               varid_mol_column_density))
       call check(nf90_def_var(ncid, 'species', NF90_CHAR, [dimid__str_11, dimid_species], varid_species))
       call check(nf90_def_var(ncid, 'elemental_species', NF90_CHAR, [dimid__str_11, dimid_elemental_species], &
                               varid_elemental_species))
+
+      ! Allow xarray to treat the string as utf-8. No more b''-strings.
+      call check(nf90_put_att(ncid, varid_mol_column_density, '_Encoding', 'UTF-8'))
+      call check(nf90_put_att(ncid, varid_species, '_Encoding', 'UTF-8'))
+      call check(nf90_put_att(ncid, varid_elemental_species, '_Encoding', 'UTF-8'))
 
       ! Set default value, disable filling
       call check(nf90_def_var_fill(ncid=ncid, varid=varid_time, no_fill=nf90_nofill, fill=0.))
@@ -157,10 +207,11 @@ contains
       ! Fill Coordinates
       call check(nf90_put_var(ncid, varid_spatial, grid_sample))
       call check(nf90_put_var(ncid, varid_reactions, REACTION_ID))
+
       !! Improve when `NF90_STRING` work.
-      call check(nf90_put_var(ncid, varid_species, species_name))
-      call check(nf90_put_var(ncid, varid_elemental_species, element_name))
-      call check(nf90_put_var(ncid=ncid, varid=varid_mol_column_density, values=mol_column_density_default))
+      call fill_dataset_strings(ncid, varid_species, species_name)
+      call fill_dataset_strings(ncid, varid_elemental_species, element_name)
+      call fill_dataset_strings(ncid, varid_mol_column_density, mol_column_density_default)
 
       ! Fill datas !
       ! Fill `elemental_mass`
