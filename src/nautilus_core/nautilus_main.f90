@@ -1109,7 +1109,7 @@ contains
          end do
 
          ! === ITYPE 14 (surface reactions) and 30 (Eley-Rideal) - SURFACE REACTIONS
-         if (REACTION_TYPE(J) == 14 .or. REACTION_TYPE(J) == 30) then
+         if (REACTION_TYPE(J) == 14 .or. REACTION_TYPE(J) == 30  .or. REACTION_TYPE(J) == 89  .or. REACTION_TYPE(J) == 90) then
             NPATH = 0
 
             ! ------ Check for branching
@@ -1119,11 +1119,21 @@ contains
                        (REACTION_COMPOUNDS_NAMES(2, J) == REACTION_COMPOUNDS_NAMES(2, K))) .or. &
                       ((REACTION_COMPOUNDS_NAMES(2, J) == REACTION_COMPOUNDS_NAMES(1, K)) .and. &
                        (REACTION_COMPOUNDS_NAMES(1, J) == REACTION_COMPOUNDS_NAMES(2, K)))) then
-                     if (REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'J          ' .or. &
-                         REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'K          ') NPATH = NPATH + 1
+                     if (REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'J          ' .and. &
+                         REACTION_COMPOUNDS_NAMES(5, K) == '           ') NPATH = NPATH + 1
+                     if (REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'J          ' .and. &
+                         REACTION_COMPOUNDS_NAMES(5, K) (:1) == 'J          ') NPATH = NPATH + 1
+                     if (REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'K          ') NPATH = NPATH + 1
                   end if
                end if
             end do
+
+            if ((REACTION_COMPOUNDS_NAMES(1, J) == 'JH2        ') .and. (REACTION_COMPOUNDS_NAMES(2, J) == 'JH2        ') .and. &
+            (REACTION_COMPOUNDS_NAMES(4, J) == 'JH2        ') .and. (REACTION_COMPOUNDS_NAMES(5, J) == 'H2         ')) NPATH = 1
+            
+            write(*,*) J
+            write(*,*) REACTION_COMPOUNDS_NAMES(:, J)
+            write(*,*) NPATH
 
             ! ------ Branching ratio
             if (NPATH == 0) then
