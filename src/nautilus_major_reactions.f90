@@ -5,54 +5,54 @@ program nautilus_major_reactions
    use utilities
    use nautilus_main
 
-   implicit none (type, external)
+   implicit none(type, external)
 
 ! Parameters
-   real(double_precision) :: PERCENTAGE_THRESHOLD  !< Percentage below which the reaction will not be displayed
+   real(double_precision) :: PERCENTAGE_THRESHOLD !< Percentage below which the reaction will not be displayed
 
 ! Locals
    character(len=80) :: filename_output
-   integer :: output, reaction, i  ! index for loops
+   integer :: output, reaction, i ! index for loops
    logical :: isDefined
-   real(double_precision) :: tmp  !< temporary variable
+   real(double_precision) :: tmp !< temporary variable
    character(len=80) :: output_format
 
 ! /!\ Variable names with _out are variable that already exist in the nautilus code, but here they are arrays, one value per output.
 
-   real(double_precision), dimension(:, :, :), allocatable :: abundances_out  !< abundances_out over time for each species. (nb_outputs, nb_species)
+   real(double_precision), dimension(:, :, :), allocatable :: abundances_out !< abundances_out over time for each species. (nb_outputs, nb_species)
 
    real(double_precision), dimension(:), allocatable :: time
    real(double_precision), dimension(:, :), allocatable :: gas_temperature_out
    real(double_precision), dimension(:, :), allocatable :: dust_temperature_out
    real(double_precision), dimension(:, :), allocatable :: density
-   real(double_precision), dimension(:, :), allocatable :: visual_extinction_out  !< visual extinction
+   real(double_precision), dimension(:, :), allocatable :: visual_extinction_out !< visual extinction
    real(double_precision), dimension(:, :), allocatable :: zeta_out
 
 ! For rates
-   real(double_precision), allocatable, dimension(:, :, :) :: reaction_rates_out  ! (spatial_resolution,nb_outputs, nb_reactions)
+   real(double_precision), allocatable, dimension(:, :, :) :: reaction_rates_out ! (spatial_resolution,nb_outputs, nb_reactions)
 
 ! User asked values
-   logical :: change_time = .true.  !< If true, ask the user for a value
-   logical :: change_species = .true.  !< If true, ask the user for a value
-   logical :: change_space = .true.  !< If true, ask the user for a value
-   logical :: print_types = .true.  !< print different reaction types the first time
-   logical :: wrong_species, wrong_output, wrong_1D  !< Flags for while loops when asking the user something
-   character(len=1) :: user_action  !< Ask the user what he wants to do after the first run
-   character(len=11) :: user_species  !< The species designed by the user
-   integer :: user_species_id  !< corresponding id of the desired species of the user
-   integer :: output_id  !< designed output id by the user
-   integer :: user_1D_id  !< designed spatial id by the user
-   integer :: change_threshold  !< change threshold (1 by default)
+   logical :: change_time = .true. !< If true, ask the user for a value
+   logical :: change_species = .true. !< If true, ask the user for a value
+   logical :: change_space = .true. !< If true, ask the user for a value
+   logical :: print_types = .true. !< print different reaction types the first time
+   logical :: wrong_species, wrong_output, wrong_1D !< Flags for while loops when asking the user something
+   character(len=1) :: user_action !< Ask the user what he wants to do after the first run
+   character(len=11) :: user_species !< The species designed by the user
+   integer :: user_species_id !< corresponding id of the desired species of the user
+   integer :: output_id !< designed output id by the user
+   integer :: user_1D_id !< designed spatial id by the user
+   integer :: change_threshold !< change threshold (1 by default)
 
 ! For outputs
-   real(double_precision), allocatable, dimension(:) :: destructions  !< production rates for one given species. Reactions where this species is not involved have 0 value
-   integer, allocatable, dimension(:) :: destructions_id  !< corresponding ID sorted from the lest important to the most importants at the end
-   real(double_precision), allocatable, dimension(:) :: productions  !< destruction rates for one given species. Reactions where this species is not involved have 0 value
-   integer, allocatable, dimension(:) :: productions_id  !< corresponding ID sorted from the lest important to the most importants at the end
+   real(double_precision), allocatable, dimension(:) :: destructions !< production rates for one given species. Reactions where this species is not involved have 0 value
+   integer, allocatable, dimension(:) :: destructions_id !< corresponding ID sorted from the lest important to the most importants at the end
+   real(double_precision), allocatable, dimension(:) :: productions !< destruction rates for one given species. Reactions where this species is not involved have 0 value
+   integer, allocatable, dimension(:) :: productions_id !< corresponding ID sorted from the lest important to the most importants at the end
    real(double_precision) :: destructions_sum
    real(double_precision) :: productions_sum
    real(double_precision) :: percentage
-   character(len=35) :: reaction_line  ! the longest reaction so far is the line 239 of gas_reactions.in, involving CH2CHCHCH2.
+   character(len=35) :: reaction_line ! the longest reaction so far is the line 239 of gas_reactions.in, involving CH2CHCHCH2.
 !! This short value is to align reactions correctly, but limiting the number of extra spaces
 
 ! Initialise all variables from the global_variables module. Only some of them are used here.
@@ -83,7 +83,7 @@ program nautilus_major_reactions
    allocate (visual_extinction_out(spatial_resolution, nb_outputs))
    allocate (zeta_out(spatial_resolution, nb_outputs))
 
-   allocate (abundances_out(nb_outputs, nb_species + 1, spatial_resolution))  ! We create an extra species that will always have an abundance of 1
+   allocate (abundances_out(nb_outputs, nb_species + 1, spatial_resolution)) ! We create an extra species that will always have an abundance of 1
 
    allocate (reaction_rates_out(spatial_resolution, nb_outputs, nb_reactions))
 
@@ -336,27 +336,27 @@ program nautilus_major_reactions
 
    select case (user_action)
    case ('q')
-      call exit(0)  ! Exiting normally
+      call exit(0) ! Exiting normally
 
-   case ('a')  ! change all
+   case ('a') ! change all
       change_time = .true.
       change_species = .true.
       change_space = .true.
       goto 20
 
-   case ('t')  ! change time
+   case ('t') ! change time
       change_time = .true.
       goto 20
 
-   case ('s')  ! change species
+   case ('s') ! change species
       change_species = .true.
       goto 30
 
-   case ('p')  ! change spatial point
+   case ('p') ! change spatial point
       change_space = .true.
       goto 40
 
-   case ('l')  ! Switch legend boolean
+   case ('l') ! Switch legend boolean
       if (print_types) then
          print_types = .false.
          write (*, *) 'Info: Reaction types legend will now be hidden'
@@ -366,7 +366,7 @@ program nautilus_major_reactions
       end if
       goto 10
 
-   case ('h')  ! Show help
+   case ('h') ! Show help
       write (*, *) 't: change output time'
       write (*, *) 's: change species'
       write (*, *) 'p: change spatial point (only in 1D)'
@@ -393,10 +393,10 @@ contains
    subroutine display_reaction(names, reaction_line)
 
 ! Input
-      character(len=11), dimension(MAX_COMPOUNDS), intent(in) :: names  !<[in] REACTION_COMPOUNDS_NAMES for a given reaction
+      character(len=11), dimension(MAX_COMPOUNDS), intent(in) :: names !<[in] REACTION_COMPOUNDS_NAMES for a given reaction
 
 ! Output
-      character(len=*), intent(out) :: reaction_line  !<[out] String that represent the reaction
+      character(len=*), intent(out) :: reaction_line !<[out] String that represent the reaction
 
 ! Locals
       character(len=11) :: tmp_name
@@ -437,8 +437,8 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_sorted_index(arr, index)
-      real(double_precision), dimension(:), intent(in) :: arr  !<[in] the input array for the sorted process
-      integer, dimension(:), intent(out) :: index  !<[out] the index of the elements, from lowest to highest corresponding values
+      real(double_precision), dimension(:), intent(in) :: arr !<[in] the input array for the sorted process
+      integer, dimension(:), intent(out) :: index !<[out] the index of the elements, from lowest to highest corresponding values
       integer, parameter :: nn = 15, nstack = 50
       real(double_precision) :: a
       integer :: n, k, i, j, indext, jstack, l, r
@@ -538,8 +538,8 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine icomp_xchg(arr, i, j)
-      real(double_precision), dimension(:), intent(in) :: arr  !<[in] the reference array
-      integer, intent(inout) :: i, j  !<[in,out] index we will swap if necessary
+      real(double_precision), dimension(:), intent(in) :: arr !<[in] the reference array
+      integer, intent(inout) :: i, j !<[in,out] index we will swap if necessary
       integer :: swp
       if (arr(j) < arr(i)) then
          swp = i

@@ -13,7 +13,7 @@
 !******************************************************************************
 
 module input_output
-   implicit none (type, external)
+   implicit none(type, external)
 
 contains
 
@@ -33,15 +33,14 @@ contains
       use, intrinsic :: iso_fortran_env
       use global_variables
 
-
 ! Locals
       integer :: i, k, j, jk
 
-      character(len=80) :: filename  !< name of the file to be read
+      character(len=80) :: filename !< name of the file to be read
       character(len=200) :: line
-      character(len=1), parameter :: comment_character = '!'  !< character that will indicate that the rest of the line is a comment
-      integer :: comment_position  !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error  !< to store the state of a read instruction
+      character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
+      integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
+      integer :: error !< to store the state of a read instruction
 
       logical :: isDefined
 
@@ -58,7 +57,7 @@ contains
       real(double_precision), dimension(nb_reactions) :: AUO, BUO, CUO
       integer, dimension(nb_reactions) :: itypeUO, TminUO, TmaxUO, FORMULAUO, NUMUO
 
-      character(len=80) :: line_format  !< format of one line of gas_reaction.in or grain_reaction.in
+      character(len=80) :: line_format !< format of one line of gas_reaction.in or grain_reaction.in
 
 ! Definition of the line format, common to gas_reaction.in and grain_reaction.in
       write (line_format, '(a,i0,a,i0,a)') '(', MAX_REACTANTS, 'A11,1x,', MAX_PRODUCTS, 'A11,3D11.3,23x,I3,2i7,i3,i6)'
@@ -215,15 +214,14 @@ contains
 
       use global_variables
 
-
 ! Locals
       integer :: i, k
 
-      character(len=80) :: filename  !< name of the file to be read
+      character(len=80) :: filename !< name of the file to be read
       character(len=80) :: line
-      character(len=1), parameter :: comment_character = '!'  !< character that will indicate that the rest of the line is a comment
-      integer :: comment_position  !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error  !< to store the state of a read instruction
+      character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
+      integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
+      integer :: error !< to store the state of a read instruction
 
       logical :: isDefined
 
@@ -337,12 +335,11 @@ contains
       use, intrinsic :: iso_fortran_env
       use global_variables
 
-
-      character(len=80) :: filename = 'parameters.in'  !< name of the file in which parameters are stored
+      character(len=80) :: filename = 'parameters.in' !< name of the file in which parameters are stored
       character(len=80) :: line
-      character(len=1), parameter :: comment_character = '!'  !< character that will indicate that the rest of the line is a comment
-      integer :: comment_position  !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error  !< to store the state of a read instruction
+      character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
+      integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
+      integer :: error !< to store the state of a read instruction
 
       logical :: isParameter, isDefined
       character(len=80) :: identificator, value
@@ -411,8 +408,8 @@ contains
                case ('is_chem_des')
                   read (value, '(i2)') is_chem_des
 
-                case ('is_nondiffusive_chem')
-                    read (value, '(i2)') is_nondiffusive_chem
+               case ('is_nondiffusive_chem')
+                  read (value, '(i2)') is_nondiffusive_chem
 
                case ('is_er_cir')
                   read (value, '(i2)') is_er_cir
@@ -442,7 +439,6 @@ contains
 
                case ('initial_cr_ionisation_rate')
                   read (value, '(e12.6)') INITIAL_CR_IONISATION_RATE
-
 
                case ('uv_flux')
                   read (value, '(e12.6)') UV_FLUX
@@ -496,11 +492,11 @@ contains
                case ('vib_to_dissip_freq_ratio')
                   read (value, '(e12.6)') VIB_TO_DISSIP_FREQ_RATIO
 
-                case ('fraction_enthalpy1')
-                     read (value, '(e12.6)') fraction_enthalpy1
+               case ('fraction_enthalpy1')
+                  read (value, '(e12.6)') fraction_enthalpy1
 
-                case ('fraction_enthalpy2')
-                    read (value, '(e12.6)') fraction_enthalpy2
+               case ('fraction_enthalpy2')
+                  read (value, '(e12.6)') fraction_enthalpy2
 
                case ('ED_H2')
                   read (value, '(e12.6)') ED_H2
@@ -579,7 +575,6 @@ contains
       use, intrinsic :: iso_fortran_env
       use global_variables
 
-
       character(len=80) :: filename = 'parameters.in'
       character(len=80) :: cp_command
 
@@ -649,7 +644,7 @@ contains
       write (10, '(a,i0,a)') 'is_chem_des = ', is_chem_des, &
          ' ! Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016, 2: Fredon et al. 2018)'
       write (10, '(a,i0,a)') 'is_nondiffusive_chem = ', is_nondiffusive_chem, &
-            ' ! Flag for non-diffusive chemistry (0: none, 1: Jin & Garrod 2020, 2: Shingledecker et al. 2019)'
+         ' ! Flag for non-diffusive chemistry (0: none, 1: Jin & Garrod 2020, 2: Shingledecker et al. 2019)'
       write (10, '(a,i0,a)') 'is_er_cir = ', is_er_cir, &
          ' ! Switch to turn on Eley-Rideal and Complex Induced Reaction mechanisms (default=0: desactivated)'
       write (10, '(a,i0,a)') 'grain_tunneling_diffusion = ', GRAIN_TUNNELING_DIFFUSION, &
@@ -713,9 +708,9 @@ contains
       write (10, '(a)') &
          '!! evaporation of Fredon et al. '
       write (10, '(a,es10.3e2,a)') 'fraction_enthalpy2 = ', fraction_enthalpy2, &
-            ' ! Fraction of the enthalpy of reaction transferred to the products in case of 2 products for the chemical '
+         ' ! Fraction of the enthalpy of reaction transferred to the products in case of 2 products for the chemical '
       write (10, '(a)') &
-            '!! evaporation of Fredon et al. '
+         '!! evaporation of Fredon et al. '
 
       write (10, '(a,es10.3e2,a)') 'ED_H2 = ', ED_H2, &
          ' ! H2 binding energy over itself. Used for the desorption encounter mechanism. in K. '
@@ -754,7 +749,6 @@ contains
       use global_variables
       use git_infos
 
-
       character(len=80) :: filename = 'info.out'
 
       open (10, file=filename)
@@ -790,20 +784,20 @@ contains
       use, intrinsic :: iso_fortran_env
 
       ! Input
-      character(len=80), intent(in) :: line  !< [in] Input line in which we want to retrieve a parameter and its value
+      character(len=80), intent(in) :: line !< [in] Input line in which we want to retrieve a parameter and its value
 
       ! Output
-      logical, intent(out) :: isParameter  !< [out] a boolean to say whether or not there is a parameter on this line.
+      logical, intent(out) :: isParameter !< [out] a boolean to say whether or not there is a parameter on this line.
 !! i.e if there is an occurence of the separator in the input line
-      character(len=80), intent(out) :: id  !< [out] the name of the parameter
-      character(len=80), intent(out) :: value  !< [out] a string that contains the value(s) associated with the parameter name.
+      character(len=80), intent(out) :: id !< [out] the name of the parameter
+      character(len=80), intent(out) :: value !< [out] a string that contains the value(s) associated with the parameter name.
 !!         Note that a special attention is given to the fact that the first character of 'value' must NOT be a 'space'
 
       ! Local
-      character(len=1), parameter :: SEP = '='  ! the separator of a parameter line
+      character(len=1), parameter :: SEP = '=' ! the separator of a parameter line
       character(len=1) :: first_character
       integer :: id_first_char
-      integer :: sep_position  ! an integer to get the position of the separator
+      integer :: sep_position ! an integer to get the position of the separator
 
       !------------------------------------------------------------------------------
 
@@ -843,7 +837,6 @@ contains
       use global_variables
       use utilities, only: get_linenumber
 
-
 ! Locals
       character(len=80), parameter :: filename = 'abundances.in'
       integer :: i, j
@@ -853,9 +846,9 @@ contains
       integer :: nb_lines
 
       character(len=80) :: line
-      character(len=1), parameter :: comment_character = '!'  ! character that will indicate that the rest of the line is a comment
-      integer :: comment_position  ! the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error  ! to store the state of a read instruction
+      character(len=1), parameter :: comment_character = '!' ! character that will indicate that the rest of the line is a comment
+      integer :: comment_position ! the index of the comment character on the line. if zero, there is none on the current string
+      integer :: error ! to store the state of a read instruction
 
       logical :: isParameter, isDefined
       character(len=80) :: identificator, value
@@ -903,7 +896,7 @@ contains
          error = 1
          do i = 1, nb_species
             if (temp_names(j) == species_name(i)) then
-               error = 0  ! The species exist
+               error = 0 ! The species exist
             end if
          end do
 
@@ -951,15 +944,14 @@ contains
       use global_variables
       use utilities
 
-
 ! Locals
       character(len=80), parameter :: filename = 'element.in'
       integer :: i
 
       character(len=80) :: line
-      character(len=1), parameter :: comment_character = '!'  ! character that will indicate that the rest of the line is a comment
-      integer :: comment_position  ! the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error  ! to store the state of a read instruction
+      character(len=1), parameter :: comment_character = '!' ! character that will indicate that the rest of the line is a comment
+      integer :: comment_position ! the index of the comment character on the line. if zero, there is none on the current string
+      integer :: error ! to store the state of a read instruction
 
       logical :: isDefined
 

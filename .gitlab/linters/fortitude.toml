@@ -1,3 +1,4 @@
 [check]
 line-length = 132
 preview = true
+ignore = ["C121", "S241"]

@@ -1,5 +1,6 @@
 program test_io_netcdf
    use, intrinsic :: iso_fortran_env
+   implicit none(type, external)
 
    if (Character_Storage_Size /= 8) then
       error stop

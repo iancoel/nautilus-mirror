@@ -8,16 +8,16 @@
 !******************************************************************************
 
 module nautilus_netcdf_io
-   implicit none (type, external)
+   implicit none(type, external)
    private
 
    type nautilus_output_shape
       ! This struct store the shape of the outputs.
-      integer :: nb_outputs = 64  ! Number of timesteps.
-      integer :: nb_spatial = 1  ! Number of spatial point.
-      integer :: nb_species = 1094  ! Number of species.
-      integer :: nb_reactions = 13112  ! Number of reactions.
-      integer :: nb_elemental_species = 13  ! Number of elemental species.
+      integer :: nb_outputs = 64 ! Number of timesteps.
+      integer :: nb_spatial = 1 ! Number of spatial point.
+      integer :: nb_species = 1094 ! Number of species.
+      integer :: nb_reactions = 13112 ! Number of reactions.
+      integer :: nb_elemental_species = 13 ! Number of elemental species.
       integer :: nb_mol_column_density = 4
    end type nautilus_output_shape
 
@@ -37,42 +37,41 @@ contains
    pure function fstring_to_carray(string_f03) result(array_c)
       ! > This function take a fortran string a make it a c-string, performing triming.
       ! > Used valgrind to check that `transfer` does not do ivlaid read or write.
-      use, intrinsic :: iso_c_binding, only : c_char, c_null_char
+      use, intrinsic :: iso_c_binding, only: c_char, c_null_char
 
-      character(len = *), intent(in) :: string_f03
-      character(kind = c_char) :: array_c(len_trim(string_f03) + 1)
-      integer l
+      character(len=*), intent(in) :: string_f03
+      character(kind=c_char) :: array_c(len_trim(string_f03) + 1)
+      integer :: l
 
       l = size(array_c)
 
-      array_c = transfer(source = string_f03, mold = array_c, size = l - 1)
+      array_c = transfer(source=string_f03, mold=array_c, size=l - 1)
       array_c(l) = c_null_char
-   end function
-
+   end function fstring_to_carray
 
    subroutine fill_dataset_strings(ncid, varid, array_strings)
-      use netcdf, only : nf90_put_var
+      use netcdf, only: nf90_put_var
 
       integer, intent(in) :: ncid
       integer, intent(in) :: varid
-      character(len = *), dimension(:), intent(in) :: array_strings
+      character(len=*), dimension(:), intent(in) :: array_strings
 
       integer :: start(2), count(2)
       integer :: i
 
-      integer nb_string
+      integer :: nb_string
 
       nb_string = size(array_strings)
 
-      count = (/  20, 1 /) ! Represent the length of one string, will be set to the actual length to prevent garbage.
-      start = (/ 1, 1 /)
+      count = [20, 1] ! Represent the length of one string, will be set to the actual length to prevent garbage.
+      start = [1, 1]
 
-      do i = 1,nb_string
+      do i = 1, nb_string
          start(2) = i
          count(1) = len_trim(array_strings(i))
 
-         call check(nf90_put_var(ncid = ncid, varid = varid, start = start, count = count, &
-            values = fstring_to_carray(array_strings(i))))
+         call check(nf90_put_var(ncid=ncid, varid=varid, start=start, count=count, &
+                                 values=fstring_to_carray(array_strings(i))))
       end do
 
    end subroutine fill_dataset_strings
@@ -91,7 +90,7 @@ contains
 
       ! Arguments
       character(len=*), intent(in) :: filename
-      type(nautilus_output_shape) :: shapes
+      type(nautilus_output_shape), intent(in) :: shapes
 
       ! `id` for the netcdf file.
       integer :: ncid
@@ -107,8 +106,10 @@ contains
 
       integer :: shared_dims(2)
 
-      real(fp) :: default_fill_value = -1.
+      real(fp) :: default_fill_value
       character(LEN=20), dimension(4) :: mol_column_density_default
+
+      default_fill_value = -1.
 
       mol_column_density_default(1) = "H_column_density"
       mol_column_density_default(2) = "H2_column_density"
@@ -226,9 +227,8 @@ contains
       use netcdf
       use global_variables
 
-
       ! Input
-      integer, intent(in) :: index  !<[in] The reference index of the current output
+      integer, intent(in) :: index !<[in] The reference index of the current output
 
       integer :: ncid, varid
       integer :: start(3), count(3)
@@ -247,7 +247,7 @@ contains
       use global_variables
 
       ! Input
-      integer, intent(in) :: index  !<[in] The reference index of the current output
+      integer, intent(in) :: index !<[in] The reference index of the current output
 
       integer :: ncid
       integer :: varid_time
@@ -294,7 +294,7 @@ contains
       use global_variables
 
       ! Input
-      integer, intent(in) :: index  !<[in] The reference index of the current output
+      integer, intent(in) :: index !<[in] The reference index of the current output
 
       integer :: ncid
       integer :: varid

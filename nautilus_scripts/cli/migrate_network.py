@@ -223,7 +223,7 @@ def load_data(engine: Engine, dir: Path, empty: bool):
     def load_species(kind: Kind, key: str):
         """Load data from gas or grain."""
         with Session(engine) as session:
-            with open(dir / key, 'r') as file:
+            with open(dir / key) as file:
                 for line in read_fortran_lines(file):
                     entry = species_format.read(line)
 
@@ -256,7 +256,7 @@ def load_data(engine: Engine, dir: Path, empty: bool):
         ]
 
         with Session(engine) as session:
-            with open(dir / key, 'r') as file:
+            with open(dir / key) as file:
                 for line in read_fortran_lines(file):
                     l = reaction_format_full.read(line)
 
@@ -282,7 +282,7 @@ def load_data(engine: Engine, dir: Path, empty: bool):
         fmt = FortranRecordReader('(A11,I4,F9.0,F6.0,A28,1X,F8.2)')
 
         with Session(engine) as session:
-            with open(dir / key, 'r') as file:
+            with open(dir / key) as file:
                 for line in read_fortran_lines(file):
                     entry = fmt.read(line)
 

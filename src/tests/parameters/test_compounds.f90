@@ -1,5 +1,6 @@
 program test_compounds
    use global_variables, only: MAX_PRODUCTS, MAX_REACTANTS, MAX_COMPOUNDS
+   implicit none(type, external)
 
    if (MAX_REACTANTS /= 3) then
       error stop

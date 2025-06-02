@@ -5,23 +5,23 @@ program nautilus_outputs
    use utilities
    use nautilus_main
 
-   implicit none (type, external)
+   implicit none(type, external)
 
 ! Locals
    character(len=80) :: filename_output
-   integer :: species, output, idx_1D  ! index for loops
+   integer :: species, output, idx_1D ! index for loops
    logical :: isDefined
 
-   character(len=80) :: output_format  !< format used to output data
+   character(len=80) :: output_format !< format used to output data
 
-   real(double_precision), dimension(:, :, :), allocatable :: abundances_out  !< abundances over time for each species. (nb_outputs, nb_species)
+   real(double_precision), dimension(:, :, :), allocatable :: abundances_out !< abundances over time for each species. (nb_outputs, nb_species)
 
-   real(double_precision), dimension(:), allocatable :: time  !< Simulation time [s]
-   real(double_precision), dimension(:, :), allocatable :: gas_temperature_out  !< [K]
-   real(double_precision), dimension(:, :), allocatable :: dust_temperature_out  !< [K]
-   real(double_precision), dimension(:, :), allocatable :: density  !< [part/cm^3]
-   real(double_precision), dimension(:, :), allocatable :: visual_extinction_out  !< visual extinction [mag]
-   real(double_precision), dimension(:, :), allocatable :: zeta_out  !< visual extinction [mag]
+   real(double_precision), dimension(:), allocatable :: time !< Simulation time [s]
+   real(double_precision), dimension(:, :), allocatable :: gas_temperature_out !< [K]
+   real(double_precision), dimension(:, :), allocatable :: dust_temperature_out !< [K]
+   real(double_precision), dimension(:, :), allocatable :: density !< [part/cm^3]
+   real(double_precision), dimension(:, :), allocatable :: visual_extinction_out !< visual extinction [mag]
+   real(double_precision), dimension(:, :), allocatable :: zeta_out !< visual extinction [mag]
 
 ! Initialise all variables from the global_variables module. Only some of them are used here.
    call initialisation()

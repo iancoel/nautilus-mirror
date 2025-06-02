@@ -8,7 +8,9 @@
 !******************************************************************************
 
 module nautilus_io
-   implicit none (type, external)
+   implicit none(type, external)
+
+   public
 contains
    subroutine init_output()
       use global_variables
@@ -39,8 +41,8 @@ contains
       use global_variables, only: NB_PRIME_ELEMENTS, enable_netcdf_support
       use nautilus_default_io, only: write_elemental_abundances_txt => write_elemental_abundances
       ! Input
-      character(len=*), intent(in) :: filename  !< [in] the name of the output file
-      real(double_precision), intent(in), dimension(NB_PRIME_ELEMENTS) :: el_abundances  !< [in] Elemental abundances, either initial or current ones
+      character(len=*), intent(in) :: filename !< [in] the name of the output file
+      real(double_precision), intent(in), dimension(NB_PRIME_ELEMENTS) :: el_abundances !< [in] Elemental abundances, either initial or current ones
       if (.not. enable_netcdf_support) then
          call write_elemental_abundances_txt(filename, el_abundances)
       else
@@ -54,8 +56,7 @@ contains
       use nautilus_netcdf_io, only: write_current_output_netcdf => write_current_output
       use nautilus_default_io, only: write_current_output_txt => write_current_output
 
-
-      integer, intent(in) :: index  !<[in] The reference index of the current output
+      integer, intent(in) :: index !<[in] The reference index of the current output
 
       if (enable_netcdf_support) then
          call write_current_output_netcdf(index)
@@ -71,7 +72,7 @@ contains
       use nautilus_default_io, only: write_current_rates_txt => write_current_rates
 
       ! Input
-      integer, intent(in) :: index  !<[in] The reference index of the current output
+      integer, intent(in) :: index !<[in] The reference index of the current output
 
       if (enable_netcdf_support) then
          call write_current_rates_netcdf(index)
@@ -87,7 +88,7 @@ contains
       use nautilus_default_io, only: write_H2_CO_col_dens_txt => write_H2_CO_col_dens
 
       ! Input
-      integer, intent(in) :: index  !<[in] The reference index of the current output
+      integer, intent(in) :: index !<[in] The reference index of the current output
 
       if (enable_netcdf_support) then
          call write_H2_CO_col_dens_netcdf(index)
@@ -102,7 +103,7 @@ contains
       use nautilus_default_io, only: write_abundances_txt => write_abundances
 
       ! Input
-      character(len=*), intent(in) :: filename  !<[in] the name of the output file
+      character(len=*), intent(in) :: filename !<[in] the name of the output file
 
       if (.not. enable_netcdf_support) then
          call write_abundances_txt(filename)

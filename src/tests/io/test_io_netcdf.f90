@@ -1,7 +1,7 @@
 program test_io_netcdf
    use nautilus_netcdf_io, only: nautilus_output_shape, init_netcdf
    use global_variables
-   implicit none (type, external)
+   implicit none(type, external)
 
    type(nautilus_output_shape) :: output_shape
    logical :: file_exists
@@ -18,7 +18,7 @@ program test_io_netcdf
    inquire (FILE=netcdf_filename, EXIST=file_exists)
 
    if (.not. file_exists) then
-      error stop  ! File does not exist.
+      error stop ! File does not exist.
    end if
 
 end program test_io_netcdf

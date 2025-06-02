@@ -8,7 +8,7 @@
 !******************************************************************************
 
 module nautilus_default_io
-   implicit none (type, external)
+   implicit none(type, external)
    private
    public write_species, write_elemental_abundances, write_current_output, write_current_rates, write_H2_CO_col_dens, &
       write_abundances
@@ -26,7 +26,6 @@ contains
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine write_species()
       use global_variables
-
 
       ! Locals
       integer :: i
@@ -53,10 +52,9 @@ contains
 
       use global_variables
 
-
       ! Input
-      character(len=*), intent(in) :: filename  !< [in] the name of the output file
-      real(double_precision), intent(in), dimension(NB_PRIME_ELEMENTS) :: el_abundances  !< [in] Elemental abundances, either initial or current ones
+      character(len=*), intent(in) :: filename !< [in] the name of the output file
+      real(double_precision), intent(in), dimension(NB_PRIME_ELEMENTS) :: el_abundances !< [in] Elemental abundances, either initial or current ones
 
       ! Locals
       integer :: i
@@ -90,9 +88,8 @@ contains
       ! Writes 1D outputs
       use global_variables
 
-
       ! Input
-      integer, intent(in) :: index  !<[in] The reference index of the current output
+      integer, intent(in) :: index !<[in] The reference index of the current output
 
       ! Locals
       character(len=80) :: filename_output
@@ -128,9 +125,8 @@ contains
 
       use global_variables
 
-
       ! Input
-      integer, intent(in) :: index  !<[in] The reference index of the current output
+      integer, intent(in) :: index !<[in] The reference index of the current output
 
       ! Locals
       character(len=80) :: filename_output
@@ -161,9 +157,8 @@ contains
 
       use global_variables
 
-
       ! Input
-      integer, intent(in) :: index  !<[in] The reference index of the current output
+      integer, intent(in) :: index !<[in] The reference index of the current output
 
       ! Locals
       character(len=80) :: filename_output
@@ -201,9 +196,8 @@ contains
 
       use global_variables
 
-
       ! Input
-      character(len=*), intent(in) :: filename  !<[in] the name of the output file
+      character(len=*), intent(in) :: filename !<[in] the name of the output file
 
       ! Locals
       integer :: i

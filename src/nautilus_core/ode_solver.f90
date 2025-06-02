@@ -1,5 +1,5 @@
 module ode_solver
-   implicit none (type, external)
+   implicit none(type, external)
 
 contains
 
@@ -15,7 +15,6 @@ contains
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine set_chemical_reactants()
       use global_variables
-
 
       ! Locals
       integer :: I, J, L
@@ -55,7 +54,7 @@ contains
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine count_nonzeros()
       use global_variables
-      implicit none
+      implicit none(type, external)
 
       ! Locals
       integer :: i
@@ -143,14 +142,14 @@ contains
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_jacobian(N, T, Y, J, IAN, JAN, PDJ)
       use global_variables
-      implicit none
+      implicit none(type, external)
 
       ! Inputs
-      integer, intent(in) :: N  !<[in] number of first order ODEs.
-      integer, intent(in) :: J  !<[in] Index representing the J-th column of the jacobian
-      real(double_precision), intent(in) :: T  !<[in] the initial value of the independent variable t.
-      real(double_precision), intent(in), dimension(N) :: IAN  !<[in] structure descriptor array of size N + 1.
-      real(double_precision), intent(in), dimension(N) :: JAN  !<[in] structure descriptor array of size NNZ.
+      integer, intent(in) :: N !<[in] number of first order ODEs.
+      integer, intent(in) :: J !<[in] Index representing the J-th column of the jacobian
+      real(double_precision), intent(in) :: T !<[in] the initial value of the independent variable t.
+      real(double_precision), intent(in), dimension(N) :: IAN !<[in] structure descriptor array of size N + 1.
+      real(double_precision), intent(in), dimension(N) :: JAN !<[in] structure descriptor array of size NNZ.
       !!\n IAN and JAN together describe the sparsity
       !!\n structure of the Jacobian matrix, as used by
       !!\n DLSODES when MITER = 1 or 2.
@@ -166,7 +165,7 @@ contains
       !!\n (If MOSS = 0, IAN/JAN may differ from the
       !!\n input IA/JA because of a different ordering
       !!\n in each column, and added diagonal entries.)
-      real(double_precision), intent(in), dimension(nb_species) :: Y  !< [in] abundances
+      real(double_precision), intent(in), dimension(nb_species) :: Y !< [in] abundances
 
       ! Outputs
       real(double_precision), intent(out), dimension(nb_species) :: PDJ !<[out] J-th column of df/dy
@@ -177,20 +176,20 @@ contains
       real(double_precision), dimension(nb_species + 1) :: PDJ2
       integer :: i
       integer :: reactant1_idx, reactant2_idx, reactant3_idx, product1_idx, product2_idx, product3_idx, product4_idx, product5_idx
-      integer :: reaction_idx  ! The index of a given reaction
+      integer :: reaction_idx ! The index of a given reaction
 
       ! Temp values to increase speed
-      real(double_precision) :: H_number_density_squared  ! H_number_density*H_number_density, to gain speed
-      real(double_precision) :: tmp_value  ! To optimize speed, temporary variable is created to avoid multiple calculation of the same thing
+      real(double_precision) :: H_number_density_squared ! H_number_density*H_number_density, to gain speed
+      real(double_precision) :: tmp_value ! To optimize speed, temporary variable is created to avoid multiple calculation of the same thing
 
-      no_species = nb_species + 1  ! Index corresponding to no species (meaning that there is no 3rd reactant for instance
+      no_species = nb_species + 1 ! Index corresponding to no species (meaning that there is no 3rd reactant for instance
 
       H_number_density_squared = actual_gas_density*actual_gas_density
 
       PDJ2(1:nb_species + 1) = 0.d0
 
       do i = 1, nb_reactions_using_species(j)
-         reaction_idx = relevant_reactions(i, j)  ! j being the species index, given as a parameter
+         reaction_idx = relevant_reactions(i, j) ! j being the species index, given as a parameter
          if ((REACTION_TYPE(reaction_idx) /= 90)) then
 
             reactant1_idx = REACTION_COMPOUNDS_ID(1, reaction_idx)
@@ -415,7 +414,7 @@ contains
       use global_variables
 
       ! Locals
-      integer, dimension(nb_reactions, nb_species + 1) :: is_species_used  ! For each species, tell which reactions use it or not
+      integer, dimension(nb_reactions, nb_species + 1) :: is_species_used ! For each species, tell which reactions use it or not
       !! (0 if not used, 1 if used at least once)
 
       integer :: reaction, species, idx
@@ -444,7 +443,7 @@ contains
 
       allocate (relevant_reactions(max_reactions_same_species, nb_species))
 
-      relevant_reactions(1:max_reactions_same_species, 1:nb_species) = 0  ! For the extra elements (because not all species
+      relevant_reactions(1:max_reactions_same_species, 1:nb_species) = 0 ! For the extra elements (because not all species
       !! will have 'max_reactions' reactions involving it).
 
       ! For each species, we get the references of reactions that have it as a reactant. The number of reactions is different for each species
@@ -503,7 +502,7 @@ contains
       use global_variables
 
       ! Inputs
-      real(double_precision), intent(in), dimension(nb_species) :: Y  !< [in] abundances
+      real(double_precision), intent(in), dimension(nb_species) :: Y !< [in] abundances
 
       ! Locals
       integer :: i, j, k
@@ -516,8 +515,8 @@ contains
       real(double_precision), dimension(dummy_n) :: dummy_ian, dummy_jan
 
       ! For IA and JA
-      integer, dimension(nb_species + 1) :: IA  !< For each species, the number (minus 1) of non-zeros values for the previous species
-      integer, dimension(liw) :: JA  !< List the non-zeros values. For each non-zeros values, tell to what species it correspond
+      integer, dimension(nb_species + 1) :: IA !< For each species, the number (minus 1) of non-zeros values for the previous species
+      integer, dimension(liw) :: JA !< List the non-zeros values. For each non-zeros values, tell to what species it correspond
 
       call set_constant_rates()
       call set_dependant_rates(Y)
@@ -575,14 +574,13 @@ contains
    subroutine get_temporal_derivatives(N, T, Y, YDOT)
       use global_variables
 
-
       ! Inputs
-      integer, intent(in) :: N  !<[in] number of first order ODEs.
-      real(double_precision), intent(in), dimension(nb_species) :: Y  !< [in] abundances
-      real(double_precision), intent(in) :: T  !<[in] Not used by the code, but needed for the ODEPACK call format expected for FCHEM in dlsodes
+      integer, intent(in) :: N !<[in] number of first order ODEs.
+      real(double_precision), intent(in), dimension(nb_species) :: Y !< [in] abundances
+      real(double_precision), intent(in) :: T !<[in] Not used by the code, but needed for the ODEPACK call format expected for FCHEM in dlsodes
 
       ! Outputs
-      real(double_precision), intent(out), dimension(nb_species) :: YDOT  !<[out] derivative of the abundances
+      real(double_precision), intent(out), dimension(nb_species) :: YDOT !<[out] derivative of the abundances
 
       ! Locals
       integer :: no_species
@@ -783,7 +781,6 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          if (reactant2_idx /= no_species) YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
          if (reactant3_idx /= no_species) YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
 
-
          ! After computing the rates, we have to compute the parts of the appearance rates of that depend on the species
          ! abundances involved in the reaction
 
@@ -964,7 +961,6 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
    subroutine set_constant_rates()
 
       use global_variables
-
 
       ! Locals
       real(double_precision) :: T300, TI, TSQ
@@ -1243,7 +1239,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
             EVAPORATION_RATES(reactant_1_idx(J)) = EVAPORATION_RATES(reactant_1_idx(J)) + reaction_rates(J)
           if (species_name(reactant_1_idx(J)) == YJH2) EVAPORATION_RATES_H2 = EVAPORATION_RATES_H2 + RATE_A(J)*branching_ratio(J)* &
-                                               (actual_zeta/1.3D-17)*VIBRATION_FREQUENCY(reactant_1_idx(J))* &
+                                                                     (actual_zeta/1.3D-17)*VIBRATION_FREQUENCY(reactant_1_idx(J))* &
                                                                   FE_IONISATION_RATE*CR_PEAK_DURATION*exp(-ED_H2/CR_PEAK_GRAIN_TEMP)
 
          end do
@@ -1330,24 +1326,23 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       use shielding
       use global_variables
 
-
       ! Inputs
-      real(double_precision), intent(in), dimension(nb_species) :: Y  !< [in] abundances (relative to H) [number ratio]
+      real(double_precision), intent(in), dimension(nb_species) :: Y !< [in] abundances (relative to H) [number ratio]
 
       ! Locals
-      real(double_precision) :: ACTIV  !< [no unit] ratio between the energy barrier (in K) and the temperature of the grain
-      real(double_precision) :: BARR  !< Probability to cross the barrier (interrim calculation variable) TODO unit?
-      real(double_precision) :: DIFF  !< TODO description/units ???
+      real(double_precision) :: ACTIV !< [no unit] ratio between the energy barrier (in K) and the temperature of the grain
+      real(double_precision) :: BARR !< Probability to cross the barrier (interrim calculation variable) TODO unit?
+      real(double_precision) :: DIFF !< TODO description/units ???
       !  real(double_precision) :: ACTIVCR !< [no unit] ratio between the energy barrier (in K) and the peak temperature of the grain when hit by a cosmic ray
       !  real(double_precision) :: BARRCR !< TODO description/units ???
       !  real(double_precision) :: DIFFCR !< TODO description/units ???
-      real(double_precision) :: PROBH2H2  ! probability for the encounter desorption process.
+      real(double_precision) :: PROBH2H2 ! probability for the encounter desorption process.
       real(double_precision) :: TETABIS, TETABIS1, TETABIS2, TETABIS3
       !!  real(double_precision) :: T300, TI, TSQ
       real(double_precision) :: TSQ
       !  real(double_precision) :: YMOD1, YMOD2
-      integer :: IMOD1  !< modify rate flag for reactant 1
-      integer :: IMOD2  !< modify rate flag for reactant 2
+      integer :: IMOD1 !< modify rate flag for reactant 1
+      integer :: IMOD2 !< modify rate flag for reactant 2
       integer :: j, l, m
       real(double_precision) :: tunneling_rate
       !  integer :: NGS,NEA,NPATH,NEVAP,ATOMS
@@ -1356,25 +1351,25 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       !  integer :: i,k,n4, n5, n6
       !  real(double_precision), dimension(nb_species) :: SMASS
 
-      real(double_precision) :: ab_tot  !< Sum of all abundances on grain (surface+mantle)
-      real(double_precision) :: ab_surf  !< Sum of all abundances on grain surface
-      real(double_precision) :: ab_mant  !< Sum of all abundances on grain mantle
-      real(double_precision) :: ab_lay  !< Abundance in 1 layer
+      real(double_precision) :: ab_tot !< Sum of all abundances on grain (surface+mantle)
+      real(double_precision) :: ab_surf !< Sum of all abundances on grain surface
+      real(double_precision) :: ab_mant !< Sum of all abundances on grain mantle
+      real(double_precision) :: ab_lay !< Abundance in 1 layer
       real(double_precision) :: sumlaysurf
       real(double_precision) :: sumlaymant
 
-      real(double_precision) :: MLAY  !< Number of layers from which species can desorb
-      real(double_precision) :: SUMLAY  !< Total number of layers on the grain surface
-      real(double_precision) :: UVCR  !< Scaling factor for CR generated UV
+      real(double_precision) :: MLAY !< Number of layers from which species can desorb
+      real(double_precision) :: SUMLAY !< Total number of layers on the grain surface
+      real(double_precision) :: UVCR !< Scaling factor for CR generated UV
       !! The reference used is 1.3x10^-17 s-1
       real(double_precision) :: cond
 
-      real(double_precision) :: abH2O  !< H2O abundance on grains surface
-      real(double_precision) :: abNH3  !< NH3 abundance on grains surface
-      real(double_precision) :: abCO2  !< CO2 abundance on grains surface
-      real(double_precision) :: abCH4  !< CH4 abundance on grains surface
-      real(double_precision) :: abCH3OH  !< CH3OH abundance on grains surface
-      real(double_precision) :: abCO  !< CO abundance on grains surface
+      real(double_precision) :: abH2O !< H2O abundance on grains surface
+      real(double_precision) :: abNH3 !< NH3 abundance on grains surface
+      real(double_precision) :: abCO2 !< CO2 abundance on grains surface
+      real(double_precision) :: abCH4 !< CH4 abundance on grains surface
+      real(double_precision) :: abCH3OH !< CH3OH abundance on grains surface
+      real(double_precision) :: abCO !< CO abundance on grains surface
 
       real(double_precision) :: prob_reac, prob_deso, prob_diff
 
@@ -1388,7 +1383,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       real(double_precision) :: f11, f21, f12, f22
 
       ! Define a few parameters from the gas temperature
-      TSQ = sqrt(actual_gas_temp)  ! used in the accretion rate and Eley-Rideal calculation rate
+      TSQ = sqrt(actual_gas_temp) ! used in the accretion rate and Eley-Rideal calculation rate
 
       ! Setting to zero some temporary tables of evaporation rates (summing all evaporation types)
       EVAPORATION_RATES_TEMPO(:) = 0.D0
@@ -1513,9 +1508,10 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
                   ! Linear extrapolation of the three shileding factors
                   do L = 1, NL2 - 1
-                     if ((N2CO(L) <= NCO) .and. (N2CO(L + 1) >= NCO)) &
+                     if ((N2CO(L) <= NCO) .and. (N2CO(L + 1) >= NCO)) then
                         TETABIS2 = T2CO(L) + (NCO - N2CO(L))*(T2CO(L + 1) - T2CO(L)) &
                                    /(N2CO(L + 1) - N2CO(L))
+                     end if
                   end do
 
                   do L = 1, NL3 - 1
@@ -1539,10 +1535,10 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
                   reaction_rates(J) = reaction_rates(J)*UV_FLUX
 
                   ! --- Self shielding of CO from Visser et al. (2009) ---
-               elseif (is_absorption_co == 2) then
+               else if (is_absorption_co == 2) then
                   int = 1.0D+00
-                  if (nco > nco_co(47)) nco = nco_co(47)  ! nco = max(nco_co) if greater than max(nco_co)
-                  if (nh2 > nh2_co(42)) nh2 = nh2_co(42)  ! nh2 = max(nh2_co) if greater than max(nh2_co)
+                  if (nco > nco_co(47)) nco = nco_co(47) ! nco = max(nco_co) if greater than max(nco_co)
+                  if (nh2 > nh2_co(42)) nh2 = nh2_co(42) ! nh2 = max(nh2_co) if greater than max(nh2_co)
                   do l = 1, 46
                      if ((nco_co(l) <= nco) .and. (nco_co(l + 1) >= nco)) then
                         do m = 1, 41
@@ -1584,8 +1580,8 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             ! ====== N2 self-shielding
             if ((REACTION_COMPOUNDS_NAMES(1, J) == YN2) .and. (is_absorption_n2 == 1)) then
                int = 1.0D+00
-               if (nn2 > nn2_n2(46)) nn2 = nn2_n2(46)  ! nn2 = max(nn2_n2) if greater than max(nn2_n2)
-               if (nh2 > nh2_n2(46)) nh2 = nn2_n2(46)  ! nh2 = max(nh2_n2) if greater than max(nh2_n2)
+               if (nn2 > nn2_n2(46)) nn2 = nn2_n2(46) ! nn2 = max(nn2_n2) if greater than max(nn2_n2)
+               if (nh2 > nh2_n2(46)) nh2 = nn2_n2(46) ! nh2 = max(nh2_n2) if greater than max(nh2_n2)
                do l = 1, 45
                   if ((nn2_n2(l) <= nn2) .and. (nn2_n2(l + 1) >= nn2)) then
                      do m = 1, 45
@@ -1648,16 +1644,18 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
             ! ========= Set accretion rates
             ! Calling special cases for H and H2
-            if ((species_name(reactant_1_idx(J)) == YH) .or. (species_name(reactant_1_idx(J)) == YH2)) &
+            if ((species_name(reactant_1_idx(J)) == YH) .or. (species_name(reactant_1_idx(J)) == YH2)) then
                call sticking_special_cases(j, sumlay)
+            end if
 
             ! Compute accretion rates for other species
             ACCRETION_RATES(reactant_1_idx(J)) = ACC_RATES_PREFACTOR(reactant_1_idx(J))*TSQ*Y(reactant_1_idx(J))*actual_gas_density
 
             ! when the adhoc h2 formation is activated 1/2 of the adsorbed H are availables for grain reactions (other than h2 formation) and
             ! 1/2 for the formation of h2
-            if ((IS_H2_ADHOC_FORM == 1) .and. (species_name(reactant_1_idx(J)) == YH)) &
+            if ((IS_H2_ADHOC_FORM == 1) .and. (species_name(reactant_1_idx(J)) == YH)) then
                ACCRETION_RATES(reactant_1_idx(J)) = 0.5D+00*ACCRETION_RATES(reactant_1_idx(J))
+            end if
 
             ! Special cases when Eley-Rideal and complex induced reactions are activated. The computation depends on the ice composition
             if (is_er_cir /= 0) then
@@ -1820,7 +1818,6 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          end do
          end if
 
-
          !-------------------------------------------------------------
          !  (14) Grain surface reactions
          !-------------------------------------------------------------
@@ -1828,8 +1825,8 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          do J = type_id_start(14), type_id_stop(14)
 
             ! These are used to identify if the reactants are H or H2
-            IMOD1 = 0  !FOR MODIFIED RATES
-            IMOD2 = 0  !FOR MODIFIED RATES
+            IMOD1 = 0 !FOR MODIFIED RATES
+            IMOD2 = 0 !FOR MODIFIED RATES
 
             !!!!!
             ! Calculation of the reactant diffusion rates
@@ -1930,8 +1927,9 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             ! Some modification of the rate probably from M. Ruaud
             ! If the number of mantle layer is > 1, we consider that t(diff) (the time required by a species to
             ! scan the entire grain sites) is given by the Number of sites on a layer time the number of layer time t(hop)
-            if (any(REACTION_COMPOUNDS_NAMES(:, j) (1:1) == "K") .and. sumlaymant > 1.0d0) &
-                reaction_rates(J) = reaction_rates(J)/sumlaymant
+            if (any(REACTION_COMPOUNDS_NAMES(:, j) (1:1) == "K") .and. sumlaymant > 1.0d0) then
+               reaction_rates(J) = reaction_rates(J)/sumlaymant
+            end if
 
             ! H2 formation by LH mechanism is turned off when the ad hoc formation of H2 is activated
             ! IS_H2_ADHOC_FORM is set in parameters.in
@@ -1954,7 +1952,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             if ((is_chem_des == 1) .and. (SUMLAY > 4.D0)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD2_water(J)
             if ((is_chem_des == 2)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD3(J)
 
-        end do
+         end do
 
          !-------------------------------------------------------------
          !  (19-20) Photodissociations by UV photons on grain surfaces
@@ -2000,7 +1998,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          !  Modified on March 20th to take into account the dilution rather
          !  than just the number of sites on grains
          !-------------------------------------------------------------
-         if ((type_id_start(89) /= 0).and.(is_nondiffusive_chem == 2)) then
+         if ((type_id_start(89) /= 0) .and. (is_nondiffusive_chem == 2)) then
             do J = type_id_start(89), type_id_stop(89)
                !        reaction_rates(J)=RATE_A(J) * (VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
                !                                 VIBRATION_FREQUENCY(reactant_2_idx(J))) / &
@@ -2013,8 +2011,8 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
                               VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)* &
                                                                                     exp(-RATE_C(J)/actual_dust_temp)
 
-              ! reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + VIBRATION_FREQUENCY(reactant_2_idx(J)))/ &
-              !                     (max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)*exp(-RATE_C(J)/actual_dust_temp)
+               ! reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + VIBRATION_FREQUENCY(reactant_2_idx(J)))/ &
+               !                     (max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)*exp(-RATE_C(J)/actual_dust_temp)
             end do
          end if
 
@@ -2031,7 +2029,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          ! format as for the other processes.
          !-------------------------------------------------------------
 
-         if ((type_id_stop(90) /= 0).and.(is_nondiffusive_chem == 1))  then
+         if ((type_id_stop(90) /= 0) .and. (is_nondiffusive_chem == 1)) then
             do J = type_id_start(90), type_id_stop(90)
                ! These are used to identify if the reactants are H or H2
                IMOD1 = 0 !FOR MODIFIED RATES
@@ -2175,11 +2173,10 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
       use global_variables
 
+      real(double_precision), intent(in), dimension(nb_species) :: Y !< [in] abundances (relative to H) [number ratio]
 
-      real(double_precision), intent(in), dimension(nb_species) :: Y  !< [in] abundances (relative to H) [number ratio]
-
-      real(double_precision) :: ab_surf  !< Sum of all abundances on grain surface
-      real(double_precision) :: ab_mant  !< Sum of all abundances on grain mantle
+      real(double_precision) :: ab_surf !< Sum of all abundances on grain surface
+      real(double_precision) :: ab_mant !< Sum of all abundances on grain mantle
       !  real(double_precision) :: ab_lay  !< Abundance in 1 layer
 
       real(double_precision) :: sumlaysurf
@@ -2297,15 +2294,14 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
       use global_variables
 
-
       ! Inputs
-      integer, intent(in) :: J  !<[in] index of a given reaction
-      real(double_precision), intent(in) :: SUMLAY  !<[in] TODO description/units ???
+      integer, intent(in) :: J !<[in] index of a given reaction
+      real(double_precision), intent(in) :: SUMLAY !<[in] TODO description/units ???
 
       ! Locals
       real(double_precision) :: LTD
       real(double_precision) :: fH2O
-      character(len=11) :: reactant1, product1, product2  !< species names for first reactant, and first and second products of a given reaction
+      character(len=11) :: reactant1, product1, product2 !< species names for first reactant, and first and second products of a given reaction
 
       reactant1 = REACTION_COMPOUNDS_NAMES(1, J)
       product1 = REACTION_COMPOUNDS_NAMES(MAX_REACTANTS + 1, J)
@@ -2321,7 +2317,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
              (product1 == 'O          ' .and. product2 == 'CO         ')) then
             reaction_rates(J) = reaction_rates(J)*1.1E-03*(1.d0 - exp(-SUMLAY/4.6E+00))/RATE_A(J)
          end if
-      elseif (actual_dust_temp > 3.5E+01) then
+      else if (actual_dust_temp > 3.5E+01) then
          if (product1 == 'CO2        ') then
             reaction_rates(J) = reaction_rates(J)*2.2E-03*(1.d0 - exp(-SUMLAY/5.8E+00))/RATE_A(J)
          end if
@@ -2371,9 +2367,8 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
       use global_variables
 
-
       ! Inputs
-      integer, intent(in) :: J  !<[in] index of a given reaction
+      integer, intent(in) :: J !<[in] index of a given reaction
       real(double_precision), intent(in) :: SUMLAY
 
       ! Local

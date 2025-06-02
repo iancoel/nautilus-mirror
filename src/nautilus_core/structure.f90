@@ -10,19 +10,19 @@
 
 module structure
    use numerical_types
-   implicit none (type, external)
+   implicit none(type, external)
 
-   integer :: structure_sample  !< the number of points from structure_evolution.dat, about the time evolution of the physical structure properties
+   integer :: structure_sample !< the number of points from structure_evolution.dat, about the time evolution of the physical structure properties
 
-   real(double_precision), allocatable, dimension(:) :: structure_time  !< dim(structure_sample) time [s] read from structure_evolution.dat
-   real(double_precision) :: structure_sample_step  !< time [s] between each sample point for the structure evolution
+   real(double_precision), allocatable, dimension(:) :: structure_time !< dim(structure_sample) time [s] read from structure_evolution.dat
+   real(double_precision) :: structure_sample_step !< time [s] between each sample point for the structure evolution
 
-   real(double_precision), allocatable, dimension(:) :: structure_log_Av  !< dim(structure_sample) log10(Av) [log10(mag)] read from structure_evolution.dat
-   real(double_precision), allocatable, dimension(:) :: structure_log_density  !< dim(structure_sample) log10(density) [log10(part/cm^3)] read from structure_evolution.dat
-   real(double_precision), allocatable, dimension(:) :: structure_log_gas_temperature  !< dim(structure_sample) log10(gas temperature) [log10(K)] read from structure_evolution.dat
+   real(double_precision), allocatable, dimension(:) :: structure_log_Av !< dim(structure_sample) log10(Av) [log10(mag)] read from structure_evolution.dat
+   real(double_precision), allocatable, dimension(:) :: structure_log_density !< dim(structure_sample) log10(density) [log10(part/cm^3)] read from structure_evolution.dat
+   real(double_precision), allocatable, dimension(:) :: structure_log_gas_temperature !< dim(structure_sample) log10(gas temperature) [log10(K)] read from structure_evolution.dat
 
-   logical :: read_dust  !< If dust temperature must be read directly from the data file (or not)
-   real(double_precision), allocatable, dimension(:) :: structure_log_dust_temperature  !< dim(structure_sample) log10(dust temperature) [log10(K)] read from structure_evolution.dat
+   logical :: read_dust !< If dust temperature must be read directly from the data file (or not)
+   real(double_precision), allocatable, dimension(:) :: structure_log_dust_temperature !< dim(structure_sample) log10(dust temperature) [log10(K)] read from structure_evolution.dat
 
 contains
 
@@ -48,15 +48,14 @@ contains
       use global_variables
       use utilities
 
-
-      character(len=80) :: filename = 'structure_evolution.dat'  !< name of the file in which time evolution is stored
+      character(len=80) :: filename = 'structure_evolution.dat' !< name of the file in which time evolution is stored
       character(len=80) :: line
-      character(len=1), parameter :: comment_character = '!'  !< character that will indicate that the rest of the line is a comment
-      integer :: comment_position  !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error  !< to store the state of a read instruction
+      character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
+      integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
+      integer :: error !< to store the state of a read instruction
       integer :: nb_columns
 
-      integer :: i  !< loop index
+      integer :: i !< loop index
       logical :: isDefined
 !------------------------------------------------------------------------------
 
@@ -167,16 +166,16 @@ contains
       use global_variables, only: INITIAL_CR_IONISATION_RATE
 
       ! Inputs
-      real(double_precision), intent(in) :: time  !<[in] Current time of the simulation [s]
+      real(double_precision), intent(in) :: time !<[in] Current time of the simulation [s]
 
       ! Outputs
-      real(double_precision), intent(out) :: Av  !<[out] Visual extinction [mag]
-      real(double_precision), intent(out) :: gas_temperature  !<[out] gas temperature [K]
-      real(double_precision), intent(out) :: density  !<[out] gas density [part/cm^3]
-      real(double_precision), intent(out) :: zeta  !<[out] cosmic-ray ionisation rate [s-1]
+      real(double_precision), intent(out) :: Av !<[out] Visual extinction [mag]
+      real(double_precision), intent(out) :: gas_temperature !<[out] gas temperature [K]
+      real(double_precision), intent(out) :: density !<[out] gas density [part/cm^3]
+      real(double_precision), intent(out) :: zeta !<[out] cosmic-ray ionisation rate [s-1]
 
       ! Local
-      integer :: closest_low_id  ! the index of the first closest lower value of radius regarding the radius value given in parameter of the subroutine.
+      integer :: closest_low_id ! the index of the first closest lower value of radius regarding the radius value given in parameter of the subroutine.
       !------------------------------------------------------------------------------
 
       closest_low_id = minloc(abs(structure_time - time), 1)
@@ -204,13 +203,13 @@ contains
                                   INITIAL_CR_IONISATION_RATE
 
       ! Inputs
-      real(double_precision), intent(in) :: time  !<[in] Current time of the simulation [s]
+      real(double_precision), intent(in) :: time !<[in] Current time of the simulation [s]
 
       ! Outputs
-      real(double_precision), intent(out) :: Av  !<[out] Visual extinction [mag]
-      real(double_precision), intent(out) :: gas_temperature  !<[out] gas temperature [K]
-      real(double_precision), intent(out) :: density  !<[out] gas density [part/cm^3]
-      real(double_precision), intent(out) :: zeta  !<[out] cosmic-ray ionisation rate [s-1]
+      real(double_precision), intent(out) :: Av !<[out] Visual extinction [mag]
+      real(double_precision), intent(out) :: gas_temperature !<[out] gas temperature [K]
+      real(double_precision), intent(out) :: density !<[out] gas density [part/cm^3]
+      real(double_precision), intent(out) :: zeta !<[out] cosmic-ray ionisation rate [s-1]
 
       !------------------------------------------------------------------------------
 
@@ -235,16 +234,15 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_grain_temperature_gas(space, time, gas_temperature, av, uv_factor, grain_temperature)
 
-
       ! Inputs
-      integer, intent(in) :: space  !<[in] current spatial point in 1D.
-      real(double_precision), intent(in) :: time  !<[in] current time of the simulation [s]
-      real(double_precision), intent(in) :: gas_temperature  !<[in] gas temperature [K]
-      real(double_precision), intent(in) :: av  !<[in] visual extinction [mag]
-      real(double_precision), intent(in) :: uv_factor  !< Scale factor for the UV flux, in unit of the reference flux
+      integer, intent(in) :: space !<[in] current spatial point in 1D.
+      real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
+      real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
+      real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+      real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux
 
       ! Outputs
-      real(double_precision), intent(out) :: grain_temperature  !<[out] grain temperature [K]
+      real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
       !------------------------------------------------------------------------------
 
       grain_temperature = gas_temperature
@@ -267,14 +265,14 @@ contains
       use global_variables, only: initial_dust_temperature
 
       ! Inputs
-      integer, intent(in) :: space  !<[in] current spatial point in 1D.
-      real(double_precision), intent(in) :: time  !<[in] current time of the simulation [s]
-      real(double_precision), intent(in) :: gas_temperature  !<[in] gas temperature [K]
-      real(double_precision), intent(in) :: av  !<[in] visual extinction [mag]
-      real(double_precision), intent(in) :: uv_factor  !< Scale factor for the UV flux, in unit of the reference flux
+      integer, intent(in) :: space !<[in] current spatial point in 1D.
+      real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
+      real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
+      real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+      real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux
 
       ! Outputs
-      real(double_precision), intent(out) :: grain_temperature  !<[out] grain temperature [K]
+      real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
       !------------------------------------------------------------------------------
 
       grain_temperature = initial_dust_temperature
@@ -298,16 +296,16 @@ contains
    subroutine get_grain_temp_computed_hocuk(space, time, gas_temperature, av, uv_factor, grain_temperature)
 
       ! Inputs
-      integer, intent(in) :: space  ![in] current spatial point for 1D
-      real(double_precision), intent(in) :: time  !<[in] current time of the simulation [s]
-      real(double_precision), intent(in) :: gas_temperature  !<[in] gas temperature [K]
-      real(double_precision), intent(in) :: av  !<[in] visual extinction [mag]
-      real(double_precision), intent(in) :: uv_factor  !< Scale factor for the UV flux, in unit of the reference flux
+      integer, intent(in) :: space ![in] current spatial point for 1D
+      real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
+      real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
+      real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+      real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux
 
       ! Outputs
-      real(double_precision), intent(out) :: grain_temperature  !<[out] Steady state dust temperature [K]
+      real(double_precision), intent(out) :: grain_temperature !<[out] Steady state dust temperature [K]
 
-      grain_temperature = (11.D0 + 5.7D0*tanh(0.61D0 - dlog10(av)))*uv_factor**(1.D0/5.9d0)
+      grain_temperature = (11.D0 + 5.7D0*tanh(0.61D0 - log10(av)))*uv_factor**(1.D0/5.9d0)
 
    end subroutine get_grain_temp_computed_hocuk
 
@@ -325,14 +323,14 @@ contains
       use global_variables, only: tmp_grain_temperature
 
 ! Inputs
-      integer, intent(in) :: space  !<[in] current spatial point in 1D.
-      real(double_precision), intent(in) :: time  !<[in] current time of the simulation [s]
-      real(double_precision), intent(in) :: gas_temperature  !<[in] gas temperature [K]
-      real(double_precision), intent(in) :: av  !<[in] visual extinction [mag]
-      real(double_precision), intent(in) :: uv_factor  !< Scale factor for the UV flux, in unit of the reference flux
+      integer, intent(in) :: space !<[in] current spatial point in 1D.
+      real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
+      real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
+      real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+      real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux
 
 ! Outputs
-      real(double_precision), intent(out) :: grain_temperature  !<[out] grain temperature [K]
+      real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
 !------------------------------------------------------------------------------
 
       grain_temperature = tmp_grain_temperature(space)
@@ -354,20 +352,19 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_grain_temperature_table_evolv(space, time, gas_temperature, av, uv_factor, grain_temperature)
 
-
       ! Inputs
-      integer, intent(in) :: space  !<[in] current spatial point in 1D.
-      real(double_precision), intent(in) :: time  !<[in] current time of the simulation [s]
-      real(double_precision), intent(in) :: gas_temperature  !<[in] gas temperature [K]
-      real(double_precision), intent(in) :: av  !<[in] visual extinction [mag]
-      real(double_precision), intent(in) :: uv_factor  !< Scale factor for the UV flux, in unit of the reference flux
+      integer, intent(in) :: space !<[in] current spatial point in 1D.
+      real(double_precision), intent(in) :: time !<[in] current time of the simulation [s]
+      real(double_precision), intent(in) :: gas_temperature !<[in] gas temperature [K]
+      real(double_precision), intent(in) :: av !<[in] visual extinction [mag]
+      real(double_precision), intent(in) :: uv_factor !< Scale factor for the UV flux, in unit of the reference flux
 
       ! Outputs
-      real(double_precision), intent(out) :: grain_temperature  !<[out] grain temperature [K]
+      real(double_precision), intent(out) :: grain_temperature !<[out] grain temperature [K]
       !------------------------------------------------------------------------------
 
       ! Local
-      integer :: closest_low_id  ! the index of the first closest lower value of radius regarding the radius value given in parameter of the subroutine.
+      integer :: closest_low_id ! the index of the first closest lower value of radius regarding the radius value given in parameter of the subroutine.
       !------------------------------------------------------------------------------
 
       closest_low_id = minloc(abs(structure_time - time), 1)
@@ -390,10 +387,10 @@ contains
    subroutine structure_no_diffusion(timestep, temp_abundances)
       use global_variables
       ! Inputs
-      real(double_precision), intent(in) :: timestep  !<[in] timestep for the diffusion process [s]
+      real(double_precision), intent(in) :: timestep !<[in] timestep for the diffusion process [s]
 
       ! Inputs/Outputs
-      real(double_precision), dimension(:, :), intent(inout) :: temp_abundances  !<[in,out] dim(nb_species, spatial_resolution)
+      real(double_precision), dimension(:, :), intent(inout) :: temp_abundances !<[in,out] dim(nb_species, spatial_resolution)
   !! The abundances for all species, and
   !! all 1D mesh points (relative to H) [number ratio]
 
@@ -544,14 +541,13 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_timestep_0D(current_time, final_time, next_timestep)
 
-
       ! Inputs
-      real(double_precision), intent(in) :: current_time  !<[in] current time [s]
-      real(double_precision), intent(in) :: final_time  !<[in] Final output time of the current
+      real(double_precision), intent(in) :: current_time !<[in] current time [s]
+      real(double_precision), intent(in) :: final_time !<[in] Final output time of the current
   !! loop occurence. The last sub-step must lead exactly to this time [s]
 
       ! Outputs
-      real(double_precision), intent(out) :: next_timestep  !<[out] The next integration sub timestep withing an output integration step [s]
+      real(double_precision), intent(out) :: next_timestep !<[out] The next integration sub timestep withing an output integration step [s]
 
       next_timestep = final_time - current_time
 
@@ -611,26 +607,25 @@ contains
       use global_variables
       use utilities
 
-
-      character(len=80) :: filename = '1D_static.dat'  !< name of the file in which time evolution is stored
+      character(len=80) :: filename = '1D_static.dat' !< name of the file in which time evolution is stored
       character(len=200) :: line
-      character(len=1), parameter :: comment_character = '!'  !< character that will indicate that the rest of the line is a comment
-      integer :: error  !< to store the state of a read instruction
+      character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
+      integer :: error !< to store the state of a read instruction
 
-      real(double_precision), dimension(:), allocatable :: tmp_grid  !< Distance [cm] /!\ But read column is in AU
-      real(double_precision), dimension(:), allocatable :: tmp_density  !< Gas density [g/cm^3]
-      real(double_precision), dimension(:), allocatable :: tmp_gas_temperature  !< Gas temperature [K]
+      real(double_precision), dimension(:), allocatable :: tmp_grid !< Distance [cm] /!\ But read column is in AU
+      real(double_precision), dimension(:), allocatable :: tmp_density !< Gas density [g/cm^3]
+      real(double_precision), dimension(:), allocatable :: tmp_gas_temperature !< Gas temperature [K]
 !real(double_precision), dimension(:), allocatable :: tmp_grain_temperature !< Grain temperature [K]
-      real(double_precision), dimension(:), allocatable :: tmp_av  !< Visual extinction [mag]
-      real(double_precision), dimension(:), allocatable :: tmp_GTODN_1D  !< Abundance of dust [no unit]
-      real(double_precision), dimension(:), allocatable :: tmp_grain_radius_1D  !< Abundance of dust [no unit]
-      real(double_precision), dimension(:), allocatable :: tmp_AV_NH_1D  !< AV to NH conversion factor [??]
-      real(double_precision), dimension(:), allocatable :: tmp_CR_IONISATION_RATE_1D  ! cosmic ray ionization rate give in the 1D structure (last column)
+      real(double_precision), dimension(:), allocatable :: tmp_av !< Visual extinction [mag]
+      real(double_precision), dimension(:), allocatable :: tmp_GTODN_1D !< Abundance of dust [no unit]
+      real(double_precision), dimension(:), allocatable :: tmp_grain_radius_1D !< Abundance of dust [no unit]
+      real(double_precision), dimension(:), allocatable :: tmp_AV_NH_1D !< AV to NH conversion factor [??]
+      real(double_precision), dimension(:), allocatable :: tmp_CR_IONISATION_RATE_1D ! cosmic ray ionization rate give in the 1D structure (last column)
 
       integer :: nb_values
 !real(double_precision) :: x1, x2, y1, y2
 
-      integer :: i  !< loop index
+      integer :: i !< loop index
       logical :: isDefined
 !------------------------------------------------------------------------------
 
