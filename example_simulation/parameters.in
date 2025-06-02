@@ -8,6 +8,13 @@
 !# Line must not be longer than 80 character, but comments can be far
 !# bigger than that, even on line with a parameter to read.
 
+!****************************************************
+!*                    Use Netcdf                    *
+!* If `netcdf_output_file` present, enable its use. *
+!****************************************************
+
+netcdf_output_file = output.nc ! filename for the netcdf file.
+
 !*****************************
 !*   Switch 2/3 phase model  *
 !*****************************
@@ -100,4 +107,4 @@ output_type = log ! linear, log
 ! linear: Output times are linearly spaced
 ! log   : Outputs times are log-spaced
 relative_tolerance =  1.000E-04 ! Relative tolerance of the solver
-minimum_initial_abundance =  1.000E-40 ! default minimum initial fraction abundance
+minimum_initial_abundance = 1.0000E-40 ! default minimum initial fraction abundance
