@@ -21,3 +21,11 @@ March 2022, V. Wakelam: Major modifications of nautilus:
     \item If the code is in 1D, then the cosmic-ray ionisation rate $\zeta$ is now read in 1D\_static.dat.
     \item The directory example\_simulations now possesses the recommended parameters and the latest chemical files.
 \end{itemize}
+
+Mai 2025, V. Wakelam: Major modifications of nautilus:
+\begin{itemize}
+\item A new formalism from \citet{2018PCCP...20.5569F} for the chemical desorption. This formalism depends on two parameters for which we have not yet defined default values. The users need to be here if they want to use it.  
+\item The non-diffusive chemistry has been added for both species in the mantles and in the bulk. Two different formalism have been coded: equations from Jin & Garrod (2020) and equation from Shingledecker et al. (2019). More information are given in the documentation about the chemical processes. 
+\item New flags have been added to the file parameters.in.
+\item New chemical networks have been created.
+\end{itemize}

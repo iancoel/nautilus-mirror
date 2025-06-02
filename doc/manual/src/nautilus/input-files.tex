@@ -20,11 +20,17 @@ and 2 parameter files for species present in a given phase (gas or grain) reacti
 \end{itemize}
 
 \begin{remarque}
-    \gras[input file!gas\_reactions.in]{gas\_reactions.in} is in the same format as the kida.uva gas-phase network and only contains gas-phase reactions while \gras[input file!grain\_reactions.in]{grain\_reactions.in} mostly contains reactions for grain surfaces (as well as adsorption and desorption reactions) + a few gas-phase reactions for species not included in kida.uva.
+    \gras[input file!gas\_reactions.in]{gas\_reactions.in} is in the same format as the kida.uva gas-phase network and only contains gas-phase reactions. \gras[input file!grain\_reactions.in]{grain\_reactions.in} contains reactions for grain surfaces (JX species) and in the bulk (KX species). Note that in this file, the third numerical column is the activation energy of the reaction. The branching ratios for surface reactions are not given directly in the surface reaction file. They are computed in the code depending the number of channels produces, that are considered to be equal. 
 \end{remarque}
 
-\gras[input file!activation\_energies.in]{activation\_energies.in} provides activation energies for some surface reactions.
+\gras[input file!activation\_energies\_ref.in]{activation\_energies\_ref.in} provides the references for the activation energies of surface reactions. The activation energies are now stored in the third numerical column of the grain\_reactions.in file.  
 
-\gras[input file!surface\_parameters.in]{surface\_parameters.in} provides parameters for species on the surfaces: masses, binding energies, etc.
+\gras[input file!surface\_parameters.in]{surface\_parameters.in} provides parameters for species on the surfaces: masses, binding energies, etc. Parameters ED(K) and Eb(K) are the binding and diffusion energies respectively. When Eb(K) is zero, it is computed as a fraction of ED(K) depending on the value set in parameters.in. 
 
-In the directory \gras[Networks], there are several versions of these input files that have been updated over the time.
+In the directory \gras[input file!Networks]{Networks/}, there are several versions of these input files that have been updated over time. Some of them contain a readme file to explain what has been done. 
+The last three directories are:
+\begin{itemize}
+    \item \gras[input file!kida.uva.2024]{kida.uva.2024/} contains the chemical files described in \citet{2024A&A...689A..63W}.
+    \item \gras[input file!Network.2025_89]{Network.2025\_89/} contains the same chemical reactions as kida.uva.2024/ with the following modifications of the grain\_reactions.in file: some corrections (for instance reactions written several times), the inclusion of evaporation channels for surface reactions producing two species (used for the new formalism of chemical desorption included based on Fredon et al.), duplication of reactions type 14 for the non-diffusive chemistry type 90). 
+    \item \gras[input file!Network.2025_90]{Network.2025\_90/} is the same as Network.2025\_89/ but replacing reaction type 89 by 90. This is the later version of the network that is recommended. 
+\end{itemize}

@@ -126,6 +126,7 @@ module global_variables
    real(double_precision), allocatable, dimension(:) :: EVFRAC_CD1 !< dim(nb_reactions) Evaporation fraction for chemical desorption Garrod et al. formalism
    real(double_precision), allocatable, dimension(:) :: EVFRAC_CD2_bare !< dim(nb_reactions) Evaporation fraction for chemical desorption Minissale et al. formalism for bare grains
    real(double_precision), allocatable, dimension(:) :: EVFRAC_CD2_water !< dim(nb_reactions) Evaporation fraction for chemical desorption Minissale et al. formalism for water grains
+   real(double_precision), allocatable, dimension(:) :: EVFRAC_CD3 !< dim(nb_reactions) Evaporation fraction for chemical desorption Fredon et al. formalism 1 product
    real(double_precision), allocatable, dimension(:) :: RATE_A !< dim(nb_reactions) Coefficient used to compute the reaction rate. Formula (and unit) is different in function of the reaction type.
    real(double_precision), allocatable, dimension(:) :: RATE_B !< dim(nb_reactions) Coefficient used to compute the reaction rate. Formula (and unit) is different in function of the reaction type.
    real(double_precision), allocatable, dimension(:) :: RATE_C !< dim(nb_reactions) Coefficient used to compute the reaction rate. Formula (and unit) is different in function of the reaction type.
@@ -204,8 +205,10 @@ module global_variables
   !! frequency (proper energy of a species when it is created on a grain) to the dissipation frequency (energy needed by the
   !! molecule to be evaporated from the grain surface). This ratio help to determine if a species evaporate after its formation
   !! on the grain surface. Since the dissipation frequency is usually unknown, this ratio is a free parameter. A common value is 1%.
+  real(double_precision) :: fraction_enthalpy1 ! Fraction of the enthalpy of reaction transfered to the product in case of 1 product for the chemical evaporation of Fredon et al.
+  real(double_precision) :: fraction_enthalpy2 ! Fraction of the enthalpy of reaction transfered to the product in case of 2 products for the chemical evaporation of Fredon et al.
 
-   ! 1D variables
+  ! 1D variables
    integer :: spatial_resolution = 1 !< sample in 1D dimension for the physical structure. If 1, then we are in 0D, else, we are in 1D
    real(double_precision) :: grid_max_edge !< [AU] Maximum distance in 1D. We assume the minimum distance is always 0 AU
    real(double_precision) :: grid_cell_size !< [cm] Grid cell size, or separation between two consecutive 1D points
@@ -267,8 +270,9 @@ module global_variables
    integer :: is_photodesorb !< photodesorption processes flag (desactivated = 0)
    integer :: is_er_cir !< Eley-Rideal and complex induced reaction mechanisms flag (desactivated = 0)
    integer :: is_reac_diff = 1 !< Flag for the reaction-diffusion competition
-   integer :: is_chem_des !< Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016)
+   integer :: is_chem_des !< Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016, 2: Fredon et al. 2018)
    integer :: is_compute_zeta !< Flag for Computation of zeta using equations 6 and 7 of Wakelam et al. (2021) (1=activated)
+   integer :: is_nondiffusive_chem !<Flag for non-diffusive chemistry (0: none, 1: Jin & Garrod 2020, 2: Shingledecker et al. 2019)
 
    ! About IS_STRUCTURE_EVOLUTION, describing the evolution of the physical structure properties with time
    integer :: IS_STRUCTURE_EVOLUTION = 0 !< if 1, physical structure properties evolve with time. They come from structure_evolution.dat file, containing
@@ -362,7 +366,6 @@ module global_variables
    integer :: nb_nonzeros_values !< number of non-zeros values in the jacobian. This is usefull for ODEPACK, to increase speed
 
    ! 1D variables
-   real(double_precision) :: X_IONISATION_RATE !< Ionisation rate due to X-rays [s-1]
    real(double_precision) :: NCO ! column density [cm-2] (for the self shielding)
    real(double_precision) :: NH2 ! column density [cm-2] (for the self shielding)
    real(double_precision) :: NH ! column density [cm-2] (for the self shielding)
@@ -492,6 +495,9 @@ contains
 
       allocate (EVFRAC_CD2_water(nb_reactions))
       EVFRAC_CD2_water(1:nb_reactions) = 0.d0
+
+      allocate (EVFRAC_CD3(nb_reactions))
+       EVFRAC_CD3(1:nb_reactions) = 0.d0
 
       allocate (RATE_A(nb_reactions))
       RATE_A(1:nb_reactions) = 0.d0

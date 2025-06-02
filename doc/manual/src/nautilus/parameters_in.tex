@@ -136,12 +136,12 @@ But in the output, the physical parameters that will be written at 100 yr will b
 \end{attention}
 
 \subsection{1D simulations}\label{subsec:parameters_in-1D}
-You can make simulation in 1D:
+You can make simulation in 1D (mostly for protoplanetary disk conditions):
 \begin{verbatim}
 structure_type = 1D_no_diff
 \end{verbatim}
 
-The 1D physical structure is read in the input file~\gras[input file!1D\_static.dat]{1D\_static.dat} where you define gas density, gas temperature, visual extinction, and the dust temperature with the units indicated below.
+The 1D physical structure is read in the input file~\gras[input file!1D\_static.dat]{1D\_static.dat} where you define gas density, gas temperature, visual extinction, the dust temperature, inverse of the abundance of grains, factor conversion Av/NH, the grain radius, and the cosmic ionization rate with the units indicated below.
 Format of the file:
     {\footnotesize \begin{verbatim}
 ! Distance [AU] ; H Gas density [part/cm^3] ; Gas Temperature [K] ; Visual Extinction [mag] ;
@@ -170,7 +170,7 @@ Column 7 gives the AV to NH conversion factor (that can depend on the radius of 
 This is used in the code to convert the NH column density into AV for self-shielding (this parameter may change if you are changing the gas to a dust mass ratio).
 Column 8 gives the radius of the grains in cm.
 This option was introduced in the code to simulate different gas-to-dust mass ratios and different radius of grains for disk applications.
-If is\_dust\_1D is set to $0$ then only one value for the gas-to-dust mass ratio and one size of grains is assumed for all the points and given in 1D\_static.dat.
+If is\_dust\_1D is set to $0$ then only one value for the gas-to-dust mass ratio and one size of grains is assumed for all the points and given in parameter.in.
 The last column gives the cosmic-ray ionisation rate.
 In 1D, $\zeta$ needs to be given here.
 
@@ -189,7 +189,7 @@ In 1D, $\zeta$ needs to be given here.
 \subsection{Self-shielding}\label{subsec:parameters_in-self_shield}
 
 UV photons are absorbed by dust grains at all wavelengths.
-Some species can also significantly absorbe at specific wavelength and then decrease their own photodissociation rates and even the ones of others.
+Some species can also significantly absorbed at specific wavelength and then decrease their own photodissociation rates and even the ones of others.
 This is what we call self-shielding~\citep[see for instance][]{1988ApJ...334..771V}.
 How is it taken into account in Nautilus?\\
 
@@ -207,20 +207,34 @@ For the other points of the 1D structure, the species column densities between t
 For each spatial point x, the column densities $\rm N_i$ are computed using: $$\rm N_i(x) = N_i(x-1) + n_H(x) * (d(x) - d(x-1)) * X_i(x)$$ with $\rm n_H(x)$ the H density at the point x (in cm$^{-3}$, d the distance in cm read in the {\bf 1D\_static.dat} file (so d(x) - d(x-1) is the size of your cell), and $\textrm  X_i(x)$ the abundance of your species at the point x.
 
 \subsection{Grain temperature}\label{subsec:parameters_in-dust_temp}
-You have four ways of defining grain temperature in the code.
+You have six ways of defining grain temperature in the code.
 The parameter~\gras[parameter!grain\_temperature\_type]{grain\_temperature\_type} can have the following values:
 \begin{itemize}
     \item[\textbf{fixed}] The grain temperature is fixed throughout the simulation.
     \gras[parameter!initial\_dust\_temperature]{initial\_dust\_temperature} defines this fixed value;
     \item[\textbf{gas}] The grain temperature is equal to the gas temperature, no matter what.
-    \item[\textbf{computed}] The grain temperature is calculated following an energy equilibrium with the gas in the structure
     \item[\textbf{table\_evolv}] The grain temperature is interpolated from the 5-th column of the  \gras[input file!structure\_evolution.dat]{structure\_evolution.dat} file. \gras[parameter!is\_structure\_evolution]{is\_structure\_evolution} must be set to $1$.
     \item[\textbf{table\_1D}] The grain temperature is read in the 1D\_static.dat file for 1D structures (the 5-th column).
-    \item[\textbf{computed}] Calculates the grain temperature from uv\_flux and visual extinction by radiative equilibrium. See \citet{2018A&A...611A..96R} for explanations.
+    \item[\textbf{computed}] The grain temperature is calculated following an energy equilibrium with the gas in the structure from uv\_flux and visual extinction by radiative equilibrium. See \citet{2018A&A...611A..96R} for explanations.
+    \item[\textbf{computed\_hocuk}] Computes the dust temperature using the approximation from \citet{2017A&A...604A..58H} (as a function of Av and UV\_FLUX).
 \end{itemize}
 
 \subsection{Switches}
 \begin{itemize}
+
+    \item[$\bullet$] To activate (or not) the calculation of the cosmic-ray ionization rate as a function of visual extinction:
+    \begin{verbatim}
+   is_compute_zeta = 1
+    \end{verbatim}\index{parameter!is\_compute\_zeta}
+    \begin{remarque}
+    The calculation is done using the equations from \citet{2023A&A...675A.165C}. See also \citet{2021A&A...652A..63W}. 
+    \end{remarque}
+
+    \item[$\bullet$] To activate (or not) the use of the grain properties included in the 1D\_static.dat file (see~\refsec{subsec:parameters_in-1D}):
+    \begin{verbatim}
+   is_dust_1D = 1
+    \end{verbatim}\index{parameter!is\_dust\_1D}
+
     \item[$\bullet$] To activate (or not) accretion on dust grains and grain surface reactions:
     \begin{verbatim}
    is_grain_reactions = 1
@@ -240,25 +254,6 @@ The parameter~\gras[parameter!grain\_temperature\_type]{grain\_temperature\_type
         Nautilus does not include all possible formation processes of H$_2$ on the dust.
     \end{remarque}
 
-    \item[$\bullet$] To activate (or not) the photodesorption of ices:
-    \begin{verbatim}
-   is_photodesorb = 1
-    \end{verbatim}\index{parameter!is\_photodesorb}
-    \begin{remarque}
-%   Special treatment are considered for molecules such as $\molecule{CO_2}$, $\molecule{CO}$, $\molecule{H_2O}$, $\molecule{CH_3OH}$ and $\molecule{N_2}$ \citep{2009A&A...504..891O,2009ApJ...693.1209O,2009A&A...496..281O}. The default yield is $1\times10^{-3}$ for the others atoms/molecules.
-        The default treatment of photodesorption assumes that all-species desorb with the same yield that is provided in the chemistry files.
-        These yields can be changed.
-    \end{remarque}
-
-%   \item[$\bullet$] To activate (or not) the CRID (Cosmic Rays Induced Diffusion) \citep{2014MNRAS.440.3557R}:
-%   \begin{verbatim}
-    %  is_crid = 1
-    % \end{verbatim}\index{parameter!is\_crid}
-
-    \item[$\bullet$] To activate (or not) the Eley-Rideal and complex induced reaction mechanisms \citep{2015MNRAS.447.4004R}:
-    \begin{verbatim}
-   is_er_cir = 1
-    \end{verbatim}\index{parameter!is\_er\_cir}
 
     \item[$\bullet$] To activate (or not) the self-shielding of $\molecule{H_2}$, $\molecule{CO}$ and $\molecule{N_2}$ related to visual extinction:
     \begin{verbatim}
@@ -289,6 +284,57 @@ The parameter~\gras[parameter!grain\_temperature\_type]{grain\_temperature\_type
         \item[1] : \molecule{N_2} self-shielding from \citet{2013A&A...555A..14L}
     \end{itemize}
 
+
+%   \item[$\bullet$] To choose whether or not we can modify some rates:
+%   \begin{verbatim}
+%   modify_rate_flag = 1
+%   \end{verbatim}\index{parameter!modify\_rate\_flag}
+%   Different types are:
+%   \begin{itemize}
+%   \item[-1] : H+H only
+%   \item[1] : modify only H
+%   \item[2] : modify H and \molecule{H_2}
+%   \item[3] : modify all atoms
+%   \end{itemize}
+
+%\begin{remarque}
+% The modified rates have been proposed by \citet{1998ApJ...495..309C} to take into account the discrete nature of interstellar grains in the accretion limit case (when we have less than one mean species on the grains). \citet{2001A&A...375..673S} proposed a simplification of the modified rates and this is what is included in the code. For surface reactions without any activation barrier, the following test is done: if the diffusion rate is larger than both the accretion and evaporation rates then the diffusion rate is set to the maximum rate between accretion and evaporation of this species. For reactions with activation barrier (which are by definition slow rates), the following is done: if the rate coefficient of the reaction is larger than the evaporation and accretion rates of both species then the rate coefficient is set to the larger between the accretion and evaporation of either species. The reference is supposed to be \citet{2002P&SS...50.1257C}. WE HAVE FOUND SOME PROBLEMS WITH THESE MODIFIED RATES. IT MAY BE BETTER TO USE NOTHING INSTEAD OF THESE MODIFIED RATES IN DENSE CONDITIONS. MORE WORK WILL HAVE TO BE DONE IN THE FUTURE.%
+% \end{remarque}
+
+    \item[$\bullet$] To activate (or not) the photodesorption of ices:
+    \begin{verbatim}
+   is_photodesorb = 1
+    \end{verbatim}\index{parameter!is\_photodesorb}
+    \begin{remarque}
+%   Special treatment are considered for molecules such as $\molecule{CO_2}$, $\molecule{CO}$, $\molecule{H_2O}$, $\molecule{CH_3OH}$ and $\molecule{N_2}$ \citep{2009A&A...504..891O,2009ApJ...693.1209O,2009A&A...496..281O}. The default yield is $1\times10^{-3}$ for the others atoms/molecules.
+        The default treatment of photodesorption assumes that all-species desorb with the same yield that is provided in the chemistry files.
+        These yields can be changed.
+    \end{remarque}
+
+   \item[$\bullet$] Flag to choose the formalism for chemical desorption:
+   \begin{verbatim}
+      is_chem_des = 1
+   \end{verbatim}\index{parameter!is\_chem\_des}
+    \begin{remarque}
+    To disable the chemical desorption, you can put the flag to 0 and put vib\_to\_dissip\_freq\_ratio to 0 as well.
+    \end{remarque}
+   \item[$\bullet$] Flag to choose the formalism for non-diffusive chemistry:
+   \begin{verbatim}
+      is_nondiffusive_chem = 1
+   \end{verbatim}\index{parameter!is\_nondiffusive\_chem}
+    \begin{remarque}
+    The value 0 is also possible if you don't want to consider this type of process. 
+    \end{remarque}
+
+    \item[$\bullet$] To activate (or not) the Eley-Rideal and complex induced reaction mechanisms \citep{2015MNRAS.447.4004R}:
+    \begin{verbatim}
+   is_er_cir = 1
+    \end{verbatim}\index{parameter!is\_er\_cir}
+    \begin{remarque}
+    The reactions are not present in the default network. If you want to had them in the model, use the correct itype of reaction.
+    \end{remarque}
+
+
     \item[$\bullet$] To activate (or not) grain tunneling diffusion and choose the type of grain tunneling diffusion:
     \begin{verbatim}
    grain_tunneling_diffusion = 0
@@ -307,23 +353,7 @@ The parameter~\gras[parameter!grain\_temperature\_type]{grain\_temperature\_type
         \item[2] : Quantum tunneling diffusion rate for all species depending on their mass. With the large binding energy of O on ices proposed by new experiments, the oxygen does not move on the surface anymore. Some other experiments have proposed that O can diffuse by tunneling effect. So if you are using a O binding of 1600K, put this parameter to 4. See \citet{2017MolAs...6...22W} for details and references on the experiments.
     \end{itemize}
 
-%   \item[$\bullet$] To choose whether or not we can modify some rates:
-%   \begin{verbatim}
-%   modify_rate_flag = 1
-%   \end{verbatim}\index{parameter!modify\_rate\_flag}
-%   Different types are:
-%   \begin{itemize}
-%   \item[-1] : H+H only
-%   \item[1] : modify only H
-%   \item[2] : modify H and \molecule{H_2}
-%   \item[3] : modify all atoms
-%   \end{itemize}
-
-%\begin{remarque}
-% The modified rates have been proposed by \citet{1998ApJ...495..309C} to take into account the discrete nature of interstellar grains in the accretion limit case (when we have less than one mean species on the grains). \citet{2001A&A...375..673S} proposed a simplification of the modified rates and this is what is included in the code. For surface reactions without any activation barrier, the following test is done: if the diffusion rate is larger than both the accretion and evaporation rates then the diffusion rate is set to the maximum rate between accretion and evaporation of this species. For reactions with activation barrier (which are by definition slow rates), the following is done: if the rate coefficient of the reaction is larger than the evaporation and accretion rates of both species then the rate coefficient is set to the larger between the accretion and evaporation of either species. The reference is supposed to be \citet{2002P&SS...50.1257C}. WE HAVE FOUND SOME PROBLEMS WITH THESE MODIFIED RATES. IT MAY BE BETTER TO USE NOTHING INSTEAD OF THESE MODIFIED RATES IN DENSE CONDITIONS. MORE WORK WILL HAVE TO BE DONE IN THE FUTURE.%
-% \end{remarque}
-
-    \item[$\bullet$] To choose whether or not we can modify some abundances (this doesn't work in 1D, because of diffusion !):
+    \item[$\bullet$] To choose whether or not we can modify some abundances:
     \begin{verbatim}
    conservation_type = 0
     \end{verbatim}\index{parameter!conservation\_type}
@@ -337,7 +367,7 @@ The parameter~\gras[parameter!grain\_temperature\_type]{grain\_temperature\_type
 \end{itemize}
 
 \begin{remarque}
-    This was added to assure the conservation of charges and elements during the calculations. I guess this was included in the past because of numerical problems. the test that is done is simply to change the abundance of electrons or atoms according to the sum of charges and/or elements (over all species). CHECK WHAT ARE ELEMENTS 1 AND 2. In practice, the default value for this switch is 0.
+    This was added to assure the conservation of charges and elements during the calculations. I guess this was included in the past because of numerical problems. the test that is done is simply to change the abundance of electrons or atoms according to the sum of charges and/or elements (over all species). By default, the abundance of electrons is not computed in the code but set equal to the sum of all cations minus anions.  CHECK WHAT ARE ELEMENTS 1 AND 2. In practice, the default value for this switch is 0.
 \end{remarque}
 
 \subsection{Gas parameters}
@@ -362,10 +392,10 @@ cr_ionisation_rate =  1.300E-17
 \end{verbatim}\index{parameter!cr\_ionisation\_rate}
 cosmic ray ionization rate in $\unit{s^{-1}}$. A standard value is $1.3\cdot 10^{-17}$.
 
-\begin{verbatim}
-x_ionisation_rate =  0.000E+00
-\end{verbatim}\index{parameter!x\_ionisation\_rate}
-Ionisation rate due to X-rays in $\unit{s^{-1}}$. {\bf This is not yet used in the code yet.}
+%\begin{verbatim}
+%x_ionisation_rate =  0.000E+00
+%\end{verbatim}\index{parameter!x\_ionisation\_rate}
+%Ionisation rate due to X-rays in $\unit{s^{-1}}$. {\bf This is not yet used in the code yet.}
 
 \begin{verbatim}
 uv_flux =  1.000E+00
@@ -456,6 +486,16 @@ vib_to_dissip_freq_ratio =  1.000E-02
 (dimensionless) For the RRK (Rice Ramsperger-Kessel) desorption mechanism. Ratio of the vibration frequency (proper energy of a species when it is created on a grain) to the dissipation frequency (energy needed by the molecule to be evaporated from the grain surface). This ratio help to determine if a species evaporate after its formation on the grain surface. Since the dissipation frequency is usually unknown, this ratio is a free parameter. A common value is 1\%.
 
 \begin{verbatim}
+fraction_enthalpy1 =  1.000E-01 
+\end{verbatim}\index{parameter!fraction\_enthalpy1}
+Fraction of the enthalpy of reaction transferred to the product in case of 1 product for the chemical evaporation of Fredon et al. We have put a default value here based on the recommendation in the paper but this needs to be more investigated.  
+
+\begin{verbatim}
+fraction_enthalpy2 =  2.000E-01 
+\end{verbatim}\index{parameter!fraction\_enthalpy2}
+Fraction of the enthalpy of reaction transferred to the products in case of 2 products for the chemical evaporation of Fredon et al. We have put a default value here based on the recommendation in the paper but this needs to be more investigated.
+
+\begin{verbatim}
 ED_H2 =  2.300E+01
 \end{verbatim}\index{parameter!ED\_H2}
-H2 binding energy over itself. Used for the desorption encounter mechanism. in K.
+H2 binding energy over itself (in K). Used for the desorption encounter mechanism \citep{2015A&A...574A..24H}. 

@@ -959,157 +959,157 @@ contains
 !! from datafiles
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-   subroutine init_reaction_rates()
-      use global_variables
+    subroutine init_reaction_rates()
+        use global_variables
 
-      implicit none
+        implicit none
 
-      ! Locals
-      real(double_precision), dimension(nb_species) :: REA1, REA2, REA4
-      real(double_precision), dimension(nb_species) :: SMASS
-      real(double_precision) :: SMA, REDMAS, STICK, EVFRAC, DHFSUM, SUM1, SUM2
-      integer, dimension(nb_reactions) :: INT1
-      integer :: NGS, NEA, NPATH, NEVAP, ATOMS
-      character(len=11), dimension(nb_species) :: GSPEC
+        ! Locals
+        real(double_precision), dimension(nb_species) :: REA1, REA2, REA4
+        real(double_precision), dimension(nb_species) :: SMASS
+        real(double_precision) :: SMA, REDMAS, STICK, EVFRAC, DHFSUM, SUM1, SUM2
+        integer, dimension(nb_reactions) :: INT1
+        integer :: NGS, NEA, NPATH, NEVAP, ATOMS
+        character(len=11), dimension(nb_species) :: GSPEC
+        real(double_precision) :: EVFRAC_CD3_2prods(2,nb_reactions) !< dim(2,nb_reactions) Evaporation fraction for chemical desorption Fredon et al. formalism 2 products
 
-      real(double_precision) :: cond
-      integer :: i, j, k, l, n4, n5, n6
 
-      character(len=80) :: filename !< name of the file to be read
-      character(len=80) :: line_format
-      character(len=200) :: line
-      character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
-      integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error !< to store the state of a read instruction
+        real(double_precision) :: cond
+        integer :: i, j, k, l, n4, n5, n6, index_nevap, index_nevap2, index_nevap3, index_nevap4
 
-      logical :: isDefined
+        character(len=80) :: filename !< name of the file to be read
+        character(len=80) :: line_format
+        character(len=200) :: line
+        character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
+        integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
+        integer :: error !< to store the state of a read instruction
 
-      ! Set accretion rate====================================================
+        logical :: isDefined
 
-      ! COND is used to calculate R_acc = (sigma_d) * <v_i> * n_i * n_d
-      ! Uses 'Mean' Maxwellian speed, rather than RMS (is this justifiable?)
+        ! Set accretion rate====================================================
 
-      COND = PI*grain_radius*grain_radius*sqrt(8.0d0*K_B/PI/AMU)
+        ! COND is used to calculate R_acc = (sigma_d) * <v_i> * n_i * n_d
+        ! Uses 'Mean' Maxwellian speed, rather than RMS (is this justifiable?)
 
-      ! --- Evaluate sticking coeff and accretion rate factor for each species
-      STICK = 0.d0
-      do I = 1, nb_species
-         if (SPECIES_CHARGE(I) == 0) then
-            STICK = sticking_coeff_neutral
-         else if (SPECIES_CHARGE(I) > 0) then
-            STICK = sticking_coeff_positive
-         else ! (SPECIES_CHARGE(I).LT.0)
-            STICK = sticking_coeff_negative
-         end if
-         !         if (species_name(I).EQ.YH2)      STICK=0.d0
-         !         if (species_name(I).EQ.YHE)      STICK=0.d0
-         !         if (species_name(I).EQ.YH)       STICK=0.d0
-         if (species_name(I) == YHEP) STICK = 0.d0
-         if (species_name(I) == 'e-         ') STICK = 0.d0
-         if (species_name(I) == 'H+         ') STICK = 0.d0
-         if (species_name(I) == YGRAIN) STICK = 0.d0
-         if (species_name(I) == 'GRAIN-     ') STICK = 0.d0
-         !         if (species_name(I).EQ.'H-')     STICK=0.d0
-         !         if (species_name(I).EQ.'H2+')    STICK=0.d0
+        COND = PI*grain_radius*grain_radius*sqrt(8.0d0*K_B/PI/AMU)
+        EVFRAC_CD3_2prods(:,:) = 0.d0
 
-         if (I > nb_gaseous_species) STICK = 0.d0
-         STICK_SPEC(i) = STICK
-!      ACC_RATES_PREFACTOR(I)=COND*STICK/SQRT(SPECIES_MASS(I))
-      end do
-
-      ! Read in molecular information for surface rates=======================
-
-      ! Reading list of species for gas phase
-      filename = 'surface_parameters.in'
-      inquire (file=filename, exist=isDefined)
-      if (isDefined) then
-         call get_linenumber(filename=filename, nb_lines=NGS)
-
-         open (10, file=filename, status='old')
-
-         i = 0
-         do
-            read (10, '(a)', iostat=error) line
-            if (error /= 0) exit
-
-            ! We get only what is on the left of an eventual comment parameter
-            comment_position = index(line, comment_character)
-
-            ! if there are comments on the current line, we get rid of them
-            if (comment_position /= 0) then
-               line = line(1:comment_position - 1)
+        ! --- Evaluate sticking coeff and accretion rate factor for each species
+        STICK = 0.d0
+        do I = 1, nb_species
+            if (SPECIES_CHARGE(I) == 0) then
+                STICK = sticking_coeff_neutral
+            else if (SPECIES_CHARGE(I) > 0) then
+                STICK = sticking_coeff_positive
+            else ! (SPECIES_CHARGE(I).LT.0)
+                STICK = sticking_coeff_negative
             end if
+            !         if (species_name(I).EQ.YH2)      STICK=0.d0
+            !         if (species_name(I).EQ.YHE)      STICK=0.d0
+            !         if (species_name(I).EQ.YH)       STICK=0.d0
+            if (species_name(I) == YHEP) STICK = 0.d0
+            if (species_name(I) == 'e-         ') STICK = 0.d0
+            if (species_name(I) == 'H+         ') STICK = 0.d0
+            if (species_name(I) == YGRAIN) STICK = 0.d0
+            if (species_name(I) == 'GRAIN-     ') STICK = 0.d0
+            !         if (species_name(I).EQ.'H-')     STICK=0.d0
+            !         if (species_name(I).EQ.'H2+')    STICK=0.d0
 
-            if (line /= '') then
-               i = i + 1
-               read (line, '(A11,I4,F9.0,F6.0,29X,F8.2)') GSPEC(I), INT1(I), REA1(I), REA2(I), REA4(I)
-            end if
-         end do
-         close (10)
+            if (I > nb_gaseous_species) STICK = 0.d0
+            STICK_SPEC(i) = STICK
+            !ACC_RATES_PREFACTOR(I)=COND*STICK/SQRT(SPECIES_MASS(I))
+        end do
 
-      else
-         write (Error_unit, *) 'Error: The file ', trim(filename), ' does not exist.'
-         call exit(1)
-      end if
+        ! Read in molecular information for surface rates=======================
 
-      ! --- Transfer from dummies to arrays with correct species numbers
-      do I = 1, nb_species
-         SMASS(I) = 0.d0
-         BINDING_ENERGY(I) = 0.d0
-         DIFFUSION_BARRIER(I) = 0.d0
-         FORMATION_ENTHALPY(I) = 0.d0
-         do J = 1, NGS
-            if (species_name(I) == GSPEC(J)) then
-               SMASS(I) = dble(INT1(J))
-               BINDING_ENERGY(I) = REA1(J)
-               DIFFUSION_BARRIER(I) = REA2(J)
-               FORMATION_ENTHALPY(I) = REA4(J)
+        ! Reading list of species for gas phase
+        filename = 'surface_parameters.in'
+        inquire (file=filename, exist=isDefined)
+        if (isDefined) then
+            call get_linenumber(filename=filename, nb_lines=NGS)
+            open (10, file=filename, status='old')
+            i = 0
+            do
+                read (10, '(a)', iostat=error) line
+                if (error /= 0) exit
 
-! VW April 2016  Changing this in order to compute the H2 diffusion barrier the same way as for the other
-! species since we do not have any idea of its real value contrary to H.
-!          if ((species_name(I).NE.YJH).AND.(species_name(I).NE.YJH2).AND.&
-               if ((species_name(I) /= YJH) .and. &
-                   (DIFF_BINDING_RATIO_SURF >= 0.d0) .and. (species_name(i) (1:1) == "J")) then
-                  DIFFUSION_BARRIER(I) = DIFF_BINDING_RATIO_SURF*BINDING_ENERGY(I)
-!          elseif ((species_name(I).NE.YKH).AND.(species_name(I).NE.YKH2).AND.&
-               elseif ((species_name(I) /= YKH) .and. &
+                ! We get only what is on the left of an eventual comment parameter
+                comment_position = index(line, comment_character)
+
+                ! if there are comments on the current line, we get rid of them
+                if (comment_position /= 0) then
+                    line = line(1:comment_position - 1)
+                end if
+
+                if (line /= '') then
+                    i = i + 1
+                    read (line, '(A11,I4,F9.0,F6.0,29X,F8.2)') GSPEC(I), INT1(I), REA1(I), REA2(I), REA4(I)
+                end if
+            end do
+            close (10)
+        else
+            write (Error_unit, *) 'Error: The file ', trim(filename), ' does not exist.'
+            call exit(1)
+        end if
+
+        ! --- Transfer from dummies to arrays with correct species numbers
+        do I = 1, nb_species
+            SMASS(I) = 0.d0
+            BINDING_ENERGY(I) = 0.d0
+            DIFFUSION_BARRIER(I) = 0.d0
+            FORMATION_ENTHALPY(I) = 0.d0
+            do J = 1, NGS
+                if (species_name(I) == GSPEC(J)) then
+                    SMASS(I) = dble(INT1(J))
+                    BINDING_ENERGY(I) = REA1(J)
+                    DIFFUSION_BARRIER(I) = REA2(J)
+                    FORMATION_ENTHALPY(I) = REA4(J)
+
+                    ! VW April 2016  Changing this in order to compute the H2 diffusion barrier the same way as for the other
+                    ! species since we do not have any idea of its real value contrary to H.
+                    ! if ((species_name(I).NE.YJH).AND.(species_name(I).NE.YJH2).AND.&
+                    if ((species_name(I) /= YJH) .and. &
+                        (DIFF_BINDING_RATIO_SURF >= 0.d0) .and. (species_name(i) (1:1) == "J")) then
+                            DIFFUSION_BARRIER(I) = DIFF_BINDING_RATIO_SURF*BINDING_ENERGY(I)
+                    !elseif ((species_name(I).NE.YKH).AND.(species_name(I).NE.YKH2).AND.&
+                    elseif ((species_name(I) /= YKH) .and. &
                        (DIFF_BINDING_RATIO_MANT >= 0.d0) .and. (species_name(i) (1:1) == "K")) then
-                  DIFFUSION_BARRIER(I) = DIFF_BINDING_RATIO_MANT*BINDING_ENERGY(I)
-               end if
+                       DIFFUSION_BARRIER(I) = DIFF_BINDING_RATIO_MANT*BINDING_ENERGY(I)
+                    end if
+                end if
+            end do
+        end do
+
+        ! Set up constants, quantum rate info===================================
+        do I = 1, nb_species
+            VIBRATION_FREQUENCY(I) = 0.d0
+            ! TUNNELING_RATE_TYPE_1(I)=0.d0
+            TUNNELING_RATE_TYPE_2(I) = 0.d0
+            ! ------ For species which have been assigned surface info, SMASS=/=0
+            if (SMASS(I) /= 0) then
+                SMA = dble(SMASS(I))
+                ! --------- Set characteristic frequency
+                VIBRATION_FREQUENCY(I) = sqrt(2.0d0*K_B/PI/PI/AMU*SURFACE_SITE_DENSITY*BINDING_ENERGY(I)/SMA)
+                ! --------- Set quantum rates
+                TUNNELING_RATE_TYPE_2(I) = VIBRATION_FREQUENCY(I)* &
+                    exp(-2.0d0*DIFFUSION_BARRIER_THICKNESS/H_BARRE*sqrt(2.0d0*AMU*SMA*K_B*DIFFUSION_BARRIER(I)))
             end if
-         end do
-      end do
+        end do
 
-      ! Set up constants, quantum rate info===================================
-      do I = 1, nb_species
-         VIBRATION_FREQUENCY(I) = 0.d0
-!      TUNNELING_RATE_TYPE_1(I)=0.d0
-         TUNNELING_RATE_TYPE_2(I) = 0.d0
-         ! ------ For species which have been assigned surface info, SMASS=/=0
-         if (SMASS(I) /= 0) then
-            SMA = dble(SMASS(I))
-            ! --------- Set characteristic frequency
-            VIBRATION_FREQUENCY(I) = sqrt(2.0d0*K_B/PI/PI/AMU*SURFACE_SITE_DENSITY*BINDING_ENERGY(I)/SMA)
-            ! --------- Set quantum rates
-            TUNNELING_RATE_TYPE_2(I) = VIBRATION_FREQUENCY(I)* &
-                                       exp(-2.0d0*DIFFUSION_BARRIER_THICKNESS/H_BARRE*sqrt(2.0d0*AMU*SMA*K_B*DIFFUSION_BARRIER(I)))
-         end if
-      end do
+        ! === Cycle all reactions
+        do J = 1, nb_reactions
 
-      ! === Cycle all reactions
-      do J = 1, nb_reactions
+        branching_ratio(J) = 1.0d0
+        reactant_1_idx(J) = 0
+        reactant_2_idx(J) = 0
 
-         branching_ratio(J) = 1.0d0
-         reactant_1_idx(J) = 0
-         reactant_2_idx(J) = 0
-!!
-         do I = 1, nb_species
+        do I = 1, nb_species
             if (REACTION_COMPOUNDS_NAMES(1, J) == species_name(I)) reactant_1_idx(J) = I
             if (REACTION_COMPOUNDS_NAMES(2, J) == species_name(I)) reactant_2_idx(J) = I
-         end do
+        end do
 
-         ! === ITYPE 14 (surface reactions) and 30 (Eley-Rideal) - SURFACE REACTIONS
-         if (REACTION_TYPE(J) == 14 .or. REACTION_TYPE(J) == 30  .or. REACTION_TYPE(J) == 89  .or. REACTION_TYPE(J) == 90) then
+        ! === ITYPE 14 (surface reactions) and 30 (Eley-Rideal) - SURFACE REACTIONS
+        if (REACTION_TYPE(J) == 14 .or. REACTION_TYPE(J) == 30  .or. REACTION_TYPE(J) == 89  .or. REACTION_TYPE(J) == 90) then
             NPATH = 0
 
             ! ------ Check for branching
@@ -1130,150 +1130,147 @@ contains
 
             if ((REACTION_COMPOUNDS_NAMES(1, J) == 'JH2        ') .and. (REACTION_COMPOUNDS_NAMES(2, J) == 'JH2        ') .and. &
             (REACTION_COMPOUNDS_NAMES(4, J) == 'JH2        ') .and. (REACTION_COMPOUNDS_NAMES(5, J) == 'H2         ')) NPATH = 1
-            
-            write(*,*) J
-            write(*,*) REACTION_COMPOUNDS_NAMES(:, J)
-            write(*,*) NPATH
+
 
             ! ------ Branching ratio
             if (NPATH == 0) then
                branching_ratio(J) = 0.d0
             else
-               !For Eley-Rideal reactions
-               if (REACTION_COMPOUNDS_NAMES(1, J) == "JC-H2O     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
-                  if (is_er_cir == 1) then
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH2OH     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH2OH      ") &
+                !For Eley-Rideal reactions
+                if (REACTION_COMPOUNDS_NAMES(1, J) == "JC-H2O     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
+                    if (is_er_cir == 1) then
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH2OH     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH2OH      ") &
                         branching_ratio(J) = branching_ratio(J)*0.490d+00
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3O      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH3O       ") &
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3O      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH3O       ") &
                         branching_ratio(J) = branching_ratio(J)*0.490d+00
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-H2O    ") &
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-H2O    ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JH2O       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JH2O       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                  end if
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JC-CH3OH   " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
-                  if (is_er_cir == 1) then
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3OCH2   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH3OCH2    ") &
+                        end if
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JC-CH3OH   " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
+                    if (is_er_cir == 1) then
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3OCH2   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH3OCH2    ") &
                         branching_ratio(J) = branching_ratio(J)*0.98d+00
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-CH3OH  ") &
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-CH3OH  ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3OH     " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH3OH     " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                  end if
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JC-CO2     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
-                  if (is_er_cir == 1) then
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JHCOCO     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCOCO      ") &
+                    end if
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JC-CO2     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
+                    if (is_er_cir == 1) then
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JHCOCO     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCOCO      ") &
                         branching_ratio(J) = branching_ratio(J)*0.00d+00
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JHCO       " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCO        ") &
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JHCO       " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCO        ") &
                         branching_ratio(J) = branching_ratio(J)*0.98d+00
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-CO2    ") &
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-CO2    ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCO2       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JCO2       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                  end if
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JC-NH3     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
-                  if (is_er_cir == 1) then
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH2NH2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH2NH2     ") &
+                    end if
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JC-NH3     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
+                    if (is_er_cir == 1) then
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH2NH2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "CH2NH2     ") &
                         branching_ratio(J) = branching_ratio(J)*0.98d+00
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-NH3    ") &
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JCH-NH3    ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "CH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                  end if
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JO-CO      ") then
-                  if (is_er_cir == 1) then
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JHOCO      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HOCO       ") &
+                    end if
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JO-CO      ") then
+                    if (is_er_cir == 1) then
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JHOCO      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HOCO       ") &
                         branching_ratio(J) = branching_ratio(J)*0.19d+00
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO2       ") &
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO2       ") &
                         branching_ratio(J) = branching_ratio(J)*0.60d+00
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JOH        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JOH        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
                         branching_ratio(J) = branching_ratio(J)*0.20d+00
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "OH         ") &
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "OH         ") &
                         branching_ratio(J) = branching_ratio(J)*0.01d+00
-                  end if
+                    end if
 
-                  !Added by Thomas VIDAL (26/02/16) HNCS and HNCO network developed by JC Loison
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHOCO      ") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JHCOOH     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCOOH      ") &
+                !Added by Thomas VIDAL (26/02/16) HNCS and HNCO network developed by JC Loison
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHOCO      ") then
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JHCOOH     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HCOOH      ") &
                      branching_ratio(J) = branching_ratio(J)*0.10d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JH2        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO2       ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JH2        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO2       ") &
                      branching_ratio(J) = branching_ratio(J)*0.70d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JH2O        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JH2O        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JN         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCO       ") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCO      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HNCO        ") &
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JN         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCO       ") then
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCO      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HNCO        ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JHOCN      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HOCN        ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JHOCN      " .or. REACTION_COMPOUNDS_NAMES(4, J) == "HOCN        ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JNH2CS     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH2CHS    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "NH2CHS      ") &
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JNH2CS     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH2CHS    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "NH2CHS      ") &
                      branching_ratio(J) = branching_ratio(J)*0.50d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCS        ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCS        ") &
                      branching_ratio(J) = branching_ratio(J)*0.30d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCS      " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH2        ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCS      " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH2        ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCS       ") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JOCS       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH         ") &
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCS       ") then
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JOCS       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH         ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JHS        ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JHS        ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JS         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCO       ") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JOCS       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH         ") &
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JS         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JHCO       ") then
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JOCS       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH         ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JHS        ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JCO        " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JHS        ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JNH2CO     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH2CHO    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "NH2CHO      ") &
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JNH2CO     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH2CHO    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "NH2CHO      ") &
                      branching_ratio(J) = branching_ratio(J)*0.50d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JNH3       " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JCO        ") &
                      branching_ratio(J) = branching_ratio(J)*0.30d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCO      " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH2        ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JHNCO      " .and. REACTION_COMPOUNDS_NAMES(5, J) == "JH2        ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
 
-                  !Added by Valentine Wakelam for C3Hx (july 2016)
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JC3        ") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H      ") &
+                !Added by Valentine Wakelam for C3Hx (july 2016)
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JC3        ") then
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H      ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H      ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H     " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H      ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Jl-C3H     ") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H2     ") &
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Jl-C3H     ") then
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H2     ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H2     ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H2     ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Jc-C3H     ") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H2     ") &
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Jc-C3H     ") then
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "Jl-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "l-C3H2     ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H2     ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H2    " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H2     ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JCH3CHCH2  ") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H6O   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H6O    ") &
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "JO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JCH3CHCH2  ") then
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "Jc-C3H6O   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "c-C3H6O    ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "JC2H5CHO   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "C2H5CHO    ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "JC2H5CHO   " .or. REACTION_COMPOUNDS_NAMES(4, J) == "C2H5CHO    ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "KC3        ") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H     ") &
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "KC3        ") then
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H     ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H     ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H     ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Kl-C3H     ") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H2    ") &
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Kl-C3H     ") then
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H2    ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H2    ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H2    ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Kc-C3H     ") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H2    ") &
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "KH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "Kc-C3H     ") then
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "Kl-C3H2    ") &
                      branching_ratio(J) = branching_ratio(J)*0.20d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H2    ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H2    ") &
                      branching_ratio(J) = branching_ratio(J)*0.80d+00
-               elseif (REACTION_COMPOUNDS_NAMES(1, J) == "KO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "KCH3CHCH2  ") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H6O   ") &
+                elseif (REACTION_COMPOUNDS_NAMES(1, J) == "KO         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "KCH3CHCH2  ") then
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "Kc-C3H6O   ") &
                      branching_ratio(J) = branching_ratio(J)*0.60d+00
-                  if (REACTION_COMPOUNDS_NAMES(4, J) == "KC2H5CHO   ") &
+                    if (REACTION_COMPOUNDS_NAMES(4, J) == "KC2H5CHO   ") &
                      branching_ratio(J) = branching_ratio(J)*0.40d+00
-               else
-                  branching_ratio(J) = branching_ratio(J)/dble(NPATH)
-               end if
+                else
+                    branching_ratio(J) = branching_ratio(J)/dble(NPATH)
+                end if
             end if
 
             ! END OF COMPUTATION OF BRANCHING RATIOS
@@ -1281,168 +1278,336 @@ contains
             ! ------ Factor of 2 for same species reactions
             if (reactant_1_idx(J) == reactant_2_idx(J)) branching_ratio(J) = branching_ratio(J)/2.0d0
 
+            !----------------Developpement ------------------------------
+
             ! ------ Calculate evaporation fraction
 
             ! looking if there are evaporation channels of the surface reaction
             ! NEVAP is only tested to see if not zero if zero EVFRAC = 0)
-            NEVAP = 0
-            do K = 1, nb_reactions
-               if ((REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'J          ') .and. (RATE_A(K) /= 0.d0)) then
-                  if ((REACTION_COMPOUNDS_NAMES(1, J) == REACTION_COMPOUNDS_NAMES(1, K)) .and. &
-                      (REACTION_COMPOUNDS_NAMES(2, J) == REACTION_COMPOUNDS_NAMES(2, K)) .and. &
-                      (REACTION_COMPOUNDS_NAMES(4, J) (2:) == REACTION_COMPOUNDS_NAMES(4, K)) .and. &
-                      (REACTION_COMPOUNDS_NAMES(5, J) (2:) == REACTION_COMPOUNDS_NAMES(5, K)) .and. &
-                      (REACTION_COMPOUNDS_NAMES(6, J) (2:) == REACTION_COMPOUNDS_NAMES(6, K)) .and. &
-                      (REACTION_COMPOUNDS_NAMES(4, K) (:1) /= 'J          ')) NEVAP = NEVAP + 1
-               end if
-               if ((REACTION_COMPOUNDS_NAMES(4, J) (:1) /= 'J          ') .and. (RATE_A(J) /= 0.d0)) then
-                  if ((REACTION_COMPOUNDS_NAMES(1, J) == REACTION_COMPOUNDS_NAMES(1, K)) .and. &
-                      (REACTION_COMPOUNDS_NAMES(2, J) == REACTION_COMPOUNDS_NAMES(2, K)) .and. &
-                      (REACTION_COMPOUNDS_NAMES(4, J) == REACTION_COMPOUNDS_NAMES(4, K) (2:)) .and. &
-                      (REACTION_COMPOUNDS_NAMES(5, J) == REACTION_COMPOUNDS_NAMES(5, K) (2:)) .and. &
-                      (REACTION_COMPOUNDS_NAMES(6, J) == REACTION_COMPOUNDS_NAMES(6, K) (2:)) .and. &
-                      (REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'J          ')) NEVAP = NEVAP + 1
-               end if
-            end do
 
             ! Saving indices of species contained in the reaction
-            N4 = 0
-            N5 = 0
-            N6 = 0
-            do I = nb_gaseous_species + 1, nb_species
-               if (species_name(i) (1:1) /= "K") then
-                  if (REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'J          ') then
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == species_name(I)) N4 = I
-                     if (REACTION_COMPOUNDS_NAMES(5, J) == species_name(I)) N5 = I
-                     if (REACTION_COMPOUNDS_NAMES(6, J) == species_name(I)) N6 = I
-                  end if
-                  if ((REACTION_COMPOUNDS_NAMES(4, J) (:1) /= 'J          ') .and. &
-                      (REACTION_COMPOUNDS_NAMES(4, J) (:1) /= 'X          ')) then
-                     if (REACTION_COMPOUNDS_NAMES(4, J) == species_name(I) (2:)) N4 = I
-                     if (REACTION_COMPOUNDS_NAMES(5, J) == species_name(I) (2:)) N5 = I
-                     if (REACTION_COMPOUNDS_NAMES(6, J) == species_name(I) (2:)) N6 = I
-                  end if
-               end if
-            end do
+            ! March 2025 VW why is there a test on X? Why do we also store the id for
+            ! the non evaporated reactions???
 
-            ! Computing the enthalpy of reaction for the computation of the
-            ! evaporation fraction. Used for both Garrod and Minissale formula.
-            ! The computation is weird here because it first compute the enthalpy as if
-            ! the reactant had only 1 product and then a correction is made if the second or
-            ! third product exist.
 
-            if (N4 /= 0) &
-               DHFSUM = FORMATION_ENTHALPY(reactant_1_idx(J)) + FORMATION_ENTHALPY(reactant_2_idx(J)) - FORMATION_ENTHALPY(N4)
-            if (N5 /= 0) DHFSUM = DHFSUM - FORMATION_ENTHALPY(N5)
-            if (N6 /= 0) DHFSUM = DHFSUM - FORMATION_ENTHALPY(N6)
+            if (REACTION_TYPE(J) == 14) then
 
-            ! ------ Convert from kcal to J, from J to K
-            DHFSUM = DHFSUM*4.184d03/1.38054D-23
-            ! ------ Convert from #moles-1 to #reactions-1
-            DHFSUM = DHFSUM/AVOGADRO
+                N4 = 0
+                N5 = 0
+                N6 = 0
 
-            ! Removing the activation energy of the reaction in case of
-            ! reaction with barrier
-            DHFSUM = DHFSUM - RATE_C(J)
+                do I = 1 + 1, nb_species
+                    if (REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'J          ') then
+                        if (REACTION_COMPOUNDS_NAMES(4, J) == species_name(I)) N4 = I
+                        if (REACTION_COMPOUNDS_NAMES(5, J) == species_name(I)) N5 = I
+                        if (REACTION_COMPOUNDS_NAMES(6, J) == species_name(I)) N6 = I
+                    end if
+                end do
 
-            ! Storing in SUM1 the binding energy of the product or the higher binding energy
-            ! in case of several productions. I do not know why since the reactions with several
-            ! products are not evaporated (test below).
-            if (N4 /= 0) SUM1 = BINDING_ENERGY(N4)
-            if (N5 /= 0) SUM1 = max(BINDING_ENERGY(N4), BINDING_ENERGY(N5))
-            if (N6 /= 0) SUM1 = max(BINDING_ENERGY(N4), BINDING_ENERGY(N5), BINDING_ENERGY(N6))
 
-            ! Computing the number of atoms in the product (used for both Garrod and Minissale formula).
-            ATOMS = 0
-            do K = 1, NB_PRIME_ELEMENTS
-               if (N4 /= 0) ATOMS = ATOMS + species_composition(K, N4)
-            end do
+                ! Computing the enthalpy of reaction for the computation of the
+                ! evaporation fraction. Used for all three formula of evaporation. The
+                ! activation barrier of the reaction is removed from the enthalpy
 
-            ! Computation of the evaporation fraction in case of the chemical desorption
-            ! from Garrod et al. 2007
-            if (is_chem_des == 0) then
-               SUM2 = 1.0d0 - (SUM1/DHFSUM)
-               if (ATOMS == 2) SUM2 = SUM2**(3*ATOMS - 5)
-               if (ATOMS > 2) SUM2 = SUM2**(3*ATOMS - 6)
-               SUM2 = VIB_TO_DISSIP_FREQ_RATIO*SUM2
-               EVFRAC_CD1(J) = SUM2/(1 + SUM2)
+                if (N4 /= 0) then
+                    DHFSUM = FORMATION_ENTHALPY(reactant_1_idx(J)) + FORMATION_ENTHALPY(reactant_2_idx(J)) - &
+                    FORMATION_ENTHALPY(N4)
+                    if (N5 /= 0) DHFSUM = DHFSUM - FORMATION_ENTHALPY(N5)
 
-               ! Computation of the evaporation fraction in case of the chemical desorption
-               ! from Minissale et al. 2016
-               ! March 11 2022 VW I have added a test to switch from the bare grains formula to
-               ! the ice one. The switch occurs when the number of monolayers on the grains
-               ! is larger than 4.
-            elseif (is_chem_des == 1) then
+                    ! ------ Convert from kcal to J, from J to K
+                    DHFSUM = DHFSUM*4.184d03/1.38054D-23
+                    ! ------ Convert from #moles-1 to #reactions-1
+                    DHFSUM = DHFSUM/AVOGADRO
 
-               ! Formalism for bare grains
-               if (N4 /= 0) SUM1 = ((120.D0 - SPECIES_MASS(N4))**2.D0/(120.D0 + SPECIES_MASS(N4))**2.D0)*DHFSUM/3.0d0/ATOMS
-               if (N4 /= 0) EVFRAC_CD2_bare(J) = exp(-BINDING_ENERGY(N4)/SUM1)
+                    ! Removing the activation energy of the reaction in case of
+                    ! reaction with barrier
 
-               ! For water ices, we use the recommandation from Minissale:
-               if (N4 /= 0) EVFRAC_CD2_water(J) = exp(-BINDING_ENERGY(N4)/SUM1)/10.D0
+                    DHFSUM = DHFSUM - RATE_C(J)
 
-               ! Since Minissale formalism is based on experiments, we are using the
-               ! experimental values for the studied systems.
-               if (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JO         ") &
-                  EVFRAC_CD2_water(J) = 0.3D0
-               if (REACTION_COMPOUNDS_NAMES(1, J) == "JH         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JOH        ") &
-                  EVFRAC_CD2_water(J) = 0.25D0
-               if (REACTION_COMPOUNDS_NAMES(1, J) == "JN         " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JN         ") &
-                  EVFRAC_CD2_water(J) = 0.5D0
+                    ! Computing the number of atoms in the product (used for both Garrod and Minissale formula).
+                    ATOMS = 0
+                    do K = 1, NB_PRIME_ELEMENTS
+                        if (N4 /= 0) ATOMS = ATOMS + species_composition(K, N4)
+                    end do
+
+                    ! First, we check if there are evaporation pathways for this reaction
+                    NEVAP = 0
+                    index_nevap = 0
+                    index_nevap2 = 0
+                    index_nevap3 = 0
+                    index_nevap4 = 0
+
+                    if ((RATE_A(J) /= 0.d0).and.(N5 == 0)) then
+
+                        ! Looking for the evaporation channels in case there is only one product
+                        ! J index is the reaction without evaporation while index_nevap is the one
+                        ! with evaoration
+                        do K = 1, nb_reactions
+                            if ((REACTION_COMPOUNDS_NAMES(1, J) == REACTION_COMPOUNDS_NAMES(1, K)) .and. &
+                                (REACTION_COMPOUNDS_NAMES(2, J) == REACTION_COMPOUNDS_NAMES(2, K)) .and. &
+                                (REACTION_COMPOUNDS_NAMES(4, J) (2:) == REACTION_COMPOUNDS_NAMES(4, K)) .and. &
+                                (REACTION_COMPOUNDS_NAMES(5, J)(2:) == REACTION_COMPOUNDS_NAMES(5, K) ) .and. &
+                                (REACTION_COMPOUNDS_NAMES(6, J) (2:) == REACTION_COMPOUNDS_NAMES(6, K)) .and. &
+                                (REACTION_COMPOUNDS_NAMES(4, K) (:1) /= 'J          ')) then
+
+                                NEVAP = NEVAP + 1
+                                index_nevap = K
+                            end if
+                        enddo
+
+                        ! In case there is no evaporation channel, we set default values
+                        if (NEVAP == 0) then
+                            EVFRAC_CD1(J) = 1.D0
+                            EVFRAC_CD2_water(J) = 1.D0
+                            EVFRAC_CD2_bare(J) = 1.D0
+                            EVFRAC_CD3(J) = 1.D0
+                        end if
+
+                        ! Entering the test for the chemical desorption of Garrod et al. (2007)
+                        if (is_chem_des == 0 .and. index_nevap /= 0) then
+
+                            SUM2 = 1.0d0 - (BINDING_ENERGY(N4)/DHFSUM)
+                            if (ATOMS == 2) SUM2 = SUM2**(3*ATOMS - 5)
+                            if (ATOMS > 2) SUM2 = SUM2**(3*ATOMS - 6)
+                            SUM2 = VIB_TO_DISSIP_FREQ_RATIO*SUM2
+                            EVFRAC_CD1(index_nevap) = SUM2/(1.D0 + SUM2)
+                            EVFRAC_CD1(J)=1.0d0-EVFRAC_CD1(index_nevap)
+
+                            ! putting the evaporation to zero in case there is no value for the enthalpies
+                            ! of species or that it is an endothermic reaction
+                            if ((FORMATION_ENTHALPY(reactant_1_idx(J)).LE.-999.0).or.&
+                                (FORMATION_ENTHALPY(reactant_2_idx(J)).LE.-999.0)&
+                                .or.(FORMATION_ENTHALPY(N4).LE.-999.0).or.(DHFSUM.LE.0.D0)) then
+                                EVFRAC_CD1(index_nevap) = 0.D0
+                                EVFRAC_CD1(J)=1.0d0
+                            end if
+                        end if
+
+                        ! Entering the test for the chemical desorption of Minisalle et al.
+                        if (is_chem_des == 1 .and. index_nevap /= 0) then
+
+                            SUM1 = ((120.D0-SPECIES_MASS(N4))**2.D0/(120.D0+SPECIES_MASS(N4))**2.D0) * DHFSUM / 3.0d0 / ATOMS
+                            ! Formalism for bare grains. The code automaticaly switches from one to the other
+                            ! depending on the number of monolayers (4)
+                            EVFRAC_CD2_bare(index_nevap) = exp(-BINDING_ENERGY(N4)/SUM1)
+                            ! For water ices, we use the recommandation from Minissale:
+                            EVFRAC_CD2_water(index_nevap) = exp(-BINDING_ENERGY(N4)/SUM1)/10.D0
+
+                            ! Since Minissale formalism is based on experiments, we are using the
+                            ! experimental values for the studied systems.
+                            IF (REACTION_COMPOUNDS_NAMES(1,index_nevap) == "JH         ".AND.&
+                                REACTION_COMPOUNDS_NAMES(2,index_nevap) == "JO         ")&
+                                EVFRAC_CD2_water(index_nevap) = 0.3D0
+                            IF (REACTION_COMPOUNDS_NAMES(1,index_nevap) == "JH         ".AND.&
+                                REACTION_COMPOUNDS_NAMES(2,index_nevap) == "JOH        ")&
+                                EVFRAC_CD2_water(index_nevap) = 0.25D0
+                            IF (REACTION_COMPOUNDS_NAMES(1,index_nevap) == "JN         ".AND.&
+                                REACTION_COMPOUNDS_NAMES(2,index_nevap) == "JN         ")&
+                                EVFRAC_CD2_water(index_nevap) = 0.5D0
+                            ! Setting the values for the non evaporation channel
+                            EVFRAC_CD2_bare(J)=1.0d0-EVFRAC_CD2_bare(index_nevap)
+                            EVFRAC_CD2_water(J)=1.0d0-EVFRAC_CD2_water(index_nevap)
+
+                            ! putting the evaporation to zero in case there is no value for the enthalpies
+                            ! of species or that it is an endothermic reaction
+                            if ((FORMATION_ENTHALPY(reactant_1_idx(J)).LE.-999.0).or.&
+                                (FORMATION_ENTHALPY(reactant_2_idx(J)).LE.-999.0).or.&
+                               (FORMATION_ENTHALPY(N4).LE.-999.0).or.(DHFSUM.LE.0.D0)) then
+                                EVFRAC_CD2_bare(index_nevap) = 0.D0
+                                EVFRAC_CD2_bare(J)=1.0d0
+                                EVFRAC_CD2_water(index_nevap) = 0.D0
+                                EVFRAC_CD2_water(J)=1.0d0
+                            end if
+                        end if
+
+                        ! Entering the test for the chemical desorption of Fredon et al.
+                        if (is_chem_des == 2 .and. index_nevap /= 0) then
+                            ! The evaporation fractions are EVFRAC_CD3 and EVFRAC_CD3_2prods.
+                            ! They are also computed for the case where there are two products.
+                            ! For reactions producing only one species
+
+                            ! Only one product:
+                            EVFRAC_CD3(J) = 0.5D0*(1.D0-exp(-(fraction_enthalpy1*DHFSUM - BINDING_ENERGY(N4))/&
+                            (3.D0*BINDING_ENERGY(N4))))
+                            EVFRAC_CD3(index_nevap) = 1-EVFRAC_CD3(J)
+
+                            ! putting the evaporation to zero in case there is no value for the enthalpies
+                            ! of species or that it is an endothermic reaction
+                            if ((FORMATION_ENTHALPY(reactant_1_idx(J)).LE.-999.0).or.&
+                                (FORMATION_ENTHALPY(reactant_2_idx(J)).LE.-999.0.or.(DHFSUM.LE.0.D0))&
+                                .or.(FORMATION_ENTHALPY(N4).LE.-999.0).or.(EVFRAC_CD3(J).LE.0.D0)) then
+                                EVFRAC_CD3(index_nevap) = 0.D0
+                                EVFRAC_CD3(J)=1.0d0
+                            end if
+                        end if
+                    end if
+
+                    ! Looking for reactions with 2 products that has desorption. There are four possible
+                    ! channels.
+                    if ((N5 /= 0).and.(N6 == 0)) then
+                        if ((REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'J          ').and.&
+                            (REACTION_COMPOUNDS_NAMES(5, J) (:1) == 'J          ').and.(RATE_A(J) /= 0.d0)) then
+
+                            do K = 1, nb_reactions
+                                if ((REACTION_COMPOUNDS_NAMES(1, J) == REACTION_COMPOUNDS_NAMES(1, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(2, J) == REACTION_COMPOUNDS_NAMES(2, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(4, J) == REACTION_COMPOUNDS_NAMES(4, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(5, J) (2:) == REACTION_COMPOUNDS_NAMES(5, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(6, J)  == REACTION_COMPOUNDS_NAMES(6, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'J          ').and.&
+                                    (REACTION_COMPOUNDS_NAMES(5, K) (:1) /= 'J          ')) then
+                                    NEVAP = NEVAP + 1
+                                    index_nevap2 = K
+                                end if
+                                if ((REACTION_COMPOUNDS_NAMES(1, J) == REACTION_COMPOUNDS_NAMES(1, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(2, J) == REACTION_COMPOUNDS_NAMES(2, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(4, J) (2:) == REACTION_COMPOUNDS_NAMES(4, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(5, J) == REACTION_COMPOUNDS_NAMES(5, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(6, J) == REACTION_COMPOUNDS_NAMES(6, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(4, K) (:1) /= 'J          ').and.&
+                                    (REACTION_COMPOUNDS_NAMES(5, K) (:1) == 'J          ')) then
+                                    NEVAP = NEVAP + 1
+                                    index_nevap3 = K
+                                end if
+                                if ((REACTION_COMPOUNDS_NAMES(1, J) == REACTION_COMPOUNDS_NAMES(1, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(2, J) == REACTION_COMPOUNDS_NAMES(2, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(4, J) (2:) == REACTION_COMPOUNDS_NAMES(4, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(5, J) (2:) == REACTION_COMPOUNDS_NAMES(5, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(6, J) == REACTION_COMPOUNDS_NAMES(6, K)) .and. &
+                                    (REACTION_COMPOUNDS_NAMES(4, K) (:1) /= 'J          ').and.&
+                                    (REACTION_COMPOUNDS_NAMES(5, K) (:1) /= 'J          ')) then
+                                    NEVAP = NEVAP + 1
+                                    index_nevap4 = K
+                                end if
+                            end do
+
+                            ! If there is no evaporation channel
+                            if (NEVAP == 0) then
+                                EVFRAC_CD1(J) = 1.D0
+                                EVFRAC_CD2_water(J) = 1.D0
+                                EVFRAC_CD2_bare(J) = 1.D0
+                                EVFRAC_CD3(J) = 1.D0
+                            end IF
+
+                            ! If there are evaporation channels
+                            if (NEVAP /= 0) then
+                                ! By default, we compute the fractions of evaporation using Fredon's formula
+                                ! If the computed values are negative, it means that the reaction does
+                                ! not produce enough energy for evaporation and the values are set to zero
+                                EVFRAC_CD3_2prods(1,J) = 0.5D0*(1.D0-exp(-(fraction_enthalpy2*SPECIES_MASS(N5)/&
+                                (SPECIES_MASS(N4)+SPECIES_MASS(N5))&
+                                *DHFSUM - BINDING_ENERGY(N4))/(3.D0*BINDING_ENERGY(N4))))
+                                if (EVFRAC_CD3_2prods(1,J).LE.0.D0) EVFRAC_CD3_2prods(1,J) = 0.D0
+                                EVFRAC_CD3_2prods(2,J) = 0.5D0*(1.D0-exp(-(fraction_enthalpy2*SPECIES_MASS(N4)/&
+                                (SPECIES_MASS(N4)+SPECIES_MASS(N5))&
+                                *DHFSUM - BINDING_ENERGY(N5))/(3.D0*BINDING_ENERGY(N5))))
+                                if (EVFRAC_CD3_2prods(2,J).LE.0.D0) EVFRAC_CD3_2prods(2,J) = 0.D0
+
+                                EVFRAC_CD3(J) = 1.D0-(EVFRAC_CD3_2prods(2,J)+EVFRAC_CD3_2prods(1,J)-EVFRAC_CD3_2prods(1,J)*&
+                                EVFRAC_CD3_2prods(2,J))
+                                if (index_nevap3 /= 0) EVFRAC_CD3(index_nevap3) = EVFRAC_CD3_2prods(1,J)-EVFRAC_CD3_2prods(1,J)&
+                                    *EVFRAC_CD3_2prods(2,J)
+                                if (index_nevap2 /= 0) EVFRAC_CD3(index_nevap2) = EVFRAC_CD3_2prods(2,J)-EVFRAC_CD3_2prods(1,J)&
+                                    *EVFRAC_CD3_2prods(2,J)
+                                if (index_nevap4 /= 0) EVFRAC_CD3(index_nevap4) = EVFRAC_CD3_2prods(1,J)*EVFRAC_CD3_2prods(2,J)
+
+                                if ((FORMATION_ENTHALPY(reactant_1_idx(J)).LE.-999.0).or.&
+                                    (FORMATION_ENTHALPY(reactant_2_idx(J)).LE.-999.0)&
+                              		.or.(FORMATION_ENTHALPY(N4).LE.-999.0).or.(DHFSUM.LE.0.D0)) then
+                                    EVFRAC_CD3(J) = 1.D0
+                                    if (index_nevap2 /= 0) EVFRAC_CD3(index_nevap2) = 0.D0
+                                    if (index_nevap3 /= 0) EVFRAC_CD3(index_nevap3) = 0.D0
+                                    if (index_nevap4 /= 0) EVFRAC_CD3(index_nevap4) = 0.D0
+                                end if
+
+                                ! in the case of the two other formalisms, the evaporation is set to
+                                ! zero because both of them assume that there is no
+                                ! evaporation in case the energy is distributed over the two products
+                                if (is_chem_des /= 2) then
+                                    EVFRAC_CD1(J) = 1.D0
+                                    if (index_nevap2 /= 0) EVFRAC_CD1(index_nevap2) = 0.D0
+                                    if (index_nevap3 /= 0) EVFRAC_CD1(index_nevap3) = 0.D0
+                                    if (index_nevap4 /= 0) EVFRAC_CD1(index_nevap4) = 0.D0
+                                    EVFRAC_CD2_water(J) = 1.D0
+                                    if (index_nevap2 /= 0) EVFRAC_CD2_water(index_nevap2) = 0.D0
+                                    if (index_nevap3 /= 0) EVFRAC_CD2_water(index_nevap3) = 0.D0
+                                    if (index_nevap4 /= 0) EVFRAC_CD2_water(index_nevap4) = 0.D0
+                                    EVFRAC_CD2_bare(J) = 1.D0
+                                    if (index_nevap2 /= 0) EVFRAC_CD2_bare(index_nevap2) = 0.D0
+                                    if (index_nevap3 /= 0) EVFRAC_CD2_bare(index_nevap3) = 0.D0
+                                    if (index_nevap4 /= 0) EVFRAC_CD2_bare(index_nevap4) = 0.D0
+                                end if
+                            end if
+                        end if
+                    end if
+                end if
+                ! In principle, the reactions with K do not contain any evaporation channels but
+                ! I have found some mistakes in the code so by default, I put them to zero here in case.
+                if ((REACTION_COMPOUNDS_NAMES(1, J) (:1) == 'K          ').and.&
+                    ((REACTION_COMPOUNDS_NAMES(4, J) (:1) /= 'K          '))) then
+                    EVFRAC_CD1(J) = 0.D0
+                    EVFRAC_CD2_water(J) = 0.D0
+                    EVFRAC_CD2_bare(J) = 0.D0
+                    EVFRAC_CD3(J) = 0.D0
+                end if
+
+                ! The non evaporative 3-body products are set to 1 by default
+                if  (REACTION_COMPOUNDS_NAMES(6, J) (:1) == 'J          ') then
+                    EVFRAC_CD1(J) = 1.D0
+                    EVFRAC_CD2_water(J) = 1.D0
+                    EVFRAC_CD2_bare(J) = 1.D0
+                    EVFRAC_CD3(J) = 1.D0
+                end if
+
+                ! The reactions with 3 products are not evaporated. In case there is such reaction,
+                ! I put it to zero.
+                if  ((REACTION_COMPOUNDS_NAMES(6, J) (:1) /= 'J          ') .and. &
+                    (REACTION_COMPOUNDS_NAMES(6, J) (:1) /= '           ') ) then
+                    EVFRAC_CD1(J) = 0.D0
+                    EVFRAC_CD2_water(J) = 0.D0
+                    EVFRAC_CD2_bare(J) = 0.D0
+                    EVFRAC_CD3(J) = 0.D0
+                end if
+                ! This test is probably not needed but in case, any reactions with K are set to non DESORPTION.
+                if ((REACTION_COMPOUNDS_NAMES(1, J) (:1) == 'K          ').and.&
+                    ((REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'K          '))) then
+                    EVFRAC_CD1(J) = 1.D0
+                    EVFRAC_CD2_water(J) = 1.D0
+                    EVFRAC_CD2_bare(J) = 1.D0
+                    EVFRAC_CD3(J) = 1.D0
+                end if
+                ! Special case for the reaction JH2 + JH2 -> JH2 + H2, which should be computed without chemical
+                ! desorption (Hincelin et al.)
+                if ((REACTION_COMPOUNDS_NAMES(1, J) == 'JH2        ').and.&
+                    (REACTION_COMPOUNDS_NAMES(2, J) == 'JH2        ').and.&
+                    (REACTION_COMPOUNDS_NAMES(4, J) == 'JH2        ').and.&
+                    (REACTION_COMPOUNDS_NAMES(5, J) == 'H2         ')) then
+                    EVFRAC_CD1(J) = 1.D0
+                    EVFRAC_CD2_water(J) = 1.D0
+                    EVFRAC_CD2_bare(J) = 1.D0
+                    EVFRAC_CD3(J) = 1.D0
+                end if
             end if
-
-            ! Some cases are considered and EVFRAC is set to zero in that case
-
-            ! If there is no enthalpy of formation provided in surface_parameters.in
-            ! or there is more than one product
-            if (N4 /= 0) then
-            if ((FORMATION_ENTHALPY(reactant_1_idx(J)) <= -999.0) .or. (FORMATION_ENTHALPY(reactant_2_idx(J)) <= -999.0) &
-                .or. (FORMATION_ENTHALPY(N4) <= -999.0) .or. (N5 /= 0) .or. (N6 /= 0)) then
-               EVFRAC_CD1(J) = 0.d0
-               EVFRAC_CD2_bare(J) = 0.d0
-               EVFRAC_CD2_water(J) = 0.d0
-            end if
-            end if
-
-            ! If some values of EVFRAC are not good enough (I do not know why they would be)
-            if (EVFRAC >= 1.0d0) then
-               EVFRAC_CD1(J) = 1.d0
-               EVFRAC_CD2_bare(J) = 1.d0
-               EVFRAC_CD2_water(J) = 1.d0
-            end if
-            if ((EVFRAC <= 0.d0) .or. (NEVAP == 0) .or. (DHFSUM <= 0.d0)) then
-               EVFRAC_CD1(J) = 0.d0
-               EVFRAC_CD2_bare(J) = 0.d0
-               EVFRAC_CD2_water(J) = 0.d0
-            end if
-
-            ! The computation of EVFRAC is the fraction that evaporation. Here we set the fraction
-            ! that stays on the grains. In the case of K, it should always be 1 since we
-            ! have no direct chemical desorption.
-            if ((REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'J          ') .or. &
-                (REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'K          ')) then
-               EVFRAC_CD1(J) = 1.0d0 - EVFRAC_CD1(J)
-               EVFRAC_CD2_bare(J) = 1.0d0 - EVFRAC_CD2_bare(J)
-               EVFRAC_CD2_water(J) = 1.0d0 - EVFRAC_CD2_water(J)
-            end if
+            ! End of calculation of the desorption fraction. In ode_solver, the rate coefficients are multiplied
+            ! by the correct value.
 
             ! ------ Calculate quantum activation energy
             REDMAS = SMASS(reactant_1_idx(J))*SMASS(reactant_2_idx(J))/(SMASS(reactant_1_idx(J)) + SMASS(reactant_2_idx(J)))
             SURF_REACT_PROBA(J) = 2.0d0*CHEMICAL_BARRIER_THICKNESS/H_BARRE*sqrt(2.0d0*AMU*REDMAS*K_B*RATE_C(J))
-         end if
+        end if
 
-         ! === ITYPE 16 - C.R. DESORPTION
-         if (REACTION_TYPE(J) == 16) then
+        ! === ITYPE 16 - C.R. DESORPTION
+        if (REACTION_TYPE(J) == 16) then
             if (SMASS(reactant_1_idx(J)) == 0) branching_ratio(J) = 0.d0
-         end if
+        end if
 
-         ! === ITYPE 99 - ACCRETION
-         if (REACTION_TYPE(J) == 99) then
+        ! === ITYPE 99 - ACCRETION
+        if (REACTION_TYPE(J) == 99) then
             ! ------ Save tag of resultant grain surface species
             do I = 1, nb_species
                if (REACTION_COMPOUNDS_NAMES(4, J) == species_name(I)) reactant_2_idx(J) = I
             end do
-         end if
+        end if
 
       end do
 

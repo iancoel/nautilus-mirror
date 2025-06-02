@@ -411,6 +411,9 @@ contains
                case ('is_chem_des')
                   read (value, '(i2)') is_chem_des
 
+                case ('is_nondiffusive_chem')
+                    read (value, '(i2)') is_nondiffusive_chem
+
                case ('is_er_cir')
                   read (value, '(i2)') is_er_cir
 
@@ -440,8 +443,6 @@ contains
                case ('initial_cr_ionisation_rate')
                   read (value, '(e12.6)') INITIAL_CR_IONISATION_RATE
 
-               case ('x_ionisation_rate')
-                  read (value, '(e12.6)') X_IONISATION_RATE
 
                case ('uv_flux')
                   read (value, '(e12.6)') UV_FLUX
@@ -494,6 +495,12 @@ contains
 
                case ('vib_to_dissip_freq_ratio')
                   read (value, '(e12.6)') VIB_TO_DISSIP_FREQ_RATIO
+
+                case ('fraction_enthalpy1')
+                     read (value, '(e12.6)') fraction_enthalpy1
+
+                case ('fraction_enthalpy2')
+                    read (value, '(e12.6)') fraction_enthalpy2
 
                case ('ED_H2')
                   read (value, '(e12.6)') ED_H2
@@ -602,7 +609,7 @@ contains
       write (10, '(a)') "!*****************************"
       write (10, '(a)') ""
       write (10, '(a,i0,a)') 'preliminary_test = ', IS_TEST, ' ! Will or will not do comprehensive tests &
-      &before the simulation. Switch it off when lauching thousands or simulations'
+      &before the simulation. Switch it off when launching thousands or simulations'
       write (10, '(a,i0,a)') 'is_structure_evolution = ', IS_STRUCTURE_EVOLUTION, &
       ' ! If 1, physical structure properties evolve with &
                             &time, values come from structure_evolution.dat file that must exists'
@@ -616,8 +623,8 @@ contains
       write (10, '(a)') '! computed: calculated from uv_flux and visual extinction by radiative equilibrium'
       write (10, '(a)') '! computed_hocuk: computes the dust temperature using the approximation from Hocuk et al. (2017) &
                         &(as a function of Av and UV_FLUX).'
-      write (10, '(a,i0,a)') 'is_compute_zeta = ', is_compute_zeta, ' ! Computation of zeta using equations 6 and 7 of &
-                        & Wakelam et al. (2021) (1=activated)'
+      write (10, '(a,i0,a)') 'is_compute_zeta = ', is_compute_zeta, ' ! Computation of zeta using equations from  &
+                        & Clement et al. (2023) (1=activated)'
       write (10, '(a,i0,a)') 'is_dust_1D = ', is_dust_1D, &
          ' ! Reading the grain abundance and the NH/AV factor in the 1D_static.dat file (mostly for disks)'
       write (10, '(a,i0,a)') 'is_grain_reactions = ', IS_GRAIN_REACTIONS, ' ! Accretion, grain surface reactions'
@@ -629,7 +636,9 @@ contains
       write (10, '(a,i0,a)') 'is_photodesorb = ', is_photodesorb, &
          ' ! Switch to turn on the photodesorption of ices '
       write (10, '(a,i0,a)') 'is_chem_des = ', is_chem_des, &
-         ' ! Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016)'
+         ' ! Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016, 2: Fredon et al. 2018)'
+      write (10, '(a,i0,a)') 'is_nondiffusive_chem = ', is_nondiffusive_chem, &
+            ' ! Flag for non-diffusive chemistry (0: none, 1: Jin & Garrod 2020, 2: Shingledecker et al. 2019)'
       write (10, '(a,i0,a)') 'is_er_cir = ', is_er_cir, &
          ' ! Switch to turn on Eley-Rideal and Complex Induced Reaction mechanisms (default=0: desactivated)'
       write (10, '(a,i0,a)') 'grain_tunneling_diffusion = ', GRAIN_TUNNELING_DIFFUSION, &
@@ -655,7 +664,6 @@ contains
       write (10, '(a,es10.3e2,a)') 'initial_visual_extinction = ', INITIAL_VISUAL_EXTINCTION, ' ! initial visual extinction'
       write (10, '(a,es10.3e2,a)') 'initial_cr_ionisation_rate = ', INITIAL_CR_IONISATION_RATE, &
          ' ! cosmic ray ionisation rate [s-1] (standard=1.3e-17)'
-      write (10, '(a,es10.3e2,a)') 'x_ionisation_rate = ', X_IONISATION_RATE, ' ! Ionisation rate due to X-rays [s-1]'
       write (10, '(a,es10.3e2,a)') 'uv_flux = ', UV_FLUX, &
          ' ! Scale factor for the UV flux, in unit of the reference flux (1.=nominal)'
       write (10, '(a)') ""
@@ -689,6 +697,15 @@ contains
       write (10, '(a)') &
          '!! which energy is lost to the grain surface. Used for the RRK (Rice Ramsperger-Kessel) desorption mechanism'
       write (10, '(a)') '!! (see Garrod el al. 2007 for more). Assumed to be 1% by default.'
+      write (10, '(a,es10.3e2,a)') 'fraction_enthalpy1 = ', fraction_enthalpy1, &
+         ' ! Fraction of the enthalpy of reaction transferred to the product in case of 1 product for the chemical '
+      write (10, '(a)') &
+         '!! evaporation of Fredon et al. '
+      write (10, '(a,es10.3e2,a)') 'fraction_enthalpy2 = ', fraction_enthalpy2, &
+            ' ! Fraction of the enthalpy of reaction transferred to the products in case of 2 products for the chemical '
+      write (10, '(a)') &
+            '!! evaporation of Fredon et al. '
+
       write (10, '(a,es10.3e2,a)') 'ED_H2 = ', ED_H2, &
          ' ! H2 binding energy over itself. Used for the desorption encounter mechanism. in K. '
       write (10, '(a)') ""

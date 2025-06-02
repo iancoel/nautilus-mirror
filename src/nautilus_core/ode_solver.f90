@@ -791,15 +791,6 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          if (reactant2_idx /= no_species) YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
          if (reactant3_idx /= no_species) YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
 
-         !   YDTMP1(product1_idx) = YDTMP1(product1_idx) + RATE
-         !   YDTMP1(product2_idx) = YDTMP1(product2_idx) + RATE
-         !!   YDTMP1(product3_idx) = YDTMP1(product3_idx) + RATE
-         !!   YDTMP1(product4_idx) = YDTMP1(product4_idx) + RATE
-         !   YDTMP1(product5_idx) = YDTMP1(product5_idx) + RATE
-
-         ! YDTMP2(reactant1_idx) = YDTMP2(reactant1_idx) - RATE
-         !!   YDTMP2(reactant2_idx) = YDTMP2(reactant2_idx) - RATE
-         !  YDTMP2(reactant3_idx) = YDTMP2(reactant3_idx) - RATE
 
          ! After computing the rates, we have to compute the parts of the appearance rates of that depend on the species
          ! abundances involved in the reaction
@@ -1047,7 +1038,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       !-------------------------------------------------------------
 
       do J = type_id_start(1), type_id_stop(1)
-         reaction_rates(J) = RATE_A(J)*(actual_zeta + X_IONISATION_RATE)
+         reaction_rates(J) = RATE_A(J)*actual_zeta
       end do
 
       !-------------------------------------------------------------
@@ -1253,7 +1244,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          !-------------------------------------------------------------
 
          do J = type_id_start(16), type_id_stop(16)
-            reaction_rates(J) = RATE_A(J)*branching_ratio(J)*((actual_zeta + X_IONISATION_RATE)/1.3D-17) &
+            reaction_rates(J) = RATE_A(J)*branching_ratio(J)*(actual_zeta/1.3D-17) &
                                 *VIBRATION_FREQUENCY(reactant_1_idx(J))*FE_IONISATION_RATE*CR_PEAK_DURATION &
                                 *exp(-BINDING_ENERGY(reactant_1_idx(J))/CR_PEAK_GRAIN_TEMP)
 
@@ -1261,7 +1252,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
 
             EVAPORATION_RATES(reactant_1_idx(J)) = EVAPORATION_RATES(reactant_1_idx(J)) + reaction_rates(J)
           if (species_name(reactant_1_idx(J)) == YJH2) EVAPORATION_RATES_H2 = EVAPORATION_RATES_H2 + RATE_A(J)*branching_ratio(J)* &
-                                               ((actual_zeta + X_IONISATION_RATE)/1.3D-17)*VIBRATION_FREQUENCY(reactant_1_idx(J))* &
+                                               (actual_zeta/1.3D-17)*VIBRATION_FREQUENCY(reactant_1_idx(J))* &
                                                                   FE_IONISATION_RATE*CR_PEAK_DURATION*exp(-ED_H2/CR_PEAK_GRAIN_TEMP)
 
          end do
@@ -1479,7 +1470,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
       !-------------------------------------------------------------
 
       do J = type_id_start(2), type_id_stop(2)
-         reaction_rates(J) = RATE_A(J)*(actual_zeta + X_IONISATION_RATE)*Y(INDH2)/0.5D0
+         reaction_rates(J) = RATE_A(J)*actual_zeta*Y(INDH2)/0.5D0
       end do
 
       !------------------------------------------------------------
@@ -1807,7 +1798,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          !-------------------------------------------------------------
 
          do J = type_id_start(17), type_id_stop(17)
-            reaction_rates(J) = RATE_A(J)*(actual_zeta + X_IONISATION_RATE)*Y(INDH2)/0.5D0
+            reaction_rates(J) = RATE_A(J)*actual_zeta*Y(INDH2)/0.5D0
          end do
 
          !-------------------------------------------------------------
@@ -1815,7 +1806,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          !-------------------------------------------------------------
 
          do J = type_id_start(18), type_id_stop(18)
-            reaction_rates(J) = RATE_A(J)*(actual_zeta + X_IONISATION_RATE)*Y(INDH2)/0.5D0
+            reaction_rates(J) = RATE_A(J)*actual_zeta*Y(INDH2)/0.5D0
          end do
 
          !-------------------------------------------------------------
@@ -1839,29 +1830,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          end do
          end if
 
-         !-------------------------------------------------------------
-         !  (89) Grain surface reactions involving excited species
-         !  Add by Tianyu Tu on 20th, Jan., 2025
-         !  Modified on March 20th to take into account the dilution rather
-         !  than just the number of sites on grains
-         !-------------------------------------------------------------
-         if (type_id_start(89) /= 0) then
-            do J = type_id_start(89), type_id_stop(89)
-               !        reaction_rates(J)=RATE_A(J) * (VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
-               !                                 VIBRATION_FREQUENCY(reactant_2_idx(J))) / &
-               !                    (nb_sites_per_grain * actual_gas_density / GTODN) * exp(- RATE_C(J) / actual_dust_temp )
 
-          if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'J') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
-                              VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_surf)*actual_gas_density)* &
-                                                                                    exp(-RATE_C(J)/actual_dust_temp)
-          if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'K') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
-                              VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)* &
-                                                                                    exp(-RATE_C(J)/actual_dust_temp)
-
-              ! reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + VIBRATION_FREQUENCY(reactant_2_idx(J)))/ &
-              !                     (max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)*exp(-RATE_C(J)/actual_dust_temp)
-            end do
-         end if
          !-------------------------------------------------------------
          !  (14) Grain surface reactions
          !-------------------------------------------------------------
@@ -1971,7 +1940,8 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             ! Some modification of the rate probably from M. Ruaud
             ! If the number of mantle layer is > 1, we consider that t(diff) (the time required by a species to
             ! scan the entire grain sites) is given by the Number of sites on a layer time the number of layer time t(hop)
-     if (any(REACTION_COMPOUNDS_NAMES(:, j) (1:1) == "K") .and. sumlaymant > 1.0d0) reaction_rates(J) = reaction_rates(J)/sumlaymant
+            if (any(REACTION_COMPOUNDS_NAMES(:, j) (1:1) == "K") .and. sumlaymant > 1.0d0) &
+                reaction_rates(J) = reaction_rates(J)/sumlaymant
 
             ! H2 formation by LH mechanism is turned off when the ad hoc formation of H2 is activated
             ! IS_H2_ADHOC_FORM is set in parameters.in
@@ -1992,8 +1962,9 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
             if (is_chem_des == 0) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD1(J)
             if ((is_chem_des == 1) .and. (SUMLAY <= 4.D0)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD2_bare(J)
             if ((is_chem_des == 1) .and. (SUMLAY > 4.D0)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD2_water(J)
+            if ((is_chem_des == 2)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD3(J)
 
-         end do
+        end do
 
          !-------------------------------------------------------------
          !  (19-20) Photodissociations by UV photons on grain surfaces
@@ -2028,14 +1999,49 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
          end if
 
          !-------------------------------------------------------------
-         !  (90) Non-diffusive chemistry - Formalism from Jin & Garrod 2020
+         !  (89) Non-diffive chemistry
+         !
+         ! is_nondiffusive_chem == 2 from Shingledecker et al. (2019)
+         ! This formula is similar to the diffuve one just without
+         ! the terms of diffusion.
+         ! The process was mostly designed for excited species produced by
+         ! radiolysis but it is not obvious how it is being used the models.
+         !  Add by Tianyu Tu on 20th, Jan., 2025
+         !  Modified on March 20th to take into account the dilution rather
+         !  than just the number of sites on grains
+         !-------------------------------------------------------------
+         if ((type_id_start(89) /= 0).and.(is_nondiffusive_chem == 2)) then
+            do J = type_id_start(89), type_id_stop(89)
+               !        reaction_rates(J)=RATE_A(J) * (VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
+               !                                 VIBRATION_FREQUENCY(reactant_2_idx(J))) / &
+               !                    (nb_sites_per_grain * actual_gas_density / GTODN) * exp(- RATE_C(J) / actual_dust_temp )
+
+          if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'J') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
+                              VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_surf)*actual_gas_density)* &
+                                                                                    exp(-RATE_C(J)/actual_dust_temp)
+          if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'K') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
+                              VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)* &
+                                                                                    exp(-RATE_C(J)/actual_dust_temp)
+
+              ! reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + VIBRATION_FREQUENCY(reactant_2_idx(J)))/ &
+              !                     (max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)*exp(-RATE_C(J)/actual_dust_temp)
+            end do
+         end if
+
+         !-------------------------------------------------------------
+         !  (90) Non-diffusive chemistry
+         !
+         ! is_nondiffusive_chem == 1 Formalism from Jin & Garrod 2020
          ! We duplicate the computation of the probablity reaction for reactions with
          ! activation barriers. Although there is no diffusion in this process, we still
          ! compute the diffusion rates depending on the setting of parameters.in to
          ! compute the rates.
+         ! The formalism here is very complicated and necessitated the change of the
+         ! jacobian. There is no computation of rate coefficients in the same
+         ! format as for the other processes.
          !-------------------------------------------------------------
 
-         if (type_id_stop(90) /= 0) then
+         if ((type_id_stop(90) /= 0).and.(is_nondiffusive_chem == 1))  then
             do J = type_id_start(90), type_id_stop(90)
                ! These are used to identify if the reactants are H or H2
                IMOD1 = 0 !FOR MODIFIED RATES
@@ -2114,7 +2120,7 @@ integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, produc
                   BARR = exp(-ACTIV)
 
                   ! This barrier is modified if the competition between diffusion, reaction and
-                  ! evaporation is on. The parameter         is_reac_diff is defined in parameters.in.
+                  ! evaporation is on. The parameter is_reac_diff is defined in parameters.in.
                   if (is_reac_diff == 1) then
                      prob_reac = max(VIBRATION_FREQUENCY(reactant_1_idx(J)), VIBRATION_FREQUENCY(reactant_2_idx(J)))*exp(-ACTIV)
                      prob_deso = EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) + EVAPORATION_RATES_TEMPO(reactant_2_idx(J))
