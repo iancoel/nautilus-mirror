@@ -94,7 +94,7 @@ tasks:
   f90:lint:fprettify:
     desc: Run `fprettify`.
     aliases: [ fprettify ]
-    cmd: uvx fprettify@latest -c .vscode/.fprettify.yaml {{if .DIFF}}-d{{end}} -r src
+    cmd: uvx fprettify@latest -c .gitlab/linters/.fprettify.yaml {{if .DIFF}}-d{{end}} -r src
   f90:lint:fprettify:diff:
     aliases: [ fprettify-diff ]
     desc: Show the diff with the linted state.

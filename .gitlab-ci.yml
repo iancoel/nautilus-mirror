@@ -45,7 +45,7 @@ fprettify:
   before_script:
     - pip install fprettify
   script:
-    - fprettify -c .vscode/.fprettify.yaml -d -r src tests > out.diff
+    - fprettify -c .gitlab/linters/.fprettify.yaml -d -r src tests > out.diff
     - cat out.diff
     # [ -s out.diff ] && echo "File is not empty" || echo "File is empty"
     - |

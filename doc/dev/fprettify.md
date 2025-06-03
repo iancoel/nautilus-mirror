@@ -5,19 +5,19 @@
 ## Apply
 
 ```shell
-fprettify -c /workspaces/nautilus/.vscode/.fprettify.yaml -r src
+fprettify -c /workspaces/nautilus/.gitlab/linters/.fprettify.yaml -r src
 ```
 
 ## Diff
 
 ```shell
-fprettify -c /workspaces/nautilus/.vscode/.fprettify.yaml -d -r src
+fprettify -c /workspaces/nautilus/.gitlab/linters/.fprettify.yaml -d -r src
 ```
 
 ## Apply
 
 ```shell
-fprettify -c /workspaces/nautilus/.vscode/.fprettify.yaml -d -r src
+fprettify -c /workspaces/nautilus/.gitlab/linters/.fprettify.yaml -d -r src
 ```
 
 ## Disable formatting localy
