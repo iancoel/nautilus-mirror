@@ -28,10 +28,11 @@ default:
 
 .build:
   stage: build
-  image: gcc:13.2
-  dependencies: []
+  image: gcc:15
+  dependencies: [ ]
   before_script:
-    - apt update && apt install -y cmake ninja-build
+    - apt update && apt-get install -y cmake ninja-build libnetcdff-dev
+    - curl -LsSf https://astral.sh/uv/install.sh | env UV_UNMANAGED_INSTALL="/usr/local/bin" sh
     - mkdir -p build-$BUILD_TYPE && cd build-$BUILD_TYPE
     - cmake -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DCMAKE_INSTALL_PREFIX=../deploy/$BUILD_TYPE -DCMAKE_Fortran_COMPILER=gfortran ..
   script:
@@ -43,9 +44,9 @@ fprettify:
   stage: linter
   image: python:3.12-alpine
   before_script:
-    - pip install fprettify
+    - pip install uv
   script:
-    - fprettify -c .gitlab/linters/.fprettify.yaml -d -r src tests > out.diff
+    - uvx fprettify -c .gitlab/linters/.fprettify.yaml -d -r src tests > out.diff
     - cat out.diff
     # [ -s out.diff ] && echo "File is not empty" || echo "File is empty"
     - |
