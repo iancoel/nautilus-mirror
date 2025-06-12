@@ -925,6 +925,7 @@ contains
       do i = 1, nb_species
          if (species_name(i) == YH2) INDH2 = i
          if (species_name(i) == YH) INDH = i
+         if (species_name(i) == YJH) INDJH = i
          if (species_name(i) == YCO) INDCO = i
          if (species_name(i) == YHE) INDHE = i
          if (species_name(i) == YN2) INDN2 = i
