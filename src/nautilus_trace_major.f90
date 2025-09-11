@@ -9,7 +9,7 @@ program nautilus_trace_major
    implicit none(type, external)
 
 ! Parameters
-   real(double_precision), parameter :: PERCENTAGE_THRESHOLD = 1.d0 !< Percentage below which the reaction will not be displayed
+   real(double_precision), parameter :: PERCENTAGE_THRESHOLD = 10.d0 !< Percentage below which the reaction will not be displayed
 
 ! Locals
    character(len=80) :: filename_output

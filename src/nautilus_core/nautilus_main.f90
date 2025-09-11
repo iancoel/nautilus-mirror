@@ -83,7 +83,7 @@ contains
 
       do k = 1, NB_PRIME_ELEMENTS
          if (abs(INITIAL_ELEMENTAL_ABUNDANCE(K) - elemental_abundance(K))/INITIAL_ELEMENTAL_ABUNDANCE(K) >= 0.01d0) then
-            write (Error_unit, *) 'Caution: Element ', trim(species_name(PRIME_ELEMENT_IDX(K))), 'is not conserved'
+            write (Error_unit, *) 'Caution: Element ', trim(species_name(PRIME_ELEMENT_IDX(K))), ' is not conserved'
             write (Error_unit, *) 'Relative difference: ', abs(INITIAL_ELEMENTAL_ABUNDANCE(K) - elemental_abundance(K))/ &
                INITIAL_ELEMENTAL_ABUNDANCE(K)
          end if
