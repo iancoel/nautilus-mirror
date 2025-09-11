@@ -2286,7 +2286,7 @@ contains
 
             reaction_rates(j) = reaction_rates(j) + rate_mant_to_surf
 
-            if (is_3_phase == 0) reaction_rates(j) = 0.0d0
+            if (is_3_phase == 0) reaction_rates(j) = MINIMUM_RATE_COEFFICIENT
 
             rate_tot_tmp2 = rate_tot_tmp2 + reaction_rates(j)*y(reactant_1_idx(j))
 
@@ -2311,7 +2311,7 @@ contains
 
             reaction_rates(j) = reaction_rates(j) + rate_surf_to_mant
 
-            if (is_3_phase == 0) reaction_rates(j) = 0.0d0
+            if (is_3_phase == 0) reaction_rates(j) = MINIMUM_RATE_COEFFICIENT
 
             rate_tot_tmp1 = rate_tot_tmp1 + reaction_rates(j)*y(reactant_1_idx(j))
 

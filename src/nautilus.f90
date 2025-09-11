@@ -292,8 +292,8 @@ program Gasgrain
             sumlaysurfsave = 0.0d0
             sumlaymantsave = 0.0d0
             do i = 1, nb_species
-               if (abundances(i, x_i) <= 1.d-99) then
-                  abundances(i, x_i) = 1.d-99
+               if (abundances(i, x_i) <= 1.d-50) then
+                  abundances(i, x_i) = 1.d-50
                end if
                if (species_name(i) (1:1) == "J") sumlaysurfsave = sumlaysurfsave + abundances(i, x_i)
                if (species_name(i) (1:1) == "K") sumlaymantsave = sumlaymantsave + abundances(i, x_i)
