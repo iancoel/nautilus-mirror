@@ -103,6 +103,16 @@ tasks:
       vars:
         DIFF: true
 
+  f90:lint:fortitude:
+    desc: Run `fortitude`.
+    aliases: [ fortitude ]
+    cmd: |
+      uvx --from fortitude-lint@latest fortitude \
+      --config-file=.gitlab/linters/fortitude.toml \
+      check \
+      --output-format=concise \
+      src/ \
+      {{.CLI_ARGS}}
 
   ## Python - linting
   py:lint:bandit:

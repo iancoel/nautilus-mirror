@@ -284,13 +284,13 @@ contains
 
       end do
 
-      if ((type_id_start(90) /= 0).and.(is_nondiffusive_chem == 1)) then
-          do i = type_id_start(90), type_id_stop(90)
-              reaction_idx=I
+      if ((type_id_start(90) /= 0) .and. (is_nondiffusive_chem == 1)) then
+         do i = type_id_start(90), type_id_stop(90)
+            reaction_idx = I
 
-              ! do i = 1, nb_reactions_using_species(j)
-         !reaction_idx = relevant_reactions(i, j) ! j being the species index, given as a parameter
-         !if ((REACTION_TYPE(reaction_idx) == 90).and.(is_nondiffusive_chem == 1)) then
+            ! do i = 1, nb_reactions_using_species(j)
+            !reaction_idx = relevant_reactions(i, j) ! j being the species index, given as a parameter
+            !if ((REACTION_TYPE(reaction_idx) == 90).and.(is_nondiffusive_chem == 1)) then
             ! write(*,*) species_name(J),REACTION_COMPOUNDS_NAMES(:,reaction_idx),REACTION_TYPE(reaction_idx)
 
             ! Special treatment for the non-diffusive chemistry as the rates are not a typical multiplication but a
@@ -307,10 +307,10 @@ contains
             product5_idx = REACTION_COMPOUNDS_ID(8, reaction_idx)
 
             tmp_value = 0.D0
-            if ((reactant1_idx == J).and.(RATE_APP(reactant2_idx) /= 0.D0)) then
+            if ((reactant1_idx == J) .and. (RATE_APP(reactant2_idx) /= 0.D0)) then
 
                tmp_value = (BARR_nodiff(reaction_idx)*(1.D0/RATE_APP(reactant2_idx) + tAB_nodiff(reaction_idx)) + &
-                    BARR_nodiff(reaction_idx)*Y(reactant1_idx)*(RATE_APP_prop(2, 1, reaction_idx)/RATE_APP(reactant2_idx)**2.D0))/ &
+                            BARR_nodiff(reaction_idx)*Y(reactant1_idx)*(RATE_APP_prop(2, 1, reaction_idx)/RATE_APP(reactant2_idx)**2.D0))/ &
                            ((1.D0/RATE_APP(reactant2_idx) + tAB_nodiff(reaction_idx))**2.D0)
 !                           write(*,*) species_name(J),REACTION_COMPOUNDS_NAMES(:,reaction_idx),REACTION_TYPE(reaction_idx)
 !                           write(*,*) tmp_value, BARR_nodiff(reaction_idx), RATE_APP(reactant2_idx), &
@@ -325,13 +325,13 @@ contains
                PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
             end if
             tmp_value = 0.D0
-            if ((reactant2_idx == J).and.RATE_APP(reactant1_idx) /= 0.D0) then
-                tmp_value = (BARR_nodiff(reaction_idx)*(1.D0/RATE_APP(reactant1_idx) + tAB_nodiff(reaction_idx)) + &
-                    BARR_nodiff(reaction_idx)*Y(reactant2_idx)*(RATE_APP_prop(1, 2, reaction_idx)/RATE_APP(reactant1_idx)**2.D0))/ &
+            if ((reactant2_idx == J) .and. RATE_APP(reactant1_idx) /= 0.D0) then
+               tmp_value = (BARR_nodiff(reaction_idx)*(1.D0/RATE_APP(reactant1_idx) + tAB_nodiff(reaction_idx)) + &
+                            BARR_nodiff(reaction_idx)*Y(reactant2_idx)*(RATE_APP_prop(1, 2, reaction_idx)/RATE_APP(reactant1_idx)**2.D0))/ &
                            ((1.D0/RATE_APP(reactant1_idx) + tAB_nodiff(reaction_idx))**2.D0)
-                           !write(*,*) species_name(J),REACTION_COMPOUNDS_NAMES(:,reaction_idx),REACTION_TYPE(reaction_idx)
-                           !write(*,*) tmp_value, BARR_nodiff(reaction_idx), RATE_APP(reactant2_idx), &
-                           !tAB_nodiff(reaction_idx), Y(reactant1_idx), RATE_APP_prop(2, 1, reaction_idx)
+               !write(*,*) species_name(J),REACTION_COMPOUNDS_NAMES(:,reaction_idx),REACTION_TYPE(reaction_idx)
+               !write(*,*) tmp_value, BARR_nodiff(reaction_idx), RATE_APP(reactant2_idx), &
+               !tAB_nodiff(reaction_idx), Y(reactant1_idx), RATE_APP_prop(2, 1, reaction_idx)
 
                PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
                PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
@@ -342,15 +342,15 @@ contains
                PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
             end if
             tmp_value = 0.D0
-            if ((product1_idx == J).and.(RATE_APP(reactant2_idx) /= 0.D0).and.(RATE_APP(reactant1_idx) /= 0.D0)) then
-                tmp_value = (BARR_nodiff(reaction_idx)*Y(reactant1_idx)*&
-                RATE_APP_prop(2, 3, reaction_idx)/(RATE_APP(reactant2_idx)**2.D0* &
-                  (1.D0/RATE_APP(reactant2_idx) + tAB_nodiff(reaction_idx))**2.D0)) + &
-                  (BARR_nodiff(reaction_idx)*Y(reactant2_idx)* RATE_APP_prop(1, 3, reaction_idx)/ &
-                    (RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx) + tAB_nodiff(reaction_idx))**2.D0))
-                    !write(*,*) species_name(J),REACTION_COMPOUNDS_NAMES(:,reaction_idx),REACTION_TYPE(reaction_idx)
-                    !write(*,*) tmp_value, BARR_nodiff(reaction_idx), RATE_APP(reactant2_idx), &
-                    !tAB_nodiff(reaction_idx), Y(reactant1_idx), RATE_APP_prop(2, 3, reaction_idx),RATE_APP_prop(1, 3, reaction_idx)
+            if ((product1_idx == J) .and. (RATE_APP(reactant2_idx) /= 0.D0) .and. (RATE_APP(reactant1_idx) /= 0.D0)) then
+               tmp_value = (BARR_nodiff(reaction_idx)*Y(reactant1_idx)* &
+                            RATE_APP_prop(2, 3, reaction_idx)/(RATE_APP(reactant2_idx)**2.D0* &
+                                                               (1.D0/RATE_APP(reactant2_idx) + tAB_nodiff(reaction_idx))**2.D0)) + &
+                           (BARR_nodiff(reaction_idx)*Y(reactant2_idx)*RATE_APP_prop(1, 3, reaction_idx)/ &
+                            (RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx) + tAB_nodiff(reaction_idx))**2.D0))
+               !write(*,*) species_name(J),REACTION_COMPOUNDS_NAMES(:,reaction_idx),REACTION_TYPE(reaction_idx)
+               !write(*,*) tmp_value, BARR_nodiff(reaction_idx), RATE_APP(reactant2_idx), &
+               !tAB_nodiff(reaction_idx), Y(reactant1_idx), RATE_APP_prop(2, 3, reaction_idx),RATE_APP_prop(1, 3, reaction_idx)
 
                PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
                PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
@@ -361,11 +361,11 @@ contains
                PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
             end if
             tmp_value = 0.D0
-            if ((product2_idx == J).and.(RATE_APP(reactant2_idx) /= 0.D0).and.(RATE_APP(reactant1_idx) /= 0.D0)) then
-                tmp_value = (BARR_nodiff(reaction_idx)*Y(reactant1_idx)*RATE_APP_prop(2, 4, reaction_idx)/&
-                (RATE_APP(reactant2_idx)**2.D0*(1.D0/RATE_APP(reactant2_idx) + tAB_nodiff(reaction_idx))**2.D0)) &
-                + (BARR_nodiff(reaction_idx)*Y(reactant2_idx)*RATE_APP_prop(1, 4, reaction_idx)/ &
-                (RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx) + tAB_nodiff(reaction_idx))**2.D0))
+            if ((product2_idx == J) .and. (RATE_APP(reactant2_idx) /= 0.D0) .and. (RATE_APP(reactant1_idx) /= 0.D0)) then
+               tmp_value = (BARR_nodiff(reaction_idx)*Y(reactant1_idx)*RATE_APP_prop(2, 4, reaction_idx)/ &
+                            (RATE_APP(reactant2_idx)**2.D0*(1.D0/RATE_APP(reactant2_idx) + tAB_nodiff(reaction_idx))**2.D0)) &
+                           + (BARR_nodiff(reaction_idx)*Y(reactant2_idx)*RATE_APP_prop(1, 4, reaction_idx)/ &
+                              (RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx) + tAB_nodiff(reaction_idx))**2.D0))
                PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
                PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
                PDJ2(product3_idx) = PDJ2(product3_idx) + tmp_value
@@ -375,11 +375,11 @@ contains
                PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
             end if
             tmp_value = 0.D0
-            if ((product3_idx == J).and.(RATE_APP(reactant2_idx) /= 0.D0).and.(RATE_APP(reactant1_idx) /= 0.D0)) then
-                tmp_value = (BARR_nodiff(reaction_idx)*Y(reactant1_idx)*RATE_APP_prop(2, 5, reaction_idx)/&
-                (RATE_APP(reactant2_idx)**2.D0*(1.D0/RATE_APP(reactant2_idx) + tAB_nodiff(reaction_idx))**2.D0)) &
-                + (BARR_nodiff(reaction_idx)*Y(reactant2_idx)*RATE_APP_prop(1, 5, reaction_idx)/ &
-                (RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx) + tAB_nodiff(reaction_idx))**2.D0))
+            if ((product3_idx == J) .and. (RATE_APP(reactant2_idx) /= 0.D0) .and. (RATE_APP(reactant1_idx) /= 0.D0)) then
+               tmp_value = (BARR_nodiff(reaction_idx)*Y(reactant1_idx)*RATE_APP_prop(2, 5, reaction_idx)/ &
+                            (RATE_APP(reactant2_idx)**2.D0*(1.D0/RATE_APP(reactant2_idx) + tAB_nodiff(reaction_idx))**2.D0)) &
+                           + (BARR_nodiff(reaction_idx)*Y(reactant2_idx)*RATE_APP_prop(1, 5, reaction_idx)/ &
+                              (RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx) + tAB_nodiff(reaction_idx))**2.D0))
                PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
                PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
                PDJ2(product3_idx) = PDJ2(product3_idx) + tmp_value
@@ -389,12 +389,12 @@ contains
                PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
             end if
             tmp_value = 0.D0
-            if ((product4_idx == J).and.(RATE_APP(reactant2_idx) /= 0.D0).and.(RATE_APP(reactant1_idx) /= 0.D0)) then
-                tmp_value = (BARR_nodiff(reaction_idx)*Y(reactant1_idx)*RATE_APP_prop(2, 6, reaction_idx)&
-                /(RATE_APP(reactant2_idx)**2.D0*(1.D0/RATE_APP(reactant2_idx) + &
-                tAB_nodiff(reaction_idx))**2.D0)) + (BARR_nodiff(reaction_idx)*Y(reactant2_idx)* &
-                RATE_APP_prop(1, 6, reaction_idx)/ (RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx) &
-                + tAB_nodiff(reaction_idx))**2.D0))
+            if ((product4_idx == J) .and. (RATE_APP(reactant2_idx) /= 0.D0) .and. (RATE_APP(reactant1_idx) /= 0.D0)) then
+               tmp_value = (BARR_nodiff(reaction_idx)*Y(reactant1_idx)*RATE_APP_prop(2, 6, reaction_idx) &
+                            /(RATE_APP(reactant2_idx)**2.D0*(1.D0/RATE_APP(reactant2_idx) + &
+                                                             tAB_nodiff(reaction_idx))**2.D0)) + (BARR_nodiff(reaction_idx)*Y(reactant2_idx)* &
+                                                                                                  RATE_APP_prop(1, 6, reaction_idx)/(RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx) &
+                                                                                                                                                                    + tAB_nodiff(reaction_idx))**2.D0))
 
                PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
                PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
@@ -405,11 +405,11 @@ contains
                PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
             end if
             tmp_value = 0.D0
-            if ((product5_idx == J).and.(RATE_APP(reactant2_idx) /= 0.D0).and.(RATE_APP(reactant1_idx) /= 0.D0)) then
-                tmp_value = (BARR_nodiff(reaction_idx)*Y(reactant1_idx)*RATE_APP_prop(2, 7, reaction_idx)/&
-                (RATE_APP(reactant2_idx)**2.D0*(1.D0/RATE_APP(reactant2_idx) + tAB_nodiff(reaction_idx))**2.D0)) &
-                + (BARR_nodiff(reaction_idx)*Y(reactant2_idx)*RATE_APP_prop(1, 7, reaction_idx)/ &
-                (RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx) + tAB_nodiff(reaction_idx))**2.D0))
+            if ((product5_idx == J) .and. (RATE_APP(reactant2_idx) /= 0.D0) .and. (RATE_APP(reactant1_idx) /= 0.D0)) then
+               tmp_value = (BARR_nodiff(reaction_idx)*Y(reactant1_idx)*RATE_APP_prop(2, 7, reaction_idx)/ &
+                            (RATE_APP(reactant2_idx)**2.D0*(1.D0/RATE_APP(reactant2_idx) + tAB_nodiff(reaction_idx))**2.D0)) &
+                           + (BARR_nodiff(reaction_idx)*Y(reactant2_idx)*RATE_APP_prop(1, 7, reaction_idx)/ &
+                              (RATE_APP(reactant1_idx)**2.D0*(1.D0/RATE_APP(reactant1_idx) + tAB_nodiff(reaction_idx))**2.D0))
                PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
                PDJ2(product2_idx) = PDJ2(product2_idx) + tmp_value
                PDJ2(product3_idx) = PDJ2(product3_idx) + tmp_value
@@ -418,8 +418,8 @@ contains
                PDJ2(reactant1_idx) = PDJ2(reactant1_idx) - tmp_value
                PDJ2(reactant2_idx) = PDJ2(reactant2_idx) - tmp_value
             end if
-         !end if
-      end do
+            !end if
+         end do
       end if
 
       !do i = 1, nb_species
@@ -625,9 +625,9 @@ contains
       real(double_precision), dimension(nb_species + 1) :: YDTMP1, YDTMP2
       integer :: I, j
       integer :: reactant1_idx, reactant2_idx, reactant3_idx, product1_idx, &
-      product2_idx, product3_idx, product4_idx, product5_idx
+                 product2_idx, product3_idx, product4_idx, product5_idx
       integer :: reactant1_idx2, reactant2_idx2, reactant3_idx2, product1_idx2, &
-      product2_idx2, product3_idx2, product4_idx2, product5_idx2
+                 product2_idx2, product3_idx2, product4_idx2, product5_idx2
 
       real(double_precision) :: rate
 
@@ -792,7 +792,7 @@ contains
       end if
 
       ! Special treatment for the non-diffusive chemistry
-      if ((type_id_start(90) /= 0).and.(is_nondiffusive_chem == 1)) then
+      if ((type_id_start(90) /= 0) .and. (is_nondiffusive_chem == 1)) then
       do i = type_id_start(90), type_id_stop(90)
 
          reactant1_idx = REACTION_COMPOUNDS_ID(1, i)
@@ -979,11 +979,11 @@ contains
                                                  actual_gas_density/Y(product5_idx)
                      end if
                   end if
- !                 if (RATE_APP(reactant1_idx) == 0.D0) write(*,*) REACTION_COMPOUNDS_NAMES(:,i)
+                  !                 if (RATE_APP(reactant1_idx) == 0.D0) write(*,*) REACTION_COMPOUNDS_NAMES(:,i)
 
                end if
             end if
-        end do
+         end do
          !write(*,*) REACTION_COMPOUNDS_NAMES(:,I), RATE_APP_prop(1,2,I)
       end do
       end if
@@ -1267,11 +1267,11 @@ contains
          !-------------------------------------------------------------
 
          do J = type_id_start(15), type_id_stop(15)
-   reaction_rates(J) = RATE_A(J)*branching_ratio(J)*VIBRATION_FREQUENCY(reactant_1_idx(J))*exp(-BINDING_ENERGY(reactant_1_idx(J))/ &
+            reaction_rates(J) = RATE_A(J)*branching_ratio(J)*VIBRATION_FREQUENCY(reactant_1_idx(J))*exp(-BINDING_ENERGY(reactant_1_idx(J))/ &
                                                                                                         actual_dust_temp)
             EVAPORATION_RATES(reactant_1_idx(J)) = EVAPORATION_RATES(reactant_1_idx(J)) + reaction_rates(J)
             if (species_name(reactant_1_idx(J)) == YJH2) EVAPORATION_RATES_H2 = RATE_A(J)*branching_ratio(J)* &
-                                                                 VIBRATION_FREQUENCY(reactant_1_idx(J))*exp(-ED_H2/actual_dust_temp)
+                                                                                VIBRATION_FREQUENCY(reactant_1_idx(J))*exp(-ED_H2/actual_dust_temp)
          end do
 
          !-------------------------------------------------------------
@@ -1286,9 +1286,9 @@ contains
             if (grain_radius > 1.D-4) reaction_rates(J) = 0.D0
 
             EVAPORATION_RATES(reactant_1_idx(J)) = EVAPORATION_RATES(reactant_1_idx(J)) + reaction_rates(J)
-          if (species_name(reactant_1_idx(J)) == YJH2) EVAPORATION_RATES_H2 = EVAPORATION_RATES_H2 + RATE_A(J)*branching_ratio(J)* &
-                                                                     (actual_zeta/1.3D-17)*VIBRATION_FREQUENCY(reactant_1_idx(J))* &
-                                                                  FE_IONISATION_RATE*CR_PEAK_DURATION*exp(-ED_H2/CR_PEAK_GRAIN_TEMP)
+            if (species_name(reactant_1_idx(J)) == YJH2) EVAPORATION_RATES_H2 = EVAPORATION_RATES_H2 + RATE_A(J)*branching_ratio(J)* &
+                                                                                (actual_zeta/1.3D-17)*VIBRATION_FREQUENCY(reactant_1_idx(J))* &
+                                                                                FE_IONISATION_RATE*CR_PEAK_DURATION*exp(-ED_H2/CR_PEAK_GRAIN_TEMP)
 
          end do
 
@@ -1801,7 +1801,7 @@ contains
 
                ! Storing the evaporation rate for further computation (diffusion/reaction competition ?)
                EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) = EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) + reaction_rates(J)
-            if (species_name(reactant_1_idx(J)) == YJH2) EVAPORATION_RATES_TEMPO_H2 = EVAPORATION_RATES_H2 + 1.D30*reaction_rates(J)
+               if (species_name(reactant_1_idx(J)) == YJH2) EVAPORATION_RATES_TEMPO_H2 = EVAPORATION_RATES_H2 + 1.D30*reaction_rates(J)
 
             end do
          end if
@@ -1817,7 +1817,7 @@ contains
                !---- Used for all species
                !   if (SUMLAY.LE.1.D0) SUMLAY2 = 1.D0
                ! Parameters for water ices
-       reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*3.63*(1 - exp(-(SUMLAY/3.25)**0.57))*PI*grain_radius**2/nb_sites_per_grain
+               reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*3.63*(1 - exp(-(SUMLAY/3.25)**0.57))*PI*grain_radius**2/nb_sites_per_grain
 
                ! Parameters for CO2 ice
                !reaction_rates(J) = RATE_A(J)*(actual_zeta/3.D-17)*21.9*(1-EXP(-(SUMLAY/56.3)**0.6))*PI*grain_radius**2/nb_sites_per_grain
@@ -1825,7 +1825,7 @@ contains
                !if (is_sputtering.eq.0) reaction_rates(J) = 0.D0
                ! Storing the evaporation rate for further computation (diffusion/reaction competition ?)
                EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) = EVAPORATION_RATES_TEMPO(reactant_1_idx(J)) + reaction_rates(J)
-            if (species_name(reactant_1_idx(J)) == YJH2) EVAPORATION_RATES_TEMPO_H2 = EVAPORATION_RATES_H2 + 1.D30*reaction_rates(J)
+               if (species_name(reactant_1_idx(J)) == YJH2) EVAPORATION_RATES_TEMPO_H2 = EVAPORATION_RATES_H2 + 1.D30*reaction_rates(J)
             end do
          end if
 
@@ -1990,7 +1990,7 @@ contains
             ! in practice the dominant processes are really the thermal hoping and thermal desorption of H2.
             if ((reaction_compounds_names(1, J) == YJH2) .and. (reaction_compounds_names(2, J) == YJH2)) then
                PROBH2H2 = EVAPORATION_RATES_TEMPO_H2/(VIBRATION_FREQUENCY(reactant_1_idx(J))*exp(-diff_binding_ratio_surf*ED_H2/ &
-                                                                  actual_dust_temp)/nb_sites_per_grain + EVAPORATION_RATES_TEMPO_H2)
+                                                                                                 actual_dust_temp)/nb_sites_per_grain + EVAPORATION_RATES_TEMPO_H2)
                reaction_rates(J) = reaction_rates(J)*PROBH2H2
             end if
 
@@ -2052,11 +2052,11 @@ contains
                !                                 VIBRATION_FREQUENCY(reactant_2_idx(J))) / &
                !                    (nb_sites_per_grain * actual_gas_density / GTODN) * exp(- RATE_C(J) / actual_dust_temp )
 
-          if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'J') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
-                              VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_surf)*actual_gas_density)* &
+               if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'J') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
+                                                                                               VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_surf)*actual_gas_density)* &
                                                                                     exp(-RATE_C(J)/actual_dust_temp)
-          if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'K') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
-                              VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)* &
+               if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'K') reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + &
+                                                                                               VIBRATION_FREQUENCY(reactant_2_idx(J)))/(max(nb_sites_per_grain/GTODN, ab_mant)*actual_gas_density)* &
                                                                                     exp(-RATE_C(J)/actual_dust_temp)
 
                ! reaction_rates(J) = RATE_A(J)*(VIBRATION_FREQUENCY(reactant_1_idx(J)) + VIBRATION_FREQUENCY(reactant_2_idx(J)))/ &
@@ -2174,8 +2174,8 @@ contains
 
                barr_nodiff(J) = RATE_A(J)*branching_ratio(J)*barr
 
-             if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'J') barr_nodiff(J) = barr_nodiff(J)/max(nb_sites_per_grain/GTODN, ab_surf)
-             if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'K') barr_nodiff(J) = barr_nodiff(J)/max(nb_sites_per_grain/GTODN, ab_mant)
+               if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'J') barr_nodiff(J) = barr_nodiff(J)/max(nb_sites_per_grain/GTODN, ab_surf)
+               if (REACTION_COMPOUNDS_NAMES(1, j) (1:1) == 'K') barr_nodiff(J) = barr_nodiff(J)/max(nb_sites_per_grain/GTODN, ab_mant)
 
                tAB_nodiff(J) = 1.D0/(max(VIBRATION_FREQUENCY(reactant_1_idx(J)), VIBRATION_FREQUENCY(reactant_2_idx(J)))* &
                                      exp(-ACTIV) + (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J))*nb_sites_per_grain)

@@ -12,6 +12,6 @@ c-relations: true
 case: [1, 1, 1, 0] # 0: do nothing | 1:lowercase | 2: uppercase
 
 indent: 3
-line-length: 132
+line-length: 300
 
 exclude: opkd

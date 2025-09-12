@@ -48,7 +48,7 @@ contains
       use global_variables
       use utilities
 
-      character(len=80) :: filename = 'structure_evolution.dat' !< name of the file in which time evolution is stored
+      character(len=80), parameter :: filename = 'structure_evolution.dat' !< name of the file in which time evolution is stored
       character(len=80) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
@@ -607,7 +607,7 @@ contains
       use global_variables
       use utilities
 
-      character(len=80) :: filename = '1D_static.dat' !< name of the file in which time evolution is stored
+      character(len=80), parameter :: filename = '1D_static.dat' !< name of the file in which time evolution is stored
       character(len=200) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: error !< to store the state of a read instruction

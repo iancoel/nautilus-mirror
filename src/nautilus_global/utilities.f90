@@ -42,7 +42,7 @@ contains
       integer :: error
       logical :: test
       character(len=80) :: line
-      character(len=1) :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
+      character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
 
       ! Treating options

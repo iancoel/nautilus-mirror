@@ -335,7 +335,7 @@ contains
       use, intrinsic :: iso_fortran_env
       use global_variables
 
-      character(len=80) :: filename = 'parameters.in' !< name of the file in which parameters are stored
+      character(len=80), parameter :: filename = 'parameters.in' !< name of the file in which parameters are stored
       character(len=80) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
@@ -575,7 +575,7 @@ contains
       use, intrinsic :: iso_fortran_env
       use global_variables
 
-      character(len=80) :: filename = 'parameters.in'
+      character(len=80), parameter :: filename = 'parameters.in'
       character(len=80) :: cp_command
 
       ! Copy the old file into a *.bak version just in case
@@ -749,7 +749,7 @@ contains
       use global_variables
       use git_infos
 
-      character(len=80) :: filename = 'info.out'
+      character(len=80), parameter :: filename = 'info.out'
 
       open (10, file=filename)
       write (10, '(a)') '!----------------------------'
@@ -955,8 +955,8 @@ contains
 
       logical :: isDefined
 
-      character(len=80) :: filename_gas = 'gas_species.in'
-      character(len=80) :: filename_grain = 'grain_species.in'
+      character(len=80), parameter :: filename_gas = 'gas_species.in'
+      character(len=80), parameter :: filename_grain = 'grain_species.in'
 
       integer :: nb_columns_gas
       integer :: nb_columns_grain
