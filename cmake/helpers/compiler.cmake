@@ -30,18 +30,24 @@ endif ()
 # Add default compile options.
 add_compile_options($<$<Fortran_COMPILER_ID:GNU>:-std=gnu>
         $<$<Fortran_COMPILER_ID:Intel>:-diag-disable=10448>
-        $<$<Fortran_COMPILER_ID:GNU>:-pipe> $<$<Fortran_COMPILER_ID:Intel>:-Qparallel>
+        $<$<Fortran_COMPILER_ID:Intel>:-Qparallel>
         $<$<Fortran_COMPILER_ID:GNU>:-fimplicit-none>
 )
 if (CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
     add_compile_options(-pg)
+    add_compile_options(-coverage)
+    add_link_options(-coverage)
 endif ()
 
 
 # This variable store the custom flags that we want to apply to all of our code.
 set(Nautilus_FLAGS "")
 
+# Common flags to optimize used by both, `nautilus` and `opkd`
 set(optimization_FLAGS -ffast-math -finit-real=nan)
+# Flags recommended by maqao
+list(APPEND optimization_FLAGS -funroll-loops -march=native)
+
 set(debug_FLAGS -O0 -pedantic-errors
         -Wno-tabs -Wconversion -Wextra -Wunreachable-code -Wuninitialized -Wunused
         -fbacktrace -fbounds-check -fstack-protector-all -fno-automatic

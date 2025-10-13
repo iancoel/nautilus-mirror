@@ -1,20 +1,25 @@
-cmake_minimum_required(VERSION 3.22)
+cmake_minimum_required(VERSION 3.21)
 
 project(Nautilus VERSION 2.0.0
-        LANGUAGES Fortran
+        LANGUAGES C Fortran
         DESCRIPTION "1D gas-grain chemical model")
 
-include(cmake/versionFromGit.cmake)
+# Fix: Set the Fortran module directory
+set(CMAKE_Fortran_MODULE_DIRECTORY ${PROJECT_BINARY_DIR}/include)
+
+add_subdirectory(cmake)
+
+if (USE_SYSTEM_LIBS)
+    list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/deps)
+endif ()
 
 # Possible variable to enable
 # SHOW_DEFAULT_FLAGS (bool) : Enable outputs of the flags used.
 # USE_BLAS           (bool) : Enable BLAS for building OPKD.
 
-set(CMAKE_Fortran_MODULE_DIRECTORY ${PROJECT_BINARY_DIR}/include)
-
+# Testing
 enable_testing()
 
-include(cmake/compiler.cmake)
-include(cmake/install.cmake)
-
+# include(CTest)
+add_subdirectory(vendors)
 add_subdirectory(src)

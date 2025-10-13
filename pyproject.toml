@@ -1,38 +1,154 @@
-[tool.poetry]
-name = "nautilus-scripts"
-version = "0.1.0"
-description = ""
-authors = ["Alexandre Mechineau <alexandre.mechineau@u-bordeaux.fr>"]
-readme = "Readme.md"
+[build-system]
+build-backend = "hatchling.build"
 
-[tool.poetry-dynamic-versioning]
-enable = true
+requires = [ "hatchling", "uv-dynamic-versioning" ]
+
+[project]
+name = "nautilus-scripts"
+description = ""
+readme = "Readme.md"
+authors = [
+    { name = "Alexandre Mechineau", email = "alexandre.mechineau@u-bordeaux.fr" },
+]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dynamic = [ "version" ]
+
+dependencies = [
+    "astropy>=7.1.0",
+    "fortranformat>=2",
+    "h5py>=3.12.1",
+    "matplotlib>=3.9.3",
+    "numpy>=2.0.2",
+    "pydantic>=2.10.3",
+    "scipy>=1.14.1",
+    "sqlalchemy>=2.0.39",
+    "xarray[complete]>=2025.4.0",
+]
+
+optional-dependencies.build-tools = [
+    "cmake>=3.31.1",
+    "ninja>=1.11.1.2",
+]
+
+optional-dependencies.cli = [
+    "pyqt5>=5.15.11",
+]
+
+scripts.nautilus-clean = "nautilus_scripts.clean:main"
+scripts.nautilus-compare-abundances = "nautilus_scripts.compare_abundances:main"
+scripts.nautilus-plot-abundances = "nautilus_scripts.plot_abundances:main"
+scripts.nautilus-plot-abundances-1Dstatic = "nautilus_scripts.plot_abundances_1Dstatic:main"
+scripts.nautilus-plot-abundances_ylin = "nautilus_scripts.plot_abundances_ylin:main"
+scripts.nautilus-trace-species = "nautilus_scripts.trace_species:main"
+
+[dependency-groups]
+dev = [
+    "jupyter>=1.1.1",
+    "loguru>=0.7.3",
+    "tqdm>=4.67.1",
+]
+testing = [
+    "mypy>=1.13",
+    "npt-promote>=0.2",
+    "pytest>=8.3.4",
+    "pytest-clarity>=1.0.1",
+    "pytest-sugar>=1",
+    "typing>=3.10",
+]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.hatch.build]
+packages = [ "nautilus_scripts" ]
+
+[tool.isort]
+profile = 'pycharm'
+src_paths = [ 'nautilus_scripts', 'tests' ]
+skip_gitignore = true
+
+multi_line_output = 11
+line_length = 120
+
+extra_standard_library = [ "typing_extensions" ]
+
+[tool.deptry]
+ignore_notebooks = false
+
+[tool.deptry.per_rule_ignores]
+DEP001 = [ 'pylab' ]
+DEP002 = [ 'cmake', 'ninja', 'xarray', 'pyqt5' ]
+DEP003 = [ 'dask' ]
+
+[tool.pyproject-fmt]
+indent = 4
+max_supported_python = "3.12"
+
+[tool.pytest.ini_options]
+minversion = '7.0'
+addopts = '-p no:warnings' # --cov --capture=no
+testpaths = [ 'tests' ]
+
+[tool.coverage.run]
+omit = [ "tests/*" ]
+
+[tool.mypy]
+python_version = '3.11'
+follow_imports = 'normal'
+check_untyped_defs = true
+local_partial_types = true
+
+allow_redefinition = true
+disallow_any_unimported = true
+disallow_subclassing_any = true
+strict_equality = true
+
+warn_no_return = false
+warn_redundant_casts = true
+warn_return_any = true
+warn_unused_configs = true
+warn_unreachable = true
+
+enable_error_code = [
+    # "ignore-without-code",
+    "redundant-expr",
+    "truthy-bool",
+]
+
+pretty = true
+
+plugins = [
+    'numpy.typing.mypy_plugin',
+    'npt_promote',
+]
+
+[[tool.mypy.overrides]]
+module = [
+    'astropy.*',
+    'h5py.*',
+    'numba.*',
+    'scipy.*',
+]
+ignore_missing_imports = true
+
+[tool.uv-dynamic-versioning]
 vcs = "git"
 style = "pep440"
 bump = true
 pattern = "default-unprefixed"
 
-[tool.poetry.dependencies]
-python = "^3.9"
-numpy = "<2.0.0"
-matplotlib = "*"
+[tool.uv]
+default-groups = [ 'dev', 'testing' ]
 
-# Tools required during build
-dunamai = { version = "^1.21.1", optional = true }
-cmake = { version = "^3.29.5.1", optional = true }
-ninja = { version = "^1.11.1.1", optional = true }
+[tool.bandit]
+exclude_dirs = [ '.venv', '.tox', 'build', 'dist', 'tests' ]
 
-[tool.poetry.extras]
-build-tools = ["dunamai", "cmake", "ninja"]
-
-[tool.poetry.scripts]
-nautilus-clean = "nautilus_scripts.clean:main"
-nautilus-compare-abundances = "nautilus_scripts.compare_abundances:main"
-nautilus-plot-abundances-1Dstatic = "nautilus_scripts.plot_abundances_1Dstatic:main"
-nautilus-plot-abundances = "nautilus_scripts.plot_abundances:main"
-nautilus-plot-abundances_ylin = "nautilus_scripts.plot_abundances_ylin:main"
-nautilus-trace-species = "nautilus_scripts.trace_species:main"
-
-[build-system]
-requires = ["poetry-core>=1.8.1", "poetry-dynamic-versioning"]
-build-backend = "poetry_dynamic_versioning.backend"
+skips = [
+    'B101', # Use of assert detected.
+    'B403', # disable warnings about pickle
+]
