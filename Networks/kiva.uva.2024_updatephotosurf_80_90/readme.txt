@@ -1,0 +1,1 @@
+This is the official network distributed on KIDA (kida.uva.2024) associated with the reference Wakelam et al. (2024). Updates of direct and indirect photo-reactions based on the latest gas-updates. Reactions for itype 89 and 90 are set in one file. 
