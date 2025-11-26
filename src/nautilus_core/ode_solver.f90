@@ -1995,10 +1995,11 @@ contains
             end if
 
             ! Changing the branching ratio my multiplying the original one by EVFRAC
-            if (is_chem_des == 0) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD1(J)
-            if ((is_chem_des == 1) .and. (SUMLAY <= 4.D0)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD2_bare(J)
-            if ((is_chem_des == 1) .and. (SUMLAY > 4.D0)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD2_water(J)
-            if ((is_chem_des == 2)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD3(J)
+            if (is_chem_des == 0) reaction_rates(J) = reaction_rates(J)*EVFRAC_0(J)
+            if (is_chem_des == 1) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD1(J)
+            if ((is_chem_des == 2) .and. (SUMLAY <= 4.D0)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD2_bare(J)
+            if ((is_chem_des == 2) .and. (SUMLAY > 4.D0)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD2_water(J)
+            if ((is_chem_des == 3)) reaction_rates(J) = reaction_rates(J)*EVFRAC_CD3(J)
 
          end do
 

@@ -599,9 +599,10 @@ contains
       write (10, '(a)') "!****************************************************"
       write (10, '(a)') ""
 
-      if (enable_netcdf_support) then
-         write (10, '(a,a,a)') 'netcdf_output_file = ', netcdf_filename, ' ! filename for the netcdf file.'
-      end if
+      !if (enable_netcdf_support) then
+      !   write (10, '(a,a,a)') 'netcdf_output_file = ', netcdf_filename, ' ! filename for the netcdf file.'
+      !end if
+      write (10, '(a)') "!netcdf_output_file = output.nc ! filename for the netcdf file."
 
       write (10, '(a)') ""
       write (10, '(a)') "!*****************************"
@@ -642,7 +643,7 @@ contains
       write (10, '(a,i0,a)') 'is_photodesorb = ', is_photodesorb, &
          ' ! Switch to turn on the photodesorption of ices '
       write (10, '(a,i0,a)') 'is_chem_des = ', is_chem_des, &
-         ' ! Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016, 2: Fredon et al. 2018)'
+         ' ! Flag for chemical desorption (0: no desorption,  1: Garrod 2007, 2: Minissale et al. 2016, 3: Fredon et al. 2018)'
       write (10, '(a,i0,a)') 'is_nondiffusive_chem = ', is_nondiffusive_chem, &
          ' ! Flag for non-diffusive chemistry (0: none, 1: Jin & Garrod 2020, 2: Shingledecker et al. 2019)'
       write (10, '(a,i0,a)') 'is_er_cir = ', is_er_cir, &

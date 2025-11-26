@@ -127,6 +127,7 @@ module global_variables
    integer, allocatable, dimension(:, :) :: REACTION_COMPOUNDS_ID !< dim(MAX_COMPOUNDS, nb_reactions) for all reactions,
   !! list for reactants (first 3) and products (last 5). "nb_species+1" means no species
    real(double_precision), allocatable, dimension(:) :: branching_ratio !< dim(nb_reactions) Branching ratio of each reaction
+   real(double_precision), allocatable, dimension(:) :: EVFRAC_0 !< dim(nb_reactions) Evaporation fraction for chemical desorption Garrod et al. formalism
    real(double_precision), allocatable, dimension(:) :: EVFRAC_CD1 !< dim(nb_reactions) Evaporation fraction for chemical desorption Garrod et al. formalism
    real(double_precision), allocatable, dimension(:) :: EVFRAC_CD2_bare !< dim(nb_reactions) Evaporation fraction for chemical desorption Minissale et al. formalism for bare grains
    real(double_precision), allocatable, dimension(:) :: EVFRAC_CD2_water !< dim(nb_reactions) Evaporation fraction for chemical desorption Minissale et al. formalism for water grains
@@ -487,6 +488,9 @@ contains
       ! Variables associated with reactions
       allocate (branching_ratio(nb_reactions))
       branching_ratio(1:nb_reactions) = 0.d0
+
+      allocate (EVFRAC_0(nb_reactions))
+      EVFRAC_0(1:nb_reactions) = 0.d0
 
       allocate (EVFRAC_CD1(nb_reactions))
       EVFRAC_CD1(1:nb_reactions) = 0.d0

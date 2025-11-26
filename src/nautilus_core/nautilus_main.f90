@@ -1342,6 +1342,16 @@ contains
                      if (REACTION_COMPOUNDS_NAMES(6, J) == species_name(I)) N6 = I
                   end if
                end do
+               
+               ! In case there is no evaporation channel, we set default values
+                  if (is_chem_des == 0) then
+                     EVFRAC_0(J) = 0.D0
+                     !EVFRAC_0(index_nevap) = 0.D0
+                     if (REACTION_COMPOUNDS_NAMES(4, J)(:1) == 'J          ') EVFRAC_0(J) = 1.D0
+                    ! if ((REACTION_COMPOUNDS_NAMES(4, J)(:1) == 'J          ').and.&
+                      if ((REACTION_COMPOUNDS_NAMES(5, J)(:1) /= 'J          ').and.&
+                          (REACTION_COMPOUNDS_NAMES(5, J) /= '           ')) EVFRAC_0(J) = 0.D0
+                  end if
 
                ! Computing the enthalpy of reaction for the computation of the
                ! evaporation fraction. Used for all three formula of evaporation. The
@@ -1392,9 +1402,10 @@ contains
                            index_nevap = K
                         end if
                      end do
-
+                     
                      ! In case there is no evaporation channel, we set default values
                      if (NEVAP == 0) then
+                        EVFRAC_0(J) = 1.D0
                         EVFRAC_CD1(J) = 1.D0
                         EVFRAC_CD2_water(J) = 1.D0
                         EVFRAC_CD2_bare(J) = 1.D0
@@ -1402,7 +1413,7 @@ contains
                      end if
 
                      ! Entering the test for the chemical desorption of Garrod et al. (2007)
-                     if (is_chem_des == 0 .and. index_nevap /= 0) then
+                     if (is_chem_des == 1 .and. index_nevap /= 0) then
 
                         SUM2 = 1.0d0 - (BINDING_ENERGY(N4)/DHFSUM)
                         if (ATOMS == 2) SUM2 = SUM2**(3*ATOMS - 5)
@@ -1422,7 +1433,7 @@ contains
                      end if
 
                      ! Entering the test for the chemical desorption of Minisalle et al.
-                     if (is_chem_des == 1 .and. index_nevap /= 0) then
+                     if (is_chem_des == 2 .and. index_nevap /= 0) then
 
                         SUM1 = ((120.D0 - SPECIES_MASS(N4))**2.D0/(120.D0 + SPECIES_MASS(N4))**2.D0)*DHFSUM/3.0d0/ATOMS
                         ! Formalism for bare grains. The code automaticaly switches from one to the other
@@ -1462,15 +1473,15 @@ contains
                      end if
 
                      ! Entering the test for the chemical desorption of Fredon et al.
-                     if (is_chem_des == 2 .and. index_nevap /= 0) then
+                     if (is_chem_des == 3 .and. index_nevap /= 0) then
                         ! The evaporation fractions are EVFRAC_CD3 and EVFRAC_CD3_2prods.
                         ! They are also computed for the case where there are two products.
                         ! For reactions producing only one species
 
                         ! Only one product:
-                        EVFRAC_CD3(J) = 0.5D0*(1.D0 - exp(-(fraction_enthalpy1*DHFSUM - BINDING_ENERGY(N4))/ &
+                        EVFRAC_CD3(index_nevap) = 0.5D0*(1.D0 - exp(-(fraction_enthalpy1*DHFSUM - BINDING_ENERGY(N4))/ &
                                                           (3.D0*BINDING_ENERGY(N4))))
-                        EVFRAC_CD3(index_nevap) = 1 - EVFRAC_CD3(J)
+                        EVFRAC_CD3(J) = 1 - EVFRAC_CD3(index_nevap)
 
                         ! putting the evaporation to zero in case there is no value for the enthalpies
                         ! of species or that it is an endothermic reaction
@@ -1535,22 +1546,25 @@ contains
                            ! By default, we compute the fractions of evaporation using Fredon's formula
                            ! If the computed values are negative, it means that the reaction does
                            ! not produce enough energy for evaporation and the values are set to zero
-                           EVFRAC_CD3_2prods(1, J) = 0.5D0*(1.D0 - exp(-(fraction_enthalpy2*SPECIES_MASS(N5)/ &
+                           EVFRAC_CD3_2prods(1, index_nevap2) = 0.5D0*(1.D0 - exp(-(fraction_enthalpy2*SPECIES_MASS(N4)/ &
                                                                          (SPECIES_MASS(N4) + SPECIES_MASS(N5)) &
                                                                          *DHFSUM - BINDING_ENERGY(N4))/(3.D0*BINDING_ENERGY(N4))))
-                           if (EVFRAC_CD3_2prods(1, J) <= 0.D0) EVFRAC_CD3_2prods(1, J) = 0.D0
-                           EVFRAC_CD3_2prods(2, J) = 0.5D0*(1.D0 - exp(-(fraction_enthalpy2*SPECIES_MASS(N4)/ &
+                           if (EVFRAC_CD3_2prods(1, index_nevap2) <= 0.D0) EVFRAC_CD3_2prods(1, index_nevap2) = 0.D0
+                           EVFRAC_CD3_2prods(2, index_nevap3) = 0.5D0*(1.D0 - exp(-(fraction_enthalpy2*SPECIES_MASS(N5)/ &
                                                                          (SPECIES_MASS(N4) + SPECIES_MASS(N5)) &
                                                                          *DHFSUM - BINDING_ENERGY(N5))/(3.D0*BINDING_ENERGY(N5))))
-                           if (EVFRAC_CD3_2prods(2, J) <= 0.D0) EVFRAC_CD3_2prods(2, J) = 0.D0
+                           if (EVFRAC_CD3_2prods(2, index_nevap3) <= 0.D0) EVFRAC_CD3_2prods(2, index_nevap3) = 0.D0
 
-                           EVFRAC_CD3(J) = 1.D0 - (EVFRAC_CD3_2prods(2, J) + EVFRAC_CD3_2prods(1, J) - EVFRAC_CD3_2prods(1, J)* &
-                                                   EVFRAC_CD3_2prods(2, J))
-                           if (index_nevap3 /= 0) EVFRAC_CD3(index_nevap3) = EVFRAC_CD3_2prods(1, J) - EVFRAC_CD3_2prods(1, J) &
-                                                                             *EVFRAC_CD3_2prods(2, J)
-                           if (index_nevap2 /= 0) EVFRAC_CD3(index_nevap2) = EVFRAC_CD3_2prods(2, J) - EVFRAC_CD3_2prods(1, J) &
-                                                                             *EVFRAC_CD3_2prods(2, J)
-                           if (index_nevap4 /= 0) EVFRAC_CD3(index_nevap4) = EVFRAC_CD3_2prods(1, J)*EVFRAC_CD3_2prods(2, J)
+                           EVFRAC_CD3(J) = 1.D0 - (EVFRAC_CD3_2prods(2, index_nevap3) + EVFRAC_CD3_2prods(1, index_nevap2) - &
+                                             EVFRAC_CD3_2prods(1, index_nevap2)* EVFRAC_CD3_2prods(2, index_nevap3))
+                           if (index_nevap3 /= 0) EVFRAC_CD3(index_nevap3) = EVFRAC_CD3_2prods(1, index_nevap2) - &
+                                                                              EVFRAC_CD3_2prods(1, index_nevap2)*&
+                                                                              EVFRAC_CD3_2prods(2, index_nevap3)
+                           if (index_nevap2 /= 0) EVFRAC_CD3(index_nevap2) = EVFRAC_CD3_2prods(2, index_nevap3) - &
+                                                                              EVFRAC_CD3_2prods(1, index_nevap2) &
+                                                                             *EVFRAC_CD3_2prods(2, index_nevap3)
+                           if (index_nevap4 /= 0) EVFRAC_CD3(index_nevap4) = EVFRAC_CD3_2prods(1, index_nevap2)*&
+                                                                              EVFRAC_CD3_2prods(2, index_nevap3)
 
                            if ((FORMATION_ENTHALPY(reactant_1_idx(J)) <= -999.0) .or. &
                                (FORMATION_ENTHALPY(reactant_2_idx(J)) <= -999.0) &
@@ -1564,7 +1578,7 @@ contains
                            ! in the case of the two other formalisms, the evaporation is set to
                            ! zero because both of them assume that there is no
                            ! evaporation in case the energy is distributed over the two products
-                           if (is_chem_des /= 2) then
+                           if (is_chem_des /= 3) then
                               EVFRAC_CD1(J) = 1.D0
                               if (index_nevap2 /= 0) EVFRAC_CD1(index_nevap2) = 0.D0
                               if (index_nevap3 /= 0) EVFRAC_CD1(index_nevap3) = 0.D0
@@ -1582,6 +1596,7 @@ contains
                      end if
                   end if
                end if
+
                ! In principle, the reactions with K do not contain any evaporation channels but
                ! I have found some mistakes in the code so by default, I put them to zero here in case.
                if ((REACTION_COMPOUNDS_NAMES(1, J) (:1) == 'K          ') .and. &
