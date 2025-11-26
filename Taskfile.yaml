@@ -28,59 +28,6 @@ dotenv: [ ]
 env: { }
 
 tasks:
-  setup:
-    desc: Setup `uv` and start the project.
-    run: once
-    deps:
-      - setup:uv
-      - setup:python
-    cmds:
-      - task: uv:sync
-      - task: nb:jupyter-kernel
-
-  setup:uv:
-    desc: Setup `uv` using the official curl command.
-    preconditions:
-      - sh: command -v curl
-        msg: "`curl` is missing from your system."
-    cmd: curl -LsSf https://astral.sh/uv/install.sh | sh
-    status:
-      - command -v uv
-
-  setup:python:
-    desc: Use `uv` to install missing version of Python.
-    deps:
-      - setup:uv
-    cmd: uv python install
-
-
-  # uv
-  uv:lock:
-    aliases: [ lock ]
-    desc: Update lock file.
-    deps: [ setup:uv ]
-    run: once
-    cmd: uv lock
-
-  uv:sync:
-    aliases: [ venv, sync ]
-    desc: Install and sync `uv` venv.
-    deps: [ uv:lock ]
-    run: once
-    cmd: uv sync
-
-  uv:build:
-    desc: Build package.
-    deps: [ setup:uv ]
-    run: once
-    cmd: uv build
-
-  # Notebooks
-  nb:jupyter-kernel:
-    desc: Register a jupyter kernel to be used with `papermill`.
-    run: once
-    cmd: uv run ipython kernel install --user --name={{ .kernel_name }}
-
   # Python
   ## Python - deps
   py:deps:deptry:
@@ -108,7 +55,6 @@ tasks:
     aliases: [ fortitude ]
     cmd: |
       uvx --from fortitude-lint@latest fortitude \
-      --config-file=.gitlab/linters/fortitude.toml \
       check \
       --output-format=concise \
       src/ \
@@ -146,32 +92,6 @@ tasks:
       task: 'py:lint:bandit{{if .WITH_BASELINE}}:from-baseline{{end}}'
       vars:
         opts: -f html -o {{.bandit_report}}
-
-  py:lint:isort:
-    desc: Run `isort`.
-    aliases: [ isort ]
-    cmd: uvx isort@latest {{if not .NOT_CHECK_ONLY}}--check-only{{end}} {{if .DIFF}}--diff{{end}} .
-  py:lint:isort:check:
-    aliases: [ isort-check ]
-    desc: Run `isort` in checking mode.
-    cmd:
-      task: py:lint:isort
-  py:lint:isort:diff:
-    aliases: [ isort-diff ]
-    desc: Show the diff with the linted state.
-    cmd:
-      task: py:lint:isort
-      vars:
-        DIFF: true
-  py:lint:isort:format:
-    aliases: [ isort-format ]
-    desc: Format the code with `isort`.
-    prompt: &prompt-format
-      - This will modify the source files. Do you want to continue?
-    cmd:
-      task: py:lint:isort
-      vars:
-        NOT_CHECK_ONLY: true
 
   py:lint:pyproject-fmt:
     desc: Run `pyproject-fmt`.
@@ -266,25 +186,6 @@ tasks:
         - DIR
     cmd: uvx vulture@latest {{ .DIR }}
 
-  ## Pyhon - typing
-  py:typing:mypy:
-    aliases: [ mypy ]
-    desc: Run `mypy`.
-    cmd: uv run mypy {{ .package_name }} {{ .opts }}
-  py:typing:mypy:report:
-    aliases: [ mypy-report ]
-    desc: Create a html reportrom `mypy`.
-    cmd:
-      task: py:typing:mypy
-      vars:
-        opts: --html-report {{ .mypy_report_path }}
-
-  py:format:
-    desc: Run formatting tasks.
-    cmds:
-      - task: py:lint:isort:format
-      - task: py:lint:pyproject-fmt:format
-
 
   ## Python - tests
   py:test:pytest:
@@ -311,8 +212,6 @@ tasks:
   commit:fmt:
     aliases: [ check-commit ]
     cmds:
-      - task: py:lint:pyupgrade
       - task: py:lint:pyproject-fmt:format
       - task: py:deps:deptry
-      - task: py:lint:isort:format
       - task: py:test:pytest
