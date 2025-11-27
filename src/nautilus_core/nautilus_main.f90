@@ -721,7 +721,7 @@ contains
       call read_reactions()
 
 ! Overwrite the parameter file to update the syntax, organization and add default values for parameters that did not exist or weren't defined
-      call write_parameters()
+!      call write_parameters()
 
 ! Set initial abundances. Will define a minimum value for species that are not present in the input file
       call read_abundances()

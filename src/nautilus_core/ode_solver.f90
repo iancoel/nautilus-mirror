@@ -1853,6 +1853,7 @@ contains
          if (type_id_start(88) /= 0) then
             do J = type_id_start(88), type_id_stop(88)
                reaction_rates(J) = RATE_A(J)*actual_zeta !*Y(INDH2)
+               if (is_radiolysis == 0) reaction_rates(J) = 0.D0
             end do
          end if
 
@@ -1861,9 +1862,10 @@ contains
          !  Add by Tianyu Tu on 20th, Jan., 2025
          !-------------------------------------------------------------
          if (type_id_start(87) /= 0) then
-         do J = type_id_start(87), type_id_stop(87)
-            reaction_rates(J) = RATE_A(J)*VIBRATION_FREQUENCY(reactant_1_idx(J)) !*1e6
-         end do
+            do J = type_id_start(87), type_id_stop(87)
+               reaction_rates(J) = RATE_A(J)*VIBRATION_FREQUENCY(reactant_1_idx(J)) !*1e6
+               if (is_radiolysis == 0) reaction_rates(J) = 0.D0
+            end do
          end if
 
          !-------------------------------------------------------------

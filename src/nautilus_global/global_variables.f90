@@ -273,6 +273,7 @@ module global_variables
    integer :: is_absorption_co !< CO self-shielding. (1: Lee & Herbst (1996), 2: Visser et al. (2009)
    integer :: is_absorption_n2 !< N2 self-shielding from Li et al. (2013) (1=activated)
    integer :: is_photodesorb !< photodesorption processes flag (desactivated = 0)
+   integer :: is_radiolysis !< radiolysis processes processes flag (desactivated = 0)
    integer :: is_er_cir !< Eley-Rideal and complex induced reaction mechanisms flag (desactivated = 0)
    integer :: is_reac_diff = 1 !< Flag for the reaction-diffusion competition
    integer :: is_chem_des !< Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016, 2: Fredon et al. 2018)

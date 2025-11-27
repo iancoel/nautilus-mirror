@@ -642,6 +642,9 @@ contains
       write (10, '(a,i0,a)') 'is_absorption_n2 = ', is_absorption_n2, ' ! N2 self-shielding from Li et al. (2013) (1=activated)'
       write (10, '(a,i0,a)') 'is_photodesorb = ', is_photodesorb, &
          ' ! Switch to turn on the photodesorption of ices '
+      write (10, '(a,i0,a)') 'is_radiolysis = ', is_radiolysis, &
+         ' ! Switch to turn on the radiolysis of ices '
+   
       write (10, '(a,i0,a)') 'is_chem_des = ', is_chem_des, &
          ' ! Flag for chemical desorption (0: no desorption,  1: Garrod 2007, 2: Minissale et al. 2016, 3: Fredon et al. 2018)'
       write (10, '(a,i0,a)') 'is_nondiffusive_chem = ', is_nondiffusive_chem, &

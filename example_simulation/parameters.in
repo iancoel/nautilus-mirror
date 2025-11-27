@@ -42,6 +42,7 @@ is_absorption_h2 = 1 ! H2 self-shielding from Lee & Herbst (1996) (1=activated)
 is_absorption_co = 2 ! CO self-shielding. (1: Lee & Herbst (1996),    2: Visser et al. (2009)
 is_absorption_n2 = 1 ! N2 self-shielding from Li et al. (2013) (1=activated)
 is_photodesorb = 1 ! Switch to turn on the photodesorption of ices
+is_radiolysis = 1 ! Switch to turn on the radiolysis of ices 
 is_chem_des = 1 ! Flag for chemical desorption (0: no desorption, 1: Garrod 2007, 2: Minissale et al. 2016, 3: Fredon et al. 2018)
 is_nondiffusive_chem = 0 ! Flag for non-diffusive chemistry (0: none, 1: Jin & Garrod 2020, 2: Shingledecker et al. 2019)
 is_er_cir = 0 ! Switch to turn on Eley-Rideal and Complex Induced Reaction mechanisms (default=0: desactivated)
