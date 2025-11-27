@@ -1342,16 +1342,16 @@ contains
                      if (REACTION_COMPOUNDS_NAMES(6, J) == species_name(I)) N6 = I
                   end if
                end do
-               
+
                ! In case there is no evaporation channel, we set default values
-                  if (is_chem_des == 0) then
-                     EVFRAC_0(J) = 0.D0
-                     !EVFRAC_0(index_nevap) = 0.D0
-                     if (REACTION_COMPOUNDS_NAMES(4, J)(:1) == 'J          ') EVFRAC_0(J) = 1.D0
-                    ! if ((REACTION_COMPOUNDS_NAMES(4, J)(:1) == 'J          ').and.&
-                      if ((REACTION_COMPOUNDS_NAMES(5, J)(:1) /= 'J          ').and.&
-                          (REACTION_COMPOUNDS_NAMES(5, J) /= '           ')) EVFRAC_0(J) = 0.D0
-                  end if
+               if (is_chem_des == 0) then
+                  EVFRAC_0(J) = 0.D0
+                  !EVFRAC_0(index_nevap) = 0.D0
+                  if (REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'J          ') EVFRAC_0(J) = 1.D0
+                  ! if ((REACTION_COMPOUNDS_NAMES(4, J)(:1) == 'J          ').and.&
+                  if ((REACTION_COMPOUNDS_NAMES(5, J) (:1) /= 'J          ') .and. &
+                      (REACTION_COMPOUNDS_NAMES(5, J) /= '           ')) EVFRAC_0(J) = 0.D0
+               end if
 
                ! Computing the enthalpy of reaction for the computation of the
                ! evaporation fraction. Used for all three formula of evaporation. The
@@ -1402,7 +1402,7 @@ contains
                            index_nevap = K
                         end if
                      end do
-                     
+
                      ! In case there is no evaporation channel, we set default values
                      if (NEVAP == 0) then
                         EVFRAC_0(J) = 1.D0
@@ -1480,7 +1480,7 @@ contains
 
                         ! Only one product:
                         EVFRAC_CD3(index_nevap) = 0.5D0*(1.D0 - exp(-(fraction_enthalpy1*DHFSUM - BINDING_ENERGY(N4))/ &
-                                                          (3.D0*BINDING_ENERGY(N4))))
+                                                                    (3.D0*BINDING_ENERGY(N4))))
                         EVFRAC_CD3(J) = 1 - EVFRAC_CD3(index_nevap)
 
                         ! putting the evaporation to zero in case there is no value for the enthalpies
@@ -1547,24 +1547,24 @@ contains
                            ! If the computed values are negative, it means that the reaction does
                            ! not produce enough energy for evaporation and the values are set to zero
                            EVFRAC_CD3_2prods(1, index_nevap2) = 0.5D0*(1.D0 - exp(-(fraction_enthalpy2*SPECIES_MASS(N4)/ &
-                                                                         (SPECIES_MASS(N4) + SPECIES_MASS(N5)) &
-                                                                         *DHFSUM - BINDING_ENERGY(N4))/(3.D0*BINDING_ENERGY(N4))))
+                                                                                    (SPECIES_MASS(N4) + SPECIES_MASS(N5)) &
+                                                                                    *DHFSUM - BINDING_ENERGY(N4))/(3.D0*BINDING_ENERGY(N4))))
                            if (EVFRAC_CD3_2prods(1, index_nevap2) <= 0.D0) EVFRAC_CD3_2prods(1, index_nevap2) = 0.D0
                            EVFRAC_CD3_2prods(2, index_nevap3) = 0.5D0*(1.D0 - exp(-(fraction_enthalpy2*SPECIES_MASS(N5)/ &
-                                                                         (SPECIES_MASS(N4) + SPECIES_MASS(N5)) &
-                                                                         *DHFSUM - BINDING_ENERGY(N5))/(3.D0*BINDING_ENERGY(N5))))
+                                                                                    (SPECIES_MASS(N4) + SPECIES_MASS(N5)) &
+                                                                                    *DHFSUM - BINDING_ENERGY(N5))/(3.D0*BINDING_ENERGY(N5))))
                            if (EVFRAC_CD3_2prods(2, index_nevap3) <= 0.D0) EVFRAC_CD3_2prods(2, index_nevap3) = 0.D0
 
                            EVFRAC_CD3(J) = 1.D0 - (EVFRAC_CD3_2prods(2, index_nevap3) + EVFRAC_CD3_2prods(1, index_nevap2) - &
-                                             EVFRAC_CD3_2prods(1, index_nevap2)* EVFRAC_CD3_2prods(2, index_nevap3))
+                                                   EVFRAC_CD3_2prods(1, index_nevap2)*EVFRAC_CD3_2prods(2, index_nevap3))
                            if (index_nevap3 /= 0) EVFRAC_CD3(index_nevap3) = EVFRAC_CD3_2prods(1, index_nevap2) - &
-                                                                              EVFRAC_CD3_2prods(1, index_nevap2)*&
-                                                                              EVFRAC_CD3_2prods(2, index_nevap3)
+                                                                             EVFRAC_CD3_2prods(1, index_nevap2)* &
+                                                                             EVFRAC_CD3_2prods(2, index_nevap3)
                            if (index_nevap2 /= 0) EVFRAC_CD3(index_nevap2) = EVFRAC_CD3_2prods(2, index_nevap3) - &
-                                                                              EVFRAC_CD3_2prods(1, index_nevap2) &
+                                                                             EVFRAC_CD3_2prods(1, index_nevap2) &
                                                                              *EVFRAC_CD3_2prods(2, index_nevap3)
-                           if (index_nevap4 /= 0) EVFRAC_CD3(index_nevap4) = EVFRAC_CD3_2prods(1, index_nevap2)*&
-                                                                              EVFRAC_CD3_2prods(2, index_nevap3)
+                           if (index_nevap4 /= 0) EVFRAC_CD3(index_nevap4) = EVFRAC_CD3_2prods(1, index_nevap2)* &
+                                                                             EVFRAC_CD3_2prods(2, index_nevap3)
 
                            if ((FORMATION_ENTHALPY(reactant_1_idx(J)) <= -999.0) .or. &
                                (FORMATION_ENTHALPY(reactant_2_idx(J)) <= -999.0) &

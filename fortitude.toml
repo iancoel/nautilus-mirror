@@ -2,6 +2,8 @@
 line-length = 300
 preview = true
 
+extend-exclude = ['tests', 'vendors']
+
 #  uvx --from fortitude-lint@latest fortitude explain S241
 ignore = [
     'S241', # [quotes]()

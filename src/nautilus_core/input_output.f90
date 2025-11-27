@@ -190,6 +190,7 @@ contains
             select case (REACTION_COMPOUNDS_NAMES(i, j))
             case ('CR', 'CRP', 'Photon')
                REACTION_COMPOUNDS_NAMES(i, j) = '           '
+            case default
             end select
          end do
 
@@ -644,7 +645,7 @@ contains
          ' ! Switch to turn on the photodesorption of ices '
       write (10, '(a,i0,a)') 'is_radiolysis = ', is_radiolysis, &
          ' ! Switch to turn on the radiolysis of ices '
-   
+
       write (10, '(a,i0,a)') 'is_chem_des = ', is_chem_des, &
          ' ! Flag for chemical desorption (0: no desorption,  1: Garrod 2007, 2: Minissale et al. 2016, 3: Fredon et al. 2018)'
       write (10, '(a,i0,a)') 'is_nondiffusive_chem = ', is_nondiffusive_chem, &
