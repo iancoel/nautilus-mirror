@@ -406,7 +406,7 @@ contains
                case ('is_photodesorb')
                   read (value, '(i2)') is_photodesorb
 
-              case ('is_radiolysis')
+               case ('is_radiolysis')
                   read (value, '(i2)') is_radiolysis
 
                case ('is_chem_des')

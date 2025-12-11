@@ -111,7 +111,6 @@ tasks:
       task: py:lint:pyproject-fmt
   py:lint:pyproject-fmt:format:
     desc: Format the code with `pyproject-fmt`.
-    prompt: *prompt-format
     aliases: [ pyproject-fmt-format ]
     cmd:
       task: py:lint:pyproject-fmt
@@ -136,7 +135,6 @@ tasks:
         DIFF: 1
   py:lint:ruff:format:
     desc: Format the code with `ruff`.
-    prompt: *prompt-format
     aliases: [ ruff-format ]
     cmd:
       task: py:lint:ruff
