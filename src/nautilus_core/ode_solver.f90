@@ -907,7 +907,7 @@ contains
                         RATE_APP_prop(1, 7, I) = RATE_APP_prop(1, 7, I) + reaction_rates(J)
                      else
                         ! For bimolecular reactions
-                        RATE_APP_prop(1, 7, I) = RATE_APP_prop(i, 7, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
+                        RATE_APP_prop(1, 7, I) = RATE_APP_prop(1, 7, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
                                                  actual_gas_density/Y(product5_idx)
                      end if
                   end if
