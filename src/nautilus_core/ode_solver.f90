@@ -805,6 +805,10 @@ contains
          product4_idx = REACTION_COMPOUNDS_ID(7, i)
          product5_idx = REACTION_COMPOUNDS_ID(8, i)
 
+         if (reactant1_idx == no_species) stop '`reactant1_idx` is oob'
+         if (reactant2_idx == no_species) stop '`reactant2_idx` is oob'
+         if (product1_idx == no_species) stop '`product1_idx` is oob'
+
          Rcomp_1(I) = BARR_nodiff(I)/(1.D0/RATE_APP(reactant2_idx) + tAB_nodiff(I))
          Rcomp_2(I) = BARR_nodiff(I)/(1.D0/RATE_APP(reactant1_idx) + tAB_nodiff(I))
 
@@ -832,157 +836,159 @@ contains
 
          do J = 1, nb_reactions
             ! We excude the non-diffusive reactions
-            if (REACTION_TYPE(J) /= 90) then
-               reactant1_idx2 = REACTION_COMPOUNDS_ID(1, j)
-               reactant2_idx2 = REACTION_COMPOUNDS_ID(2, j)
-               reactant3_idx2 = REACTION_COMPOUNDS_ID(3, j)
+            if (REACTION_TYPE(J) == 90) cycle
 
-               product1_idx2 = REACTION_COMPOUNDS_ID(4, j)
-               product2_idx2 = REACTION_COMPOUNDS_ID(5, j)
-               product3_idx2 = REACTION_COMPOUNDS_ID(6, j)
-               product4_idx2 = REACTION_COMPOUNDS_ID(7, j)
-               product5_idx2 = REACTION_COMPOUNDS_ID(8, j)
+            reactant1_idx2 = REACTION_COMPOUNDS_ID(1, j)
+            reactant2_idx2 = REACTION_COMPOUNDS_ID(2, j)
+            reactant3_idx2 = REACTION_COMPOUNDS_ID(3, j)
 
-               if (any(REACTION_COMPOUNDS_ID(4:8, J) == reactant1_idx)) then
-                  ! Then we look at the reactions producing reactant1 in which the reactant2
-                  ! is a reactant and are unimolecular reactions
-                  if (any(REACTION_COMPOUNDS_ID(1:3, J) == reactant2_idx)) then
-                     if (reactant2_idx2 == no_species) then
-                        !we then compute the rate of apperance of reactant1 removing the abundance of reactant2
-                        RATE_APP_prop(1, 2, I) = RATE_APP_prop(1, 2, I) + reaction_rates(J)
-                     else
-                        ! For bimolecular reactions
-                        RATE_APP_prop(1, 2, I) = RATE_APP_prop(1, 2, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
-                                                 actual_gas_density/Y(reactant2_idx)
-                     end if
-                  end if
-                  if (any(REACTION_COMPOUNDS_ID(1:3, J) == product1_idx)) then
-                     ! Then we look at the reactions producing reactant1 in which product1 is a reactant
-                     if (reactant2_idx2 == no_species) then
-                        !we then compute the rate of apperance of reactant1 removing the abundance of product1
-                        RATE_APP_prop(1, 3, I) = RATE_APP_prop(1, 3, I) + reaction_rates(J)
-                     else
-                        ! For bimolecular reactions
-                        RATE_APP_prop(1, 3, I) = RATE_APP_prop(1, 3, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
-                                                 actual_gas_density/Y(product1_idx)
-                     end if
-                  end if
-                  if (any(REACTION_COMPOUNDS_ID(1:3, J) == product2_idx)) then
-                     ! Then we look at the reactions producing reactant1 in which product2 is a reactant
-                     if (reactant2_idx2 == no_species) then
-                        !we then compute the rate of apperance of reactant1 removing the abundance of product2
-                        RATE_APP_prop(1, 4, I) = RATE_APP_prop(1, 4, I) + reaction_rates(J)
-                     else
-                        ! For bimolecular reactions
-                        RATE_APP_prop(1, 4, I) = RATE_APP_prop(1, 4, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
-                                                 actual_gas_density/Y(product2_idx)
-                     end if
-                  end if
+            product1_idx2 = REACTION_COMPOUNDS_ID(4, j)
+            product2_idx2 = REACTION_COMPOUNDS_ID(5, j)
+            product3_idx2 = REACTION_COMPOUNDS_ID(6, j)
+            product4_idx2 = REACTION_COMPOUNDS_ID(7, j)
+            product5_idx2 = REACTION_COMPOUNDS_ID(8, j)
 
-                  if (any(REACTION_COMPOUNDS_ID(1:3, J) == product3_idx)) then
-                     if (reactant2_idx2 == no_species) then
-                        !we then compute the rate of apperance of reactant1 removing the abundance of product3
-                        RATE_APP_prop(1, 5, I) = RATE_APP_prop(1, 5, I) + reaction_rates(J)
-                     else
-                        ! For bimolecular reactions
-                        RATE_APP_prop(1, 5, I) = RATE_APP_prop(1, 5, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
-                                                 actual_gas_density/Y(product3_idx)
-                     end if
-                  end if
-
-                  if (any(REACTION_COMPOUNDS_ID(1:3, J) == product4_idx)) then
-                     if (reactant2_idx2 == no_species) then
-                        !we then compute the rate of apperance of reactant1 removing the abundance of product4
-                        RATE_APP_prop(1, 6, I) = RATE_APP_prop(1, 6, I) + reaction_rates(J)
-                     else
-                        ! For bimolecular reactions
-                        RATE_APP_prop(1, 6, I) = RATE_APP_prop(1, 6, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
-                                                 actual_gas_density/Y(product4_idx)
-                     end if
-                  end if
-
-                  if (any(REACTION_COMPOUNDS_ID(1:3, J) == product5_idx)) then
-                     if (reactant2_idx2 == no_species) then
-                        !we then compute the rate of apperance of reactant1 removing the abundance of product5
-                        RATE_APP_prop(1, 7, I) = RATE_APP_prop(1, 7, I) + reaction_rates(J)
-                     else
-                        ! For bimolecular reactions
-                        RATE_APP_prop(1, 7, I) = RATE_APP_prop(1, 7, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
-                                                 actual_gas_density/Y(product5_idx)
-                     end if
+            if (any(REACTION_COMPOUNDS_ID(4:8, J) == reactant1_idx)) then
+               ! Then we look at the reactions producing reactant1 in which the reactant2
+               ! is a reactant and are unimolecular reactions
+               if (any(REACTION_COMPOUNDS_ID(1:3, J) == reactant2_idx)) then
+                  if (reactant2_idx2 == no_species) then
+                     !we then compute the rate of apperance of reactant1 removing the abundance of reactant2
+                     RATE_APP_prop(1, 2, I) = RATE_APP_prop(1, 2, I) + reaction_rates(J)
+                  else
+                     ! For bimolecular reactions
+                     RATE_APP_prop(1, 2, I) = RATE_APP_prop(1, 2, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
+                                              actual_gas_density/Y(reactant2_idx)
                   end if
                end if
-               ! We do the same for the second reactant
-               if (any(REACTION_COMPOUNDS_ID(4:8, J) == reactant2_idx)) then
-                  ! Then we look at the reactions producing reactant2 in which the reactant1 is a reactant
-                  ! and are unimolecular reactions
-                  if (any(REACTION_COMPOUNDS_ID(1:3, J) == reactant1_idx)) then
-                     if (reactant2_idx2 == no_species) then
-                        !we then compute the rate of apperance of reactant1 removing the abundance of reactant1
-                        RATE_APP_prop(2, 1, I) = RATE_APP_prop(2, 1, I) + reaction_rates(J)
-                     else
-                        ! For bimolecular reactions
-                        RATE_APP_prop(2, 1, I) = RATE_APP_prop(2, 1, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
-                                                 actual_gas_density/Y(reactant1_idx)
-                     end if
+               if (any(REACTION_COMPOUNDS_ID(1:3, J) == product1_idx)) then
+                  ! Then we look at the reactions producing reactant1 in which product1 is a reactant
+                  if (reactant2_idx2 == no_species) then
+                     !we then compute the rate of apperance of reactant1 removing the abundance of product1
+                     RATE_APP_prop(1, 3, I) = RATE_APP_prop(1, 3, I) + reaction_rates(J)
+                  else
+                     ! For bimolecular reactions
+                     RATE_APP_prop(1, 3, I) = RATE_APP_prop(1, 3, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
+                                              actual_gas_density/Y(product1_idx)
                   end if
-                  if (any(REACTION_COMPOUNDS_ID(1:3, J) == product1_idx)) then
-                     if (reactant2_idx2 == no_species) then
-                        !we then compute the rate of apperance of reactant2 removing the abundance of product1
-                        RATE_APP_prop(2, 3, I) = RATE_APP_prop(2, 3, I) + reaction_rates(J)
-                     else
-                        ! For bimolecular reactions
-                        RATE_APP_prop(2, 3, I) = RATE_APP_prop(2, 3, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
-                                                 actual_gas_density/Y(product1_idx)
-                     end if
+               end if
+               if (product2_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product2_idx)) then
+                  ! Then we look at the reactions producing reactant1 in which product2 is a reactant
+                  if (reactant2_idx2 == no_species) then
+                     !we then compute the rate of apperance of reactant1 removing the abundance of product2
+                     RATE_APP_prop(1, 4, I) = RATE_APP_prop(1, 4, I) + reaction_rates(J)
+                  else
+                     ! For bimolecular reactions
+                     RATE_APP_prop(1, 4, I) = RATE_APP_prop(1, 4, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
+                                              actual_gas_density/Y(product2_idx)
                   end if
-                  if (any(REACTION_COMPOUNDS_ID(1:3, J) == product2_idx)) then
-                     if (reactant2_idx2 == no_species) then
-                        !we then compute the rate of apperance of reactant2 removing the abundance of product2
-                        RATE_APP_prop(2, 4, I) = RATE_APP_prop(2, 4, I) + reaction_rates(J)
-                     else
-                        ! For bimolecular reactions
-                        RATE_APP_prop(2, 4, I) = RATE_APP_prop(2, 4, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
-                                                 actual_gas_density/Y(product2_idx)
-                     end if
-                  end if
+               end if
 
-                  if (any(REACTION_COMPOUNDS_ID(1:3, J) == product3_idx)) then
-                     if (reactant2_idx2 == no_species) then
-                        !we then compute the rate of apperance of reactant2 removing the abundance of product3
-                        RATE_APP_prop(2, 5, I) = RATE_APP_prop(2, 5, I) + reaction_rates(J)
-                     else
-                        ! For bimolecular reactions
-                        RATE_APP_prop(2, 5, I) = RATE_APP_prop(2, 5, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
-                                                 actual_gas_density/Y(product3_idx)
-                     end if
+               if (product3_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product3_idx)) then
+                  if (reactant2_idx2 == no_species) then
+                     !we then compute the rate of apperance of reactant1 removing the abundance of product3
+                     RATE_APP_prop(1, 5, I) = RATE_APP_prop(1, 5, I) + reaction_rates(J)
+                  else
+                     ! For bimolecular reactions
+                     RATE_APP_prop(1, 5, I) = RATE_APP_prop(1, 5, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
+                                              actual_gas_density/Y(product3_idx)
                   end if
+               end if
 
-                  if (any(REACTION_COMPOUNDS_ID(1:3, J) == product4_idx)) then
-                     if (reactant2_idx2 == no_species) then
-                        !we then compute the rate of apperance of reactant2 removing the abundance of product4
-                        RATE_APP_prop(2, 6, I) = RATE_APP_prop(2, 6, I) + reaction_rates(J)
-                     else
-                        ! For bimolecular reactions
-                        RATE_APP_prop(2, 6, I) = RATE_APP_prop(2, 6, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
-                                                 actual_gas_density/Y(product4_idx)
-                     end if
+               if (product4_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product4_idx)) then
+                  if (reactant2_idx2 == no_species) then
+                     !we then compute the rate of apperance of reactant1 removing the abundance of product4
+                     RATE_APP_prop(1, 6, I) = RATE_APP_prop(1, 6, I) + reaction_rates(J)
+                  else
+                     ! For bimolecular reactions
+                     RATE_APP_prop(1, 6, I) = RATE_APP_prop(1, 6, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
+                                              actual_gas_density/Y(product4_idx)
                   end if
+               end if
 
-                  if (any(REACTION_COMPOUNDS_ID(1:3, J) == product5_idx)) then
-                     if (reactant2_idx2 == no_species) then
-                        !we then compute the rate of apperance of reactant2 removing the abundance of product5
-                        RATE_APP_prop(2, 7, I) = RATE_APP_prop(2, 7, I) + reaction_rates(J)
-                     else
-                        ! For bimolecular reactions
-                        RATE_APP_prop(2, 7, I) = RATE_APP_prop(2, 7, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
-                                                 actual_gas_density/Y(product5_idx)
-                     end if
+               if (product5_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product5_idx)) then
+                  if (reactant2_idx2 == no_species) then
+                     !we then compute the rate of apperance of reactant1 removing the abundance of product5
+                     RATE_APP_prop(1, 7, I) = RATE_APP_prop(1, 7, I) + reaction_rates(J)
+                  else
+                     ! For bimolecular reactions
+                     RATE_APP_prop(1, 7, I) = RATE_APP_prop(1, 7, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
+                                              actual_gas_density/Y(product5_idx)
                   end if
-                  !                 if (RATE_APP(reactant1_idx) == 0.D0) write(*,*) REACTION_COMPOUNDS_NAMES(:,i)
-
                end if
             end if
+
+            ! We do the same for the second reactant
+            if (any(REACTION_COMPOUNDS_ID(4:8, J) == reactant2_idx)) then
+               ! Then we look at the reactions producing reactant2 in which the reactant1 is a reactant
+               ! and are unimolecular reactions
+               if (any(REACTION_COMPOUNDS_ID(1:3, J) == reactant1_idx)) then
+                  if (reactant2_idx2 == no_species) then
+                     !we then compute the rate of apperance of reactant1 removing the abundance of reactant1
+                     RATE_APP_prop(2, 1, I) = RATE_APP_prop(2, 1, I) + reaction_rates(J)
+                  else
+                     ! For bimolecular reactions
+                     RATE_APP_prop(2, 1, I) = RATE_APP_prop(2, 1, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
+                                              actual_gas_density/Y(reactant1_idx)
+                  end if
+               end if
+               if (product1_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product1_idx)) then
+                  if (reactant2_idx2 == no_species) then
+                     !we then compute the rate of apperance of reactant2 removing the abundance of product1
+                     RATE_APP_prop(2, 3, I) = RATE_APP_prop(2, 3, I) + reaction_rates(J)
+                  else
+                     ! For bimolecular reactions
+                     RATE_APP_prop(2, 3, I) = RATE_APP_prop(2, 3, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
+                                              actual_gas_density/Y(product1_idx)
+                  end if
+               end if
+               if (product2_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product2_idx)) then
+                  if (reactant2_idx2 == no_species) then
+                     !we then compute the rate of apperance of reactant2 removing the abundance of product2
+                     RATE_APP_prop(2, 4, I) = RATE_APP_prop(2, 4, I) + reaction_rates(J)
+                  else
+                     ! For bimolecular reactions
+                     RATE_APP_prop(2, 4, I) = RATE_APP_prop(2, 4, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
+                                              actual_gas_density/Y(product2_idx)
+                  end if
+               end if
+
+               if (product3_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product3_idx)) then
+                  if (reactant2_idx2 == no_species) then
+                     !we then compute the rate of apperance of reactant2 removing the abundance of product3
+                     RATE_APP_prop(2, 5, I) = RATE_APP_prop(2, 5, I) + reaction_rates(J)
+                  else
+                     ! For bimolecular reactions
+                     RATE_APP_prop(2, 5, I) = RATE_APP_prop(2, 5, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
+                                              actual_gas_density/Y(product3_idx)
+                  end if
+               end if
+
+               if (product4_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product4_idx)) then
+                  if (reactant2_idx2 == no_species) then
+                     !we then compute the rate of apperance of reactant2 removing the abundance of product4
+                     RATE_APP_prop(2, 6, I) = RATE_APP_prop(2, 6, I) + reaction_rates(J)
+                  else
+                     ! For bimolecular reactions
+                     RATE_APP_prop(2, 6, I) = RATE_APP_prop(2, 6, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
+                                              actual_gas_density/Y(product4_idx)
+                  end if
+               end if
+
+               if (product5_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product5_idx)) then
+                  if (reactant2_idx2 == no_species) then
+                     !we then compute the rate of apperance of reactant2 removing the abundance of product5
+                     RATE_APP_prop(2, 7, I) = RATE_APP_prop(2, 7, I) + reaction_rates(J)
+                  else
+                     ! For bimolecular reactions
+                     RATE_APP_prop(2, 7, I) = RATE_APP_prop(2, 7, I) + reaction_rates(J)*Y(reactant1_idx2)*Y(reactant2_idx2)* &
+                                              actual_gas_density/Y(product5_idx)
+                  end if
+               end if
+               !                 if (RATE_APP(reactant1_idx) == 0.D0) write(*,*) REACTION_COMPOUNDS_NAMES(:,i)
+
+            end if
+
          end do
          !write(*,*) REACTION_COMPOUNDS_NAMES(:,I), RATE_APP_prop(1,2,I)
       end do
@@ -1841,9 +1847,11 @@ contains
          !  (18) Photodiss by Cosmic rays on grain surfaces (s-1)
          !-------------------------------------------------------------
 
-         do J = type_id_start(18), type_id_stop(18)
-            reaction_rates(J) = RATE_A(J)*actual_zeta*Y(INDH2)/0.5D0
-         end do
+         if (type_id_start(18) /= 0) then
+            do J = type_id_start(18), type_id_stop(18)
+               reaction_rates(J) = RATE_A(J)*actual_zeta*Y(INDH2)/0.5D0
+            end do
+         end if
 
          !-------------------------------------------------------------
          !  (88) Radiolysis by direct cosmic rays(s-1)
