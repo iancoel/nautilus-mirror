@@ -1103,15 +1103,13 @@ contains
 
          !---------------  Kooij (modified Arhenius) - formula = 3
          if (RATE_FORMULA(J) == 3) then
-
-            reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*exp(-RATE_C(J)/actual_gas_temp)
-
             ! Check for temperature bounderies
             if (actual_gas_temp < REACTION_TMIN(J)) then
                reaction_rates(J) = RATE_A(J)*((REACTION_TMIN(J)/300.D0)**RATE_B(J))*exp(-RATE_C(J)/REACTION_TMIN(J))
-            end if
-            if (actual_gas_temp > REACTION_TMAX(J)) then
+            else if (actual_gas_temp > REACTION_TMAX(J)) then
                reaction_rates(J) = RATE_A(J)*((REACTION_TMAX(J)/300.D0)**RATE_B(J))*exp(-RATE_C(J)/REACTION_TMAX(J))
+            else
+               reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*exp(-RATE_C(J)/actual_gas_temp)
             end if
 
             ! Check for the presence of several rate coefficients present in the network for the
