@@ -1,1 +1,0 @@
-target_compile_options(nautilus_code PRIVATE -fcheck=array-temps,bounds)

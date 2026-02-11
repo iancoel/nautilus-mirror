@@ -1,7 +1,7 @@
 [build-system]
 build-backend = "hatchling.build"
 
-requires = [ "hatchling", "uv-dynamic-versioning" ]
+requires = ["hatchling", "uv-dynamic-versioning"]
 
 [project]
 name = "nautilus-scripts"
@@ -16,7 +16,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
 ]
-dynamic = [ "version" ]
+dynamic = ["version"]
 
 dependencies = [
     "astropy>=7.1.0",
@@ -32,7 +32,7 @@ dependencies = [
 ]
 
 optional-dependencies.build-tools = [
-    "cmake>=3.31.1",
+    "meson>=1.10.1",
     "ninja>=1.11.1.2",
 ]
 
@@ -66,76 +66,15 @@ testing = [
 source = "uv-dynamic-versioning"
 
 [tool.hatch.build]
-packages = [ "nautilus_scripts" ]
-
-[tool.isort]
-profile = 'pycharm'
-src_paths = [ 'nautilus_scripts', 'tests' ]
-skip_gitignore = true
-
-multi_line_output = 11
-line_length = 120
-
-extra_standard_library = [ "typing_extensions" ]
-
-[tool.deptry]
-ignore_notebooks = false
-
-[tool.deptry.per_rule_ignores]
-DEP001 = [ 'pylab' ]
-DEP002 = [ 'cmake', 'ninja', 'xarray', 'pyqt5' ]
-DEP003 = [ 'dask' ]
-
-[tool.pyproject-fmt]
-indent = 4
-max_supported_python = "3.12"
+packages = ["nautilus_scripts"]
 
 [tool.pytest.ini_options]
 minversion = '7.0'
 addopts = '-p no:warnings' # --cov --capture=no
-testpaths = [ 'tests' ]
+testpaths = ['tests']
 
 [tool.coverage.run]
-omit = [ "tests/*" ]
-
-[tool.mypy]
-python_version = '3.11'
-follow_imports = 'normal'
-check_untyped_defs = true
-local_partial_types = true
-
-allow_redefinition = true
-disallow_any_unimported = true
-disallow_subclassing_any = true
-strict_equality = true
-
-warn_no_return = false
-warn_redundant_casts = true
-warn_return_any = true
-warn_unused_configs = true
-warn_unreachable = true
-
-enable_error_code = [
-    # "ignore-without-code",
-    "redundant-expr",
-    "truthy-bool",
-]
-
-pretty = true
-
-plugins = [
-    'numpy.typing.mypy_plugin',
-    'npt_promote',
-]
-
-[[tool.mypy.overrides]]
-module = [
-    'astropy.*',
-    'h5py.*',
-    'numba.*',
-    'scipy.*',
-]
-ignore_missing_imports = true
+omit = ["tests/*"]
 
 [tool.uv-dynamic-versioning]
 vcs = "git"
@@ -144,12 +83,4 @@ bump = true
 pattern = "default-unprefixed"
 
 [tool.uv]
-default-groups = [ 'dev', 'testing' ]
-
-[tool.bandit]
-exclude_dirs = [ '.venv', '.tox', 'build', 'dist', 'tests' ]
-
-skips = [
-    'B101', # Use of assert detected.
-    'B403', # disable warnings about pickle
-]
+default-groups = ['dev', 'testing']

@@ -1,0 +1,4 @@
+option('verify',
+       type : 'boolean',
+       value : false,
+       description : 'Enable extra Fortran runtime/debug checks')

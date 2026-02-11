@@ -2,7 +2,7 @@
 line-length = 300
 preview = true
 
-extend-exclude = ['tests', 'vendors']
+extend-exclude = ['tests', 'subprojects']
 
 #  uvx --from fortitude-lint@latest fortitude explain S241
 ignore = [

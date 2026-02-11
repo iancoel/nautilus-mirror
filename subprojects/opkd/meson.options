@@ -1,0 +1,6 @@
+option(
+    'use_blas',
+    type : 'feature',
+    value : 'auto',
+    description : 'Enable BLAS acceleration'
+)
