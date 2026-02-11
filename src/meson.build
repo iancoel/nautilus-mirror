@@ -4,7 +4,6 @@ subdir('nautilus_global')
 subdir('nautilus_io')
 subdir('nautilus_core')
 
-
 executable(
     'nautilus_code',
     'nautilus.f90',
@@ -15,6 +14,7 @@ executable(
     'nautilus_outputs',
     'nautilus_outputs.f90',
     dependencies: nautilus_core_dep,
+    install: true,
 )
 executable(
     'nautilus_select_outputs',
@@ -36,5 +36,3 @@ executable(
     'nautilus_trace_major.f90',
     dependencies: nautilus_core_dep,
 )
-
-

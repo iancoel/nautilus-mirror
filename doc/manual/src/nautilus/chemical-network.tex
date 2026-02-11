@@ -61,7 +61,7 @@ Here is the list:
     \item[\textbf{30}] Eley-Rideal (low temperature)
     \item[\textbf{31}] Reactions of complexes: JX\ldots Y -> JXY
      \begin{remarque}
-        Reaction types 30 and 31 are not present in the default networks anymore but the computation of rate coefficients are still in the code if they are added to the network. 
+        Reaction types 30 and 31 are not present in the default networks anymore but the computation of rate coefficients are still in the code if they are added to the network.
     \end{remarque}
     \item[\textbf{40}] Swapping reactions J -> K
     \item[\textbf{41}] Swapping reactions K -> J
@@ -69,7 +69,7 @@ Here is the list:
     \item[\textbf{67}] Photodesorption by UV induced by cosmic rays
     \item[\textbf{77}] Cosmic-ray sputtering
 %\item[\textbf{98}] storage of $\molecule{H_2S}$ under a refractory form (commented in the code)
-    \item[\textbf{89-90}] Non-diffusive chemistry  
+    \item[\textbf{89-90}] Non-diffusive chemistry
     \item[\textbf{99}] Adsorption on grains
 \end{itemize}
 
@@ -79,4 +79,4 @@ We do not consider ions on the surfaces because grains are usually negatively ch
 So for the equivalent of photoionisations on the surface would have the rates of photoionisations in the gas-phase but the products of the electronic recombination.
 ITYPES 18 and 20 are the grain equivalent of the gas-phase photoionisations.
 
-For cosmic-ray sputtering (type 77), see~\citet{2021A&A...652A..63W} for details. For non-diffusive chemistry, either put 89 or 90 types reactions in the network NOT both of them. If reactions with type 89 are present, the code will use the formalism for non-diffusive chemistry from \citet{2019ApJ...876..140S} with a modification explained in Tu et al. (in prep). If reactions with type 90 are present, the code will use the formalism for non-diffusive chemistry from \citet{2020ApJS..249...26J}. Note that for this one, the rate of reactions are not a simple multiplication between the density of reactants and a rate coefficient but a sum of two terms. As a consequence, the jacobian has been changed and is much more complicated. This might involve some numerical instabilities and a full set of tests will be done on this later. 
+For cosmic-ray sputtering (type 77), see~\citet{2021A&A...652A..63W} for details. For non-diffusive chemistry, either put 89 or 90 types reactions in the network NOT both of them. If reactions with type 89 are present, the code will use the formalism for non-diffusive chemistry from \citet{2019ApJ...876..140S} with a modification explained in Tu et al. (in prep). If reactions with type 90 are present, the code will use the formalism for non-diffusive chemistry from \citet{2020ApJS..249...26J}. Note that for this one, the rate of reactions are not a simple multiplication between the density of reactants and a rate coefficient but a sum of two terms. As a consequence, the jacobian has been changed and is much more complicated. This might involve some numerical instabilities and a full set of tests will be done on this later.

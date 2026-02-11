@@ -30,7 +30,7 @@ CH4+       CO                     HCO+       CH3                                
 
 Reactions have been added to both the gas-phase and the surface networks to include the reactions from Ruaud et al. (2014).
 
-July 2, 2015: 
+July 2, 2015:
 Correction of the T range for:
 O          OH                     H          O2                                            3.500e-11  0.000e+00  0.000e+00 1.29e+00 0.00e+00 logn  4     51    149  3  2126 2  2
 Because it was not complementary to the next value.

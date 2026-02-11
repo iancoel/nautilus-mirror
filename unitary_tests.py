@@ -25,9 +25,9 @@ indice_script = None # to allow default actions if nothing is given in parameter
 generate_all = False
 
 isProblem = False
-problem_message = """This script will compile then execute the fortran program for 
-unitary tests. Theses tests are divided into routines that generate a data file and a corresponding gnuplot file. 
-Gnuplot generate *.pdf (usually) that are automatically displayed by this script. But everything is available 
+problem_message = """This script will compile then execute the fortran program for
+unitary tests. Theses tests are divided into routines that generate a data file and a corresponding gnuplot file.
+Gnuplot generate *.pdf (usually) that are automatically displayed by this script. But everything is available
 in the sub-folder 'tests' of the Git repository (that is automatically created)
 
 The script can take various arguments:
@@ -38,13 +38,13 @@ The script can take various arguments:
  * script=1 to avoid be asked what test we want. (index refer to a test, 'all' if we want to execute them all)
  * gdb : [%s] activate options for gdb
  * profiling : [%s] activate options for profiling
- 
- Example : 
+
+ Example :
  unitary_tests.py gdb""" % (debug, gdb, profiling)
 
 def run(commande):
-  """lance une commande qui sera typiquement soit une liste, soit une 
-  commande seule. La fonction renvoit un tuple avec la sortie, 
+  """lance une commande qui sera typiquement soit une liste, soit une
+  commande seule. La fonction renvoit un tuple avec la sortie,
   l'erreur et le code de retour"""
   if (type(commande)==list):
     process = subprocess.Popen(commande, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -56,7 +56,7 @@ def run(commande):
   returncode = process.poll()
   # there is .poll() or .wait() but I don't remember the difference. For some kind of things, one of the two was not working
   return (process_stdout, process_stderr, returncode)
-  
+
 def enumeration(liste):
   """liste, un élément par ligne, les éléments de l'argument
   avec les indices associés"""
@@ -64,31 +64,31 @@ def enumeration(liste):
   for (indice,element) in enumerate(liste):
     txt = "%2i : %-34s" % (indice, os.path.splitext(element)[0])
     output_list.append(txt)
-  
+
   print(" ".join(output_list))
 
 def getOutput(scriptname):
   """function that return the name of the output file of the given gnuplot script, if there is any"""
-  
+
   f=open(scriptname,'r')
   lines = f.readlines()
   f.close()
-  
+
   output = None
-  
+
   for line in reversed(lines):
     words = line.split()
     if (len(words) > 1):
       if (words[0] == "set") and (words[1] == "output"):
         output = words[2][1:-1]
         break
-        
+
   # in case of output file printed not in the directory of the .dat file
   temp = output.split("/")
   output = temp[-1]
-  
+
   return output
-  
+
 # We get arguments from the script
 for arg in sys.argv[1:]:
   try:
@@ -166,7 +166,7 @@ if (indice_script == None):
   while not(0<=indice_script<nb_scripts):
     try:
       txt_input = raw_input("What test do you want to display? (0-"+str(nb_scripts-1)+" ; 'all' treat them all ; 'l' display list again)\n")
-      
+
       indice_script = int(txt_input)
     except ValueError:
       if (txt_input == 'l'):
@@ -182,7 +182,7 @@ if not(generate_all):
 else:
   indexes = range(nb_scripts)
 
-# We run gnuplot for every script needed. 
+# We run gnuplot for every script needed.
 for index in indexes:
   script = scripts[index]
   sys.stdout.write("Running %s...\r" % script)

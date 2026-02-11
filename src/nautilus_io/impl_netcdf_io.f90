@@ -86,7 +86,7 @@ contains
       use netcdf, only: nf90_def_var_fill, nf90_nofill, nf90_fill
       use netcdf, only: nf90_put_var, nf90_inq_varid
 
-      use global_variables, only: elemental_mass, grid_sample, species_name, element_name, REACTION_ID
+      use global_variables, only: elemental_mass, grid_sample, species_name, element_name, REACTION_ID, is_3_phase
 
       ! Arguments
       character(len=*), intent(in) :: filename
@@ -202,6 +202,14 @@ contains
       call check(nf90_put_att(ncid, varid, 'units', 'AMU'))
       call check(nf90_def_var_fill(ncid, varid, nf90_fill, default_fill_value))
 
+      if (is_3_phase /= 0) then
+         call check(nf90_def_var(ncid, 'nb_surf_layer', NF90_FP, [dimid_time], varid))
+         call check(nf90_def_var_fill(ncid, varid, nf90_fill, default_fill_value))
+
+         call check(nf90_def_var(ncid, 'nb_mantle_layer', NF90_FP, [dimid_time], varid))
+         call check(nf90_def_var_fill(ncid, varid, nf90_fill, default_fill_value))
+      end if
+
       ! End definition
       call check(nf90_enddef(ncid))
 
@@ -252,7 +260,7 @@ contains
       integer :: ncid
       integer :: varid_time
       integer :: varid_gas_temperature, varid_dust_temperature, varid_H_number_density, varid_visual_extinction, &
-                 varid_CR_IONISATION_RATE_1D
+                 varid_CR_IONISATION_RATE_1D, varid_nb_surf_layer, varid_nb_mantle_layer
       integer :: varid_abundances
 
       call check(nf90_open(netcdf_filename, NF90_WRITE, ncid))
@@ -265,6 +273,9 @@ contains
       call check(nf90_inq_varid(ncid, 'H_number_density', varid_H_number_density))
       call check(nf90_inq_varid(ncid, 'visual_extinction', varid_visual_extinction))
       call check(nf90_inq_varid(ncid, 'CR_IONISATION_RATE_1D', varid_CR_IONISATION_RATE_1D))
+
+      call check(nf90_inq_varid(ncid, 'nb_surf_layer', varid_nb_surf_layer))
+      call check(nf90_inq_varid(ncid, 'nb_mantle_layer', varid_nb_mantle_layer))
 
       call check(nf90_inq_varid(ncid, 'abundances', varid_abundances))
 
@@ -281,6 +292,9 @@ contains
                               count=[spatial_resolution, 1]))
       call check(nf90_put_var(ncid, varid_CR_IONISATION_RATE_1D, CR_IONISATION_RATE_1D, start=[1, index], &
                               count=[spatial_resolution, 1]))
+
+      call check(nf90_put_var(ncid, varid_nb_surf_layer, sumlaysurfsave, start=[index]))
+      call check(nf90_put_var(ncid, varid_nb_mantle_layer, sumlaymantsave, start=[index]))
 
       call check(nf90_put_var(ncid, varid_abundances, abundances, start=[1, 1, index], &
                               count=[nb_species, spatial_resolution, 1]))

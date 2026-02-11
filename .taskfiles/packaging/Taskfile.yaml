@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+tasks:
+  version:
+    desc: Get the version.
+    cmd: uvx uv-dynamic-versioning
+
+  build:
+    deps:
+      - task: build:sdist
+      - task: build:cibuildwheel
+
+  build:sdist:
+    desc: Build `sdist` package.
+    cmds:
+      - cmd: rm -rf dist
+      - cmd: uv build --sdist
+
+  build:cibuildwheel:
+    desc: Build wheels for all supported platforms.
+    cmds:
+      - cmd: rm -rf wheelhouse
+      - task: build:cibuildwheel:linux
+
+  build:cibuildwheel:linux:
+    cmd: uvx cibuildwheel --platform linux .

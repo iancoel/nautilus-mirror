@@ -1,0 +1,6 @@
+.git_archival.json  export-subst
+
+# sdist ignore
+example_simulation  export-ignore
+Networks            export-ignore
+doc                 export-ignore

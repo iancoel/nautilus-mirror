@@ -7,6 +7,7 @@ project('opkd', 'fortran', meson_version : '>=1.10',
                            'warning_level=0',
                            # -std=legacy: -Wargument-mismatch/-fallow-argument-mismatch, treat `Type mismatch in argument` as warning
                            'fortran_std=legacy',
+                           'default_library=static'
         ])
 
 use_blas = get_option('use_blas')
@@ -49,7 +50,6 @@ opkd_lib = library(
     'opkd',
     sources,
     dependencies : (blas_dep.found() and not use_blas.disabled()) ? [blas_dep] : [],
-    install : false
 )
 
 # expose dependency

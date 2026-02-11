@@ -1,13 +1,14 @@
 [build-system]
-build-backend = "hatchling.build"
-
-requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "mesonpy"
+requires = [ "meson>=1.10,<2", "meson-python>=0.19,<1" ]
 
 [project]
-name = "nautilus-scripts"
+name = "nautilus-astrochem"
 description = ""
 readme = "Readme.md"
+license = "MIT"
 authors = [
+    { name = "Valentine Wakelam", email = "valentine.wakelam@u-bordeaux.fr" },
     { name = "Alexandre Mechineau", email = "alexandre.mechineau@u-bordeaux.fr" },
 ]
 requires-python = ">=3.11"
@@ -15,8 +16,9 @@ classifiers = [
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
 ]
-dynamic = ["version"]
+dynamic = [ "version" ]
 
 dependencies = [
     "astropy>=7.1.0",
@@ -47,6 +49,8 @@ scripts.nautilus-plot-abundances-1Dstatic = "nautilus_scripts.plot_abundances_1D
 scripts.nautilus-plot-abundances_ylin = "nautilus_scripts.plot_abundances_ylin:main"
 scripts.nautilus-trace-species = "nautilus_scripts.trace_species:main"
 
+scripts.nautilus-clean = "nautilus_astrochem.cli.clean:main"
+
 [dependency-groups]
 dev = [
     "jupyter>=1.1.1",
@@ -54,33 +58,56 @@ dev = [
     "tqdm>=4.67.1",
 ]
 testing = [
-    "mypy>=1.13",
-    "npt-promote>=0.2",
     "pytest>=8.3.4",
     "pytest-clarity>=1.0.1",
     "pytest-sugar>=1",
     "typing>=3.10",
 ]
 
-[tool.hatch.version]
-source = "uv-dynamic-versioning"
+[tool.uv]
+default-groups = [ "dev", "testing" ]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { git = { commit = true, tags = true } },
+    { file = "meson.{build,options}" },
+    { file = "**/*/meson.{build,options}" },
+    { file = "{src,subprojects}/**/*.{f90}" },
+    { file = "{src,subprojects}/**/*.{f90}" },
+]
 
-[tool.hatch.build]
-packages = ["nautilus_scripts"]
+[tool.cibuildwheel]
+build = "cp311-* cp312-* cp313-* cp314-*"
+skip = [
+    "*-musllinux*",
+    "cp314t-*",
+]
 
-[tool.pytest.ini_options]
-minversion = '7.0'
-addopts = '-p no:warnings' # --cov --capture=no
-testpaths = ['tests']
+[tool.cibuildwheel.linux]
+before-all = [
+    "yum install -y netcdf-devel netcdf-fortran-devel",
+]
 
-[tool.coverage.run]
-omit = ["tests/*"]
+[tool.cibuildwheel.macos]
+before-all = [
+    "brew update",
+    "brew install gcc netcdf",
+]
+
+[tool.pyproject-fmt]
+indent = 4
+max_supported_python = "3.13"
+
+[tool.pytest]
+ini_options.minversion = "7.0"
+ini_options.addopts = "-p no:warnings" # --cov --capture=no
+ini_options.testpaths = [ "tests" ]
+
+[tool.coverage]
+run.omit = [ "tests/*" ]
 
 [tool.uv-dynamic-versioning]
 vcs = "git"
 style = "pep440"
 bump = true
 pattern = "default-unprefixed"
-
-[tool.uv]
-default-groups = ['dev', 'testing']
+fallback_version = "0.0.0"

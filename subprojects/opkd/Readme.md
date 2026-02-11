@@ -4,7 +4,7 @@ The files are obtained from [ODEPACK Software](https://computing.llnl.gov/projec
 
 ## Possible dependencies
 
-The [summary document](https://computing.llnl.gov/sites/default/files/opkd-sum.txt) specify that [opkda2.f90](opkda2.f90) 
+The [summary document](https://computing.llnl.gov/sites/default/files/opkd-sum.txt) specify that [opkda2.f90](opkda2.f90)
 implement function that can be replaced by the following libraries for possible better performance.
 
 - [ ] [LINPACK](https://www.netlib.org/linpack/): DGEFA, DGESL, DGBFA, DGBSL
@@ -14,4 +14,3 @@ implement function that can be replaced by the following libraries for possible 
 ## Intel MKL
 
 `MKL` could be used to replace `BLAS` py passing `-DBLA_VENDOR=Intel10_64lp` to cmake.
-

@@ -681,6 +681,8 @@ example_simulation/selected_output.in
 
 example_simulation/abundances_save.in
 
+wheelhouse
+
 .gitlab-ci-local
 
 !.vscode/.fprettify.yaml

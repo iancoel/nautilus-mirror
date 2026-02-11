@@ -294,10 +294,10 @@ DIMENSION NEQ(*), Y(*), RTOL(*), ATOL(*), RWORK(LRW), IWORK(LIW)
 !     on the interval from t = 0.0 to t = 4.E10, with initial conditions
 !     y1 = 1.0, y2 = y3 = 0. The problem is stiff.
 !
-!     The following coding solves this problem with DLSODE, using 
-!     MF = 21 and printing results at t = .4, 4., ..., 4.E10.  It uses 
-!     ITOL = 2 and ATOL much smaller for y2 than for y1 or y3 because y2 
-!     has much smaller values.  At the end of the run, statistical 
+!     The following coding solves this problem with DLSODE, using
+!     MF = 21 and printing results at t = .4, 4., ..., 4.E10.  It uses
+!     ITOL = 2 and ATOL much smaller for y2 than for y1 or y3 because y2
+!     has much smaller values.  At the end of the run, statistical
 !     quantities of interest are printed.
 !
 !        EXTERNAL  FEX, JEX
@@ -388,7 +388,7 @@ DIMENSION NEQ(*), Y(*), RTOL(*), ATOL(*), RWORK(LRW), IWORK(LIW)
 !
 ! *Portability:
 !     Since NEQ is dimensioned inside DLSODE, some compilers may object
-!     to a call to DLSODE with NEQ a scalar variable.  In this event, 
+!     to a call to DLSODE with NEQ a scalar variable.  In this event,
 !     use DIMENSION NEQ(1).  Similar remarks apply to RTOL and ATOL.
 !
 !     Note to Cray users:
@@ -876,9 +876,9 @@ DIMENSION NEQ(*), Y(*), RTOL(*), ATOL(*), RWORK(LRW), IWORK(LIW)
 !     Optional Outputs
 !     ----------------
 !     As optional additional output from DLSODE, the variables listed
-!     below are quantities related to the performance of DLSODE which 
+!     below are quantities related to the performance of DLSODE which
 !     are available to the user.  These are communicated by way of the
-!     work arrays, but also have internal mnemonic names as shown. 
+!     work arrays, but also have internal mnemonic names as shown.
 !     Except where stated otherwise, all of these outputs are defined on
 !     any successful return from DLSODE, and on any return with ISTATE =
 !     -1, -2, -4, -5, or -6.  On an illegal input return (ISTATE = -3),
@@ -1020,7 +1020,7 @@ DIMENSION NEQ(*), Y(*), RTOL(*), ATOL(*), RWORK(LRW), IWORK(LIW)
 !     If DLSODE is to be used in an overlay situation, the user must
 !     declare, in the primary overlay, the variables in:
 !     (1) the call sequence to DLSODE,
-!     (2) the internal COMMON block /DLS001/, of length 255 
+!     (2) the internal COMMON block /DLS001/, of length 255
 !         (218 double precision words followed by 37 integer words).
 !
 !     If DLSODE is used on a system in which the contents of internal
@@ -1156,7 +1156,7 @@ DIMENSION NEQ(*), Y(*), RTOL(*), ATOL(*), RWORK(LRW), IWORK(LIW)
 ! 19930723  Changed D1MACH to DUMACH. (FNF)
 ! 19930801  Removed ILLIN and NTREP from Common (affects driver logic);
 !           minor changes to prologue and internal comments;
-!           changed Hollerith strings to quoted strings; 
+!           changed Hollerith strings to quoted strings;
 !           changed internal comments to mixed case;
 !           replaced XERRWD with new version using character type;
 !           changed dummy dimensions from 1 to *. (ACH)
@@ -1637,7 +1637,7 @@ RETURN
 ! Block I.
 ! The following block handles all error returns due to illegal input
 ! (ISTATE = -3), as detected before calling the core integrator.
-! First the error message routine is called.  If the illegal input 
+! First the error message routine is called.  If the illegal input
 ! is a negative ISTATE, the run is aborted (apparent infinite loop).
 !-----------------------------------------------------------------------
 601  MSG = 'DLSODE-  ISTATE (=I1) illegal '
@@ -3018,8 +3018,8 @@ SAVE LENRAT, MORD, MXSTP0, MXHNL0
 ! Groups of variables are replaced by dummy arrays in the Common
 ! declarations in routines where those variables are not used.
 !-----------------------------------------------------------------------
-COMMON /DLS001/ ROWNS(209), CCMAX, EL0, H, HMIN, HMXI, HU, RC, TN, UROUND, INIT, MXSTEP, MXHNIL, NHNIL, NSLAST, NYH, & 
-IOWNS( 6), ICF, IERPJ, IERSL, JCUR, JSTART, KFLAG, L, LYH, LEWT, LACOR, LSAVF, LWM, LIWM, METH, MITER, MAXORD, MAXCOR, & 
+COMMON /DLS001/ ROWNS(209), CCMAX, EL0, H, HMIN, HMXI, HU, RC, TN, UROUND, INIT, MXSTEP, MXHNIL, NHNIL, NSLAST, NYH, &
+IOWNS( 6), ICF, IERPJ, IERSL, JCUR, JSTART, KFLAG, L, LYH, LEWT, LACOR, LSAVF, LWM, LIWM, METH, MITER, MAXORD, MAXCOR, &
 MSBP, MXNCF , N, NQ, NST, NFE, NJE, NQU
 !
 COMMON /DLSS01/ CON0, CONMIN, CCMXJ, PSMALL, RBIG, SETH, IPLOST, IESP, ISTATC, IYS, IBA, IBIAN, IBJAN, IBJGP, IPIAN, IPJAN, &
@@ -4714,8 +4714,8 @@ SAVE MORD, MXSTP0, MXHNL0
 ! Groups of variables are replaced by dummy arrays in the Common
 ! declarations in routines where those variables are not used.
 !-----------------------------------------------------------------------
-COMMON /DLS001/ ROWNS(209), CCMAX, EL0, H, HMIN, HMXI, HU, RC, TN, UROUND, INIT, MXSTEP, MXHNIL, NHNIL, NSLAST, NYH, & 
-IOWNS( 6), ICF, IERPJ, IERSL, JCUR, JSTART, KFLAG, L, LYH, LEWT, LACOR, LSAVF, LWM, LIWM, METH, MITER, MAXORD, MAXCOR, & 
+COMMON /DLS001/ ROWNS(209), CCMAX, EL0, H, HMIN, HMXI, HU, RC, TN, UROUND, INIT, MXSTEP, MXHNIL, NHNIL, NSLAST, NYH, &
+IOWNS( 6), ICF, IERPJ, IERSL, JCUR, JSTART, KFLAG, L, LYH, LEWT, LACOR, LSAVF, LWM, LIWM, METH, MITER, MAXORD, MAXCOR, &
 MSBP, MXNCF , N, NQ, NST, NFE, NJE, NQU
 !
 COMMON /DLSA01/ TSW, ROWNS2(20), PDNORM, INSUFR, INSUFI, IXPR, IOWNS2(2), JTYP, MUSED, MXORDN, MXORDS
@@ -6457,8 +6457,8 @@ SAVE MORD, MXSTP0, MXHNL0
 ! Groups of variables are replaced by dummy arrays in the Common
 ! declarations in routines where those variables are not used.
 !-----------------------------------------------------------------------
-COMMON /DLS001/ ROWNS(209), CCMAX, EL0, H, HMIN, HMXI, HU, RC, TN, UROUND, INIT, MXSTEP, MXHNIL, NHNIL, NSLAST, NYH, & 
-IOWNS( 6), ICF, IERPJ, IERSL, JCUR, JSTART, KFLAG, L, LYH, LEWT, LACOR, LSAVF, LWM, LIWM, METH, MITER, MAXORD, MAXCOR, & 
+COMMON /DLS001/ ROWNS(209), CCMAX, EL0, H, HMIN, HMXI, HU, RC, TN, UROUND, INIT, MXSTEP, MXHNIL, NHNIL, NSLAST, NYH, &
+IOWNS( 6), ICF, IERPJ, IERSL, JCUR, JSTART, KFLAG, L, LYH, LEWT, LACOR, LSAVF, LWM, LIWM, METH, MITER, MAXORD, MAXCOR, &
 MSBP , MXNCF , N, NQ, NST, NFE, NJE, NQU
 !
 COMMON /DLSA01/ TSW, ROWNS2(20), PDNORM, INSUFR, INSUFI, IXPR, IOWNS2(2), JTYP, MUSED, MXORDN, MXORDS
@@ -8275,8 +8275,8 @@ SAVE MORD, MXSTP0, MXHNL0
 ! Groups of variables are replaced by dummy arrays in the Common
 ! declarations in routines where those variables are not used.
 !-----------------------------------------------------------------------
-COMMON /DLS001/ ROWNS(209), CCMAX, EL0, H, HMIN, HMXI, HU, RC, TN, UROUND, INIT, MXSTEP, MXHNIL, NHNIL, NSLAST, NYH, & 
-IOWNS( 6), ICF, IERPJ, IERSL, JCUR, JSTART, KFLAG, L, LYH, LEWT, LACOR, LSAVF, LWM, LIWM, METH, MITER, MAXORD, MAXCOR, & 
+COMMON /DLS001/ ROWNS(209), CCMAX, EL0, H, HMIN, HMXI, HU, RC, TN, UROUND, INIT, MXSTEP, MXHNIL, NHNIL, NSLAST, NYH, &
+IOWNS( 6), ICF, IERPJ, IERSL, JCUR, JSTART, KFLAG, L, LYH, LEWT, LACOR, LSAVF, LWM, LIWM, METH, MITER, MAXORD, MAXCOR, &
 MSBP , MXNCF , N, NQ, NST, NFE, NJE, NQU
 !
 COMMON /DLPK01/ DELT, EPCON, SQRTN, RSQRTN, JPRE, JACFLG, LOCWP, LOCIWP, LSAVX, KMP, MAXL, MNEWT, NNI, NLI, NPS, NCFN, NCFL
@@ -10105,7 +10105,7 @@ SAVE MORD, MXSTP0, MXHNL0
 ! Groups of variables are replaced by dummy arrays in the Common
 ! declarations in routines where those variables are not used.
 !-----------------------------------------------------------------------
-COMMON /DLS001/ ROWNS(209), CCMAX, EL0, H, HMIN, HMXI, HU, RC, TN, UROUND, INIT, MXSTEP, MXHNIL, NHNIL, NSLAST, NYH, & 
+COMMON /DLS001/ ROWNS(209), CCMAX, EL0, H, HMIN, HMXI, HU, RC, TN, UROUND, INIT, MXSTEP, MXHNIL, NHNIL, NSLAST, NYH, &
 IOWNS( 6), ICF, IERPJ, IERSL, JCUR, JSTART, KFLAG, L, LYH, LEWT, LACOR, LSAVF, LWM, LIWM, METH, MITER, MAXORD, MAXCOR, &
 MSBP, MXNCF, N, NQ, NST, NFE, NJE, NQU
 !
@@ -15686,7 +15686,7 @@ SAVE LENRAT, MORD, MXSTP0, MXHNL0
 !     be preserved between calls to the routine ("own" variables), and
 ! (b) variables which are communicated between subroutines.
 ! The block DLS001 is declared in subroutines DLSODIS, DIPREPI, DPREPI,
-! DINTDY, DSTODI, DPRJIS, and DSOLSS.  
+! DINTDY, DSTODI, DPRJIS, and DSOLSS.
 ! The block DLSS01 is declared in subroutines DLSODIS, DAINVGS,
 ! DIPREPI, DPREPI, DPRJIS, and DSOLSS.
 ! Groups of variables are replaced by dummy arrays in the Common
@@ -16440,5 +16440,3 @@ CALL XERRWD (MSG, 50, 303, 2, 0, 0, 0, 0, 0.0D0, 0.0D0)
 RETURN
 !----------------------- End of Subroutine DLSODIS ---------------------
 END
-
-
