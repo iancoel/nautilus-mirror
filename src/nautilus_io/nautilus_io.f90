@@ -13,8 +13,9 @@ module nautilus_io
    public
 contains
    subroutine init_output()
+      !< This subroutine initialize the ouptut backend
       use global_variables
-      use nautilus_netcdf_io, only: init_netcdf, nautilus_output_shape
+      use nautilus_netcdf_io, only: init_netcdf, close_netcdf, nautilus_output_shape
       type(nautilus_output_shape) :: output_shape
 
       if (enable_netcdf_support) then
@@ -22,6 +23,13 @@ contains
          call init_netcdf(filename=netcdf_filename, shapes=output_shape)
       end if
    end subroutine init_output
+
+   subroutine close_output()
+      !< This subroutine close the ouptut backend
+      use nautilus_netcdf_io, only: close_netcdf
+
+      call close_netcdf()
+   end subroutine close_output
 
    subroutine write_species()
       use, intrinsic :: iso_fortran_env, only: error_unit
@@ -31,7 +39,7 @@ contains
       if (.not. enable_netcdf_support) then
          call write_species_txt()
       else
-!         write(error_unit, *)'Warning: `write_species` not supported in netcdf mode.'
+         !         write(error_unit, *)'Warning: `write_species` not supported in netcdf mode.'
       end if
    end subroutine write_species
 
@@ -46,7 +54,7 @@ contains
       if (.not. enable_netcdf_support) then
          call write_elemental_abundances_txt(filename, el_abundances)
       else
-!         write(error_unit, *) 'Warning: `write_elemental_abundances` not supported in netcdf mode.'
+         !         write(error_unit, *) 'Warning: `write_elemental_abundances` not supported in netcdf mode.'
       end if
    end subroutine write_elemental_abundances
 

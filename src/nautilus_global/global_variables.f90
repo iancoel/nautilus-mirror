@@ -416,11 +416,11 @@ contains
       use utilities, only: get_linenumber
 
       ! We get the number of reactions and species
-      call get_linenumber(filename='gas_species.in', nb_lines=nb_species_for_gas)
-      call get_linenumber(filename='gas_reactions.in', nb_lines=nb_gas_phase_reactions)
+      call get_linenumber(filename='network/gas_species.in', nb_lines=nb_species_for_gas)
+      call get_linenumber(filename='network/gas_reactions.in', nb_lines=nb_gas_phase_reactions)
 
-      call get_linenumber(filename='grain_species.in', nb_lines=nb_species_for_grain)
-      call get_linenumber(filename='grain_reactions.in', nb_lines=nb_surface_reactions)
+      call get_linenumber(filename='network/grain_species.in', nb_lines=nb_species_for_grain)
+      call get_linenumber(filename='network/grain_reactions.in', nb_lines=nb_surface_reactions)
 
       nb_species = nb_species_for_gas + nb_species_for_grain ! The total number of species, sum of species in gas and grain
       nb_reactions = nb_gas_phase_reactions + nb_surface_reactions ! The total number of reactions, sum of species in gas and grain

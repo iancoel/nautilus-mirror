@@ -122,7 +122,6 @@ program Gasgrain
    integer :: output_idx !< integer for the output time loop
 
    real(double_precision) :: code_start_time, code_current_time, code_elapsed_time !< cpu time in seconds, allowing to predict the expected ending time of the simulation
-   real(double_precision) :: remaining_time !< estimated remaining time [s]
 
    integer :: i, x_i !< For loops
 
@@ -345,6 +344,7 @@ program Gasgrain
 
    if (spatial_resolution == 1) call write_abundances('abundances.tmp')
 
+   call close_output()
 contains
    subroutine display_progress(output_idx, code_start_time, code_current_time)
       use, intrinsic :: iso_fortran_env, only: Output_Unit

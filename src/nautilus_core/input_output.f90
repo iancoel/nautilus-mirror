@@ -63,7 +63,7 @@ contains
       write (line_format, '(a,i0,a,i0,a)') '(', MAX_REACTANTS, 'A11,1x,', MAX_PRODUCTS, 'A11,3D11.3,23x,I3,2i7,i3,i6)'
 
 ! Reading list of reaction for gas phase
-      filename = 'gas_reactions.in'
+      filename = 'network/gas_reactions.in'
       inquire (file=filename, exist=isDefined)
       if (isDefined) then
 
@@ -97,7 +97,7 @@ contains
       end if
 
 ! Reading list of reaction for grains
-      filename = 'grain_reactions.in'
+      filename = 'network/grain_reactions.in'
       inquire (file=filename, exist=isDefined)
       if (isDefined) then
 
@@ -236,7 +236,7 @@ contains
       integer, dimension(NB_PRIME_ELEMENTS, nb_species_for_grain) :: grain_species_composition
 
 ! Reading list of species for gas phase
-      filename = 'gas_species.in'
+      filename = 'network/gas_species.in'
       inquire (file=filename, exist=isDefined)
       if (isDefined) then
 
@@ -270,7 +270,7 @@ contains
       end if
 
 ! Reading list of species for grain surface
-      filename = 'grain_species.in'
+      filename = 'network/grain_species.in'
       inquire (file=filename, exist=isDefined)
       if (isDefined) then
 
@@ -956,7 +956,7 @@ contains
       use utilities
 
 ! Locals
-      character(len=80), parameter :: filename = 'element.in'
+      character(len=80), parameter :: filename = 'network/element.in'
       integer :: i
 
       character(len=80) :: line
@@ -966,8 +966,8 @@ contains
 
       logical :: isDefined
 
-      character(len=80), parameter :: filename_gas = 'gas_species.in'
-      character(len=80), parameter :: filename_grain = 'grain_species.in'
+      character(len=80), parameter :: filename_gas = 'network/gas_species.in'
+      character(len=80), parameter :: filename_grain = 'network/grain_species.in'
 
       integer :: nb_columns_gas
       integer :: nb_columns_grain
