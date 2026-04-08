@@ -112,18 +112,7 @@ program Gasgrain
    !!\n          10  for nonstiff (Adams) method, no Jacobian used
    !!\n          121 for stiff (BDF) method, user-supplied sparse Jacobian
    !!\n          222 for stiff method, internally generated sparse Jacobian
-   real(double_precision) :: atol = 1.d-99 !< absolute tolerance parameter (scalar or array).
-   !!\n          The estimated local error in Y(i) will be controlled so as
-   !!\n          to be roughly less (in magnitude) than
-   !!\n             EWT(i) = RTOL*ABS(Y(i)) + ATOL     if ITOL = 1, or
-   !!\n             EWT(i) = RTOL*ABS(Y(i)) + ATOL(i)  if ITOL = 2.
-   !!\n          Thus the local error test passes if, in each component,
-   !!\n          either the absolute error is less than ATOL (or ATOL(i)),
-   !!\n          or the relative error is less than RTOL.
-   !!\n          Use RTOL = 0.0 for pure absolute error control, and
-   !!\n          use ATOL = 0.0 (or ATOL(i) = 0.0) for pure relative error
-   !!\n          control.  Caution: actual (global) errors may exceed these
-   !!\n          local tolerances, so choose them conservatively.
+
    real(double_precision) :: output_timestep !< Timestep to reach the next output time, starting from old output time [s]
    real(double_precision) :: integration_timestep !< Timestep [s] to have an accurate integration.
    !! This is smalled than output_timestep in case of diffusion, or equal to output_timestep
@@ -281,7 +270,7 @@ program Gasgrain
             NCO = NCO_z(x_i)
 
             call integrate_chemical_scheme(delta_t=output_timestep, temp_abundances=abundances(1:nb_species, x_i), & ! Inputs
-                                           itol=itol, atol=atol, itask=itask, iopt=iopt, mf=mf, & ! Inputs
+                                           itol=itol, atol=ABSOLUTE_TOLERANCE, itask=itask, iopt=iopt, mf=mf, & ! Inputs
                                            istate=istate) ! Output
 
             reaction_rates_1D(x_i, 1:nb_reactions) = reaction_rates(1:nb_reactions)
@@ -406,6 +395,18 @@ contains
       !!\n          121 for stiff (BDF) method, user-supplied sparse Jacobian
       !!\n          222 for stiff method, internally generated sparse Jacobian
       real(double_precision), intent(in) :: atol !<[in] integrator tolerance
+      !< absolute tolerance parameter (scalar or array).
+      !!\n          The estimated local error in Y(i) will be controlled so as
+      !!\n          to be roughly less (in magnitude) than
+      !!\n             EWT(i) = RTOL*ABS(Y(i)) + ATOL     if ITOL = 1, or
+      !!\n             EWT(i) = RTOL*ABS(Y(i)) + ATOL(i)  if ITOL = 2.
+      !!\n          Thus the local error test passes if, in each component,
+      !!\n          either the absolute error is less than ATOL (or ATOL(i)),
+      !!\n          or the relative error is less than RTOL.
+      !!\n          Use RTOL = 0.0 for pure absolute error control, and
+      !!\n          use ATOL = 0.0 (or ATOL(i) = 0.0) for pure relative error
+      !!\n          control.  Caution: actual (global) errors may exceed these
+      !!\n          local tolerances, so choose them conservatively.
 
       ! Outputs
       integer, intent(out) :: istate !<[out] ISTATE = 2  if DLSODES was successful, negative otherwise.
