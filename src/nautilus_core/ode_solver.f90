@@ -173,7 +173,7 @@ contains
       ! Locals
       integer :: no_species
 
-      real(double_precision), dimension(nb_species + 1) :: PDJ2
+      real(double_precision), allocatable, dimension(:), save :: PDJ2
       integer :: i
       integer :: reactant1_idx, reactant2_idx, reactant3_idx, product1_idx, product2_idx, product3_idx, product4_idx, product5_idx
       integer :: reaction_idx ! The index of a given reaction
@@ -186,7 +186,8 @@ contains
 
       H_number_density_squared = actual_gas_density*actual_gas_density
 
-      PDJ2(1:nb_species + 1) = 0.d0
+      if (.not. allocated(PDJ2)) allocate (PDJ2(nb_species + 1))
+      PDJ2 = 0.d0
 
       do i = 1, nb_reactions_using_species(j)
          reaction_idx = relevant_reactions(i, j) ! j being the species index, given as a parameter
@@ -543,7 +544,7 @@ contains
 
       ! Locals
       integer :: i, j, k
-      real(double_precision), dimension(nb_species) :: PDJ
+      real(double_precision), allocatable, dimension(:), save :: PDJ
       integer :: NNZ
 
       ! Dummy parameters for restricted call of get_jacobian
@@ -554,6 +555,9 @@ contains
       ! For IA and JA
       integer, dimension(nb_species + 1) :: IA !< For each species, the number (minus 1) of non-zeros values for the previous species
       integer, dimension(liw) :: JA !< List the non-zeros values. For each non-zeros values, tell to what species it correspond
+
+      if (.not. allocated(PDJ)) allocate (PDJ(nb_species))
+      PDJ = 0.d0
 
       call set_constant_rates()
       call set_dependant_rates(Y)
@@ -621,8 +625,8 @@ contains
 
       ! Locals
       integer :: no_species
-      real(double_precision), dimension(nb_species + 1) :: YD2
-      real(double_precision), dimension(nb_species + 1) :: YDTMP1, YDTMP2
+      real(double_precision), allocatable, dimension(:), save :: YD2
+      real(double_precision), allocatable, dimension(:), save :: YDTMP1, YDTMP2
       integer :: I, j
       integer :: reactant1_idx, reactant2_idx, reactant3_idx, product1_idx, &
                  product2_idx, product3_idx, product4_idx, product5_idx
@@ -631,14 +635,18 @@ contains
 
       real(double_precision) :: rate
 
+      if (.not. allocated(YD2)) allocate (YD2(nb_species + 1))
+      YD2 = 0.d0
+      if (.not. allocated(YDTMP1)) allocate (YDTMP1(nb_species + 1))
+      YDTMP1 = 0.d0
+      if (.not. allocated(YDTMP2)) allocate (YDTMP2(nb_species + 1))
+      YDTMP2 = 0.d0
+
       call set_dependant_rates(y)
 
       no_species = nb_species + 1
 
       ydot(1:nb_species) = 0.d0
-      yd2(1:nb_species) = 0.d0
-      YDTMP1(1:nb_species) = 0.d0
-      YDTMP2(1:nb_species) = 0.d0
 
       ! Addition for non-diffusive chemistry / March 2025 VW
       RATE_APP_prop(:, :, :) = 0.d0
