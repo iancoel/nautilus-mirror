@@ -99,22 +99,17 @@ contains
    !
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine init_netcdf(filename, shapes)
-
-      use netcdf, only: nf90_netcdf4, nf90_create, nf90_enddef, nf90_close
-      use netcdf, only: NF90_INT, NF90_STRING, NF90_CHAR
-      use netcdf, only: nf90_put_att, nf90_def_var, nf90_def_dim, nf90_def_grp
-      use netcdf, only: nf90_def_var_fill, nf90_nofill, nf90_fill
-      use netcdf, only: nf90_put_var, nf90_inq_varid
+      use netcdf, only: nf90_netcdf4, nf90_create, nf90_enddef, nf90_def_grp, nf90_put_var
+      use netcdf, only: nf90_put_var
 
       use global_variables, only: MAX_PRODUCTS, MAX_REACTANTS, REACTION_COMPOUNDS_ID, REACTION_TYPE, RATE_FORMULA, REACTION_ID
-      use global_variables, only: elemental_mass, grid_sample, species_name, element_name, REACTION_ID, is_3_phase
+      use global_variables, only: elemental_mass, grid_sample, species_name, element_name
 
       ! Arguments
       character(len=*), intent(in) :: filename
       type(nautilus_output_shape), intent(in) :: shapes
 
       ! `id` for the coordinates.
-      integer :: shared_dims(2)
       integer :: i
 
       real(fp) :: default_fill_value
@@ -141,9 +136,55 @@ contains
 
       ! Open the file setting `ncid`.
       call check(nf90_create(filename, nf90_netcdf4, ncids%ncid))
+      ! Define mode by default:
 
       ! Create group for network
       call check(nf90_def_grp(ncids%ncid, 'network', ncids%network_ncid))
+      ! Create netcdf dimension
+      call create_dimensions(shapes)
+      ! Create variable aassociated to dimensions
+      call define_coordinates()
+      ! Create variable for variables we want to store
+      call define_variables()
+      ! Insert metadata
+      call insert_metadata()
+
+      ! End definition
+      call check(nf90_enddef(ncids%ncid))
+
+      ! Write metadata
+      call write_metadata()
+      ! Fill Coordinates
+      call check(nf90_put_var(ncids%ncid, ncids%cvars%spatial, grid_sample))
+      !! Improve when `NF90_STRING` work.
+      call fill_dataset_strings(ncids%ncid, ncids%cvars%species, species_name)
+      call fill_dataset_strings(ncids%ncid, ncids%cvars%elemental_species, element_name)
+      call fill_dataset_strings(ncids%ncid, ncids%cvars%mol_column_density, mol_column_density_default)
+      call fill_dataset_strings(ncids%network_ncid, ncids%cvars%reactants, reactants_default)
+      call fill_dataset_strings(ncids%network_ncid, ncids%cvars%products, products_default)
+
+      call check(nf90_put_var(ncids%ncid, ncids%cvars%reactions, [(i, i=1, shapes%nb_reactions)]))
+
+      ! Fill datas
+
+      ! Fill `elemental_mass`
+      call check(nf90_put_var(ncids%ncid, ncids%vars%elemental_mass, elemental_mass))
+
+      ! Fill reactions
+      call check(nf90_put_var(ncids%network_ncid, ncids%vars%reaction_reactants, &
+                              REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, :)))
+      call check(nf90_put_var(ncids%network_ncid, ncids%vars%reaction_products, &
+                              REACTION_COMPOUNDS_ID(MAX_REACTANTS + 1:MAX_REACTANTS + MAX_PRODUCTS, :)))
+      call check(nf90_put_var(ncids%network_ncid, ncids%vars%reaction_type, REACTION_TYPE))
+      call check(nf90_put_var(ncids%network_ncid, ncids%vars%reaction_formula, RATE_FORMULA))
+      call check(nf90_put_var(ncids%network_ncid, ncids%vars%reaction_id, REACTION_ID))
+   end subroutine init_netcdf
+
+   subroutine create_dimensions(shapes)
+      use netcdf, only: nf90_def_dim
+      use global_variables, only: MAX_REACTANTS, MAX_PRODUCTS
+
+      type(nautilus_output_shape), intent(in) :: shapes
 
       ! Create the dimensions
       call check(nf90_def_dim(ncid=ncids%ncid, name='time', len=shapes%nb_outputs, dimid=ncids%cdims%time))
@@ -160,11 +201,15 @@ contains
       ! Patch for unsupported NF90_STRING.
       call check(nf90_def_dim(ncids%ncid, '__str_11', 11, ncids%cdims%str_11))
       call check(nf90_def_dim(ncids%ncid, '__str_20', 20, ncids%cdims%str_20))
+   end subroutine create_dimensions
+
+   subroutine define_coordinates()
+      use netcdf, only: nf90_def_var, nf90_put_att
+      use netcdf, only: NF90_INT, NF90_CHAR, NF90_FP => NF90_DOUBLE
 
       ! Create the coordinate variables.
       call check(nf90_def_var(ncid=ncids%ncid, name='time', xtype=NF90_FP, dimids=[ncids%cdims%time], varid=ncids%cvars%time))
       call check(nf90_def_var(ncids%ncid, 'spatial', NF90_FP, [ncids%cdims%spatial], ncids%cvars%spatial))
-      call check(nf90_def_var(ncids%ncid, 'reactions', NF90_INT, [ncids%cdims%reactions], ncids%cvars%reactions))
 
       ! String coordinates
       call check(nf90_def_var(ncids%ncid, 'mol_column_density', NF90_CHAR, &
@@ -175,6 +220,8 @@ contains
       call check(nf90_def_var(ncids%ncid, 'elemental_species', NF90_CHAR, &
                               [ncids%cdims%str_11, ncids%cdims%elemental_species], &
                               ncids%cvars%elemental_species))
+
+      call check(nf90_def_var(ncids%ncid, 'reactions', NF90_INT, [ncids%cdims%reactions], ncids%cvars%reactions))
 
       call check(nf90_def_var(ncids%network_ncid, 'reactants', NF90_CHAR, &
                               [ncids%cdims%str_11, ncids%cdims%reactants], &
@@ -198,6 +245,14 @@ contains
       ! call check(nf90_put_att(ncid, varid_species, 'units', ''))
       ! call check(nf90_put_att(ncid, varid_reactions, 'units', ''))
       ! call check(nf90_put_att(ncid, varid_mol_column_density, 'units', '' ))
+   end subroutine define_coordinates
+
+   subroutine define_variables()
+      use netcdf, only: nf90_def_var
+      use netcdf, only: NF90_INT
+      use global_variables, only: is_3_phase
+
+      integer :: shared_dims(2)
 
       !  Create the netCDF variables.
       ! https://docs.unidata.ucar.edu/netcdf-fortran/current/f90-variables.html
@@ -239,47 +294,9 @@ contains
       call check(nf90_def_var(ncids%network_ncid, 'reaction_type', NF90_INT, [ncids%cdims%reactions], ncids%vars%reaction_type))
       call check(nf90_def_var(ncids%network_ncid, 'reaction_formula', NF90_INT, [ncids%cdims%reactions], ncids%vars%reaction_formula))
       call check(nf90_def_var(ncids%network_ncid, 'reaction_id', NF90_INT, [ncids%cdims%reactions], ncids%vars%reaction_id))
-
-      call insert_metadata_cube()
-
-      ! End definition
-      call check(nf90_enddef(ncids%ncid))
-
-      call write_metadata_cube()
-
-      ! Fill Coordinates
-      call check(nf90_put_var(ncids%ncid, ncids%cvars%spatial, grid_sample))
-      call check(nf90_put_var(ncids%ncid, ncids%cvars%reactions, REACTION_ID))
-
-      !! Improve when `NF90_STRING` work.
-      call fill_dataset_strings(ncids%ncid, ncids%cvars%species, species_name)
-      call fill_dataset_strings(ncids%ncid, ncids%cvars%elemental_species, element_name)
-      call fill_dataset_strings(ncids%ncid, ncids%cvars%mol_column_density, mol_column_density_default)
-
-      call fill_dataset_strings(ncids%network_ncid, ncids%cvars%reactants, reactants_default)
-      call fill_dataset_strings(ncids%network_ncid, ncids%cvars%products, products_default)
-
-      ! Fill datas
-
-      ! Fill `elemental_mass`
-      call check(nf90_put_var(ncids%ncid, ncids%vars%elemental_mass, elemental_mass))
-
-      ! Fill reactions
-      call check(nf90_put_var(ncids%network_ncid, ncids%vars%reaction_reactants, &
-                              REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, :)))
-      call check(nf90_put_var(ncids%network_ncid, ncids%vars%reaction_products, &
-                              REACTION_COMPOUNDS_ID(MAX_REACTANTS + 1:MAX_REACTANTS + MAX_PRODUCTS, :)))
-      call check(nf90_put_var(ncids%network_ncid, ncids%vars%reaction_type, REACTION_TYPE))
-      call check(nf90_put_var(ncids%network_ncid, ncids%vars%reaction_formula, RATE_FORMULA))
-      call check(nf90_put_var(ncids%network_ncid, ncids%vars%reaction_id, REACTION_ID))
-   end subroutine init_netcdf
+   end subroutine define_variables
 
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-   !> @author
-   !> Alexandre Mechineau
-   !
-   !> @date 2026
-   !
    ! DESCRIPTION:
    !> @brief Close netcdf file by id.
    !
@@ -415,22 +432,22 @@ contains
 
    end subroutine define_real_var
 
-   subroutine insert_metadata_cube()
+   subroutine insert_metadata()
       use netcdf
-      integer :: zeta_dimid
+      ! integer :: zeta_dimid
 
-!      call check(nf90_def_dim(ncids%ncid, 'zetas', 1, zeta_dimid))
+      !      call check(nf90_def_dim(ncids%ncid, 'zetas', 1, zeta_dimid))
 
-!      call check(nf90_def_var(ncids%ncid, 'zetas', NF90_FP, dimids=[zeta_dimid], varid=ncids%params%zetas))
-!      call check(nf90_put_att(ncids%ncid, ncids%params%zetas, 'axis', 'parameter'))
+      !      call check(nf90_def_var(ncids%ncid, 'zetas', NF90_FP, dimids=[zeta_dimid], varid=ncids%params%zetas))
+      !      call check(nf90_put_att(ncids%ncid, ncids%params%zetas, 'axis', 'parameter'))
 
-   end subroutine insert_metadata_cube
+   end subroutine insert_metadata
 
-   subroutine write_metadata_cube()
+   subroutine write_metadata()
       use netcdf
-      integer :: dimid
+      ! integer :: dimid
 
-!      call check(nf90_put_var(ncids%ncid, ncids%params%zetas, metadata%zetas))
-   end subroutine write_metadata_cube
+      !      call check(nf90_put_var(ncids%ncid, ncids%params%zetas, metadata%zetas))
+   end subroutine write_metadata
 
 end module nautilus_netcdf_io
