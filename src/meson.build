@@ -11,19 +11,22 @@ executable(
     install: true,
 )
 executable(
+    'nautilus_rates',
+    'nautilus_rates.f90',
+    dependencies: nautilus_core_dep,
+    install: true,
+)
+
+executable(
     'nautilus_outputs',
     'nautilus_outputs.f90',
     dependencies: nautilus_core_dep,
     install: true,
 )
+
 executable(
     'nautilus_select_outputs',
     'nautilus_select_outputs.f90',
-    dependencies: nautilus_core_dep,
-)
-executable(
-    'nautilus_rates',
-    'nautilus_rates.f90',
     dependencies: nautilus_core_dep,
 )
 executable(
@@ -41,5 +44,5 @@ executable(
     'nautilus_rates_netcdf',
     'nautilus_rates_netcdf.f90',
     dependencies: [nautilus_core_dep, netcdf_dep],
-    install: true,
+    install: true
 )
