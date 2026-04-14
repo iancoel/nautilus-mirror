@@ -27,8 +27,9 @@ contains
    subroutine close_output()
       !< This subroutine close the ouptut backend
       use nautilus_netcdf_io, only: close_netcdf
+      use global_variables, only: enable_netcdf_support
 
-      call close_netcdf()
+      if (enable_netcdf_support) call close_netcdf()
    end subroutine close_output
 
    subroutine write_species()
