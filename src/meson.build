@@ -36,3 +36,10 @@ executable(
     'nautilus_trace_major.f90',
     dependencies: nautilus_core_dep,
 )
+
+executable(
+    'nautilus_rates_netcdf',
+    'nautilus_rates_netcdf.f90',
+    dependencies: [nautilus_core_dep, netcdf_dep],
+    install: true,
+)

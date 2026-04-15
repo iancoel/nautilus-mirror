@@ -1,16 +1,16 @@
 project(
     'Nautilus',
     ['fortran', 'c'],
-    version : run_command('version.sh', 'get-vcs').stdout().strip(),
-    default_options : [
+    version: run_command('version.sh', 'get-vcs').stdout().strip(),
+    default_options: [
         'buildtype=release',
         'b_pie=true',
         'b_lto=true',
         'b_lto_mode=thin',
         'warning_level=3',
-        'default_library=static'
+        'default_library=static',
     ],
-    meson_version : '>=1.10',
+    meson_version: '>=1.10',
 )
 meson.add_dist_script('version.sh', 'set-dist', meson.project_version())
 
@@ -29,10 +29,10 @@ fc = meson.get_compiler('fortran')
 if fc.get_id() == 'gcc'
     arg = '-ffree-line-length-0'
     if fc.has_argument(arg)
-        add_project_arguments(arg, language : 'fortran')
+        add_project_arguments(arg, language: 'fortran')
     endif
 
-    add_project_arguments('-fimplicit-none', language : 'fortran')
+    add_project_arguments('-fimplicit-none', language: 'fortran')
 endif
 
 if fc.get_id() == 'intel'
@@ -40,14 +40,14 @@ if fc.get_id() == 'intel'
     args += ['-diag-disable=10448']
     args += ['-Qparallel']
 
-    add_project_arguments(args, language : 'fortran')
-    add_project_link_arguments(args, language : 'fortran')
+    add_project_arguments(args, language: 'fortran')
+    add_project_link_arguments(args, language: 'fortran')
 endif
 
 # Use vendored package.
 opkd_sp = subproject(
     'opkd',
-    default_options : [
+    default_options: [
         'b_pie=true',
         'b_lto=true',
         'b_lto_mode=thin',
@@ -65,14 +65,14 @@ if get_option('verify')
             '-fno-omit-frame-pointer',
             '-fbacktrace',
         ],
-        language : 'fortran'
+        language: 'fortran',
     )
     add_project_arguments(
         [
             '-finit-real=snan',
             '-ffpe-trap=invalid,zero,overflow',
         ],
-        language : 'fortran'
+        language: 'fortran',
     )
 endif
 

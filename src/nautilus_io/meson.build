@@ -2,7 +2,7 @@
 netcdf_dep = dependency(
     'netcdf',
     required: true,
-    language : 'fortran',
+    language: 'fortran',
 )
 
 impl_io_sources = ['impl_netcdf_io.f90', 'impl_default_io.f90']

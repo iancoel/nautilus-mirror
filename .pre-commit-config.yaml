@@ -23,12 +23,12 @@ repos:
 
   # pyproject.toml
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: v2.11.1
+    rev: v2.21.1
     hooks:
       - id: pyproject-fmt
 
   - repo: https://github.com/abravalheri/validate-pyproject
-    rev: v0.24.1
+    rev: v0.25
     hooks:
       - id: validate-pyproject
         # Optional extra validations from SchemaStore:
@@ -41,14 +41,14 @@ repos:
 
   # commit
   - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: v4.3.0
+    rev: v4.4.0
     hooks:
       - id: conventional-pre-commit
         stages: [ commit-msg ]
         args: [ ] # optional: list of Conventional Commits types to allow e.g. [feat, fix, ci, chore, test]
 
   - repo: https://github.com/PlasmaFAIR/fortitude-pre-commit
-    rev: v0.7.5
+    rev: v0.8.0
     hooks:
       - id: fortitude
         args: [ '--fix' ]
@@ -58,3 +58,11 @@ repos:
     hooks:
       - id: fprettify
         args: [ '-c', '.gitlab/linters/.fprettify.yaml', '-r', 'src' ]
+
+  - repo: https://github.com/trim21/pre-commit-mirror-meson
+    rev: v1.11.0
+    hooks:
+      - id: meson-fmt
+        args: [ '--inplace', '--recursive' ]
+      - id: meson-fmt
+        args: [ '--check-only', '--recursive' ]
