@@ -1,0 +1,18 @@
+[check]
+progress-bar = "fancy"
+line-length = 300
+preview = true
+
+#  uvx --from fortitude-lint@latest fortitude explain S241
+ignore = [
+    'S241', # [quotes]()
+    'C051', # [trailing backslash]()
+    'C072', # [assumed-size-character-intent](https://fortitude.readthedocs.io/en/stable/rules/assumed-size-character-intent/#assumed-size-character-intent-c072)
+    'C091', # [external procedure](https://fortitude.readthedocs.io/en/stable/rules/external-procedure/#external-procedure-c091)
+    'C121', # [use stmt](https://fortitude.readthedocs.io/en/stable/rules/use-all/#use-all-c121)
+    'C131', # [accessibility statement](https://fortitude.readthedocs.io/en/stable/rules/missing-accessibility-statement/)
+    'C181', # [unchecked-stat](https://fortitude.readthedocs.io/en/stable/rules/unchecked-stat/#unchecked-stat-c181)
+]
+
+[check.strings]
+quotes = 'single'
