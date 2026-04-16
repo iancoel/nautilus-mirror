@@ -36,7 +36,7 @@ contains
 ! Locals
       integer :: i, k, j, jk
 
-      character(len=80) :: filename !< name of the file to be read
+      character(len=:), allocatable :: filename !< name of the file to be read
       character(len=200) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
@@ -63,7 +63,7 @@ contains
       write (line_format, '(a,i0,a,i0,a)') '(', MAX_REACTANTS, 'A11,1x,', MAX_PRODUCTS, 'A11,3D11.3,23x,I3,2i7,i3,i6)'
 
 ! Reading list of reaction for gas phase
-      filename = 'network/gas_reactions.in'
+      filename = network_filenames%gas_reactions
       inquire (file=filename, exist=isDefined)
       if (isDefined) then
 
@@ -97,7 +97,7 @@ contains
       end if
 
 ! Reading list of reaction for grains
-      filename = 'network/grain_reactions.in'
+      filename = network_filenames%grain_reactions
       inquire (file=filename, exist=isDefined)
       if (isDefined) then
 
@@ -218,7 +218,7 @@ contains
 ! Locals
       integer :: i, k
 
-      character(len=80) :: filename !< name of the file to be read
+      character(len=:), allocatable :: filename !< name of the file to be read
       character(len=80) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
@@ -236,7 +236,7 @@ contains
       integer, dimension(NB_PRIME_ELEMENTS, nb_species_for_grain) :: grain_species_composition
 
 ! Reading list of species for gas phase
-      filename = 'network/gas_species.in'
+      filename = network_filenames%gas_species
       inquire (file=filename, exist=isDefined)
       if (isDefined) then
 
@@ -270,7 +270,7 @@ contains
       end if
 
 ! Reading list of species for grain surface
-      filename = 'network/grain_species.in'
+      filename = network_filenames%grain_species
       inquire (file=filename, exist=isDefined)
       if (isDefined) then
 
@@ -336,7 +336,6 @@ contains
       use, intrinsic :: iso_fortran_env
       use global_variables
 
-      character(len=80), parameter :: filename = 'parameters.in' !< name of the file in which parameters are stored
       character(len=80) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
@@ -346,10 +345,10 @@ contains
       character(len=80) :: identificator, value
 !------------------------------------------------------------------------------
 
-      inquire (file=filename, exist=isDefined)
+      inquire (file=input_filenames%parameters, exist=isDefined)
       if (isDefined) then
 
-         open (10, file=filename, status='old')
+         open (10, file=input_filenames%parameters, status='old')
 
          do
             read (10, '(a)', iostat=error) line
@@ -581,11 +580,13 @@ contains
       use, intrinsic :: iso_fortran_env
       use global_variables
 
-      character(len=80), parameter :: filename = 'parameters.in'
-      character(len=80) :: cp_command
+      character(len=:), allocatable :: filename
+      character(len=:), allocatable :: cp_command
+
+      filename = input_filenames%parameters
 
       ! Copy the old file into a *.bak version just in case
-      write (cp_command, '(5a)') 'cp ', trim(filename), ' ', trim(filename), '.bak'
+      cp_command = 'cp '//trim(filename)//' '//trim(filename)//'.bak'
       call system(cp_command)
 
       open (10, file=filename)
@@ -849,7 +850,7 @@ contains
       use utilities, only: get_linenumber
 
 ! Locals
-      character(len=80), parameter :: filename = 'abundances.in'
+      character(len=:), allocatable :: filename
       integer :: i, j
 
       real(double_precision), allocatable, dimension(:) :: temp_abundances
@@ -863,6 +864,8 @@ contains
 
       logical :: isParameter, isDefined
       character(len=80) :: identificator, value
+
+      filename = input_filenames%abundances
 
       call get_linenumber(filename, nb_lines)
 
@@ -956,8 +959,9 @@ contains
       use utilities
 
 ! Locals
-      character(len=80), parameter :: filename = 'network/element.in'
-      integer :: i
+      character(len=:), allocatable :: filename
+      character(len=:), allocatable :: filename_gas
+      character(len=:), allocatable :: filename_grain
 
       character(len=80) :: line
       character(len=1), parameter :: comment_character = '!' ! character that will indicate that the rest of the line is a comment
@@ -966,14 +970,16 @@ contains
 
       logical :: isDefined
 
-      character(len=80), parameter :: filename_gas = 'network/gas_species.in'
-      character(len=80), parameter :: filename_grain = 'network/grain_species.in'
-
+      integer :: i
       integer :: nb_columns_gas
       integer :: nb_columns_grain
 
-      inquire (file=filename, exist=isDefined)
+      ! Fetch filenames from global variables
+      filename = network_filenames%element
+      filename_gas = network_filenames%gas_species
+      filename_grain = network_filenames%grain_species
 
+      inquire (file=filename, exist=isDefined)
       call get_linenumber(filename, NB_PRIME_ELEMENTS)
 
 ! We get the number of prime elements

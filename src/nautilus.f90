@@ -101,6 +101,8 @@ program Gasgrain
    use dust_temperature_module
    use nautilus_main
 
+   use configuration, only: get_default_filenames, get_default_network_filenames, parse_command_arguments_files
+
    implicit none(type, external)
 
    ! Parameters for DLSODES. RTOL is the RELATIVE_ABUNDANCE parameter in global_variables.f90
@@ -125,7 +127,19 @@ program Gasgrain
 
    integer :: i, x_i !< For loops
 
+   ! Initialize file names
+   input_filenames = get_default_filenames()
+   network_filenames = get_default_network_filenames()
+   ! Override default using cli args
+   call parse_command_arguments_files(input_filenames, network_filenames)
+
    call initialisation()
+
+   ! Patch netcdf output:
+   if (allocated(input_filenames%netcdf_output) .and. input_filenames%netcdf_output /= '') then
+      netcdf_filename = input_filenames%netcdf_output
+      enable_netcdf_support = .true.
+   end if
 
    call initialize_work_arrays()
 

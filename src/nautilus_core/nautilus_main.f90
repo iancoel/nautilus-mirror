@@ -1015,7 +1015,7 @@ contains
       ! Read in molecular information for surface rates=======================
 
       ! Reading list of species for gas phase
-      filename = 'network/surface_parameters.in'
+      filename = network_filenames%surface_parameters
       inquire (file=filename, exist=isDefined)
       if (isDefined) then
          call get_linenumber(filename=filename, nb_lines=NGS)

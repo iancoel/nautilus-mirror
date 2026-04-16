@@ -1,6 +1,11 @@
 # Define the library containing the globals variables
 
-sources = ['global_variables.f90', 'numerical_types.f90', 'utilities.f90']
+sources = [
+    'configuration.f90',
+    'global_variables.f90',
+    'numerical_types.f90',
+    'utilities.f90',
+]
 
 nautilus_global_lib = library(
     'nautilus_global',

@@ -48,7 +48,7 @@ contains
       use global_variables
       use utilities
 
-      character(len=80), parameter :: filename = 'structure_evolution.dat' !< name of the file in which time evolution is stored
+      character(len=:), allocatable :: filename
       character(len=80) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
@@ -58,6 +58,7 @@ contains
       integer :: i !< loop index
       logical :: isDefined
 !------------------------------------------------------------------------------
+      filename = input_filenames%structure_evolution !< name of the file in which time evolution is stored
 
       inquire (file=filename, exist=isDefined)
       if (isDefined) then
@@ -607,7 +608,7 @@ contains
       use global_variables
       use utilities
 
-      character(len=80), parameter :: filename = '1D_static.dat' !< name of the file in which time evolution is stored
+      character(len=:), allocatable :: filename
       character(len=200) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: error !< to store the state of a read instruction
@@ -628,6 +629,7 @@ contains
       integer :: i !< loop index
       logical :: isDefined
 !------------------------------------------------------------------------------
+      filename = input_filenames%oneD_static !< name of the file in which time evolution is stored
 
       inquire (file=filename, exist=isDefined)
       if (isDefined) then

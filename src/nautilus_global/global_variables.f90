@@ -10,12 +10,16 @@
 module global_variables
    use, intrinsic :: iso_fortran_env
    use numerical_types
+   use configuration, only: filenames_t, network_filenames_t, get_default_filenames, get_default_network_filenames
    implicit none(type, external)
 
    character(len=:), allocatable :: netcdf_filename !< If present, the name of the file to use with netcdf.
    logical :: enable_netcdf_support = .false. !< Will be set to `.true.` if `netcdf_filename` have been set.
 
    logical :: silence_log_write = .false.
+
+   type(filenames_t) :: input_filenames !< Used to regroup the filenames of the inputs
+   type(network_filenames_t) :: network_filenames !< Used to regroup the filenames of the inputs
 
    ! Theses 3 parameters are only intended to easy the transition when one want to add a reactant or a
 !! product (product are fairly easy, reactant are not). But some things needed to be modified in the
@@ -416,11 +420,11 @@ contains
       use utilities, only: get_linenumber
 
       ! We get the number of reactions and species
-      call get_linenumber(filename='network/gas_species.in', nb_lines=nb_species_for_gas)
-      call get_linenumber(filename='network/gas_reactions.in', nb_lines=nb_gas_phase_reactions)
+      call get_linenumber(filename=network_filenames%gas_species, nb_lines=nb_species_for_gas)
+      call get_linenumber(filename=network_filenames%gas_reactions, nb_lines=nb_gas_phase_reactions)
 
-      call get_linenumber(filename='network/grain_species.in', nb_lines=nb_species_for_grain)
-      call get_linenumber(filename='network/grain_reactions.in', nb_lines=nb_surface_reactions)
+      call get_linenumber(filename=network_filenames%grain_species, nb_lines=nb_species_for_grain)
+      call get_linenumber(filename=network_filenames%grain_reactions, nb_lines=nb_surface_reactions)
 
       nb_species = nb_species_for_gas + nb_species_for_grain ! The total number of species, sum of species in gas and grain
       nb_reactions = nb_gas_phase_reactions + nb_surface_reactions ! The total number of reactions, sum of species in gas and grain
