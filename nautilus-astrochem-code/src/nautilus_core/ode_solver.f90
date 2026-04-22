@@ -1265,6 +1265,18 @@ contains
                distmax(:) = 9999.0d0
             end if
          end if
+
+         ! VW Oct 2017 - Reduced network
+         !---------------  New formula - formula = 7
+         if (RATE_FORMULA(J) == 7) then
+            reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*RATE_D(J)/(RATE_D(J) + exp(RATE_C(J)/actual_gas_temp))
+         end if
+
+         ! VW Oct 2017 - Reduced network
+         !---------------  New formula - formula = 8
+         if (RATE_FORMULA(J) == 8) then
+            reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*exp(RATE_C(J)/actual_gas_temp)/(RATE_D(J) + exp(RATE_C(J)/actual_gas_temp))
+         end if
       end do
 
       !------------------------------------------------------------
