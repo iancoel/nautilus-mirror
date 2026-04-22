@@ -147,6 +147,7 @@ module global_variables
    real(double_precision), allocatable, dimension(:) :: RATE_A !< dim(nb_reactions) Coefficient used to compute the reaction rate. Formula (and unit) is different in function of the reaction type.
    real(double_precision), allocatable, dimension(:) :: RATE_B !< dim(nb_reactions) Coefficient used to compute the reaction rate. Formula (and unit) is different in function of the reaction type.
    real(double_precision), allocatable, dimension(:) :: RATE_C !< dim(nb_reactions) Coefficient used to compute the reaction rate. Formula (and unit) is different in function of the reaction type.
+   real(double_precision), allocatable, dimension(:) :: RATE_D !< dim(nb_reactions) Coefficient used to compute the reaction rate. Formula (and unit) is different in function of the reaction type.
    real(double_precision), allocatable, dimension(:) :: reaction_rates !< dim(nb_reactions) reaction rate [unit depend on the reaction]
    real(double_precision), allocatable, dimension(:, :) :: reaction_rates_1D !< dim(nb_reactions, spatial_resolution) reaction rate for all spatial point at one time step [unit depend on the reaction]
    real(double_precision), allocatable, dimension(:) :: REACTION_TMIN !< dim(nb_reactions) min temperature boundary of each reactions [K]
@@ -528,6 +529,11 @@ contains
 
       allocate (RATE_C(nb_reactions))
       RATE_C(1:nb_reactions) = 0.0d0
+
+      if (behavior_flags%enable_rate_d .eqv. .true.) then
+         allocate (RATE_D(nb_reactions))
+         RATE_D(1:nb_reactions) = 0.0d0
+      end if
 
       allocate (reaction_rates(nb_reactions))
       reaction_rates(1:nb_reactions) = 0.0d0
