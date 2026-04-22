@@ -153,8 +153,10 @@ module global_variables
    real(double_precision), allocatable, dimension(:) :: REACTION_TMIN !< dim(nb_reactions) min temperature boundary of each reactions [K]
    real(double_precision), allocatable, dimension(:) :: REACTION_TMAX !< dim(nb_reactions) max temperature boundary of each reactions [K]
    real(double_precision), allocatable, dimension(:) :: SURF_REACT_PROBA !< dim(nb_reactions) probability for the surface reactions to
-   !! happen upon an encounter. The probability is unity for exothermic reactions without activation energy and has to be computed
-   !! otherwise. See equation 6 from Hasewaga, Herbst & Leung (1992).
+  !! happen upon an encounter. The probability is unity for exothermic reactions without activation energy and has to be computed
+  !! otherwise. See equation 6 from Hasewaga, Herbst & Leung (1992).
+   real(double_precision), allocatable, dimension(:) :: SURF_REACT_PROBA_H
+
    integer, allocatable, dimension(:) :: REACTION_TYPE !< dim(nb_reactions) For each reaction, what is its type (cosmic ray evaporation, etc...)
    integer, allocatable, dimension(:) :: RATE_FORMULA !< dim(nb_reactions) The index tracing the formula used for each specific
    !! reaction, defining its reaction rates in function of temperature and abundances.
@@ -579,6 +581,9 @@ contains
 
       allocate (SURF_REACT_PROBA(nb_reactions))
       SURF_REACT_PROBA(1:nb_reactions) = 0.0d0
+
+      allocate (SURF_REACT_PROBA_H(nb_reactions))
+      SURF_REACT_PROBA_H(1:nb_reactions) = 0.d0
 
       allocate (REACTION_TYPE(nb_reactions))
       REACTION_TYPE(1:nb_reactions) = 0

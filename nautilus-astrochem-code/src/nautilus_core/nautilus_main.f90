@@ -1678,6 +1678,7 @@ contains
             ! ------ Calculate quantum activation energy
             REDMAS = SMASS(reactant_1_idx(J))*SMASS(reactant_2_idx(J))/(SMASS(reactant_1_idx(J)) + SMASS(reactant_2_idx(J)))
             SURF_REACT_PROBA(J) = 2.0d0*CHEMICAL_BARRIER_THICKNESS/H_BARRE*sqrt(2.0d0*AMU*REDMAS*K_B*RATE_C(J))
+            SURF_REACT_PROBA_H(J) = 2.0d0*CHEMICAL_BARRIER_THICKNESS/H_BARRE*sqrt(2.0d0*AMU*K_B*RATE_C(J))
          end if
 
          ! === ITYPE 16 - C.R. DESORPTION
