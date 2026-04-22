@@ -235,8 +235,12 @@ contains
       character(len=11), dimension(nb_species_for_grain) :: surface_species_label
       integer, dimension(nb_species_for_grain) :: ICG2
       integer, dimension(NB_PRIME_ELEMENTS, nb_species_for_grain) :: grain_species_composition
+      character(len=80) :: line_format
 
-! Reading list of species for gas phase
+      ! Manage dynamic number of prime elements
+      write (line_format, '(a,i0,a)') '(A11,i3,', NB_PRIME_ELEMENTS, '(I3))'
+
+      ! Reading list of species for gas phase
       filename = network_filenames%gas_species
       inquire (file=filename, exist=isDefined)
       if (isDefined) then
@@ -258,8 +262,7 @@ contains
 
             if (line /= '') then
                i = i + 1
-               ! BUG: Hardcoded value for the number of prime element
-               read (line, '(A11,i3,13(I3))') gas_species_label(I), ICG1(I), (gas_species_composition(K, I), K=1, NB_PRIME_ELEMENTS)
+               read (line, line_format) gas_species_label(I), ICG1(I), (gas_species_composition(K, I), K=1, NB_PRIME_ELEMENTS)
 
             end if
          end do
@@ -292,7 +295,7 @@ contains
 
             if (line /= '') then
                i = i + 1
-               read (line, '(A11,i3,13(I3))') surface_species_label(I), ICG2(I), &
+               read (line, line_format) surface_species_label(I), ICG2(I), &
                   (grain_species_composition(K, I), K=1, NB_PRIME_ELEMENTS)
 
             end if
