@@ -12,7 +12,8 @@ program nautilus_rates
    real(double_precision), dimension(:, :, :), allocatable :: abundances !< abundances over time for each species. (nb_species, spatial_resolution,nb_outputs)
    real(double_precision), dimension(:, :), allocatable :: H_number_density !< H_number_density (spatial_resolution,nb_outputs)
    real(double_precision), dimension(:, :, :), allocatable :: reaction_rates !< (spatial_resolution, nb_reactions, nb_outputs)
-   integer, dimension(:, :), allocatable :: reactant_compounds_id
+   integer, dimension(:, :), allocatable :: reactant_compounds_id !< (nb_reactants, nb_reactions)
+   integer, dimension(:, :), allocatable :: reactant_compounds_id !< (nb_reactants, nb_reactions)
 
    ! Computed
    real(double_precision), dimension(:, :, :), allocatable :: densities_species !< densities over time for each species. (nb_species + 1, spatial_resolution,nb_outputs)
@@ -26,7 +27,7 @@ program nautilus_rates
    ! Read the values from netcdf file.
    print *, achar(9), '- Reading nautilus outputs.'
    call check(nf90_open(filename, NF90_NOWRITE, ncid))
-   call read_reaction_fluxes_inputs(ncid, abundances, H_number_density, reaction_rates, reactant_compounds_id)
+   call read_reaction_fluxes_inputs(ncid, abundances, H_number_density, reaction_rates, reactant_compounds_id, product_compounds_id)
    call check(nf90_close(ncid))
 
    ! Compute `densities_species`
@@ -73,17 +74,19 @@ contains
       call check(nf90_inquire_dimension(ncid, dimid, len=len))
    end function get_len_dim
 
-   subroutine read_reaction_fluxes_inputs(ncid, abundances, H_number_density, reaction_rates, reactant_compounds_id)
+   subroutine read_reaction_fluxes_inputs(ncid, abundances, H_number_density, reaction_rates, reactant_compounds_id, product_compounds_id)
       use netcdf, only: nf90_inq_ncid, nf90_inq_varid, nf90_get_var
 
       integer, intent(in) :: ncid
       real(double_precision), dimension(:, :, :), allocatable, intent(out) :: abundances !< abundances over time for each species. (nb_species, spatial_resolution,nb_outputs)
       real(double_precision), dimension(:, :), allocatable, intent(out) :: H_number_density !< H_number_density (spatial_resolution,nb_outputs)
       real(double_precision), dimension(:, :, :), allocatable, intent(out) :: reaction_rates !< (spatial_resolution, nb_reactions, nb_outputs)
+
       integer, dimension(:, :), allocatable, intent(out) :: reactant_compounds_id !< (nb_reactants, nb_reactions)
+      integer, dimension(:, :), allocatable, intent(out) :: product_compounds_id !< (nb_products, nb_reactions)
 
       integer :: varid, grpid
-      integer :: nb_outputs, nb_spatial, nb_species, nb_reactions, nb_reactants
+      integer :: nb_outputs, nb_spatial, nb_species, nb_reactions, nb_reactants, nb_products
 
       ! Get network group id
       call check(nf90_inq_ncid(ncid, 'network', grpid))
@@ -94,6 +97,7 @@ contains
       nb_species = get_len_dim(ncid, 'species')
       nb_reactions = get_len_dim(ncid, 'reactions')
       nb_reactants = get_len_dim(grpid, 'reactants')
+      nb_products = get_len_dim(grpid, 'products')
 
       ! Allocate outputs
       if (allocated(abundances)) deallocate (abundances)
@@ -107,6 +111,9 @@ contains
 
       if (allocated(reactant_compounds_id)) deallocate (reactant_compounds_id)
       allocate (reactant_compounds_id(nb_reactants, nb_reactions))
+
+      if (allocated(product_compounds_id)) deallocate (product_compounds_id)
+      allocate (product_compounds_id(nb_products, nb_reactions))
 
       ! Read outputs
       call check(nf90_inq_varid(ncid, 'abundances', varid))
@@ -186,6 +193,45 @@ contains
       densities_species(nb_species + 1, :, :) = 1.d0
    end subroutine compute_densities_species
 
+   subroutine compute_species_rates(reaction_fluxes, reactant_compounds_id, product_compounds_id, species_rates)
+      real(double_precision), dimension(:, :, :), intent(in) :: reaction_fluxes !< (spatial_resolution, nb_outputs, nb_reactions)
+
+      integer, dimension(:, :), intent(in) :: reactant_compounds_id !< (nb_reactants, nb_reactions)
+      integer, dimension(:, :), intent(in) :: product_compounds_id !< (nb_products, nb_reactions)
+
+      real(double_precision), dimension(:, :, :, :), allocatable, intent(out) :: species_production_rates !< (nb_spatial, nb_outputs,nb_reactions,nb_species)
+      real(double_precision), dimension(:, :, :, :), allocatable, intent(out) :: species_destruction_rates !< (nb_spatial, nb_outputs,nb_reactions,nb_species)
+
+      integer :: nb_species, nb_spatial, nb_outputs, nb_reactions
+      integer :: i_x, i_t, i_r, i_s
+
+      nb_species = size(abundances, 1)
+      nb_spatial = size(abundances, 2)
+      nb_outputs = size(abundances, 3)
+
+      nb_reactions = size(reactant_compounds_id, 2)
+
+      if (allocated(species_production_rates)) deallocate (species_production_rates)
+      allocate (species_production_rates(nb_spatial, nb_outputs, nb_reactions, nb_species))
+
+      if (allocated(species_destruction_rates)) deallocate (species_destruction_rates)
+      allocate (species_destruction_rates(nb_spatial, nb_outputs, nb_reactions, nb_species))
+
+      species_production_rates = 0.d0
+      species_destruction_rates = 0.d0
+
+      do concurrent(i_s=1:nb_species, i_r=1:nb_reactions)
+         ! By default 0
+         ! Set to reaction_fluxes if the species appear on the proper side
+         ! BUG: do not take into account that species can appear multiple times, seems to be old behavior.
+
+         if (any(reactant_compounds_id(:, i_r) == i_s)) species_destruction_rates(:, :, i_r, i_s) = reaction_fluxes(:, :, i_r)
+
+         if (any(product_compounds_id(:, i_r) == i_s)) species_production_rates(:, :, i_r, i_s) = reaction_fluxes(:, :, i_r)
+      end do
+
+   end subroutine compute_species_rates
+
    subroutine write_reaction_fluxes(ncid, reaction_fluxes)
       !< This subroutine find or create the variable in the netcdf file, then write the `reaction_fluxes` to it.
       use netcdf, only: nf90_inq_dimid, nf90_noerr, nf90_inq_varid, nf90_enddef, nf90_redef, nf90_put_var
@@ -195,10 +241,10 @@ contains
 
       character(*), parameter :: var_name = 'reaction_fluxes'
 
-      integer :: varid, status
+      integer :: varid_reaction_fluxes, status
 
       ! Find variable or create it.
-      status = nf90_inq_varid(ncid, var_name, varid)
+      status = nf90_inq_varid(ncid, var_name, varid_reaction_fluxes)
       if (status /= nf90_noerr) then
          print *, achar(9), '- Creating  new dataset: `', var_name, '`'
          block
@@ -213,12 +259,16 @@ contains
             call check(nf90_inq_dimid(ncid, 'reactions', dim_reactions))
 
             ! Define new variable
-            call define_real_var(ncid, var_name, [dim_spatial, dim_outputs, dim_reactions], varid)
+            call define_real_var(ncid, var_name, [dim_spatial, dim_outputs, dim_reactions], varid_reaction_fluxes)
 
             ! Exit define mode
             call check(nf90_enddef(ncid))
          end block
       end if
+
+      block
+         integer :: dim_spatial, dim_outputs, dim_reactions, dim_species
+      end block
 
       ! Write variable
       print *, achar(9), '- Writing `reaction_fluxes`.'

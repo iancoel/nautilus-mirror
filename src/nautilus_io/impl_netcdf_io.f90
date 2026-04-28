@@ -66,6 +66,9 @@ module nautilus_netcdf_io
       integer :: rates
       integer :: col_dens
 
+      integer :: reaction_fluxes
+      integer :: species_production_rates
+      integer :: species_destruction_rates
    end type nautilus_netcdf_var_ids
 
    type nautilus_netcdf_params_ids
@@ -248,8 +251,8 @@ contains
    end subroutine define_coordinates
 
    subroutine define_variables()
-      use netcdf, only: nf90_def_var
-      use netcdf, only: NF90_INT
+      use netcdf, only: nf90_def_var, nf90_def_var_chunking, nf90_def_var_deflate, nf90_put_att
+      use netcdf, only: NF90_INT, NF90_CHUNKED
       use global_variables, only: is_3_phase
 
       integer :: shared_dims(2)
@@ -294,6 +297,28 @@ contains
       call check(nf90_def_var(ncids%network_ncid, 'reaction_type', NF90_INT, [ncids%cdims%reactions], ncids%vars%reaction_type))
       call check(nf90_def_var(ncids%network_ncid, 'reaction_formula', NF90_INT, [ncids%cdims%reactions], ncids%vars%reaction_formula))
       call check(nf90_def_var(ncids%network_ncid, 'reaction_id', NF90_INT, [ncids%cdims%reactions], ncids%vars%reaction_id))
+
+      ! For nautilus_rates
+      call define_real_var(ncids%ncid, 'reaction_fluxes', [ncids%cdims%spatial, ncids%cdims%time, ncids%cdims%reactions], ncids%vars%reaction_fluxes)
+      call define_real_var(ncids%ncid, 'species_destruction_rates', &
+                           [ncids%cdims%spatial, ncids%cdims%time, ncids%cdims%reactions, ncids%cdims%species], &
+                           ncids%vars%species_destruction_rates)
+      call define_real_var(ncids%ncid, 'species_production_rates', &
+                           [ncids%cdims%spatial, ncids%cdims%time, ncids%cdims%reactions, ncids%cdims%species], &
+                           ncids%vars%species_production_rates)
+
+      call check(nf90_put_att(ncids%ncid, ncids%vars%reaction_fluxes, '_FillValue', 0.d0))
+      call check(nf90_put_att(ncids%ncid, ncids%vars%species_destruction_rates, '_FillValue', 0.d0))
+      call check(nf90_put_att(ncids%ncid, ncids%vars%species_production_rates, '_FillValue', 0.d0))
+
+      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%reaction_fluxes, NF90_CHUNKED, [ncids%cdims%spatial, ncids%cdims%time]))
+      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%species_destruction_rates, NF90_CHUNKED, [ncids%cdims%spatial, ncids%cdims%time, ncids%cdims%reactions]))
+      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%species_production_rates, NF90_CHUNKED, [ncids%cdims%spatial, ncids%cdims%time, ncids%cdims%reactions]))
+
+      call check(nf90_def_var_deflate(ncids%ncid, ncids%vars%reaction_fluxes, shuffle=1, deflate=1, deflate_level=4))
+      call check(nf90_def_var_deflate(ncids%ncid, ncids%vars%species_destruction_rates, shuffle=1, deflate=1, deflate_level=4))
+      call check(nf90_def_var_deflate(ncids%ncid, ncids%vars%species_production_rates, shuffle=1, deflate=1, deflate_level=4))
+
    end subroutine define_variables
 
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
