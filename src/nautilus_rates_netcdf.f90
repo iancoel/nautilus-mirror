@@ -1,5 +1,5 @@
 program nautilus_rates
-   use netcdf, only: nf90_open, nf90_netcdf4, nf90_close, NF90_WRITE, NF90_NOWRITE
+   use netcdf, only: nf90_open, nf90_close, NF90_WRITE, NF90_NOWRITE
    use, intrinsic :: iso_fortran_env
    use numerical_types
    use nautilus_netcdf_io, only: check
@@ -12,12 +12,16 @@ program nautilus_rates
    real(double_precision), dimension(:, :, :), allocatable :: abundances !< abundances over time for each species. (nb_species, spatial_resolution,nb_outputs)
    real(double_precision), dimension(:, :), allocatable :: H_number_density !< H_number_density (spatial_resolution,nb_outputs)
    real(double_precision), dimension(:, :, :), allocatable :: reaction_rates !< (spatial_resolution, nb_reactions, nb_outputs)
+
    integer, dimension(:, :), allocatable :: reactant_compounds_id !< (nb_reactants, nb_reactions)
-   integer, dimension(:, :), allocatable :: reactant_compounds_id !< (nb_reactants, nb_reactions)
+   integer, dimension(:, :), allocatable :: product_compounds_id !< (nb_reactants, nb_reactions)
 
    ! Computed
    real(double_precision), dimension(:, :, :), allocatable :: densities_species !< densities over time for each species. (nb_species + 1, spatial_resolution,nb_outputs)
    real(double_precision), dimension(:, :, :), allocatable :: reaction_fluxes
+
+   real(double_precision), dimension(:, :, :, :), allocatable :: species_destruction_rates
+   real(double_precision), dimension(:, :, :, :), allocatable :: species_production_rates
 
    integer :: ncid
 
@@ -37,9 +41,13 @@ program nautilus_rates
    print *, achar(9), '- Computing `reaction_fluxes`.'
    call compute_reaction_fluxes(reaction_rates, densities_species, reactant_compounds_id, reaction_fluxes)
 
+   ! Compute species rates
+   print *, achar(9), '- Computing `species_destruction_rates`, `species_production_rates`.'
+   call compute_species_rates(reaction_fluxes, reactant_compounds_id, product_compounds_id, species_destruction_rates, species_production_rates)
+
    ! Write `reaction_fluxes` back to the file.
    call check(nf90_open(filename, NF90_WRITE, ncid))
-   call write_reaction_fluxes(ncid, reaction_fluxes)
+   call write_outputs(ncid, reaction_fluxes, species_destruction_rates, species_production_rates)
    call check(nf90_close(ncid))
 
    print *, shape(reaction_fluxes)
@@ -193,23 +201,26 @@ contains
       densities_species(nb_species + 1, :, :) = 1.d0
    end subroutine compute_densities_species
 
-   subroutine compute_species_rates(reaction_fluxes, reactant_compounds_id, product_compounds_id, species_rates)
+   subroutine compute_species_rates(reaction_fluxes, reactant_compounds_id, product_compounds_id, species_destruction_rates, species_production_rates)
       real(double_precision), dimension(:, :, :), intent(in) :: reaction_fluxes !< (spatial_resolution, nb_outputs, nb_reactions)
 
       integer, dimension(:, :), intent(in) :: reactant_compounds_id !< (nb_reactants, nb_reactions)
       integer, dimension(:, :), intent(in) :: product_compounds_id !< (nb_products, nb_reactions)
 
-      real(double_precision), dimension(:, :, :, :), allocatable, intent(out) :: species_production_rates !< (nb_spatial, nb_outputs,nb_reactions,nb_species)
       real(double_precision), dimension(:, :, :, :), allocatable, intent(out) :: species_destruction_rates !< (nb_spatial, nb_outputs,nb_reactions,nb_species)
+      real(double_precision), dimension(:, :, :, :), allocatable, intent(out) :: species_production_rates !< (nb_spatial, nb_outputs,nb_reactions,nb_species)
 
-      integer :: nb_species, nb_spatial, nb_outputs, nb_reactions
-      integer :: i_x, i_t, i_r, i_s
+      integer :: nb_species, nb_spatial, nb_outputs, nb_reactions, nb_reactants, nb_products
+      integer :: i_r, i_s, j
 
       nb_species = size(abundances, 1)
       nb_spatial = size(abundances, 2)
       nb_outputs = size(abundances, 3)
 
+      nb_reactants = size(reactant_compounds_id, 1)
       nb_reactions = size(reactant_compounds_id, 2)
+
+      nb_products = size(product_compounds_id, 1)
 
       if (allocated(species_production_rates)) deallocate (species_production_rates)
       allocate (species_production_rates(nb_spatial, nb_outputs, nb_reactions, nb_species))
@@ -220,59 +231,45 @@ contains
       species_production_rates = 0.d0
       species_destruction_rates = 0.d0
 
-      do concurrent(i_s=1:nb_species, i_r=1:nb_reactions)
+      do concurrent(i_r=1:nb_reactions)
          ! By default 0
          ! Set to reaction_fluxes if the species appear on the proper side
          ! BUG: do not take into account that species can appear multiple times, seems to be old behavior.
 
-         if (any(reactant_compounds_id(:, i_r) == i_s)) species_destruction_rates(:, :, i_r, i_s) = reaction_fluxes(:, :, i_r)
+         do j = 1, nb_reactants
+            i_s = reactant_compounds_id(j, i_r)
+            if (i_s /= nb_species + 1) species_destruction_rates(:, :, i_r, i_s) = reaction_fluxes(:, :, i_r)
+         end do
 
-         if (any(product_compounds_id(:, i_r) == i_s)) species_production_rates(:, :, i_r, i_s) = reaction_fluxes(:, :, i_r)
+         do j = 1, nb_products
+            i_s = product_compounds_id(j, i_r)
+            if (i_s /= nb_species + 1) species_production_rates(:, :, i_r, i_s) = reaction_fluxes(:, :, i_r)
+         end do
       end do
 
    end subroutine compute_species_rates
 
-   subroutine write_reaction_fluxes(ncid, reaction_fluxes)
+   subroutine write_outputs(ncid, reaction_fluxes, species_destruction_rates, species_production_rates)
       !< This subroutine find or create the variable in the netcdf file, then write the `reaction_fluxes` to it.
-      use netcdf, only: nf90_inq_dimid, nf90_noerr, nf90_inq_varid, nf90_enddef, nf90_redef, nf90_put_var
+      use netcdf, only: nf90_inq_dimid, nf90_inq_varid, nf90_enddef, nf90_redef, nf90_put_var
       use nautilus_netcdf_io, only: define_real_var, check
       integer, intent(in) :: ncid
       real(double_precision), dimension(:, :, :), intent(in) :: reaction_fluxes
+      real(double_precision), dimension(:, :, :, :), intent(in) :: species_destruction_rates
+      real(double_precision), dimension(:, :, :, :), intent(in) :: species_production_rates
 
-      character(*), parameter :: var_name = 'reaction_fluxes'
-
-      integer :: varid_reaction_fluxes, status
+      integer :: varid_reaction_fluxes, varid_species_destruction_rates, varid_species_production_rates
 
       ! Find variable or create it.
-      status = nf90_inq_varid(ncid, var_name, varid_reaction_fluxes)
-      if (status /= nf90_noerr) then
-         print *, achar(9), '- Creating  new dataset: `', var_name, '`'
-         block
-            integer :: dim_spatial, dim_outputs, dim_reactions
-
-            ! Enter define mode
-            call check(nf90_redef(ncid))
-
-            ! Fetch dim of the variable
-            call check(nf90_inq_dimid(ncid, 'spatial', dim_spatial))
-            call check(nf90_inq_dimid(ncid, 'time', dim_outputs))
-            call check(nf90_inq_dimid(ncid, 'reactions', dim_reactions))
-
-            ! Define new variable
-            call define_real_var(ncid, var_name, [dim_spatial, dim_outputs, dim_reactions], varid_reaction_fluxes)
-
-            ! Exit define mode
-            call check(nf90_enddef(ncid))
-         end block
-      end if
-
-      block
-         integer :: dim_spatial, dim_outputs, dim_reactions, dim_species
-      end block
+      call check(nf90_inq_varid(ncid, 'reaction_fluxes', varid_reaction_fluxes))
+      call check(nf90_inq_varid(ncid, 'species_destruction_rates', varid_species_destruction_rates))
+      call check(nf90_inq_varid(ncid, 'species_production_rates', varid_species_production_rates))
 
       ! Write variable
       print *, achar(9), '- Writing `reaction_fluxes`.'
-      call check(nf90_put_var(ncid, varid, reaction_fluxes))
-   end subroutine write_reaction_fluxes
+      call check(nf90_put_var(ncid, varid_reaction_fluxes, reaction_fluxes))
+      call check(nf90_put_var(ncid, varid_species_destruction_rates, species_destruction_rates))
+      call check(nf90_put_var(ncid, varid_species_production_rates, species_production_rates))
+   end subroutine write_outputs
 
 end program nautilus_rates

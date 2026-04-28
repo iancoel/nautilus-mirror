@@ -27,6 +27,7 @@ module nautilus_netcdf_io
       ! `id` for the dimensions/variables of coordinated.
       integer :: str_11
       integer :: str_20
+      integer :: str_reaction
 
       integer :: time
       integer :: spatial
@@ -148,7 +149,7 @@ contains
       ! Create variable aassociated to dimensions
       call define_coordinates()
       ! Create variable for variables we want to store
-      call define_variables()
+      call define_variables(shapes)
       ! Insert metadata
       call insert_metadata()
 
@@ -166,7 +167,7 @@ contains
       call fill_dataset_strings(ncids%network_ncid, ncids%cvars%reactants, reactants_default)
       call fill_dataset_strings(ncids%network_ncid, ncids%cvars%products, products_default)
 
-      call check(nf90_put_var(ncids%ncid, ncids%cvars%reactions, [(i, i=1, shapes%nb_reactions)]))
+      call fill_dataset_reactions_str(ncids%ncid, ncids%cvars%reactions)
 
       ! Fill datas
 
@@ -185,7 +186,7 @@ contains
 
    subroutine create_dimensions(shapes)
       use netcdf, only: nf90_def_dim
-      use global_variables, only: MAX_REACTANTS, MAX_PRODUCTS
+      use global_variables, only: MAX_REACTANTS, MAX_PRODUCTS, REACTION_STR_LEN
 
       type(nautilus_output_shape), intent(in) :: shapes
 
@@ -204,10 +205,11 @@ contains
       ! Patch for unsupported NF90_STRING.
       call check(nf90_def_dim(ncids%ncid, '__str_11', 11, ncids%cdims%str_11))
       call check(nf90_def_dim(ncids%ncid, '__str_20', 20, ncids%cdims%str_20))
+      call check(nf90_def_dim(ncids%ncid, '__str_reaction', REACTION_STR_LEN, ncids%cdims%str_reaction))
    end subroutine create_dimensions
 
    subroutine define_coordinates()
-      use netcdf, only: nf90_def_var, nf90_put_att
+      use netcdf, only: nf90_def_var, nf90_put_att, nf90_def_var_deflate
       use netcdf, only: NF90_INT, NF90_CHAR, NF90_FP => NF90_DOUBLE
 
       ! Create the coordinate variables.
@@ -224,7 +226,8 @@ contains
                               [ncids%cdims%str_11, ncids%cdims%elemental_species], &
                               ncids%cvars%elemental_species))
 
-      call check(nf90_def_var(ncids%ncid, 'reactions', NF90_INT, [ncids%cdims%reactions], ncids%cvars%reactions))
+      call check(nf90_def_var(ncids%ncid, 'reactions', NF90_CHAR, [ncids%cdims%str_reaction, ncids%cdims%reactions], ncids%cvars%reactions))
+      call check(nf90_def_var_deflate(ncids%ncid, ncids%cvars%reactions, shuffle=1, deflate=1, deflate_level=4))
 
       call check(nf90_def_var(ncids%network_ncid, 'reactants', NF90_CHAR, &
                               [ncids%cdims%str_11, ncids%cdims%reactants], &
@@ -237,6 +240,7 @@ contains
       call check(nf90_put_att(ncids%ncid, ncids%cvars%mol_column_density, '_Encoding', 'UTF-8'))
       call check(nf90_put_att(ncids%ncid, ncids%cvars%species, '_Encoding', 'UTF-8'))
       call check(nf90_put_att(ncids%ncid, ncids%cvars%elemental_species, '_Encoding', 'UTF-8'))
+      call check(nf90_put_att(ncids%ncid, ncids%cvars%reactions, '_Encoding', 'UTF-8'))
 
       call check(nf90_put_att(ncids%network_ncid, ncids%cvars%reactants, '_Encoding', 'UTF-8'))
       call check(nf90_put_att(ncids%network_ncid, ncids%cvars%products, '_Encoding', 'UTF-8'))
@@ -250,10 +254,12 @@ contains
       ! call check(nf90_put_att(ncid, varid_mol_column_density, 'units', '' ))
    end subroutine define_coordinates
 
-   subroutine define_variables()
+   subroutine define_variables(shapes)
       use netcdf, only: nf90_def_var, nf90_def_var_chunking, nf90_def_var_deflate, nf90_put_att
       use netcdf, only: NF90_INT, NF90_CHUNKED
       use global_variables, only: is_3_phase
+
+      type(nautilus_output_shape), intent(in) :: shapes
 
       integer :: shared_dims(2)
 
@@ -311,9 +317,9 @@ contains
       call check(nf90_put_att(ncids%ncid, ncids%vars%species_destruction_rates, '_FillValue', 0.d0))
       call check(nf90_put_att(ncids%ncid, ncids%vars%species_production_rates, '_FillValue', 0.d0))
 
-      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%reaction_fluxes, NF90_CHUNKED, [ncids%cdims%spatial, ncids%cdims%time]))
-      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%species_destruction_rates, NF90_CHUNKED, [ncids%cdims%spatial, ncids%cdims%time, ncids%cdims%reactions]))
-      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%species_production_rates, NF90_CHUNKED, [ncids%cdims%spatial, ncids%cdims%time, ncids%cdims%reactions]))
+      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%reaction_fluxes, NF90_CHUNKED, [shapes%nb_spatial, shapes%nb_outputs, 1]))
+      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%species_destruction_rates, NF90_CHUNKED, [shapes%nb_spatial, shapes%nb_outputs, shapes%nb_reactions, 1]))
+      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%species_production_rates, NF90_CHUNKED, [shapes%nb_spatial, shapes%nb_outputs, shapes%nb_reactions, 1]))
 
       call check(nf90_def_var_deflate(ncids%ncid, ncids%vars%reaction_fluxes, shuffle=1, deflate=1, deflate_level=4))
       call check(nf90_def_var_deflate(ncids%ncid, ncids%vars%species_destruction_rates, shuffle=1, deflate=1, deflate_level=4))
@@ -474,5 +480,69 @@ contains
 
       !      call check(nf90_put_var(ncids%ncid, ncids%params%zetas, metadata%zetas))
    end subroutine write_metadata
+
+   subroutine fill_dataset_reactions_str(ncid, varid)
+      use netcdf, only: nf90_put_var
+      use global_variables, only: REACTION_STR_LEN, nb_reactions, REACTION_COMPOUNDS_NAMES, REACTION_ID
+
+      integer, intent(in) :: ncid
+      integer, intent(in) :: varid
+
+      integer :: start(2), count(2)
+      integer :: i
+
+      character(len=REACTION_STR_LEN) :: reaction_str
+      character(len=39) :: reactant_str
+      character(len=67) :: product_str
+      character(len=5) :: reaction_id_str
+
+      count = [REACTION_STR_LEN, 1] ! Represent the length of one string, will be set to the actual length to prevent garbage.
+      start = [1, 1]
+
+      do i = 1, nb_reactions
+         if (REACTION_COMPOUNDS_NAMES(2, i) == '') then
+            reactant_str = trim(REACTION_COMPOUNDS_NAMES(1, i))
+         else if (REACTION_COMPOUNDS_NAMES(3, i) == '') then
+            reactant_str = trim(REACTION_COMPOUNDS_NAMES(1, i))//' + ' &
+                           //trim(REACTION_COMPOUNDS_NAMES(2, i))
+         else
+            reactant_str = trim(REACTION_COMPOUNDS_NAMES(1, i))//' + ' &
+                           //trim(REACTION_COMPOUNDS_NAMES(2, i))//' + ' &
+                           //trim(REACTION_COMPOUNDS_NAMES(3, i))
+         end if
+
+         if (REACTION_COMPOUNDS_NAMES(5, i) == '') then
+            product_str = trim(REACTION_COMPOUNDS_NAMES(4, i))
+         else if (REACTION_COMPOUNDS_NAMES(6, i) == '') then
+            product_str = trim(REACTION_COMPOUNDS_NAMES(4, i))//' + ' &
+                          //trim(REACTION_COMPOUNDS_NAMES(5, i))
+         else if (REACTION_COMPOUNDS_NAMES(7, i) == '') then
+            product_str = trim(REACTION_COMPOUNDS_NAMES(4, i))//' + ' &
+                          //trim(REACTION_COMPOUNDS_NAMES(5, i))//' + ' &
+                          //trim(REACTION_COMPOUNDS_NAMES(6, i))
+         else if (REACTION_COMPOUNDS_NAMES(8, i) == '') then
+            product_str = trim(REACTION_COMPOUNDS_NAMES(4, i))//' + ' &
+                          //trim(REACTION_COMPOUNDS_NAMES(5, i))//' + ' &
+                          //trim(REACTION_COMPOUNDS_NAMES(6, i))//' + ' &
+                          //trim(REACTION_COMPOUNDS_NAMES(7, i))
+         else
+            product_str = trim(REACTION_COMPOUNDS_NAMES(4, i))//' + ' &
+                          //trim(REACTION_COMPOUNDS_NAMES(5, i))//' + ' &
+                          //trim(REACTION_COMPOUNDS_NAMES(6, i))//' + ' &
+                          //trim(REACTION_COMPOUNDS_NAMES(7, i))//' + ' &
+                          //trim(REACTION_COMPOUNDS_NAMES(8, i))
+         end if
+
+         write (reaction_id_str, '(I0)') REACTION_ID(i)
+         reaction_str = trim(reactant_str)//' -> '//trim(product_str)//' ['//trim(reaction_id_str)//']'
+
+         start(2) = i
+         count(1) = len_trim(reaction_str)
+
+         call check(nf90_put_var(ncid=ncid, varid=varid, start=start, count=count, &
+                                 values=fstring_to_carray(reaction_str)))
+      end do
+
+   end subroutine fill_dataset_reactions_str
 
 end module nautilus_netcdf_io

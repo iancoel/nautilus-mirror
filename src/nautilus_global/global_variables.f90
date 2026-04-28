@@ -22,15 +22,17 @@ module global_variables
    type(network_filenames_t) :: network_filenames !< Used to regroup the filenames of the inputs
 
    ! Theses 3 parameters are only intended to easy the transition when one want to add a reactant or a
-!! product (product are fairly easy, reactant are not). But some things needed to be modified in the
-!! code anyway when you want to add either a reactant or a product
+   !! product (product are fairly easy, reactant are not). But some things needed to be modified in the
+   !! code anyway when you want to add either a reactant or a product
    integer, parameter :: MAX_REACTANTS = 3 !< The maximum number of reactants for one reaction.
-  !! Do not think that changing this parameter alone is sufficient to allow the code to handle it directly !!
+   !! Do not think that changing this parameter alone is sufficient to allow the code to handle it directly !!
    integer, parameter :: MAX_PRODUCTS = 5 !< The maximum number of products for one reaction.
-  !! Do not think that changing this parameter alone is sufficient to allow the code to handle it directly !!
+   !! Do not think that changing this parameter alone is sufficient to allow the code to handle it directly !!
    integer, parameter :: MAX_COMPOUNDS = MAX_REACTANTS + MAX_PRODUCTS !< Total maximum number of compounds for one reaction (reactants + products)
-  !! Warning: If this number change, get_jacobian(N, T, Y, J, IAN, JAN, PDJ) must be actualised, since each reactant and product has
-  !! its own variable, a new one must be created for the new column possible.
+   !! Warning: If this number change, get_jacobian(N, T, Y, J, IAN, JAN, PDJ) must be actualised, since each reactant and product has
+   !! its own variable, a new one must be created for the new column possible.
+
+   integer, parameter :: REACTION_STR_LEN = 14*(MAX_REACTANTS + MAX_PRODUCTS) - 2 + 10 !< Length of a reaction by using ` + ` and ` -> `
 
    integer :: nb_reactions !< total number of reactions
    integer :: nb_species !< total number of species. Species are ordered. First, there are the nb_gaseous_species ones, and after, the nb_surface_species ones.
@@ -57,9 +59,9 @@ module global_variables
    real(double_precision) :: ABSOLUTE_TOLERANCE = 1.d-99 !< absolute tolerance parameter (scalar) of DLSODES (of the ODEPACK package to solve ODE's)
 
    real(double_precision) :: EVAPORATION_RATES_H2 !< evaporation rate for H2 [s-1]. We sum all
-  !! the processes that are not time dependent. This is used for the encounter desorption process
+   !! the processes that are not time dependent. This is used for the encounter desorption process
    real(double_precision) :: EVAPORATION_RATES_TEMPO_H2 !< evaporation rate.Here we add to EVAPORATION_RATES_H2
-  !! the time depedent processes.
+   !! the time depedent processes.
    real(double_precision) :: ED_H2 !< Binding energy of H2 over itself
 
    ! Name of key species
@@ -95,7 +97,7 @@ module global_variables
 
    ! Arrays about prime elements
    real(double_precision), allocatable, dimension(:) :: INITIAL_ELEMENTAL_ABUNDANCE !< dim(NB_PRIME_ELEMENTS) Store abundances
-  !! (relative to H) for all elemental species before running the simulation [number ratio]
+   !! (relative to H) for all elemental species before running the simulation [number ratio]
    real(double_precision), allocatable, dimension(:) :: elemental_mass !< dim(NB_PRIME_ELEMENTS) elemental mass [a.m.u]
    character(len=11), allocatable, dimension(:) :: element_name !< dim(NB_PRIME_ELEMENTS) name of the prime elements
    integer, allocatable, dimension(:) :: PRIME_ELEMENT_IDX ! < dim(NB_PRIME_ELEMENTS) Tell for each prime element its index in the global array of all elements.
@@ -107,31 +109,31 @@ module global_variables
    real(double_precision), allocatable, dimension(:) :: SPECIES_MASS !< dim(nb_species) Species mass [a.m.u]
    real(double_precision), allocatable, dimension(:) :: STICK_SPEC !< dim(nb_species) Species sticking probability
    real(double_precision), allocatable, dimension(:) :: THERMAL_HOPING_RATE !< dim(nb_species) Diffusion rate by thermal hopping [s-1]:
-  !! 1/time required for an adsorbed particle to sweep over a number of sites equivalent to the whole grain surface
+   !! 1/time required for an adsorbed particle to sweep over a number of sites equivalent to the whole grain surface
    !real(double_precision), allocatable, dimension(:) :: CR_HOPING_RATE !< dim(nb_species) Diffusion rate by thermal hopping due to cosmic rays heating [s-1]:
-  !! 1/time required for an adsorbed particle to sweep over a number of sites equivalent to the whole grain surface
+   !! 1/time required for an adsorbed particle to sweep over a number of sites equivalent to the whole grain surface
    real(double_precision), allocatable, dimension(:) :: ACCRETION_RATES !< dim(nb_species) Accretion rate for a given species onto the grain surface [s-1]
    real(double_precision), allocatable, dimension(:) :: EVAPORATION_RATES !< dim(nb_species) evaporation rate for a given species [s-1]. We sum all
-  !! the processes that are not time dependent.
+   !! the processes that are not time dependent.
    real(double_precision), allocatable, dimension(:) :: EVAPORATION_RATES_TEMPO !< dim(nb_species) evaporation rate.Here we add to EVAPORATION_RATES
-  !! the time depedent processes.
+   !! the time depedent processes.
    real(double_precision), allocatable, dimension(:) :: BINDING_ENERGY !< dim(nb_species) [K] Binding energy of a species to the surface (specific to each species). Parameter read in the file surface_parameters.in
    real(double_precision), allocatable, dimension(:) :: DIFFUSION_BARRIER !< dim(nb_species) [K] Potential energy barrier between adjacent surface potential energy wells.
-  !! It is usually a fraction of the binding energy. This parameter is used to compute the rate for thermal hopping and the diffusion
-  !! by quantum tunneling using Hasegawa’s formalism. Parameter read in the file surface_parameters.in for some species and computed
-  !! in the model for the others. (specific of each species)
+   !! It is usually a fraction of the binding energy. This parameter is used to compute the rate for thermal hopping and the diffusion
+   !! by quantum tunneling using Hasegawa’s formalism. Parameter read in the file surface_parameters.in for some species and computed
+   !! in the model for the others. (specific of each species)
    real(double_precision), allocatable, dimension(:) :: FORMATION_ENTHALPY !< dim(nb_species) Enthalpy of formation of the species
-  !! (read in kcal/mol in the file surface_parameters.in and then converted into Kelvin/reaction via DHFSUM)
+   !! (read in kcal/mol in the file surface_parameters.in and then converted into Kelvin/reaction via DHFSUM)
    real(double_precision), allocatable, dimension(:) :: VIBRATION_FREQUENCY !< dim(nb_species) Characteristic vibration frequency [s-1] of the adsorbed species  as from a harmonic oscillator hypothesis (Hasegawa & Herbst 1992)
    real(double_precision), allocatable, dimension(:) :: ACC_RATES_PREFACTOR !< dim(nb_species) Interrim calculation variable for ACCRETION_RATES
-  !! that contain cross section, probability and constant needed for thermal motion
+   !! that contain cross section, probability and constant needed for thermal motion
    real(double_precision), allocatable, dimension(:) :: TUNNELING_RATE_TYPE_2 !< dim(nb_species) Quantum tunneling diffusion rate [s-1] (Hasegawa & Herbst 1992) VIBRATION_FREQUENCY / nb_sites_per_grain.EXP(-2.DIFFUSION_BARRIER_THICKNESS / HBAR.(2.AMU.SMA.BOLTZ.EB)^1/2)
    integer, allocatable, dimension(:) :: SPECIES_CHARGE !< dim(nb_species) !< electric charge [in e-] for each species, 0 if neutral, positive or negative if ions.
 
    ! Arrays about reactions
    character(len=11), allocatable, dimension(:, :) :: REACTION_COMPOUNDS_NAMES !< dim(MAX_COMPOUNDS,nb_reactions). Empty string means no species
    integer, allocatable, dimension(:, :) :: REACTION_COMPOUNDS_ID !< dim(MAX_COMPOUNDS, nb_reactions) for all reactions,
-  !! list for reactants (first 3) and products (last 5). "nb_species+1" means no species
+   !! list for reactants (first 3) and products (last 5). "nb_species+1" means no species
    real(double_precision), allocatable, dimension(:) :: branching_ratio !< dim(nb_reactions) Branching ratio of each reaction
    real(double_precision), allocatable, dimension(:) :: EVFRAC_0 !< dim(nb_reactions) Evaporation fraction for chemical desorption Garrod et al. formalism
    real(double_precision), allocatable, dimension(:) :: EVFRAC_CD1 !< dim(nb_reactions) Evaporation fraction for chemical desorption Garrod et al. formalism
@@ -146,14 +148,14 @@ module global_variables
    real(double_precision), allocatable, dimension(:) :: REACTION_TMIN !< dim(nb_reactions) min temperature boundary of each reactions [K]
    real(double_precision), allocatable, dimension(:) :: REACTION_TMAX !< dim(nb_reactions) max temperature boundary of each reactions [K]
    real(double_precision), allocatable, dimension(:) :: SURF_REACT_PROBA !< dim(nb_reactions) probability for the surface reactions to
-  !! happen upon an encounter. The probability is unity for exothermic reactions without activation energy and has to be computed
-  !! otherwise. See equation 6 from Hasewaga, Herbst & Leung (1992).
+   !! happen upon an encounter. The probability is unity for exothermic reactions without activation energy and has to be computed
+   !! otherwise. See equation 6 from Hasewaga, Herbst & Leung (1992).
    integer, allocatable, dimension(:) :: REACTION_TYPE !< dim(nb_reactions) For each reaction, what is its type (cosmic ray evaporation, etc...)
    integer, allocatable, dimension(:) :: RATE_FORMULA !< dim(nb_reactions) The index tracing the formula used for each specific
-  !! reaction, defining its reaction rates in function of temperature and abundances.
+   !! reaction, defining its reaction rates in function of temperature and abundances.
    integer, allocatable, dimension(:) :: REACTION_ID !< dim(nb_reactions) index of the reactions (one of the columns of the concerned file,
-  !! declaring a given number for each reaction, like a hashtag. Some reactions may have the same ID though, when different
-  !! temperature regimes are defined for instance
+   !! declaring a given number for each reaction, like a hashtag. Some reactions may have the same ID though, when different
+   !! temperature regimes are defined for instance
 
    ! variables for non-diffusive chemistry from Jin & Garrod 2020
    real(double_precision), allocatable, dimension(:) :: barr_nodiff !< dim(nb_reactions) This factor is computed for the
@@ -170,15 +172,15 @@ module global_variables
    integer, allocatable, dimension(:) :: reactant_1_idx !< dim(nb_reactions) Index of the first reactant species involved in the reaction
    integer, allocatable, dimension(:) :: reactant_2_idx !< dim(nb_reactions) Index of the second reactant species involved in the reaction
    real(double_precision), allocatable, dimension(:) :: DIFFUSION_RATE_1 !< dim(nb_reactions) [s-1] Diffusion rates used to compute the
-  !! grain reaction rate for reactant 1. It is equal to either the diffusion rate by thermal hopping or the diffusion rate by quantum
-  !! tunneling.
+   !! grain reaction rate for reactant 1. It is equal to either the diffusion rate by thermal hopping or the diffusion rate by quantum
+   !! tunneling.
    real(double_precision), allocatable, dimension(:) :: DIFFUSION_RATE_2 !< dim(nb_reactions) [s-1] Diffusion rates used to compute the
-  !! grain reaction rate for reactant 2. It is equal to either the diffusion rate by thermal hopping or the diffusion rate by quantum
-  !! tunneling.
+   !! grain reaction rate for reactant 2. It is equal to either the diffusion rate by thermal hopping or the diffusion rate by quantum
+   !! tunneling.
    real(double_precision), allocatable, dimension(:) :: EVAP_OVER_ACC_RATIO_1 !< dim(nb_reactions) EVAPORATION_RATES/ACCRETION_RATES
-  !! for reactant 1. This parameter is used in the modified rate subroutine.
+   !! for reactant 1. This parameter is used in the modified rate subroutine.
    real(double_precision), allocatable, dimension(:) :: EVAP_OVER_ACC_RATIO_2 !< dim(nb_reactions) EVAPORATION_RATES/ACCRETION_RATES
-  !! for reactant 2. This parameter is used in the modified rate subroutine.
+   !! for reactant 2. This parameter is used in the modified rate subroutine.
 
    real(double_precision) :: initial_dtg_mass_ratio !< [no unit] initial dust to gas mass ratio
    real(double_precision) :: GTODN !< Gas to dust number ratio. 1/GTODN is equivalent to the grain abundance [no unit]
@@ -196,26 +198,26 @@ module global_variables
    real(double_precision) :: INITIAL_CR_IONISATION_RATE !< cosmic ray ionisation rate [s-1]
    real(double_precision) :: UV_FLUX !< Scale factor for the UV flux, in unit of the reference flux (1.=nominal)
    real(double_precision) :: DIFFUSION_BARRIER_THICKNESS !< [cm] thickness of the barrier that a surface species need to cross while
-  !! undergoing quantum tunneling to diffuse from one surface site to another. This is used in the formalism by Hasegawa et al. (1992)
-  !! , see equation 10 of their paper (parameter a).
+   !! undergoing quantum tunneling to diffuse from one surface site to another. This is used in the formalism by Hasegawa et al. (1992)
+   !! , see equation 10 of their paper (parameter a).
    real(double_precision) :: SURFACE_SITE_DENSITY !< density of sites at the surface of each grain [cm-2]
    real(double_precision) :: nb_sites_per_grain !< Number of site per grain (site density * surface of the grain)
    real(double_precision) :: CHEMICAL_BARRIER_THICKNESS !< [cm] Parameter used to compute the probability for a surface reaction with
-  !! activation energy to occur through quantum tunneling. This is the thickness of the energy barrier. See equation 6 from
-  !! Hasegawa et al. (1992).
+   !! activation energy to occur through quantum tunneling. This is the thickness of the energy barrier. See equation 6 from
+   !! Hasegawa et al. (1992).
    real(double_precision) :: CR_PEAK_GRAIN_TEMP !< Peak grain temperature when struck by a cosmic ray [K]
    real(double_precision) :: CR_PEAK_DURATION !< Peak duration [s] of CR_PEAK_GRAIN_TEMP
    real(double_precision) :: FE_IONISATION_RATE !< (cosmic) Fe-ion--grain encounter [s-1 grain-1] (for 0.1 micron grain)
-  !! For cosmic photo desorptions, only Fe-ions are efficient to heat grains.
+   !! For cosmic photo desorptions, only Fe-ions are efficient to heat grains.
    real(double_precision) :: DIFF_BINDING_RATIO_SURF !< [no unit] Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known for surface species
    real(double_precision) :: DIFF_BINDING_RATIO_MANT !< [no unit] Ratio used to compute the DIFFUSION_BARRIER from the BINDING_ENERGY if not known for mantle species
    real(double_precision) :: START_TIME !< Start time of the simulation [s]
    real(double_precision) :: STOP_TIME !< Stop time of the simulation [s]
    real(double_precision) :: current_time !< Global current time of the simulation [s]
    real(double_precision) :: VIB_TO_DISSIP_FREQ_RATIO !< [no unit] For the RRK (Rice Ramsperger-Kessel) desorption mechanism. Ratio of the vibration
-  !! frequency (proper energy of a species when it is created on a grain) to the dissipation frequency (energy needed by the
-  !! molecule to be evaporated from the grain surface). This ratio help to determine if a species evaporate after its formation
-  !! on the grain surface. Since the dissipation frequency is usually unknown, this ratio is a free parameter. A common value is 1%.
+   !! frequency (proper energy of a species when it is created on a grain) to the dissipation frequency (energy needed by the
+   !! molecule to be evaporated from the grain surface). This ratio help to determine if a species evaporate after its formation
+   !! on the grain surface. Since the dissipation frequency is usually unknown, this ratio is a free parameter. A common value is 1%.
    real(double_precision) :: fraction_enthalpy1 ! Fraction of the enthalpy of reaction transfered to the product in case of 1 product for the chemical evaporation of Fredon et al.
    real(double_precision) :: fraction_enthalpy2 ! Fraction of the enthalpy of reaction transfered to the product in case of 2 products for the chemical evaporation of Fredon et al.
 
@@ -226,7 +228,7 @@ module global_variables
    real(double_precision), dimension(:), allocatable :: grid_sample !< dim(spatial_resolution) 1D sampling [cm] Must be linearly and equally spaced because of how the diffusion is treated.
    real(double_precision), dimension(:), allocatable :: gas_temperature !< dim(spatial_resolution) current gas temperature [K]
    real(double_precision), dimension(:), allocatable :: visual_extinction !< dim(spatial_resolution) visual extinction [mag] of the molecular cloud (or other astronomical object).
-  !! It's the magnitude attenuation, difference from the absolute magnitude of the object and its apparent magnitude
+   !! It's the magnitude attenuation, difference from the absolute magnitude of the object and its apparent magnitude
    real(double_precision), dimension(:), allocatable :: dust_temperature !< dim(spatial_resolution) current dust temperature [K]
    real(double_precision), dimension(:), allocatable :: tmp_grain_temperature !< Grain temperature [K]
    real(double_precision), dimension(:), allocatable :: H_number_density !< dim(spatial_resolution) [part/cm^3] Total H number density (both H and H2), representing the total gas density
@@ -269,7 +271,7 @@ module global_variables
 
    integer :: is_3_phase !< Flag for 3 phase model. 1:Activated, 0:2 phase model
    integer :: IS_TEST = 1 !< 1:True, 0:False. To thoroughly test reactions and stuff before running the code. This can take a few seconds
-  !! so you might switch it off when running several simulations with the exact same chemical network.
+   !! so you might switch it off when running several simulations with the exact same chemical network.
    integer :: is_dust_1D !< ! Reading the grain abundance and the NH/AV factor in the 1D_static.dat file (mostly for disks)
    integer :: IS_GRAIN_REACTIONS !< Accretion, grain surface reactions
    integer :: IS_H2_ADHOC_FORM !< Ad hoc formation of H2 on grain surfaces (1=activated)
@@ -288,7 +290,7 @@ module global_variables
 
    ! About IS_STRUCTURE_EVOLUTION, describing the evolution of the physical structure properties with time
    integer :: IS_STRUCTURE_EVOLUTION = 0 !< if 1, physical structure properties evolve with time. They come from structure_evolution.dat file, containing
-  !! {time [Myr], Av [mag], number density [part/cm3], gas temperature [K] and possibly grain temperature [K]} for the structure
+   !! {time [Myr], Av [mag], number density [part/cm3], gas temperature [K] and possibly grain temperature [K]} for the structure
    procedure(get_structure_properties_interface), pointer :: get_structure_properties
 
    abstract interface
@@ -310,7 +312,7 @@ module global_variables
    end interface
 
    procedure(get_timestep_interface), pointer :: get_timestep !< Pointer that compute the next integration sub-step
-  !! (withing an output step) depending on the situation (1D or not, and the type of 1D)
+   !! (withing an output step) depending on the situation (1D or not, and the type of 1D)
 
    abstract interface
       subroutine get_timestep_interface(current_time, final_time, next_timestep)
@@ -321,7 +323,7 @@ module global_variables
          ! Inputs
          real(double_precision), intent(in) :: current_time !<[in] current time [s]
          real(double_precision), intent(in) :: final_time !<[in] Final output time of the current
-      !! loop occurence. The last sub-step must lead exactly to this time [s]
+         !! loop occurence. The last sub-step must lead exactly to this time [s]
 
          ! Outputs
          real(double_precision), intent(out) :: next_timestep !<[out] The next integration sub timestep withing an output integration step [s]
@@ -331,7 +333,7 @@ module global_variables
 
    character(len=80) :: STRUCTURE_TYPE = '0D' !< (0D, 1D_no_diff)
    procedure(struc_diffusion_interface), pointer :: structure_diffusion !< Pointer that diffuse the structure
-  !! (mainly abundances) for a given timestep
+   !! (mainly abundances) for a given timestep
 
    abstract interface
       subroutine struc_diffusion_interface(timestep, temp_abundances)
@@ -344,8 +346,8 @@ module global_variables
 
          ! Inputs/Outputs
          real(double_precision), dimension(:, :), intent(inout) :: temp_abundances !<[in,out] dim(nb_species, spatial_resolution)
-      !! The abundances for all species, and
-      !! all 1D mesh points (relative to H) [number ratio]
+         !! The abundances for all species, and
+         !! all 1D mesh points (relative to H) [number ratio]
 
       end subroutine struc_diffusion_interface
    end interface
@@ -353,7 +355,7 @@ module global_variables
    ! About the optimization so that, for each species, we only check the reactions we know the species is involved.
    integer :: max_reactions_same_species !< Maximum number of reactions in which any species will be involved. Used to set the array 'relevant_reactions'
    integer, dimension(:, :), allocatable :: relevant_reactions !< dim(max_reactions_same_species, nb_species) For each species, store the list of reactions involving the species.
-  !! When 0 are encountered for a given species, this means that no more reactions involve it. dimensions : (max_reactions_same_species, nb_species)
+   !! When 0 are encountered for a given species, this means that no more reactions involve it. dimensions : (max_reactions_same_species, nb_species)
    integer, dimension(:), allocatable :: nb_reactions_using_species !< dim(nb_species) For each species, the number of reactions in which it is used
 
    ! For LSODES
@@ -361,20 +363,20 @@ module global_variables
    integer :: liw !< declared length of IWORK (in user dimension).
    integer, dimension(:), allocatable :: IWORK !< dim(liw) integer work array of length at least 30.
    real(double_precision), dimension(:), allocatable :: RWORK !< dim(lrw) real work array of length at least:
-  !!\n             20 + 16*NEQ            for MF = 10,
-  !!\n             20 + (2 + 1./LENRAT)*NNZ + (11 + 9./LENRAT)*NEQ
-  !!\n                                    for MF = 121 or 222,
-  !!\n          where:
-  !!\n          NNZ    = the number of nonzero elements in the sparse
-  !!\n                   Jacobian (if this is unknown, use an estimate), and
-  !!\n          LENRAT = the real to integer wordlength ratio (usually 1 in
-  !!\n                   single precision and 2 in double precision).
-  !!\n          In any case, the required size of RWORK cannot generally
-  !!\n          be predicted in advance if MF = 121 or 222, and the value
-  !!\n          above is a rough estimate of a crude lower bound.  Some
-  !!\n          experimentation with this size may be necessary.
-  !!\n          (When known, the correct required length is an optional
-  !!\n          output, available in IWORK(17).)
+   !!\n             20 + 16*NEQ            for MF = 10,
+   !!\n             20 + (2 + 1./LENRAT)*NNZ + (11 + 9./LENRAT)*NEQ
+   !!\n                                    for MF = 121 or 222,
+   !!\n          where:
+   !!\n          NNZ    = the number of nonzero elements in the sparse
+   !!\n                   Jacobian (if this is unknown, use an estimate), and
+   !!\n          LENRAT = the real to integer wordlength ratio (usually 1 in
+   !!\n                   single precision and 2 in double precision).
+   !!\n          In any case, the required size of RWORK cannot generally
+   !!\n          be predicted in advance if MF = 121 or 222, and the value
+   !!\n          above is a rough estimate of a crude lower bound.  Some
+   !!\n          experimentation with this size may be necessary.
+   !!\n          (When known, the correct required length is an optional
+   !!\n          output, available in IWORK(17).)
    integer :: nb_nonzeros_values !< number of non-zeros values in the jacobian. This is usefull for ODEPACK, to increase speed
 
    ! 1D variables
@@ -386,15 +388,15 @@ module global_variables
    logical :: first_step_done = .false. !< do we have currently done the first step of the integrator ?
    integer :: NB_OUTPUTS !< Total number of outputs in the simulation
    character(len=80) :: OUTPUT_TYPE !< Type of output times sampling. linear, log
-  !! linear: Output times are linearly spaced\n
-  !! log   : Outputs times are log-spaced
-  !! Ignored in the case of time evolving physical structure.
+   !! linear: Output times are linearly spaced\n
+   !! log   : Outputs times are log-spaced
+   !! Ignored in the case of time evolving physical structure.
 
    ! Variables to be used by routines to access 'actual' values of differents physical properties.
-  !! This might be not very clear but the thing is : get_temporal_derivatives and get_jacobian have fixed input/output because they are
-  !! joined as external routines in dlsodes. We can't modify and add inputs in these routines unless we change routines in the ODEPACK
-  !! module (which is obviously not possible). Thus, we must access these values as global variable, even if this imply changing theses
-  !! values inside a loop, which is not a proper thing to do in normal, correctly written code.
+   !! This might be not very clear but the thing is : get_temporal_derivatives and get_jacobian have fixed input/output because they are
+   !! joined as external routines in dlsodes. We can't modify and add inputs in these routines unless we change routines in the ODEPACK
+   !! module (which is obviously not possible). Thus, we must access these values as global variable, even if this imply changing theses
+   !! values inside a loop, which is not a proper thing to do in normal, correctly written code.
    real(double_precision) :: actual_gas_temp !< Gas temperature [K]
    real(double_precision) :: actual_dust_temp !< Dust temperature [K]
    real(double_precision) :: actual_av !< Visual extinction [mag]
@@ -411,9 +413,9 @@ contains
    !
    ! DESCRIPTION:
    !> @brief Routine to determine array sizes, namely number of reactions,
-  !! of species, for gas, grain and in total.
-  !! some global size are set (nb_species_for_gas, nb_gas_phase_reactions, nb_species_for_gas, nb_surface_reactions, nb_species, nb_reactions)\n
-  !! This routine prepare allocation of global dynamical arrays
+   !! of species, for gas, grain and in total.
+   !! some global size are set (nb_species_for_gas, nb_gas_phase_reactions, nb_species_for_gas, nb_surface_reactions, nb_species, nb_reactions)\n
+   !! This routine prepare allocation of global dynamical arrays
    !
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_array_sizes()
@@ -646,9 +648,9 @@ contains
    !
    ! DESCRIPTION:
    !> @brief From the label of each species, determine if this is a gas
-  !! phase or a surface species. Set the values of nb_gaseous_species and
-  !! nb_surface_species global parameters that count the total number of species
-  !! in each category.
+   !! phase or a surface species. Set the values of nb_gaseous_species and
+   !! nb_surface_species global parameters that count the total number of species
+   !! in each category.
    !
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_gas_surface_species()
