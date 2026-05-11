@@ -13,7 +13,7 @@ You will need 3 tools to be able to use Nautilus:
 To start, you need to fetch the latest version of nautilus using *git*.
 
 ```shell
-git clone https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus.git Nautilus
+git clone https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus.git Nautilus
 cd Nautilus
 ```
 
