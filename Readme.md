@@ -1,5 +1,19 @@
 # Nautilus gas-grain code for astrochemistry
 
+[![GitLab](https://img.shields.io/badge/gitlab-%23181717.svg?style=for-the-badge&logo=gitlab&logoColor=white)](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus)
+[![Open in Dev Containers](https://img.shields.io/badge/Dev%20Containers-Open-blue?style=for-the-badge&logo=linuxcontainers)](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus)
+[![view - Documentation](https://img.shields.io/badge/view-Documentation-blue?style=for-the-badge)](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus/-/package_files/22892/download "Go to project documentation")
+
+<!-- Reference badge devcontainer: https://code.visualstudio.com/docs/devcontainers/create-dev-container#_add-an-open-in-dev-container-badge -->
+
+[![CMake](https://img.shields.io/badge/CMake-%23008FBA.svg?style=for-the-badge&logo=cmake&logoColor=white)](https://cmake.org/)
+![Fortran](https://img.shields.io/badge/Fortran-%23734F96.svg?style=for-the-badge&logo=fortran&logoColor=white)
+![Python](https://img.shields.io/badge/python>=3.11-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
+
+## Description
+
+
+
 ## Compile, install and use Nautilus
 
 ### Prerequisites
@@ -139,8 +153,6 @@ enable_nautilus # Use the alias previously defined.
 nautilus-plot-abundances species=CO,H2O
 ```
 
-## Link to Nautilus documentation
-
-[link](https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus/-/package_files/302/download)
+## Contact
 
 Requests or questions can be sent to valentine.wakelam@u-bordeaux.fr
