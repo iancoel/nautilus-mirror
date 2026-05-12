@@ -19,37 +19,17 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
 ]
 dynamic = [ "version" ]
-
 dependencies = [
-    "astropy>=7.1.0",
-    "fortranformat>=2",
-    "h5netcdf[h5py]>=1.6.4",
-    "h5py>=3.12.1",
-    "matplotlib>=3.9.3",
-    "numpy>=2.0.2",
-    "pydantic>=2.10.3",
-    "scipy>=1.14.1",
-    "sqlalchemy>=2.0.39",
-    "xarray>=2025.4.0",
+    "h5netcdf>=1.8.1",
+    "h5py>=3.16",
+    "loguru>=0.7.3",
+    "matplotlib>=3.10.9",
+    "pint-xarray>=0.6.1",
+    "rich>=14.3.2",
+    "tyro>=1.0.13",
+    "xarray>=2026.4",
 ]
-
-optional-dependencies.build-tools = [
-    "meson>=1.10.1",
-    "ninja>=1.11.1.2",
-]
-
-optional-dependencies.cli = [
-    "pyqt5>=5.15.11",
-]
-
-scripts.nautilus-clean = "nautilus_scripts.clean:main"
-scripts.nautilus-compare-abundances = "nautilus_scripts.compare_abundances:main"
-scripts.nautilus-plot-abundances = "nautilus_scripts.plot_abundances:main"
-scripts.nautilus-plot-abundances-1Dstatic = "nautilus_scripts.plot_abundances_1Dstatic:main"
-scripts.nautilus-plot-abundances_ylin = "nautilus_scripts.plot_abundances_ylin:main"
-scripts.nautilus-trace-species = "nautilus_scripts.trace_species:main"
-
-scripts.nautilus-clean = "nautilus_astrochem.cli.clean:main"
+scripts.nautilus-astrochem = "nautilus_astrochem.cli.dispatcher:main"
 
 [dependency-groups]
 dev = [
@@ -81,14 +61,10 @@ skip = [
     "*-musllinux*",
     "cp314t-*",
 ]
-
-[tool.cibuildwheel.linux]
-before-all = [
+linux.before-all = [
     "yum install -y netcdf-devel netcdf-fortran-devel",
 ]
-
-[tool.cibuildwheel.macos]
-before-all = [
+macos.before-all = [
     "brew update",
     "brew install gcc netcdf",
 ]
@@ -99,7 +75,7 @@ max_supported_python = "3.13"
 
 [tool.pytest]
 ini_options.minversion = "7.0"
-ini_options.addopts = "-p no:warnings" # --cov --capture=no
+ini_options.addopts = "-p no:warnings"  # --cov --capture=no
 ini_options.testpaths = [ "tests" ]
 
 [tool.coverage]
