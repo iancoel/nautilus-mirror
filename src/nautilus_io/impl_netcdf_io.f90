@@ -248,7 +248,7 @@ contains
       ! Assign units to the coordinate variables.
       ! Setting `''` or `' '` seem to not be supported.
       call check(nf90_put_att(ncid=ncids%ncid, varid=ncids%cvars%time, name='units', values='s'))
-      call check(nf90_put_att(ncids%ncid, ncids%cvars%spatial, 'units', 'm'))
+      call check(nf90_put_att(ncids%ncid, ncids%cvars%spatial, 'units', 'cm'))
       ! call check(nf90_put_att(ncid, varid_species, 'units', ''))
       ! call check(nf90_put_att(ncid, varid_reactions, 'units', ''))
       ! call check(nf90_put_att(ncid, varid_mol_column_density, 'units', '' ))
