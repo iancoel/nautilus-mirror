@@ -21,13 +21,14 @@ dynamic = [ "version" ]
 dependencies = [
     "astropy>=7.1.0",
     "fortranformat>=2",
+    "h5netcdf[h5py]>=1.6.4",
     "h5py>=3.12.1",
     "matplotlib>=3.9.3",
     "numpy>=2.0.2",
     "pydantic>=2.10.3",
     "scipy>=1.14.1",
     "sqlalchemy>=2.0.39",
-    "xarray[complete]>=2025.4.0",
+    "xarray>=2025.4.0",
 ]
 
 optional-dependencies.build-tools = [
