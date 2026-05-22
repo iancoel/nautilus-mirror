@@ -135,7 +135,7 @@ contains
 
       open (45, file=filename_output, form='unformatted')
 
-      write (45) reaction_rates_1D
+      write (45) transpose(reaction_rates_1D)
 
       close (45)
 

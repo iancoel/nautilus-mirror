@@ -286,7 +286,7 @@ program Gasgrain
                                            itol=itol, atol=ABSOLUTE_TOLERANCE, itask=itask, iopt=iopt, mf=mf, & ! Inputs
                                            istate=istate) ! Output
 
-            reaction_rates_1D(x_i, 1:nb_reactions) = reaction_rates(1:nb_reactions)
+            reaction_rates_1D(1:nb_reactions, x_i) = reaction_rates(1:nb_reactions)
 
             if (istate == -3) stop
 

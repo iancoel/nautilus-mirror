@@ -144,7 +144,7 @@ module global_variables
    real(double_precision), allocatable, dimension(:) :: RATE_B !< dim(nb_reactions) Coefficient used to compute the reaction rate. Formula (and unit) is different in function of the reaction type.
    real(double_precision), allocatable, dimension(:) :: RATE_C !< dim(nb_reactions) Coefficient used to compute the reaction rate. Formula (and unit) is different in function of the reaction type.
    real(double_precision), allocatable, dimension(:) :: reaction_rates !< dim(nb_reactions) reaction rate [unit depend on the reaction]
-   real(double_precision), allocatable, dimension(:, :) :: reaction_rates_1D !< dim(spatial_resolution,nb_reactions) reaction rate for all spatial point at one time step [unit depend on the reaction]
+   real(double_precision), allocatable, dimension(:, :) :: reaction_rates_1D !< dim(nb_reactions, spatial_resolution) reaction rate for all spatial point at one time step [unit depend on the reaction]
    real(double_precision), allocatable, dimension(:) :: REACTION_TMIN !< dim(nb_reactions) min temperature boundary of each reactions [K]
    real(double_precision), allocatable, dimension(:) :: REACTION_TMAX !< dim(nb_reactions) max temperature boundary of each reactions [K]
    real(double_precision), allocatable, dimension(:) :: SURF_REACT_PROBA !< dim(nb_reactions) probability for the surface reactions to
@@ -525,8 +525,8 @@ contains
       allocate (reaction_rates(nb_reactions))
       reaction_rates(1:nb_reactions) = 0.d0
 
-      allocate (reaction_rates_1D(spatial_resolution, nb_reactions))
-      reaction_rates_1D(1:spatial_resolution, 1:nb_reactions) = 0.d0
+      allocate (reaction_rates_1D(nb_reactions, spatial_resolution))
+      reaction_rates_1D(1:nb_reactions, 1:spatial_resolution) = 0.d0
 
       allocate (barr_nodiff(nb_reactions))
       barr_nodiff(1:nb_reactions) = 0.d0
