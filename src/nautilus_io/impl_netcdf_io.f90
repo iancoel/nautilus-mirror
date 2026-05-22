@@ -60,9 +60,6 @@ module nautilus_netcdf_io
 
       integer :: CR_IONISATION_RATE_1D
 
-      integer :: nb_surf_layer
-      integer :: nb_mantle_layer
-
       integer :: abundances
       integer :: rates
       integer :: col_dens
@@ -125,10 +122,10 @@ contains
       default_fill_value = -1.
 
       ! Values for coordinates
-      mol_column_density_default(1) = "H_column_density"
-      mol_column_density_default(2) = "H2_column_density"
-      mol_column_density_default(3) = "CO_column_density"
-      mol_column_density_default(4) = "N2_column_density"
+      mol_column_density_default(1) = "H"
+      mol_column_density_default(2) = "H2"
+      mol_column_density_default(3) = "CO"
+      mol_column_density_default(4) = "N2"
 
       do i = 1, MAX_REACTANTS
          write (reactants_default(i), '(A,I0)') 'reactant ', i
@@ -209,6 +206,7 @@ contains
    end subroutine create_dimensions
 
    subroutine define_coordinates()
+      ! Define the variables to be used as coordinates.
       use netcdf, only: nf90_def_var, nf90_put_att, nf90_def_var_deflate
       use netcdf, only: NF90_INT, NF90_CHAR, NF90_FP => NF90_DOUBLE
 
@@ -226,6 +224,7 @@ contains
                               [ncids%cdims%str_11, ncids%cdims%elemental_species], &
                               ncids%cvars%elemental_species))
 
+      ! This coordinates is an array of strings pretty heavy, use compression on it
       call check(nf90_def_var(ncids%ncid, 'reactions', NF90_CHAR, [ncids%cdims%str_reaction, ncids%cdims%reactions], ncids%cvars%reactions))
       call check(nf90_def_var_deflate(ncids%ncid, ncids%cvars%reactions, shuffle=1, deflate=1, deflate_level=4))
 
@@ -255,6 +254,8 @@ contains
    end subroutine define_coordinates
 
    subroutine define_variables(shapes)
+      ! Define the variables used to stores values.
+
       use netcdf, only: nf90_def_var, nf90_def_var_chunking, nf90_def_var_deflate, nf90_put_att
       use netcdf, only: NF90_INT, NF90_CHUNKED
       use global_variables, only: is_3_phase
@@ -265,7 +266,7 @@ contains
 
       !  Create the netCDF variables.
       ! https://docs.unidata.ucar.edu/netcdf-fortran/current/f90-variables.html
-      call define_real_var(ncids%ncid, 'rates', [ncids%cdims%spatial, ncids%cdims%reactions, ncids%cdims%time], &
+      call define_real_var(ncids%ncid, 'rates', [ncids%cdims%reactions, ncids%cdims%spatial, ncids%cdims%time], &
                            ncids%vars%rates)
 
       call define_real_var(ncids%ncid, 'abundances', [ncids%cdims%species, ncids%cdims%spatial, ncids%cdims%time], &
@@ -280,17 +281,12 @@ contains
       call define_real_var(ncids%ncid, 'CR_IONISATION_RATE_1D', shared_dims, ncids%vars%CR_IONISATION_RATE_1D, units='s-1')
 
       call define_real_var(ncids%ncid, 'col_dens', &
-                           [ncids%cdims%spatial, ncids%cdims%mol_column_density, ncids%cdims%time], &
+                           [ncids%cdims%mol_column_density, ncids%cdims%spatial, ncids%cdims%time], &
                            ncids%vars%col_dens, units='cm-2')
 
       call define_real_var(ncids%ncid, 'elemental_mass', &
                            [ncids%cdims%elemental_species], &
                            ncids%vars%elemental_mass, units='AMU')
-
-      if (is_3_phase /= 0) then
-         call define_real_var(ncids%ncid, 'nb_surf_layer', [ncids%cdims%time], ncids%vars%nb_surf_layer)
-         call define_real_var(ncids%ncid, 'nb_mantle_layer', [ncids%cdims%time], ncids%vars%nb_mantle_layer)
-      end if
 
       ! Chemistry network
       call check(nf90_def_var(ncids%network_ncid, 'reaction_reactants', NF90_INT, &
@@ -305,21 +301,21 @@ contains
       call check(nf90_def_var(ncids%network_ncid, 'reaction_id', NF90_INT, [ncids%cdims%reactions], ncids%vars%reaction_id))
 
       ! For nautilus_rates
-      call define_real_var(ncids%ncid, 'reaction_fluxes', [ncids%cdims%spatial, ncids%cdims%time, ncids%cdims%reactions], ncids%vars%reaction_fluxes)
+      call define_real_var(ncids%ncid, 'reaction_fluxes', [ncids%cdims%reactions, ncids%cdims%spatial, ncids%cdims%time], ncids%vars%reaction_fluxes)
       call define_real_var(ncids%ncid, 'species_destruction_rates', &
-                           [ncids%cdims%spatial, ncids%cdims%time, ncids%cdims%reactions, ncids%cdims%species], &
+                           [ncids%cdims%reactions, ncids%cdims%species, ncids%cdims%spatial, ncids%cdims%time], &
                            ncids%vars%species_destruction_rates)
       call define_real_var(ncids%ncid, 'species_production_rates', &
-                           [ncids%cdims%spatial, ncids%cdims%time, ncids%cdims%reactions, ncids%cdims%species], &
+                           [ncids%cdims%reactions, ncids%cdims%species, ncids%cdims%spatial, ncids%cdims%time], &
                            ncids%vars%species_production_rates)
 
       call check(nf90_put_att(ncids%ncid, ncids%vars%reaction_fluxes, '_FillValue', 0.d0))
       call check(nf90_put_att(ncids%ncid, ncids%vars%species_destruction_rates, '_FillValue', 0.d0))
       call check(nf90_put_att(ncids%ncid, ncids%vars%species_production_rates, '_FillValue', 0.d0))
 
-      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%reaction_fluxes, NF90_CHUNKED, [shapes%nb_spatial, shapes%nb_outputs, 1]))
-      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%species_destruction_rates, NF90_CHUNKED, [shapes%nb_spatial, shapes%nb_outputs, shapes%nb_reactions, 1]))
-      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%species_production_rates, NF90_CHUNKED, [shapes%nb_spatial, shapes%nb_outputs, shapes%nb_reactions, 1]))
+      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%reaction_fluxes, NF90_CHUNKED, [shapes%nb_reactions, 1, 1]))
+      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%species_destruction_rates, NF90_CHUNKED, [shapes%nb_reactions, shapes%nb_species, 1, 1]))
+      call check(nf90_def_var_chunking(ncids%ncid, ncids%vars%species_production_rates, NF90_CHUNKED, [shapes%nb_reactions, shapes%nb_species, 1, 1]))
 
       call check(nf90_def_var_deflate(ncids%ncid, ncids%vars%reaction_fluxes, shuffle=1, deflate=1, deflate_level=4))
       call check(nf90_def_var_deflate(ncids%ncid, ncids%vars%species_destruction_rates, shuffle=1, deflate=1, deflate_level=4))
@@ -348,7 +344,7 @@ contains
       call check(nf90_put_var(ncids%ncid, ncids%vars%rates, &
                               reaction_rates_1D, &
                               start=[1, 1, index], &
-                              count=[spatial_resolution, nb_reactions, 1]))
+                              count=[nb_reactions, spatial_resolution, 1]))
    end subroutine write_current_rates
 
    subroutine write_current_output(index)
@@ -482,6 +478,7 @@ contains
    end subroutine write_metadata
 
    subroutine fill_dataset_reactions_str(ncid, varid)
+      ! This function create a string representation of each reaction.
       use netcdf, only: nf90_put_var
       use global_variables, only: REACTION_STR_LEN, nb_reactions, REACTION_COMPOUNDS_NAMES, REACTION_ID
 

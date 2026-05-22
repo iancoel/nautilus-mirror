@@ -86,9 +86,9 @@ contains
       use netcdf, only: nf90_inq_ncid, nf90_inq_varid, nf90_get_var
 
       integer, intent(in) :: ncid
-      real(double_precision), dimension(:, :, :), allocatable, intent(out) :: abundances !< abundances over time for each species. (nb_species, spatial_resolution,nb_outputs)
-      real(double_precision), dimension(:, :), allocatable, intent(out) :: H_number_density !< H_number_density (spatial_resolution,nb_outputs)
-      real(double_precision), dimension(:, :, :), allocatable, intent(out) :: reaction_rates !< (spatial_resolution, nb_reactions, nb_outputs)
+      real(double_precision), dimension(:, :, :), allocatable, intent(out) :: abundances !< abundances over time for each species. (nb_species, nb_spatial, nb_outputs)
+      real(double_precision), dimension(:, :), allocatable, intent(out) :: H_number_density !< H_number_density (nb_spatial,nb_outputs)
+      real(double_precision), dimension(:, :, :), allocatable, intent(out) :: reaction_rates !< (nb_reactions, nb_spatial, nb_outputs)
 
       integer, dimension(:, :), allocatable, intent(out) :: reactant_compounds_id !< (nb_reactants, nb_reactions)
       integer, dimension(:, :), allocatable, intent(out) :: product_compounds_id !< (nb_products, nb_reactions)
@@ -115,7 +115,7 @@ contains
       allocate (H_number_density(nb_spatial, nb_outputs))
 
       if (allocated(reaction_rates)) deallocate (reaction_rates)
-      allocate (reaction_rates(nb_spatial, nb_reactions, nb_outputs))
+      allocate (reaction_rates(nb_reactions, nb_spatial, nb_outputs))
 
       if (allocated(reactant_compounds_id)) deallocate (reactant_compounds_id)
       allocate (reactant_compounds_id(nb_reactants, nb_reactions))
@@ -138,11 +138,11 @@ contains
    end subroutine read_reaction_fluxes_inputs
 
    subroutine compute_reaction_fluxes(reaction_rates, densities_species, reactant_compounds_id, reaction_fluxes)
-      real(double_precision), dimension(:, :, :), intent(in) :: reaction_rates !< (spatial_resolution, nb_reactions, nb_outputs)
+      real(double_precision), dimension(:, :, :), intent(in) :: reaction_rates !< (nb_reactions, spatial_resolution, nb_outputs)
       real(double_precision), dimension(:, :, :), intent(in) :: densities_species !< (nb_species + 1, nb_spatial, nb_outputs)
       integer, dimension(:, :), intent(in) :: reactant_compounds_id !< (nb_reactants, nb_reactions)
 
-      real(double_precision), dimension(:, :, :), allocatable, intent(out) :: reaction_fluxes !< (spatial_resolution, nb_outputs, nb_reactions)
+      real(double_precision), dimension(:, :, :), allocatable, intent(out) :: reaction_fluxes !< (nb_reactions, spatial_resolution, nb_outputs)
 
       integer :: nb_spatial, nb_outputs, nb_reactions, nb_reactants
       integer :: i_r, j
@@ -207,8 +207,8 @@ contains
       integer, dimension(:, :), intent(in) :: reactant_compounds_id !< (nb_reactants, nb_reactions)
       integer, dimension(:, :), intent(in) :: product_compounds_id !< (nb_products, nb_reactions)
 
-      real(double_precision), dimension(:, :, :, :), allocatable, intent(out) :: species_destruction_rates !< (nb_spatial, nb_outputs,nb_reactions,nb_species)
-      real(double_precision), dimension(:, :, :, :), allocatable, intent(out) :: species_production_rates !< (nb_spatial, nb_outputs,nb_reactions,nb_species)
+      real(double_precision), dimension(:, :, :, :), allocatable, intent(out) :: species_destruction_rates !< (nb_reactions, nb_species, nb_spatial, nb_outputs)
+      real(double_precision), dimension(:, :, :, :), allocatable, intent(out) :: species_production_rates !< (nb_reactions, nb_species, nb_spatial, nb_outputs)
 
       integer :: nb_species, nb_spatial, nb_outputs, nb_reactions, nb_reactants, nb_products
       integer :: i_r, i_s, j
@@ -223,10 +223,10 @@ contains
       nb_products = size(product_compounds_id, 1)
 
       if (allocated(species_production_rates)) deallocate (species_production_rates)
-      allocate (species_production_rates(nb_spatial, nb_outputs, nb_reactions, nb_species))
+      allocate (species_production_rates(nb_reactions, nb_species, nb_spatial, nb_outputs))
 
       if (allocated(species_destruction_rates)) deallocate (species_destruction_rates)
-      allocate (species_destruction_rates(nb_spatial, nb_outputs, nb_reactions, nb_species))
+      allocate (species_destruction_rates(nb_reactions, nb_species, nb_spatial, nb_outputs))
 
       species_production_rates = 0.d0
       species_destruction_rates = 0.d0
