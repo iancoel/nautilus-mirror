@@ -259,22 +259,19 @@ program Gasgrain
                print *, "Warning the temperature range is above the validity domain of the complex induced reaction mechanism..."
             end if
 
+            ! Computes column densities
             if ((x_i == 1)) then
-
                NH_z(x_i) = actual_av/AV_NH_ratio*abundances(indH, x_i)
                NH2_z(x_i) = actual_av/AV_NH_ratio*abundances(indH2, x_i)
                NN2_z(x_i) = actual_av/AV_NH_ratio*abundances(indN2, x_i)
                NCO_z(x_i) = actual_av/AV_NH_ratio*abundances(indCO, x_i)
-
             else
-
                grid_cell_size = abs(grid_sample(x_i) - grid_sample(x_i - 1))
 
                NH_z(x_i) = NH_z(x_i - 1) + actual_gas_density*grid_cell_size*abundances(indH, x_i)
                NH2_z(x_i) = NH2_z(x_i - 1) + actual_gas_density*grid_cell_size*abundances(indH2, x_i)
                NN2_z(x_i) = NN2_z(x_i - 1) + actual_gas_density*grid_cell_size*abundances(indN2, x_i)
                NCO_z(x_i) = NCO_z(x_i - 1) + actual_gas_density*grid_cell_size*abundances(indCO, x_i)
-
             end if
 
             NH = NH_z(x_i)
@@ -328,10 +325,12 @@ program Gasgrain
          call write_H2_CO_col_dens(index=output_idx)
 
          if (spatial_resolution == 1) then
+            ! TODO: Should it be optional
             call check_conservation(abundances(1:nb_species, 1))
          end if
 
          ! We did one timestep. We update the diffusion for this timestep (mainly species diffusion)
+         ! TODO: No structure diffusion seems to be done
          call structure_diffusion(timestep=integration_timestep, temp_abundances=abundances(1:nb_species, 1:spatial_resolution))
 
          current_time = current_time + integration_timestep ! New current time at which abundances are valid
