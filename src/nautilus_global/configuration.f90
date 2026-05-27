@@ -96,7 +96,6 @@ contains
 
       integer :: i, argc
       character(len=4096) :: arg, value
-      character(len=4096) :: network_dir
 
       argc = command_argument_count()
 

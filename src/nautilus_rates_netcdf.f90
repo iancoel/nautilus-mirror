@@ -1,29 +1,325 @@
+module nautilus_rates_inputs
+   use numerical_types, only: double_precision
+   implicit none(type, external)
+   private
+   type network_shape_t
+      integer :: nb_reactions
+      integer :: nb_species
+
+      integer :: nb_reactants = 3
+      integer :: nb_products = 5
+   end type network_shape_t
+
+   type network_t
+      type(network_shape_t) :: shape
+
+      integer, dimension(:, :), allocatable :: reactant_compounds_id !< (nb_reactants, nb_reactions)
+      integer, dimension(:, :), allocatable :: product_compounds_id !< (nb_products, nb_reactions)
+   end type network_t
+
+   type inputs_t
+      !< Values read from the nautilus simulation
+
+      integer :: nb_outputs
+      integer :: nb_spatial
+
+      type(network_t) :: network
+
+      real(double_precision), dimension(:, :, :), allocatable :: abundances !< abundances over time for each species. (nb_species, nb_spatial,nb_outputs)
+      real(double_precision), dimension(:, :), allocatable :: H_number_density !< H_number_density (nb_spatial,nb_outputs)
+      real(double_precision), dimension(:, :, :), allocatable :: reaction_rates !< ( nb_reactions,nb_spatial, nb_outputs)
+
+   contains
+      procedure :: read_inputs
+   end type inputs_t
+
+   public :: network_t, inputs_t
+contains
+   subroutine read_inputs(self, ncid)
+      use netcdf, only: nf90_inq_ncid, nf90_inq_varid, nf90_get_var
+      use nautilus_netcdf_io, only: check
+
+      class(inputs_t), intent(inout) :: self
+      integer, intent(in) :: ncid
+
+      integer :: varid, grp_network_id, grp_properties_id
+      integer :: nb_outputs, nb_spatial, nb_species, nb_reactions, nb_reactants, nb_products
+
+      ! Get subgroup ids
+      call check(nf90_inq_ncid(ncid, 'network', grp_network_id))
+      call check(nf90_inq_ncid(ncid, 'properties', grp_properties_id))
+
+      ! Get shape from netcdf (reactants/products dims live in the `network` group)
+      nb_outputs = get_len_dim(ncid, 'time')
+      nb_spatial = get_len_dim(ncid, 'spatial')
+
+      nb_species = get_len_dim(ncid, 'species')
+      nb_reactions = get_len_dim(ncid, 'reactions')
+      nb_reactants = get_len_dim(grp_network_id, 'reactants')
+      nb_products = get_len_dim(grp_network_id, 'products')
+
+      ! Allocate outputs
+      self%nb_outputs = nb_outputs
+      self%nb_spatial = nb_spatial
+      allocate (self%abundances(nb_species, nb_spatial, nb_outputs))
+      allocate (self%H_number_density(nb_spatial, nb_outputs))
+      allocate (self%reaction_rates(nb_reactions, nb_spatial, nb_outputs))
+
+      self%network%shape%nb_species = nb_species
+      self%network%shape%nb_reactions = nb_reactions
+      self%network%shape%nb_reactants = nb_reactants
+      self%network%shape%nb_products = nb_products
+      allocate (self%network%reactant_compounds_id(nb_reactants, nb_reactions))
+      allocate (self%network%product_compounds_id(nb_products, nb_reactions))
+
+      ! Read outputs
+      call check(nf90_inq_varid(ncid, 'abundances', varid))
+      call check(nf90_get_var(ncid, varid, self%abundances))
+
+      call check(nf90_inq_varid(grp_properties_id, 'H_number_density', varid))
+      call check(nf90_get_var(grp_properties_id, varid, self%H_number_density))
+
+      call check(nf90_inq_varid(ncid, 'rates', varid))
+      call check(nf90_get_var(ncid, varid, self%reaction_rates))
+
+      call check(nf90_inq_varid(grp_network_id, 'reaction_reactants', varid))
+      call check(nf90_get_var(grp_network_id, varid, self%network%reactant_compounds_id))
+
+      call check(nf90_inq_varid(grp_network_id, 'reaction_products', varid))
+      call check(nf90_get_var(grp_network_id, varid, self%network%product_compounds_id))
+   end subroutine read_inputs
+
+   function get_len_dim(ncid, dim_name) result(len)
+      use netcdf, only: nf90_inq_dimid, nf90_inquire_dimension
+      use nautilus_netcdf_io, only: check
+
+      integer, intent(in) :: ncid
+      character(*), intent(in) :: dim_name
+
+      integer :: len
+      integer :: dimid
+
+      call check(nf90_inq_dimid(ncid, dim_name, dimid))
+      call check(nf90_inquire_dimension(ncid, dimid, len=len))
+   end function get_len_dim
+end module nautilus_rates_inputs
+
+module nautilus_rates_computations
+   use nautilus_rates_inputs, only: network_t
+   use numerical_types, only: double_precision
+   implicit none(type, external)
+   private
+   type species_rate_t
+      !< This type allows to describe the rates of a species in function of a reaction.
+      ! Only the non null components are stored.
+
+      ! This can be seen as a CSR (compressed sparse row) format for the
+      ! species x reactions matrix (row = species, column = reaction), where each
+      ! stored non-zero entry is itself a (nb_spatial, nb_outputs) array of rates.
+
+      integer :: n_non_zeros !< Must be equal to `cumsum_reactions_per_species(nb_species+1)`
+      integer, dimension(:), allocatable :: cumsum_reactions_per_species !< (nb_species + 1,) Cumulative sum of the number of reaction where species present
+      integer, dimension(:), allocatable :: reactions_per_species !< (n_non_zeros,) Contiguous array of bucket of size `cumsum_reactions_per_species(i) - cumsum_reactions_per_species(i+1)`
+      ! In each bucket the reaction index where the species is present.
+      ! This allows to index linearly the only the non zero part of the product between species and reactions.
+
+      real(double_precision), dimension(:, :, :), allocatable :: rates !< ( nb_spatial, nb_outputs, n_non_zeros) rates of change of a species in function of a reaction.
+
+   contains
+      procedure :: fill_rates
+   end type species_rate_t
+
+   type species_rates_t
+      !< Store the rates of dewstruction/production per species for each non-zeros reactions
+      integer :: nb_spatial
+      integer :: nb_outputs
+      integer :: nb_species
+
+      type(species_rate_t) :: destruction
+      type(species_rate_t) :: production
+
+   contains
+      procedure :: from_network
+   end type species_rates_t
+
+   public :: species_rates_t
+contains
+   pure function cumsum(v)
+      integer, dimension(:), intent(in) :: v
+
+      integer :: i
+      integer, dimension(size(v) + 1) :: cumsum
+
+      cumsum = [(sum(v(1:i)), i=0, size(v))]
+   end function cumsum
+
+   subroutine from_network(self, network, nb_spatial, nb_outputs)
+      class(species_rates_t), intent(inout) :: self
+
+      type(network_t), intent(in) :: network
+      integer, intent(in) :: nb_spatial
+      integer, intent(in) :: nb_outputs
+
+      ! Get shapes
+      self%nb_spatial = nb_spatial
+      self%nb_outputs = nb_outputs
+      self%nb_species = network%shape%nb_species
+
+      call compute_species_bucket_sizes(network, self)
+
+      ! Allocate rest of the arrays
+      allocate (self%destruction%reactions_per_species(self%destruction%n_non_zeros))
+      allocate (self%production%reactions_per_species(self%production%n_non_zeros))
+
+      allocate (self%destruction%rates(nb_spatial, nb_outputs, self%destruction%n_non_zeros))
+      allocate (self%production%rates(nb_spatial, nb_outputs, self%production%n_non_zeros))
+
+      ! Fill buckets
+      call fill_species_buckets(network, self)
+   end subroutine from_network
+
+   subroutine compute_species_bucket_sizes(network, output)
+      type(network_t), intent(in) :: network
+
+      type(species_rates_t), intent(inout) :: output
+
+      integer, dimension(:), allocatable :: nb_reaction_per_species_reactant, nb_reaction_per_species_product !< (nb_species, )
+      integer, dimension(:), allocatable :: last_reaction_reactant, last_reaction_product !< (nb_species, )
+
+      integer :: i_r, i_s, j
+      integer :: nb_species, nb_reactants, nb_products
+
+      nb_reactants = network%shape%nb_reactants
+      nb_products = network%shape%nb_products
+      nb_species = network%shape%nb_species
+
+      ! First step, for each species, identify the number of reactions.
+      ! Allocate counters
+      allocate (nb_reaction_per_species_reactant(nb_species))
+      allocate (nb_reaction_per_species_product(nb_species))
+      nb_reaction_per_species_reactant = 0
+      nb_reaction_per_species_product = 0
+
+      ! Allocate deduplication per side
+      allocate (last_reaction_reactant(nb_species))
+      allocate (last_reaction_product(nb_species))
+      last_reaction_reactant = 0
+      last_reaction_product = 0
+
+      ! Count reactions per species
+      do i_r = 1, network%shape%nb_reactions
+         do j = 1, nb_reactants
+            i_s = network%reactant_compounds_id(j, i_r)
+            if (i_s /= nb_species + 1) then
+               if (last_reaction_reactant(i_s) /= i_r) then
+                  nb_reaction_per_species_reactant(i_s) = nb_reaction_per_species_reactant(i_s) + 1
+                  last_reaction_reactant(i_s) = i_r
+               end if
+            end if
+         end do
+
+         do j = 1, nb_products
+            i_s = network%product_compounds_id(j, i_r)
+            if (i_s /= nb_species + 1) then
+               if (last_reaction_product(i_s) /= i_r) then
+                  nb_reaction_per_species_product(i_s) = nb_reaction_per_species_product(i_s) + 1
+                  last_reaction_product(i_s) = i_r
+               end if
+            end if
+         end do
+      end do
+
+      ! Compute and store cumsum
+      output%destruction%cumsum_reactions_per_species = cumsum(nb_reaction_per_species_reactant)
+      output%production%cumsum_reactions_per_species = cumsum(nb_reaction_per_species_product)
+
+      ! Set number total number of non zeros reactions
+      output%destruction%n_non_zeros = output%destruction%cumsum_reactions_per_species(nb_species + 1)
+      output%production%n_non_zeros = output%production%cumsum_reactions_per_species(nb_species + 1)
+   end subroutine compute_species_bucket_sizes
+
+   subroutine fill_species_buckets(network, output)
+      type(network_t), intent(in) :: network
+      type(species_rates_t), intent(inout) :: output
+
+      integer, dimension(:), allocatable :: cum_reaction_per_species_reactant, cum_reaction_per_species_product !< (nb_species + 1, ), cumulative size of each species bucket
+      integer :: i_r, i_s, j, i_b
+
+      integer :: nb_reactants, nb_products
+      integer :: nb_species
+
+      nb_reactants = network%shape%nb_reactants
+      nb_products = network%shape%nb_products
+      nb_species = network%shape%nb_species
+
+      ! Make a copy of the arrays
+      cum_reaction_per_species_reactant = output%destruction%cumsum_reactions_per_species
+      cum_reaction_per_species_product = output%production%cumsum_reactions_per_species
+
+      ! Fill buckets per species
+      ! cum_reaction_per_species_reactant(i_s) + 1 get the start of the bucket of the i_s-species.
+      ! By incrementing it, we take into account how we fill them.
+      do i_r = 1, network%shape%nb_reactions
+         do j = 1, nb_reactants
+            i_s = network%reactant_compounds_id(j, i_r)
+            if (i_s /= nb_species + 1) then
+               ! Get index for the species
+               i_b = cum_reaction_per_species_reactant(i_s) + 1
+               output%destruction%reactions_per_species(i_b) = i_r
+               ! Store back new index
+               cum_reaction_per_species_reactant(i_s) = i_b
+            end if
+         end do
+
+         do j = 1, nb_products
+            i_s = network%product_compounds_id(j, i_r)
+            if (i_s /= nb_species + 1) then
+               ! Get index for the species
+               i_b = cum_reaction_per_species_product(i_s) + 1
+               output%production%reactions_per_species(i_b) = i_r
+               ! Store back new index
+               cum_reaction_per_species_product(i_s) = i_b
+            end if
+         end do
+      end do
+   end subroutine fill_species_buckets
+
+   subroutine fill_rates(self, reaction_fluxes)
+      class(species_rate_t), intent(inout) :: self
+      real(double_precision), dimension(:, :, :), allocatable, intent(in) :: reaction_fluxes !< ( nb_spatial, nb_outputs, nb_reactions)
+
+      integer :: i
+
+      ! Fill the rates for every entry
+      do concurrent(i=1:self%n_non_zeros)
+         self%rates(:, :, i) = reaction_fluxes(:, :, self%reactions_per_species(i))
+      end do
+
+   end subroutine fill_rates
+
+end module nautilus_rates_computations
+
 program nautilus_rates
-   use netcdf, only: nf90_open, nf90_close, NF90_WRITE, NF90_NOWRITE
    use, intrinsic :: iso_fortran_env
-   use numerical_types
+
+   use netcdf, only: nf90_open, nf90_close, NF90_NOWRITE, NF90_WRITE
+
+   use numerical_types, only: double_precision
    use nautilus_netcdf_io, only: check
+   use nautilus_rates_inputs, only: inputs_t, network_t
+   use nautilus_rates_computations, only: species_rates_t
 
    implicit none(type, external)
 
    character(len=4096) :: filename
+   integer :: ncid
 
-   ! Read
-   real(double_precision), dimension(:, :, :), allocatable :: abundances !< abundances over time for each species. (nb_species, spatial_resolution,nb_outputs)
-   real(double_precision), dimension(:, :), allocatable :: H_number_density !< H_number_density (spatial_resolution,nb_outputs)
-   real(double_precision), dimension(:, :, :), allocatable :: reaction_rates !< (spatial_resolution, nb_reactions, nb_outputs)
-
-   integer, dimension(:, :), allocatable :: reactant_compounds_id !< (nb_reactants, nb_reactions)
-   integer, dimension(:, :), allocatable :: product_compounds_id !< (nb_reactants, nb_reactions)
+   type(inputs_t) :: inputs
+   type(species_rates_t) :: species_rates
 
    ! Computed
-   real(double_precision), dimension(:, :, :), allocatable :: densities_species !< densities over time for each species. (nb_species + 1, spatial_resolution,nb_outputs)
-   real(double_precision), dimension(:, :, :), allocatable :: reaction_fluxes
-
-   real(double_precision), dimension(:, :, :, :), allocatable :: species_destruction_rates
-   real(double_precision), dimension(:, :, :, :), allocatable :: species_production_rates
-
-   integer :: ncid
+   real(double_precision), dimension(:, :, :), allocatable :: densities_species !< densities over time for each species. (nb_species + 1, nb_spatial,nb_outputs)
+   real(double_precision), dimension(:, :, :), allocatable :: reaction_fluxes !< ( nb_spatial, nb_outputs, nb_reactions)
 
    filename = cli_read_netcdf_filename()
    print *, 'Using: `', trim(filename), '`'
@@ -31,26 +327,28 @@ program nautilus_rates
    ! Read the values from netcdf file.
    print *, achar(9), '- Reading nautilus outputs.'
    call check(nf90_open(filename, NF90_NOWRITE, ncid))
-   call read_reaction_fluxes_inputs(ncid, abundances, H_number_density, reaction_rates, reactant_compounds_id, product_compounds_id)
+   call inputs%read_inputs(ncid)
    call check(nf90_close(ncid))
 
-   ! Compute `densities_species`
-   call compute_densities_species(abundances, H_number_density, densities_species)
+   ! Initialize sparse matrix for the species rates
+   call species_rates%from_network(inputs%network, inputs%nb_spatial, inputs%nb_outputs)
 
-   ! Compute `reaction_fluxes`
+   print *, achar(9), '- Computing `densities_species`.'
+   call compute_densities_species(inputs, densities_species)
+
    print *, achar(9), '- Computing `reaction_fluxes`.'
-   call compute_reaction_fluxes(reaction_rates, densities_species, reactant_compounds_id, reaction_fluxes)
+   call compute_reaction_fluxes(inputs, densities_species, reaction_fluxes)
 
    ! Compute species rates
-   print *, achar(9), '- Computing `species_destruction_rates`, `species_production_rates`.'
-   call compute_species_rates(reaction_fluxes, reactant_compounds_id, product_compounds_id, species_destruction_rates, species_production_rates)
+   print *, achar(9), '- Computing destruction/production species rates.'
+   call species_rates%destruction%fill_rates(reaction_fluxes)
+   call species_rates%production%fill_rates(reaction_fluxes)
 
-   ! Write `reaction_fluxes` back to the file.
+   ! Write `reaction_fluxes` and the species rates back to the file.
+   print *, achar(9), '- Writing `fluxes` group.'
    call check(nf90_open(filename, NF90_WRITE, ncid))
-   call write_outputs(ncid, reaction_fluxes, species_destruction_rates, species_production_rates)
+   call write_outputs(ncid, reaction_fluxes, species_rates)
    call check(nf90_close(ncid))
-
-   print *, shape(reaction_fluxes)
 contains
    function cli_read_netcdf_filename() result(filename)
       ! < Get the filename from the command line arguments
@@ -69,91 +367,20 @@ contains
 
    end function cli_read_netcdf_filename
 
-   function get_len_dim(ncid, dim_name) result(len)
-      use netcdf, only: nf90_inq_dimid, nf90_inquire_dimension
-
-      integer, intent(in) :: ncid
-      character(*), intent(in) :: dim_name
-
-      integer :: len
-      integer :: dimid
-
-      call check(nf90_inq_dimid(ncid, dim_name, dimid))
-      call check(nf90_inquire_dimension(ncid, dimid, len=len))
-   end function get_len_dim
-
-   subroutine read_reaction_fluxes_inputs(ncid, abundances, H_number_density, reaction_rates, reactant_compounds_id, product_compounds_id)
-      use netcdf, only: nf90_inq_ncid, nf90_inq_varid, nf90_get_var
-
-      integer, intent(in) :: ncid
-      real(double_precision), dimension(:, :, :), allocatable, intent(out) :: abundances !< abundances over time for each species. (nb_species, nb_spatial, nb_outputs)
-      real(double_precision), dimension(:, :), allocatable, intent(out) :: H_number_density !< H_number_density (nb_spatial,nb_outputs)
-      real(double_precision), dimension(:, :, :), allocatable, intent(out) :: reaction_rates !< (nb_reactions, nb_spatial, nb_outputs)
-
-      integer, dimension(:, :), allocatable, intent(out) :: reactant_compounds_id !< (nb_reactants, nb_reactions)
-      integer, dimension(:, :), allocatable, intent(out) :: product_compounds_id !< (nb_products, nb_reactions)
-
-      integer :: varid, grpid
-      integer :: nb_outputs, nb_spatial, nb_species, nb_reactions, nb_reactants, nb_products
-
-      ! Get network group id
-      call check(nf90_inq_ncid(ncid, 'network', grpid))
-
-      ! Get shape from netcdf
-      nb_outputs = get_len_dim(ncid, 'time')
-      nb_spatial = get_len_dim(ncid, 'spatial')
-      nb_species = get_len_dim(ncid, 'species')
-      nb_reactions = get_len_dim(ncid, 'reactions')
-      nb_reactants = get_len_dim(grpid, 'reactants')
-      nb_products = get_len_dim(grpid, 'products')
-
-      ! Allocate outputs
-      if (allocated(abundances)) deallocate (abundances)
-      allocate (abundances(nb_species, nb_spatial, nb_outputs))
-
-      if (allocated(H_number_density)) deallocate (H_number_density)
-      allocate (H_number_density(nb_spatial, nb_outputs))
-
-      if (allocated(reaction_rates)) deallocate (reaction_rates)
-      allocate (reaction_rates(nb_reactions, nb_spatial, nb_outputs))
-
-      if (allocated(reactant_compounds_id)) deallocate (reactant_compounds_id)
-      allocate (reactant_compounds_id(nb_reactants, nb_reactions))
-
-      if (allocated(product_compounds_id)) deallocate (product_compounds_id)
-      allocate (product_compounds_id(nb_products, nb_reactions))
-
-      ! Read outputs
-      call check(nf90_inq_varid(ncid, 'abundances', varid))
-      call check(nf90_get_var(ncid, varid, abundances))
-
-      call check(nf90_inq_varid(ncid, 'H_number_density', varid))
-      call check(nf90_get_var(ncid, varid, H_number_density))
-
-      call check(nf90_inq_varid(ncid, 'rates', varid))
-      call check(nf90_get_var(ncid, varid, reaction_rates))
-
-      call check(nf90_inq_varid(grpid, 'reaction_reactants', varid))
-      call check(nf90_get_var(grpid, varid, reactant_compounds_id))
-   end subroutine read_reaction_fluxes_inputs
-
-   subroutine compute_reaction_fluxes(reaction_rates, densities_species, reactant_compounds_id, reaction_fluxes)
-      real(double_precision), dimension(:, :, :), intent(in) :: reaction_rates !< (nb_reactions, spatial_resolution, nb_outputs)
+   subroutine compute_reaction_fluxes(inputs, densities_species, reaction_fluxes)
+      type(inputs_t), intent(in) :: inputs
       real(double_precision), dimension(:, :, :), intent(in) :: densities_species !< (nb_species + 1, nb_spatial, nb_outputs)
-      integer, dimension(:, :), intent(in) :: reactant_compounds_id !< (nb_reactants, nb_reactions)
 
-      real(double_precision), dimension(:, :, :), allocatable, intent(out) :: reaction_fluxes !< (nb_reactions, spatial_resolution, nb_outputs)
+      real(double_precision), dimension(:, :, :), allocatable, intent(out) :: reaction_fluxes !< (nb_spatial, nb_outputs, nb_reactions)
 
       integer :: nb_spatial, nb_outputs, nb_reactions, nb_reactants
-      integer :: i_r, j
-
+      integer :: i_r
       real(double_precision), dimension(:, :), allocatable :: tmp
 
-      nb_spatial = size(densities_species, 2)
-      nb_outputs = size(densities_species, 3)
-
-      nb_reactants = size(reactant_compounds_id, 1)
-      nb_reactions = size(reactant_compounds_id, 2)
+      nb_spatial = inputs%nb_spatial
+      nb_outputs = inputs%nb_outputs
+      nb_reactants = inputs%network%shape%nb_reactants
+      nb_reactions = inputs%network%shape%nb_reactions
 
       ! Allocate `densities_species`.
       if (allocated(reaction_fluxes)) deallocate (reaction_fluxes)
@@ -161,32 +388,26 @@ contains
 
       allocate (tmp(nb_spatial, nb_outputs))
 
-      do i_r = 1, nb_reactions
+      do concurrent(i_r=1:nb_reactions)
          ! Perform reduction
-         tmp = 1.d0
-         do j = 1, nb_reactants
-            tmp = tmp*densities_species(reactant_compounds_id(j, i_r), :, :)
-         end do
-
-         reaction_fluxes(:, :, i_r) = reaction_rates(:, i_r, :)*tmp
+         tmp = product(densities_species(inputs%network%reactant_compounds_id(:, i_r), :, :), dim=1)
+         reaction_fluxes(:, :, i_r) = inputs%reaction_rates(i_r, :, :)*tmp
       end do
-
    end subroutine compute_reaction_fluxes
 
-   subroutine compute_densities_species(abundances, H_number_density, densities_species)
+   subroutine compute_densities_species(inputs, densities_species)
       ! transforming abundances to densities.
       ! `no_species` densities is set to `1`.
-      real(double_precision), dimension(:, :, :), intent(in) :: abundances !< (nb_species, nb_spatial, nb_outputs)
-      real(double_precision), dimension(:, :), intent(in) :: H_number_density !< (nb_spatial, nb_outputs)
+      type(inputs_t), intent(in) :: inputs
 
       real(double_precision), dimension(:, :, :), allocatable, intent(out) :: densities_species !< (nb_species + 1, nb_spatial, nb_outputs)
 
       integer :: nb_species, nb_spatial, nb_outputs
       integer :: i_x, i_t
 
-      nb_species = size(abundances, 1)
-      nb_spatial = size(abundances, 2)
-      nb_outputs = size(abundances, 3)
+      nb_species = inputs%network%shape%nb_species
+      nb_spatial = inputs%nb_spatial
+      nb_outputs = inputs%nb_outputs
 
       ! Allocate `densities_species`.
       if (allocated(densities_species)) deallocate (densities_species)
@@ -194,82 +415,85 @@ contains
 
       ! Compute densities of the species for each spatial points and each output points.
       do concurrent(i_t=1:nb_outputs, i_x=1:nb_spatial)
-         densities_species(1:nb_species, i_x, i_t) = abundances(:, i_x, i_t)*H_number_density(i_x, i_t)
+         densities_species(1:nb_species, i_x, i_t) = inputs%abundances(:, i_x, i_t)*inputs%H_number_density(i_x, i_t)
       end do
 
       ! Set densities of `no_species` to `1`.
       densities_species(nb_species + 1, :, :) = 1.d0
    end subroutine compute_densities_species
 
-   subroutine compute_species_rates(reaction_fluxes, reactant_compounds_id, product_compounds_id, species_destruction_rates, species_production_rates)
-      real(double_precision), dimension(:, :, :), intent(in) :: reaction_fluxes !< (spatial_resolution, nb_outputs, nb_reactions)
-
-      integer, dimension(:, :), intent(in) :: reactant_compounds_id !< (nb_reactants, nb_reactions)
-      integer, dimension(:, :), intent(in) :: product_compounds_id !< (nb_products, nb_reactions)
-
-      real(double_precision), dimension(:, :, :, :), allocatable, intent(out) :: species_destruction_rates !< (nb_reactions, nb_species, nb_spatial, nb_outputs)
-      real(double_precision), dimension(:, :, :, :), allocatable, intent(out) :: species_production_rates !< (nb_reactions, nb_species, nb_spatial, nb_outputs)
-
-      integer :: nb_species, nb_spatial, nb_outputs, nb_reactions, nb_reactants, nb_products
-      integer :: i_r, i_s, j
-
-      nb_species = size(abundances, 1)
-      nb_spatial = size(abundances, 2)
-      nb_outputs = size(abundances, 3)
-
-      nb_reactants = size(reactant_compounds_id, 1)
-      nb_reactions = size(reactant_compounds_id, 2)
-
-      nb_products = size(product_compounds_id, 1)
-
-      if (allocated(species_production_rates)) deallocate (species_production_rates)
-      allocate (species_production_rates(nb_reactions, nb_species, nb_spatial, nb_outputs))
-
-      if (allocated(species_destruction_rates)) deallocate (species_destruction_rates)
-      allocate (species_destruction_rates(nb_reactions, nb_species, nb_spatial, nb_outputs))
-
-      species_production_rates = 0.d0
-      species_destruction_rates = 0.d0
-
-      do concurrent(i_r=1:nb_reactions)
-         ! By default 0
-         ! Set to reaction_fluxes if the species appear on the proper side
-         ! BUG: do not take into account that species can appear multiple times, seems to be old behavior.
-
-         do j = 1, nb_reactants
-            i_s = reactant_compounds_id(j, i_r)
-            if (i_s /= nb_species + 1) species_destruction_rates(:, :, i_r, i_s) = reaction_fluxes(:, :, i_r)
-         end do
-
-         do j = 1, nb_products
-            i_s = product_compounds_id(j, i_r)
-            if (i_s /= nb_species + 1) species_production_rates(:, :, i_r, i_s) = reaction_fluxes(:, :, i_r)
-         end do
-      end do
-
-   end subroutine compute_species_rates
-
-   subroutine write_outputs(ncid, reaction_fluxes, species_destruction_rates, species_production_rates)
-      !< This subroutine find or create the variable in the netcdf file, then write the `reaction_fluxes` to it.
-      use netcdf, only: nf90_inq_dimid, nf90_inq_varid, nf90_enddef, nf90_redef, nf90_put_var
+   subroutine write_outputs(ncid, reaction_fluxes, species_rates)
+      !< Create (or reuse) the `fluxes` group and write `reaction_fluxes` plus the
+      !< full CSR representation of the species destruction/production rates.
+      use netcdf, only: nf90_inq_ncid, nf90_def_grp, nf90_def_dim, nf90_def_var, nf90_inq_dimid, &
+                        nf90_inq_varid, nf90_enddef, nf90_redef, nf90_put_var, nf90_noerr, NF90_INT
       use nautilus_netcdf_io, only: define_real_var, check
+
       integer, intent(in) :: ncid
+
       real(double_precision), dimension(:, :, :), intent(in) :: reaction_fluxes
-      real(double_precision), dimension(:, :, :, :), intent(in) :: species_destruction_rates
-      real(double_precision), dimension(:, :, :, :), intent(in) :: species_production_rates
+      type(species_rates_t), intent(in) :: species_rates
 
-      integer :: varid_reaction_fluxes, varid_species_destruction_rates, varid_species_production_rates
+      integer :: grp_fluxes_id
+      integer :: dim_spatial, dim_time, dim_reactions, dim_destruction, dim_production, dim_indptr
+      integer :: vid_fluxes
+      integer :: vid_d_rates, vid_d_idx, vid_d_indptr
+      integer :: vid_p_rates, vid_p_idx, vid_p_indptr
+      integer :: istatus
 
-      ! Find variable or create it.
-      call check(nf90_inq_varid(ncid, 'reaction_fluxes', varid_reaction_fluxes))
-      call check(nf90_inq_varid(ncid, 'species_destruction_rates', varid_species_destruction_rates))
-      call check(nf90_inq_varid(ncid, 'species_production_rates', varid_species_production_rates))
+      istatus = nf90_inq_ncid(ncid, 'fluxes', grp_fluxes_id)
 
-      ! Write variable
-      print *, achar(9), '- Writing `reaction_fluxes`.'
-      call check(nf90_put_var(ncid, varid_reaction_fluxes, reaction_fluxes))
-      call check(nf90_put_var(ncid, varid_species_destruction_rates, species_destruction_rates))
-      call check(nf90_put_var(ncid, varid_species_production_rates, species_production_rates))
+      if (istatus == nf90_noerr) then
+         ! Group already there: look up the existing variables to overwrite them.
+         call check(nf90_inq_varid(grp_fluxes_id, 'reaction_fluxes', vid_fluxes))
+
+         call check(nf90_inq_varid(grp_fluxes_id, 'destruction_rates', vid_d_rates))
+         call check(nf90_inq_varid(grp_fluxes_id, 'destruction_reactions_per_species', vid_d_idx))
+         call check(nf90_inq_varid(grp_fluxes_id, 'destruction_cumsum_reactions_per_species', vid_d_indptr))
+
+         call check(nf90_inq_varid(grp_fluxes_id, 'production_rates', vid_p_rates))
+         call check(nf90_inq_varid(grp_fluxes_id, 'production_reactions_per_species', vid_p_idx))
+         call check(nf90_inq_varid(grp_fluxes_id, 'production_cumsum_reactions_per_species', vid_p_indptr))
+      else
+         ! Create the group, its dimensions and variables.
+         call check(nf90_redef(ncid))
+         call check(nf90_def_grp(ncid, 'fluxes', grp_fluxes_id))
+
+         ! `spatial`, `time` and `reactions` are root dims inherited by the subgroup.
+         call check(nf90_inq_dimid(ncid, 'spatial', dim_spatial))
+         call check(nf90_inq_dimid(ncid, 'time', dim_time))
+         call check(nf90_inq_dimid(ncid, 'reactions', dim_reactions))
+
+         ! Sparse reaction axes (one per side) and the shared indptr axis (nb_species + 1).
+         call check(nf90_def_dim(grp_fluxes_id, 'destruction_reactions', species_rates%destruction%n_non_zeros, dim_destruction))
+         call check(nf90_def_dim(grp_fluxes_id, 'production_reactions', species_rates%production%n_non_zeros, dim_production))
+         call check(nf90_def_dim(grp_fluxes_id, 'species_indptr', species_rates%nb_species + 1, dim_indptr))
+
+         call define_real_var(grp_fluxes_id, 'reaction_fluxes', [dim_spatial, dim_time, dim_reactions], vid_fluxes)
+
+         ! Destruction CSR.
+         call define_real_var(grp_fluxes_id, 'destruction_rates', [dim_spatial, dim_time, dim_destruction], vid_d_rates)
+         call check(nf90_def_var(grp_fluxes_id, 'destruction_reactions_per_species', NF90_INT, [dim_destruction], vid_d_idx))
+         call check(nf90_def_var(grp_fluxes_id, 'destruction_cumsum_reactions_per_species', NF90_INT, [dim_indptr], vid_d_indptr))
+
+         ! Production CSR.
+         call define_real_var(grp_fluxes_id, 'production_rates', [dim_spatial, dim_time, dim_production], vid_p_rates)
+         call check(nf90_def_var(grp_fluxes_id, 'production_reactions_per_species', NF90_INT, [dim_production], vid_p_idx))
+         call check(nf90_def_var(grp_fluxes_id, 'production_cumsum_reactions_per_species', NF90_INT, [dim_indptr], vid_p_indptr))
+
+         call check(nf90_enddef(ncid))
+      end if
+
+      ! Write the values.
+      call check(nf90_put_var(grp_fluxes_id, vid_fluxes, reaction_fluxes))
+
+      call check(nf90_put_var(grp_fluxes_id, vid_d_rates, species_rates%destruction%rates))
+      call check(nf90_put_var(grp_fluxes_id, vid_d_idx, species_rates%destruction%reactions_per_species))
+      call check(nf90_put_var(grp_fluxes_id, vid_d_indptr, species_rates%destruction%cumsum_reactions_per_species))
+
+      call check(nf90_put_var(grp_fluxes_id, vid_p_rates, species_rates%production%rates))
+      call check(nf90_put_var(grp_fluxes_id, vid_p_idx, species_rates%production%reactions_per_species))
+      call check(nf90_put_var(grp_fluxes_id, vid_p_indptr, species_rates%production%cumsum_reactions_per_species))
    end subroutine write_outputs
 
 end program nautilus_rates

@@ -1468,6 +1468,7 @@ dependencies = [
     { name = "matplotlib" },
     { name = "pint-xarray" },
     { name = "rich" },
+    { name = "scipy" },
     { name = "tyro" },
     { name = "xarray" },
 ]
@@ -1502,6 +1503,7 @@ requires-dist = [
     { name = "matplotlib", specifier = ">=3.10.9" },
     { name = "pint-xarray", specifier = ">=0.6.1" },
     { name = "rich", specifier = ">=14.3.2" },
+    { name = "scipy", specifier = ">=1.17.1" },
     { name = "tyro", specifier = ">=1.0.13" },
     { name = "xarray", specifier = ">=2026.4" },
 ]
