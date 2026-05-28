@@ -4,8 +4,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
 import tyro
-from loguru import logger
-from xarray import Dataset, DataArray
 
 
 @dataclass
@@ -32,10 +30,12 @@ class PlotAbundances:
     ext: str = 'png'
     """The extension for the output files"""
 
-    col: Literal['spatial', 'species', None] = None
+    col: Literal['spatial', 'species', 'time', None] = 'spatial'
     """Select the faceting to use for columns"""
-    row: Literal['spatial', 'species', None] = None
+    row: Literal['spatial', 'species', 'time', None] = None
     """Select the faceting to use for rows"""
+    hue: Literal['spatial', 'species', None] = 'species'
+    """Select the faceting to use for hues (line)"""
 
     xaxis: Literal['time', 'spatial'] = 'time'
     """Select the x-axis to use"""
@@ -51,63 +51,82 @@ class PlotAbundances:
 
         import matplotlib.pyplot as plt
 
-        logger.log('XARRAY', f"import pint_xarray  # noqa")
-        logger.log('XARRAY', f"import xarray as xr  # noqa")
+        from .utils import convert_to_proper_units, enable_grid, select_time, select_spatial, select_species
 
         filename = self.filename or 'output.nc'
 
-        ds = xr.open_dataset(filename)['abundances']  # Must be sync with next statement
-        logger.log('XARRAY', f"ds = xr.open_dataset({filename!r})['abundances']")
+        ds = convert_to_proper_units(xr.open_dataset(filename)['abundances'])
+        ds = select_time(ds, self.t, self.tmin, self.tmax)
+        ds = select_spatial(ds, self.x)
+        ds = select_species(ds, self.species)
 
-        ds = prepare_ds(ds, self)
-
-        ds.plot.line(
+        fg = ds.plot(
             x=self.xaxis,
             col=self.col,
             row=self.row,
+            hue=self.hue,
             xscale=self.xscale, yscale=self.yscale,
-        )  # Must be sync with next statement
-        logger.log('XARRAY',
-                   f"ds.plot.line(x={self.xaxis!r}, col={self.col!r}, row={self.row!r}, xscale={self.xscale!r}, yscale={self.yscale!r})")
+        )
 
-        plt.gcf().savefig(f'abundances.{self.ext}')
+        enable_grid(fg)
+
+        plt.gcf().savefig(f'abundances.{self.ext}', dpi=300)
 
 
-def prepare_ds(ds: DataArray, config: PlotAbundances) -> DataArray:
-    if ds.coords['spatial'].size == 1 and config.x is None:
-        ds = ds.isel(spatial=0)  # Must be sync with next statement
-        logger.log('XARRAY', "ds = ds.isel(spatial=0)")
-        config.col = None if config.col == 'spatial' else config.col
-    elif config.x is not None:
-        if isinstance(config.x, int):
-            config.col = None if config.col == 'spatial' else config.col
+@dataclass
+class PlotMajorReactions:
+    species: str
+    """Species we want to display"""
 
-        ds = ds.isel(spatial=config.x)  # Must be sync with next statement
-        logger.log('XARRAY', f"ds = ds.isel(spatial={config.x!r})")
+    x: Annotated[int | None, tyro.conf.arg(aliases=["-x"])] = None
+    """Index of the desired spatial point"""
 
-    ds = ds.sel(species=config.species)  # Must be sync with next statement
-    logger.log('XARRAY', f"ds = ds.sel(species={config.species!r})")
+    filename: Annotated[Path | None, tyro.conf.arg(aliases=["-f"])] = None
+    """Optional path of the netCDF input file"""
 
-    if config.t is not None:
-        ds = ds.isel(time=config.t)  # Must be sync with next statement
-        logger.log('XARRAY', f"ds = ds.isel(time={config.t!r}))")
+    n: Annotated[int, tyro.conf.arg(aliases=["-n"])] = 5
 
-    if config.tmax is not None or config.tmin is not None:
-        time = ds.time  # Must be sync with next statement
-        logger.log('XARRAY', f"time = ds.time")
+    percent: bool = True
+    """Plot the rates as percentages"""
 
-        if config.tmax is not None:
-            ds = ds.where(time <= time.isel(config.tmax))  # Must be sync with next statement
-            logger.log('XARRAY', f"ds = ds.where(time <= time.isel({config.tmax!r}))")
+    ext: str = 'png'
+    """The extension for the output files"""
 
-        if config.tmin is not None:
-            ds = ds.where(time >= time.isel(config.tmax))  # Must be sync with next statement
-            logger.log('XARRAY', f"ds = ds.where(time >= time.isel({config.tmin!r}))")
+    col: Literal['spatial', 'species'] = 'spatial'
+    """Select the faceting to use for columns"""
+    row: Literal['spatial', 'species'] = 'species'
+    """Select the faceting to use for rows"""
 
-    ds = ds.assign_coords(time=ds.time.pint.quantify().pint.to('yr'),
-                          spatial=ds.spatial.pint.quantify().pint.to('au'))
+    xscale: Literal['linear', 'log'] = 'log'
+    """Select the x-axis scale to use"""
+    yscale: Literal['linear', 'log'] = 'linear'
+    """Select the y-axis scale to use"""
 
-    logger.log('XARRAY',
-               "ds = ds.assign_coords(time=ds.time.pint.quantify().pint.to('yr'), spatial=ds.spatial.pint.quantify().pint.to('au'))")
+    def run(self):
+        import pint_xarray  # noqa
+        import xarray as xr
 
-    return ds
+        import matplotlib.pyplot as plt
+
+        from .utils import convert_to_proper_units, enable_grid, get_species_rate, select_spatial
+
+        filename = self.filename or 'output.nc'
+
+        d = xr.open_datatree(filename)
+
+        d = select_spatial(d, self.x)
+
+        for i, kind in enumerate(['production', 'destruction']):
+            rates = get_species_rate(d, kind, self.species, self.n, self.percent)
+            rates = convert_to_proper_units(rates)
+
+            fg = rates.plot(x='time', hue='reactions', col=self.col, row=self.row,
+                            xscale=self.xscale, yscale=self.yscale,
+                            #size=5, aspect=1.6
+                            )
+
+            enable_grid(fg)
+
+            fg.fig.suptitle(f'Main {kind} reactions for {self.species}', y=1.02, fontsize=13)
+            fg.fig.savefig(f'major_{kind}_{self.species}.{self.ext}', bbox_inches='tight', dpi=300)
+            plt.close(fg.fig)

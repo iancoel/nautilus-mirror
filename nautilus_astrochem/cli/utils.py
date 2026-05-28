@@ -1,0 +1,96 @@
+from typing import Literal
+
+from xarray import Dataset, DataTree, DataArray
+from xarray.plot import FacetGrid
+
+type Kind = Literal['destruction', 'production']
+
+
+def enable_grid(fg: FacetGrid, alpha: float = 0.3) -> None:
+    for ax in fg.axs.flat:
+        ax.grid(True, alpha=alpha)
+
+
+def convert_to_proper_units[D: (Dataset | DataArray)](d: D) -> D:
+    """Convert time and spatial units to proper units.
+    """
+
+    import pint_xarray  # noqa
+
+    time = d['time'].pint.quantify().pint.to('yr')
+    spatial = d['spatial'].pint.quantify().pint.to('au')
+
+    return d.assign_coords(time=time, spatial=spatial)
+
+
+def select_time[D: (DataTree | Dataset | DataArray)](d: D,
+                                                     t: int | list[int] | None,
+                                                     tmin: int | None = None,
+                                                     tmax: int | None = None) -> D:
+    if t is not None:
+        d = d.isel(time=to_list(t))
+
+    time = d['time']
+    if tmin is not None:
+        d = d.where(time >= time.isel(tmin))
+
+    if tmax is not None:
+        d = d.where(time <= time.isel(tmax))
+
+    return d
+
+
+def select_spatial[D: (DataTree | Dataset | DataArray)](d: D, x: int | list[int] | None) -> D:
+    if x is None:
+        return d
+
+    return d.isel(spatial=to_list(x))
+
+
+def select_species[D:(DataTree | Dataset | DataArray)](d: D, species: str | list[str]) -> D:
+    return d.sel(species=to_list(species))
+
+
+def read_csr_matrix(d: Dataset, kind: Kind, species: str) -> DataArray:
+    # Get index of the species
+    species_idx = d['species'].get_index('species').get_indexer([species])
+    species_id = int(species_idx[0]) + 1
+
+    # Get the slice
+    indptr = d[f'{kind}_cumsum_reactions_per_species']
+    sl = slice(*tuple(map(int, indptr.isel(species_indptr=[species_id - 1, species_id]))))
+
+    arg_rename = {f'{kind}_reactions': 'reactions'}
+    # Get the non-zere reactions indices
+    indices = d[f'{kind}_reactions_per_species'][sl].rename(**arg_rename) - 1
+
+    data = d[f'{kind}_rates'][sl].rename(**arg_rename).assign_coords(reactions=d['reactions'].isel(reactions=indices))
+
+    data = data.expand_dims({'species': d['species'].isel(species=species_idx)}, axis=0)
+
+    return data
+
+
+def get_species_rate(d: DataTree, kind: Kind, species: str, n: int, percent: bool) -> DataArray:
+    # Get rates of the reactions matching the species.
+    rates = read_csr_matrix(d['fluxes'], kind, species)
+
+    # Sort rates to get the order.
+    reactions = (
+        rates.reactions
+        .sortby(
+            rates
+            .sum(['species', 'time', 'spatial'])
+        )
+        .tail(reactions=n)
+    )
+
+    if percent is True:
+        # Make percentages.
+        rates = (100 * rates.squeeze('species') / rates.squeeze('species').sum('reactions')).expand_dims('species')
+
+    return rates.sel(reactions=reactions)
+
+
+def to_list[T](x: T | list[T]) -> list[T]:
+    return x if isinstance(x, list) else [x]

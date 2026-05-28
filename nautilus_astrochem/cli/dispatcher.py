@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import Annotated
 import tyro
 from loguru import logger
-from nautilus_astrochem.cli.plot import PlotAbundances
+from nautilus_astrochem.cli.plot import PlotAbundances, PlotMajorReactions
 
 XARRAY_LEVEL = "XARRAY"
 
@@ -158,19 +158,10 @@ class Clean:
                 shutil.rmtree(dir)
 
 
-@dataclass
-class PlotTrace:
-    species: str | list[str]
-
-    input: Path | None = None
-    """Optional path of the netCDF input file"""
-
-    def run(self): ...
-
 
 Plot = Annotated[
     Annotated[PlotAbundances, tyro.conf.subcommand(name="abundances")]
-    | Annotated[PlotTrace, tyro.conf.subcommand(name="trace")],
+    | Annotated[PlotMajorReactions, tyro.conf.subcommand(name="reactions")],
     tyro.conf.subcommand(name="plot", description="Plot operations."),
 ]
 

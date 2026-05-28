@@ -210,22 +210,23 @@ contains
       do i_r = 1, network%shape%nb_reactions
          do j = 1, nb_reactants
             i_s = network%reactant_compounds_id(j, i_r)
-            if (i_s /= nb_species + 1) then
-               if (last_reaction_reactant(i_s) /= i_r) then
-                  nb_reaction_per_species_reactant(i_s) = nb_reaction_per_species_reactant(i_s) + 1
-                  last_reaction_reactant(i_s) = i_r
-               end if
-            end if
+
+            if (i_s == nb_species + 1) cycle
+            if (last_reaction_reactant(i_s) == i_r) cycle
+
+            nb_reaction_per_species_reactant(i_s) = nb_reaction_per_species_reactant(i_s) + 1
+            last_reaction_reactant(i_s) = i_r
          end do
 
          do j = 1, nb_products
             i_s = network%product_compounds_id(j, i_r)
-            if (i_s /= nb_species + 1) then
-               if (last_reaction_product(i_s) /= i_r) then
-                  nb_reaction_per_species_product(i_s) = nb_reaction_per_species_product(i_s) + 1
-                  last_reaction_product(i_s) = i_r
-               end if
-            end if
+
+            if (i_s == nb_species + 1) cycle
+            if (last_reaction_product(i_s) == i_r) cycle
+
+            nb_reaction_per_species_product(i_s) = nb_reaction_per_species_product(i_s) + 1
+            last_reaction_product(i_s) = i_r
+
          end do
       end do
 
@@ -242,7 +243,8 @@ contains
       type(network_t), intent(in) :: network
       type(species_rates_t), intent(inout) :: output
 
-      integer, dimension(:), allocatable :: cum_reaction_per_species_reactant, cum_reaction_per_species_product !< (nb_species + 1, ), cumulative size of each species bucket
+      integer, dimension(:), allocatable :: species_reactant_idx, species_product_idx !< (nb_species + 1, ), cumulative size of each species bucket
+      integer, dimension(:), allocatable :: last_reaction_reactant, last_reaction_product !< (nb_species, )
       integer :: i_r, i_s, j, i_b
 
       integer :: nb_reactants, nb_products
@@ -253,33 +255,48 @@ contains
       nb_species = network%shape%nb_species
 
       ! Make a copy of the arrays
-      cum_reaction_per_species_reactant = output%destruction%cumsum_reactions_per_species
-      cum_reaction_per_species_product = output%production%cumsum_reactions_per_species
+      species_reactant_idx = output%destruction%cumsum_reactions_per_species
+      species_product_idx = output%production%cumsum_reactions_per_species
+
+      ! Allocate deduplication per side
+      allocate (last_reaction_reactant(nb_species))
+      allocate (last_reaction_product(nb_species))
+      last_reaction_reactant = 0
+      last_reaction_product = 0
 
       ! Fill buckets per species
-      ! cum_reaction_per_species_reactant(i_s) + 1 get the start of the bucket of the i_s-species.
+      ! species_reactant_idx(i_s) + 1 get the start of the bucket of the i_s-species.
       ! By incrementing it, we take into account how we fill them.
       do i_r = 1, network%shape%nb_reactions
+
          do j = 1, nb_reactants
             i_s = network%reactant_compounds_id(j, i_r)
-            if (i_s /= nb_species + 1) then
-               ! Get index for the species
-               i_b = cum_reaction_per_species_reactant(i_s) + 1
-               output%destruction%reactions_per_species(i_b) = i_r
-               ! Store back new index
-               cum_reaction_per_species_reactant(i_s) = i_b
-            end if
+
+            if (i_s == nb_species + 1) cycle
+            if (last_reaction_reactant(i_s) == i_r) cycle
+
+            ! Get index for the species
+            i_b = species_reactant_idx(i_s) + 1
+            output%destruction%reactions_per_species(i_b) = i_r
+            ! Store back new index
+            species_reactant_idx(i_s) = i_b
+
+            last_reaction_reactant(i_s) = i_r
          end do
 
          do j = 1, nb_products
             i_s = network%product_compounds_id(j, i_r)
-            if (i_s /= nb_species + 1) then
-               ! Get index for the species
-               i_b = cum_reaction_per_species_product(i_s) + 1
-               output%production%reactions_per_species(i_b) = i_r
-               ! Store back new index
-               cum_reaction_per_species_product(i_s) = i_b
-            end if
+
+            if (i_s == nb_species + 1) cycle
+            if (last_reaction_product(i_s) == i_r) cycle
+
+            ! Get index for the species
+            i_b = species_product_idx(i_s) + 1
+            output%production%reactions_per_species(i_b) = i_r
+            ! Store back new index
+            species_product_idx(i_s) = i_b
+
+            last_reaction_product(i_s) = i_r
          end do
       end do
    end subroutine fill_species_buckets

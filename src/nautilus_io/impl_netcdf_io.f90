@@ -140,6 +140,7 @@ contains
       ! Fill coordinates
       call check(nf90_put_var(ncids%ncid, ncids%cvars%spatial, grid_sample))
       call fill_dataset_strings(ncids%ncid, ncids%cvars%species, species_name)
+      call fill_dataset_reactions_str(ncids%ncid, ncids%cvars%reactions)
       call fill_dataset_strings(ncids%properties%ncid, ncids%cvars%mol_column_density, mol_column_density_default)
 
       ! Fill network group coordinates and data
@@ -308,8 +309,6 @@ contains
       call fill_dataset_strings(ncids%network%ncid, ncids%cvars%reactants, reactants_default)
       call fill_dataset_strings(ncids%network%ncid, ncids%cvars%products, products_default)
 
-      call fill_dataset_reactions_str(ncids%ncid, ncids%cvars%reactions)
-
       ! Fill `elemental_mass`
       call check(nf90_put_var(ncids%network%ncid, ncids%network%elemental_mass, elemental_mass))
 
@@ -471,6 +470,7 @@ contains
       character(len=39) :: reactant_str
       character(len=67) :: product_str
       character(len=5) :: reaction_id_str
+      character(len=5) :: reaction_idx_str
 
       count = [REACTION_STR_LEN, 1] ! Represent the length of one string, will be set to the actual length to prevent garbage.
       start = [1, 1]
@@ -510,7 +510,9 @@ contains
          end if
 
          write (reaction_id_str, '(I0)') REACTION_ID(i)
-         reaction_str = trim(reactant_str)//' -> '//trim(product_str)//' ['//trim(reaction_id_str)//']'
+         write (reaction_idx_str, '(I0)') i
+
+         reaction_str = trim(reactant_str)//' -> '//trim(product_str)//' ['//trim(reaction_id_str)//']'//'('//trim(reaction_idx_str)//')'
 
          start(2) = i
          count(1) = len_trim(reaction_str)
