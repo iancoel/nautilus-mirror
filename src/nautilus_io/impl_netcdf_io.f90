@@ -148,11 +148,11 @@ contains
    end subroutine init_netcdf
 
    subroutine define_main_group(shapes)
+      use global_variables, only: REACTION_STR_LEN
       ! Define the root group: its dimensions, coordinates and variables.
       ! The root group itself is created by `nf90_create` in `init_netcdf`.
       use netcdf, only: nf90_def_dim, nf90_def_var, nf90_put_att, nf90_def_var_deflate
       use netcdf, only: NF90_CHAR, NF90_FP => NF90_DOUBLE
-      use global_variables, only: REACTION_STR_LEN
 
       type(nautilus_output_shape), intent(in) :: shapes
 
@@ -191,10 +191,10 @@ contains
    end subroutine define_main_group
 
    subroutine define_network_group(shapes)
+      use global_variables, only: MAX_REACTANTS, MAX_PRODUCTS
       ! Create the `network` group and define its dimensions, coordinates and variables.
       use netcdf, only: nf90_def_dim, nf90_def_var, nf90_put_att, nf90_def_var_deflate, nf90_def_grp
       use netcdf, only: NF90_INT, NF90_CHAR
-      use global_variables, only: MAX_REACTANTS, MAX_PRODUCTS
 
       type(nautilus_output_shape), intent(in) :: shapes
 
@@ -334,8 +334,8 @@ contains
    end subroutine close_netcdf
 
    subroutine write_current_rates(index)
-      use netcdf, only: nf90_put_var
       use global_variables
+      use netcdf, only: nf90_put_var
 
       ! Input
       integer, intent(in) :: index !<[in] The reference index of the current output
@@ -347,8 +347,8 @@ contains
    end subroutine write_current_rates
 
    subroutine write_current_output(index)
-      use netcdf, only: nf90_put_var
       use global_variables
+      use netcdf, only: nf90_put_var
 
       ! Input
       integer, intent(in) :: index !<[in] The reference index of the current output
@@ -373,8 +373,8 @@ contains
    end subroutine write_current_output
 
    subroutine write_H2_CO_col_dens(index)
-      use netcdf
       use global_variables
+      use netcdf
 
       ! Input
       integer, intent(in) :: index !<[in] The reference index of the current output
@@ -388,7 +388,7 @@ contains
    ! Internal function to manage netcdf status code.
    subroutine check(istatus)
       use netcdf, only: nf90_noerr, nf90_strerror
-      integer, intent(IN) :: istatus
+      integer, intent(in) :: istatus
       if (istatus /= nf90_noerr) then
          write (*, *) istatus, ":", trim(adjustl(nf90_strerror(istatus)))
          error stop
@@ -451,14 +451,15 @@ contains
 
       call check(nf90_def_var(ncid, name, NF90_FP, dims, varid))
 
+      !< Add units to variable
       if (present(units)) call check(nf90_put_att(ncid, varid, 'units', units))
 
    end subroutine define_real_var
 
    subroutine fill_dataset_reactions_str(ncid, varid)
+      use global_variables, only: REACTION_STR_LEN, nb_reactions, REACTION_COMPOUNDS_NAMES, REACTION_ID
       ! This function create a string representation of each reaction.
       use netcdf, only: nf90_put_var
-      use global_variables, only: REACTION_STR_LEN, nb_reactions, REACTION_COMPOUNDS_NAMES, REACTION_ID
 
       integer, intent(in) :: ncid
       integer, intent(in) :: varid

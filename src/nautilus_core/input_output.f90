@@ -758,8 +758,8 @@ contains
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine write_general_infos()
       use, intrinsic :: iso_fortran_env
-      use global_variables
       use git_infos
+      use global_variables
 
       character(len=80), parameter :: filename = 'info.out'
 
@@ -872,7 +872,7 @@ contains
       allocate (temp_abundances(nb_lines))
       allocate (temp_names(nb_lines))
 
-      temp_abundances(1:nb_lines) = 0.d0
+      temp_abundances(1:nb_lines) = 0.0d0
       temp_names(1:nb_lines) = ''
 
       !------------------------------------------------------------------------------
@@ -929,7 +929,7 @@ contains
 ! Initial abundance for one species is assumed to be the same throughout the 1D structure initially
       do i = 1, nb_species
          do j = 1, nb_lines
-            if ((species_name(i) == temp_names(j)) .and. (temp_abundances(j) /= 0.D0)) then
+            if ((species_name(i) == temp_names(j)) .and. (temp_abundances(j) /= 0.0D0)) then
                abundances(i, 1:spatial_resolution) = temp_abundances(j)
             end if
          end do
@@ -1004,7 +1004,7 @@ contains
       allocate (elemental_mass(NB_PRIME_ELEMENTS))
 
       element_name(1:NB_PRIME_ELEMENTS) = ''
-      elemental_mass(1:NB_PRIME_ELEMENTS) = 0.d0
+      elemental_mass(1:NB_PRIME_ELEMENTS) = 0.0d0
 
       if (isDefined) then
 

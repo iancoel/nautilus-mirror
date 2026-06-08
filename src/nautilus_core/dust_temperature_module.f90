@@ -302,10 +302,10 @@ contains
       integer :: i
       real(double_precision) :: Iin
 
-      Iout = 0.d0
+      Iout = 0.0d0
       do i = 1, nb_wavelengths
          Iin = max(get_local_UV_flux(x(i)), get_starlight_flux(x(i)), get_CMB_flux(x(i)), incident_dust_flux(i))
-         Iout(i) = Iin*10.d0**(-ext(x(i))*av/2.5d0)
+         Iout(i) = Iin*10.0d0**(-ext(x(i))*av/2.5d0)
       end do
 
    end subroutine compute_Iinc
@@ -375,7 +375,7 @@ contains
       end do
 
       call trap_int(nb_wavelengths, wavelength, dustem*Qabs, sigmaem)
-      rate_emi = 4.d0*pi**2*grain_radius**2*sigmaem
+      rate_emi = 4.0d0*pi**2*grain_radius**2*sigmaem
 
 ! --- cooling balance heating
       get_ss_grain = rate_emi - rate_abs
@@ -413,7 +413,7 @@ contains
          get_local_UV_flux = 0.0d00
       end if
 
-      get_local_UV_flux = get_local_UV_flux*SPEED_OF_LIGHT/(4.d0*pi)/x*UV_FLUX
+      get_local_UV_flux = get_local_UV_flux*SPEED_OF_LIGHT/(4.0d0*pi)/x*UV_FLUX
 
    end function get_local_UV_flux
 
@@ -438,9 +438,9 @@ contains
 ! Inputs
       real(double_precision), intent(in) :: x !<[in] Wavelength (Angstrom)
 
-      get_starlight_flux = 1.0d-14*get_black_body_flux(x, 7500.d0) &
-                           + 1.65d-13*get_black_body_flux(x, 4000.d0) &
-                           + 7.0d-13*get_black_body_flux(x, 3000.d0)
+      get_starlight_flux = 1.0d-14*get_black_body_flux(x, 7500.0d0) &
+                           + 1.65d-13*get_black_body_flux(x, 4000.0d0) &
+                           + 7.0d-13*get_black_body_flux(x, 3000.0d0)
 
    end function get_starlight_flux
 
@@ -487,8 +487,8 @@ contains
       real(double_precision), intent(in) :: x !<[in] Wavelength  [Angstrom]
       real(double_precision), intent(in) :: T !<[in] Temperature [K]
 
-      get_black_body_flux = 2.d0*PLANCK_CONSTANT*SPEED_OF_LIGHT**2*1.0d32/ &
-                            (x**5*(exp((PLANCK_CONSTANT*SPEED_OF_LIGHT/K_B)*1.0d8/(x*T)) - 1.d0))
+      get_black_body_flux = 2.0d0*PLANCK_CONSTANT*SPEED_OF_LIGHT**2*1.0d32/ &
+                            (x**5*(exp((PLANCK_CONSTANT*SPEED_OF_LIGHT/K_B)*1.0d8/(x*T)) - 1.0d0))
 
    end function get_black_body_flux
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -517,8 +517,8 @@ contains
 ! convert x which is in Angstrom to micrometer-1
       x = 1.0e4/wl
 
-      a = 0.d0
-      b = 0.d0
+      a = 0.0d0
+      b = 0.0d0
 ! --- Infrared: 0.0 to 1.1 micrometer-1
       if (x < 1.1) then
          a = 0.574*x**1.61
@@ -536,8 +536,8 @@ contains
             fa = -0.04473*(x - 5.9)**2 - 0.009779*(x - 5.9)**3
             fb = 0.2130*(x - 5.9)**2 + 0.1207*(x - 5.9)**3
          else if (x <= 5.9) then
-            fa = 0.d0
-            fb = 0.d0
+            fa = 0.0d0
+            fb = 0.0d0
          end if
          a = 1.752 - 0.316*x - 0.104/((x - 4.67)**2 + 0.341) + fa
          b = -3.090 + 1.825*x + 1.206/((x - 4.62)**2 + 0.263) + fb
@@ -574,8 +574,8 @@ contains
       integer :: i
       real(double_precision) :: h, int
 
-      res = 0.d0
-      int = 0.d0
+      res = 0.0d0
+      int = 0.0d0
 
       do i = 1, n - 1
          h = abs((x(i + 1) - x(i))/2.0)

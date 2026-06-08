@@ -84,10 +84,10 @@ contains
          allocate (structure_log_gas_temperature(structure_sample))
          allocate (structure_log_Av(structure_sample))
 
-         structure_time(1:structure_sample) = 0.d0
-         structure_log_density(1:structure_sample) = 0.d0
-         structure_log_gas_temperature(1:structure_sample) = 0.d0
-         structure_log_Av(1:structure_sample) = 0.d0
+         structure_time(1:structure_sample) = 0.0d0
+         structure_log_density(1:structure_sample) = 0.0d0
+         structure_log_gas_temperature(1:structure_sample) = 0.0d0
+         structure_log_Av(1:structure_sample) = 0.0d0
 
          if (read_dust) then
             if ((GRAIN_TEMPERATURE_TYPE /= 'table_evolv') .and. (GRAIN_TEMPERATURE_TYPE /= 'table_1D')) then
@@ -102,7 +102,7 @@ contains
             end if
 
             allocate (structure_log_dust_temperature(structure_sample))
-            structure_log_dust_temperature(1:structure_sample) = 0.d0
+            structure_log_dust_temperature(1:structure_sample) = 0.0d0
          end if
 
          open (10, file=filename, status='old')
@@ -163,8 +163,8 @@ contains
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_structure_properties_table(time, Av, density, gas_temperature, zeta)
-      use numerical_types
       use global_variables, only: INITIAL_CR_IONISATION_RATE
+      use numerical_types
 
       ! Inputs
       real(double_precision), intent(in) :: time !<[in] Current time of the simulation [s]
@@ -306,7 +306,7 @@ contains
       ! Outputs
       real(double_precision), intent(out) :: grain_temperature !<[out] Steady state dust temperature [K]
 
-      grain_temperature = (11.D0 + 5.7D0*tanh(0.61D0 - log10(av)))*uv_factor**(1.D0/5.9d0)
+      grain_temperature = (11.0D0 + 5.7D0*tanh(0.61D0 - log10(av)))*uv_factor**(1.0D0/5.9d0)
 
    end subroutine get_grain_temp_computed_hocuk
 
@@ -698,10 +698,10 @@ contains
          allocate (CR_IONISATION_RATE_1D(nb_values))
 
          spatial_resolution = nb_values
-         NH_z(1:nb_values) = 0.d0
-         NH2_z(1:nb_values) = 0.d0
-         NN2_z(1:nb_values) = 0.d0
-         NCO_z(1:nb_values) = 0.d0
+         NH_z(1:nb_values) = 0.0d0
+         NH2_z(1:nb_values) = 0.0d0
+         NN2_z(1:nb_values) = 0.0d0
+         NCO_z(1:nb_values) = 0.0d0
 
          ! We get the values of the torque profile in the file
          open (10, file=filename, status='old')

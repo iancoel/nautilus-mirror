@@ -94,12 +94,12 @@
 program Gasgrain
    use, intrinsic :: iso_fortran_env
 
-   use nautilus_io
+   use dust_temperature_module
    use global_variables
+   use nautilus_io
+   use nautilus_main
    use shielding
    use utilities
-   use dust_temperature_module
-   use nautilus_main
 
    use configuration, only: get_default_filenames, get_default_network_filenames, parse_command_arguments_files
 
@@ -156,9 +156,9 @@ program Gasgrain
       case ('log') ! nb_output is used
          allocate (output_times(NB_OUTPUTS))
 
-         output_step = (STOP_TIME/START_TIME)**(1.d0/dfloat(NB_OUTPUTS - 1))
+         output_step = (STOP_TIME/START_TIME)**(1.0d0/dfloat(NB_OUTPUTS - 1))
          do i = 1, NB_OUTPUTS - 1
-            output_times(i) = START_TIME*output_step**(i - 1.d0)
+            output_times(i) = START_TIME*output_step**(i - 1.0d0)
          end do
          output_times(NB_OUTPUTS) = STOP_TIME ! To ensure the exact same final value
 
@@ -172,7 +172,7 @@ program Gasgrain
 
    ! We do not want 0 as first output time.
    if (is_structure_evolution == 1) then
-      if (structure_time(1) == 0.d0) then
+      if (structure_time(1) == 0.0d0) then
          START_TIME = structure_time(2)
          STOP_TIME = structure_time(structure_sample)
          NB_OUTPUTS = structure_sample - 1
@@ -192,7 +192,7 @@ program Gasgrain
    ! We now init the output module.
    call init_output()
 
-   current_time = 0.d0 ! In seconds
+   current_time = 0.0d0 ! In seconds
    call cpu_time(code_start_time)
 
    ! loop on output times (sub-step can exists, especially for diffusion process occuring on shorted timescales)
@@ -217,10 +217,10 @@ program Gasgrain
 
          ! Column densities of H2 and CO are set to zero before each time evolution computation.
 
-         NH_z(1:spatial_resolution) = 0.d0
-         NH2_z(1:spatial_resolution) = 0.d0
-         NN2_z(1:spatial_resolution) = 0.d0
-         NCO_z(1:spatial_resolution) = 0.d0
+         NH_z(1:spatial_resolution) = 0.0d0
+         NH2_z(1:spatial_resolution) = 0.0d0
+         NN2_z(1:spatial_resolution) = 0.0d0
+         NCO_z(1:spatial_resolution) = 0.0d0
 
          do x_i = 1, spatial_resolution
 
@@ -230,7 +230,7 @@ program Gasgrain
                grain_radius = grain_radius_1D(x_i)
                SPECIES_MASS(INDGRAIN) = 4.0*PI*grain_radius*grain_radius*grain_radius*GRAIN_DENSITY/3.0/AMU
                SPECIES_MASS(INDGRAIN_MINUS) = 4.0*PI*grain_radius*grain_radius*grain_radius*GRAIN_DENSITY/3.0/AMU
-               nb_sites_per_grain = SURFACE_SITE_DENSITY*4.d0*PI*grain_radius**2
+               nb_sites_per_grain = SURFACE_SITE_DENSITY*4.0d0*PI*grain_radius**2
                AV_NH_ratio = AV_NH_1D(x_i)
             end if
 
@@ -371,15 +371,15 @@ contains
       code_elapsed_time = code_current_time - code_start_time
       remaining_time = code_elapsed_time*NB_OUTPUTS/output_idx - code_elapsed_time
 
-      if (remaining_time < 60.d0) then
+      if (remaining_time < 60.0d0) then
          write (Output_Unit, '(a,en11.2e2,a,f5.1,a,f5.1,a)') 'T =', current_time/YEAR, &
-            ' years [', 100.d0*output_idx/NB_OUTPUTS, ' %] ; Estimated time remaining: ', remaining_time, ' s'
-      else if (remaining_time < 3600.d0) then
+            ' years [', 100.0d0*output_idx/NB_OUTPUTS, ' %] ; Estimated time remaining: ', remaining_time, ' s'
+      else if (remaining_time < 3600.0d0) then
          write (Output_Unit, '(a,en11.2e2,a,f5.1,a,f5.1,a)') 'T =', current_time/YEAR, &
-            ' years [', 100.d0*output_idx/NB_OUTPUTS, ' %] ; Estimated time remaining: ', remaining_time/60.d0, ' min.'
+            ' years [', 100.0d0*output_idx/NB_OUTPUTS, ' %] ; Estimated time remaining: ', remaining_time/60.0d0, ' min.'
       else
          write (Output_Unit, '(a,en11.2e2,a,f5.1,a,f5.1,a)') 'T =', current_time/YEAR, &
-            ' years [', 100.d0*output_idx/NB_OUTPUTS, ' %] ; Estimated time remaining: ', remaining_time/3600.d0, ' h'
+            ' years [', 100.0d0*output_idx/NB_OUTPUTS, ' %] ; Estimated time remaining: ', remaining_time/3600.0d0, ' h'
       end if
    end subroutine display_progress
 
@@ -452,7 +452,7 @@ contains
       real(double_precision) :: t_stop_step
 
       t_stop_step = delta_t
-      t = 0.d0
+      t = 0.0d0
 
       do while (t < t_stop_step)
 
@@ -462,7 +462,7 @@ contains
          ! H2 for instance. Helps running a bit faster
 
          do i = 1, nb_species
-            satol(i) = max(atol, 1.d-16*temp_abundances(i))
+            satol(i) = max(atol, 1.0d-16*temp_abundances(i))
          end do
 
          ! Feed IWORK with IA and JA

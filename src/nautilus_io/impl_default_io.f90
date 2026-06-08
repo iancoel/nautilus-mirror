@@ -96,7 +96,7 @@ contains
 
       write (filename_output, '(a,i0.6,a)') 'abundances.', index, '.out'
 
-      open (UNIT=35, file=filename_output, form='unformatted')
+      open (unit=35, file=filename_output, form='unformatted')
 
       write (35) current_time
       write (35) gas_temperature(1:spatial_resolution), dust_temperature(1:spatial_resolution), &

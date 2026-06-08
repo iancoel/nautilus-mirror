@@ -12,12 +12,12 @@
 module nautilus_main
    use, intrinsic :: iso_fortran_env
 
-   use nautilus_io, only: write_elemental_abundances, write_species
-   use global_variables
-   use structure
-   use input_output
-   use ode_solver
    use dust_temperature_module
+   use global_variables
+   use input_output
+   use nautilus_io, only: write_elemental_abundances, write_species
+   use ode_solver
+   use structure
 
    implicit none(type, external)
 
@@ -48,17 +48,17 @@ contains
       integer :: i, k
 
       ! --- Conserve electrons
-      CHASUM = 0.d0
+      CHASUM = 0.0d0
       do I = 1, nb_species
          if (I /= INDEL) CHASUM = CHASUM + SPECIES_CHARGE(I)*temp_abundances(I)
       end do
-      if (CHASUM <= 0.d0) CHASUM = MINIMUM_INITIAL_ABUNDANCE
+      if (CHASUM <= 0.0d0) CHASUM = MINIMUM_INITIAL_ABUNDANCE
       temp_abundances(INDEL) = CHASUM
 
       ! --- Conserve other elements if selected
       if (CONSERVATION_TYPE > 0) then
          do K = 1, CONSERVATION_TYPE
-            elemental_abundance(K) = 0.d0
+            elemental_abundance(K) = 0.0d0
          end do
          do I = 1, nb_species
             do K = 1, CONSERVATION_TYPE
@@ -69,7 +69,7 @@ contains
          end do
          do K = 1, CONSERVATION_TYPE
             temp_abundances(PRIME_ELEMENT_IDX(K)) = INITIAL_ELEMENTAL_ABUNDANCE(K) - elemental_abundance(K)
-            if (temp_abundances(PRIME_ELEMENT_IDX(K)) <= 0.d0) temp_abundances(PRIME_ELEMENT_IDX(K)) = MINIMUM_INITIAL_ABUNDANCE
+            if (temp_abundances(PRIME_ELEMENT_IDX(K)) <= 0.0d0) temp_abundances(PRIME_ELEMENT_IDX(K)) = MINIMUM_INITIAL_ABUNDANCE
          end do
       end if
 
@@ -88,12 +88,12 @@ contains
                INITIAL_ELEMENTAL_ABUNDANCE(K)
          end if
          if (species_name(PRIME_ELEMENT_IDX(K)) == YH) then
-            if (abs(INITIAL_ELEMENTAL_ABUNDANCE(K) - (temp_abundances(INDH2)*2.D0 + temp_abundances(INDH))/ &
+            if (abs(INITIAL_ELEMENTAL_ABUNDANCE(K) - (temp_abundances(INDH2)*2.0D0 + temp_abundances(INDH))/ &
                     INITIAL_ELEMENTAL_ABUNDANCE(K)) >= 0.01d0) then
                write (Error_unit, '(a,a,a,es10.2e2,a,a,a,a,a,es10.2e2)') 'H is too depleted on the grains: initial &
                            &        Y(', trim(species_name(K)), ') =', INITIAL_ELEMENTAL_ABUNDANCE(K), ' ; Y(',&
                             &       trim(species_name(INDH2)), ')*2 + Y(', trim(species_name(INDH)), ') =',&
-                             &          temp_abundances(INDH2)*2.d0 + temp_abundances(INDH)
+                             &          temp_abundances(INDH2)*2.0d0 + temp_abundances(INDH)
             end if
          end if
          if (species_name(PRIME_ELEMENT_IDX(K)) == YHE) then
@@ -361,7 +361,7 @@ contains
          alpha_equal_zero = .false.
          write (12, *) ' ### CHECK ### reactions with alpha = 0'
          do reaction = 1, nb_reactions
-            if (RATE_A(reaction) == 0.d0) then
+            if (RATE_A(reaction) == 0.0d0) then
                alpha_equal_zero = .true.
                write (12, '(a,i0,a,a)') 'Warning: The reaction ', REACTION_ID(reaction), ' has an alpha = 0'
             end if
@@ -632,7 +632,7 @@ contains
       real(double_precision) :: CHASUM
 
 ! Initializing global time
-      current_time = 0.d0
+      current_time = 0.0d0
 
 ! Read list of prime elements, including their atomic mass (in AMU)
       call read_element_in()
@@ -747,19 +747,19 @@ contains
 ! In the following, initial_dtg_mass_ratio is used as a H/dust mass ratio
       do i = 1, NB_PRIME_ELEMENTS
          if (species_name(PRIME_ELEMENT_IDX(I)) == YHE) then
-            initial_dtg_mass_ratio = initial_dtg_mass_ratio*(1.d0 + 4*INITIAL_ELEMENTAL_ABUNDANCE(I))
+            initial_dtg_mass_ratio = initial_dtg_mass_ratio*(1.0d0 + 4*INITIAL_ELEMENTAL_ABUNDANCE(I))
          end if
       end do
 
 ! Compute the grain abundance
-      GTODN = (4.d0*PI*GRAIN_DENSITY*grain_radius*grain_radius*grain_radius)/(3.d0*initial_dtg_mass_ratio*AMU)
+      GTODN = (4.0d0*PI*GRAIN_DENSITY*grain_radius*grain_radius*grain_radius)/(3.0d0*initial_dtg_mass_ratio*AMU)
 
       abundances(INDGRAIN, 1:spatial_resolution) = 1.0/GTODN
 
       if (is_dust_1D == 1) then
          do i = 1, spatial_resolution
             abundances(INDGRAIN, i) = 1/GTODN_1D(i)
-            abundances(INDGRAIN_MINUS, i) = 0.D0
+            abundances(INDGRAIN_MINUS, i) = 0.0D0
          end do
       end if
 
@@ -767,11 +767,11 @@ contains
 ! this is particularly needed for 1D simulations since the subroutine check_conservation is not done in 1D
 
       do j = 1, spatial_resolution
-         CHASUM = 0.d0
+         CHASUM = 0.0d0
          do I = 1, nb_species
             if (I /= INDEL) CHASUM = CHASUM + SPECIES_CHARGE(I)*abundances(I, j)
          end do
-         if (CHASUM <= 0.d0) CHASUM = MINIMUM_INITIAL_ABUNDANCE
+         if (CHASUM <= 0.0d0) CHASUM = MINIMUM_INITIAL_ABUNDANCE
          abundances(INDEL, j) = CHASUM
       end do
 
@@ -893,7 +893,7 @@ contains
 ! --- Set reference species
       do I = 1, nb_species
          ! ------ Calculate elemental_masses
-         MSUM = 0.d0
+         MSUM = 0.0d0
          do K = 1, NB_PRIME_ELEMENTS
             MSUM = MSUM + elemental_mass(K)*species_composition(K, I)
          end do
@@ -909,7 +909,7 @@ contains
 ! Here initial_dtg_elemental_mass_ratio is the original dust/gas elemental_mass ratio (from nls_control.d)
 ! initial_dtg_elemental_mass_ratio is changed later into the dust/hydrogen elemental_mass ratio
 
-      AV_NH_ratio = 5.34d-22*(initial_dtg_mass_ratio/1.d-2)
+      AV_NH_ratio = 5.34d-22*(initial_dtg_mass_ratio/1.0d-2)
 
 ! Find ITYPE first and last reactions===================================
       do I = 0, MAX_NUMBER_REACTION_TYPE - 1
@@ -934,7 +934,7 @@ contains
       end do
 
 ! Compute nb_sites_per_grain = number of sites per grain
-      nb_sites_per_grain = SURFACE_SITE_DENSITY*4.d0*PI*grain_radius**2
+      nb_sites_per_grain = SURFACE_SITE_DENSITY*4.0d0*PI*grain_radius**2
 
 ! Initialise reaction rates=============================================
       call init_reaction_rates()
@@ -984,10 +984,10 @@ contains
       ! Uses 'Mean' Maxwellian speed, rather than RMS (is this justifiable?)
 
       COND = PI*grain_radius*grain_radius*sqrt(8.0d0*K_B/PI/AMU)
-      EVFRAC_CD3_2prods(:, :) = 0.d0
+      EVFRAC_CD3_2prods(:, :) = 0.0d0
 
       ! --- Evaluate sticking coeff and accretion rate factor for each species
-      STICK = 0.d0
+      STICK = 0.0d0
       do I = 1, nb_species
          if (SPECIES_CHARGE(I) == 0) then
             STICK = sticking_coeff_neutral
@@ -999,15 +999,15 @@ contains
          !         if (species_name(I).EQ.YH2)      STICK=0.d0
          !         if (species_name(I).EQ.YHE)      STICK=0.d0
          !         if (species_name(I).EQ.YH)       STICK=0.d0
-         if (species_name(I) == YHEP) STICK = 0.d0
-         if (species_name(I) == 'e-         ') STICK = 0.d0
-         if (species_name(I) == 'H+         ') STICK = 0.d0
-         if (species_name(I) == YGRAIN) STICK = 0.d0
-         if (species_name(I) == 'GRAIN-     ') STICK = 0.d0
+         if (species_name(I) == YHEP) STICK = 0.0d0
+         if (species_name(I) == 'e-         ') STICK = 0.0d0
+         if (species_name(I) == 'H+         ') STICK = 0.0d0
+         if (species_name(I) == YGRAIN) STICK = 0.0d0
+         if (species_name(I) == 'GRAIN-     ') STICK = 0.0d0
          !         if (species_name(I).EQ.'H-')     STICK=0.d0
          !         if (species_name(I).EQ.'H2+')    STICK=0.d0
 
-         if (I > nb_gaseous_species) STICK = 0.d0
+         if (I > nb_gaseous_species) STICK = 0.0d0
          STICK_SPEC(i) = STICK
          !ACC_RATES_PREFACTOR(I)=COND*STICK/SQRT(SPECIES_MASS(I))
       end do
@@ -1046,10 +1046,10 @@ contains
 
       ! --- Transfer from dummies to arrays with correct species numbers
       do I = 1, nb_species
-         SMASS(I) = 0.d0
-         BINDING_ENERGY(I) = 0.d0
-         DIFFUSION_BARRIER(I) = 0.d0
-         FORMATION_ENTHALPY(I) = 0.d0
+         SMASS(I) = 0.0d0
+         BINDING_ENERGY(I) = 0.0d0
+         DIFFUSION_BARRIER(I) = 0.0d0
+         FORMATION_ENTHALPY(I) = 0.0d0
          do J = 1, NGS
             if (species_name(I) == GSPEC(J)) then
                SMASS(I) = dble(INT1(J))
@@ -1061,11 +1061,11 @@ contains
                ! species since we do not have any idea of its real value contrary to H.
                ! if ((species_name(I).NE.YJH).AND.(species_name(I).NE.YJH2).AND.&
                if ((species_name(I) /= YJH) .and. &
-                   (DIFF_BINDING_RATIO_SURF >= 0.d0) .and. (species_name(i) (1:1) == "J")) then
+                   (DIFF_BINDING_RATIO_SURF >= 0.0d0) .and. (species_name(i) (1:1) == "J")) then
                   DIFFUSION_BARRIER(I) = DIFF_BINDING_RATIO_SURF*BINDING_ENERGY(I)
                   !elseif ((species_name(I).NE.YKH).AND.(species_name(I).NE.YKH2).AND.&
                else if ((species_name(I) /= YKH) .and. &
-                        (DIFF_BINDING_RATIO_MANT >= 0.d0) .and. (species_name(i) (1:1) == "K")) then
+                        (DIFF_BINDING_RATIO_MANT >= 0.0d0) .and. (species_name(i) (1:1) == "K")) then
                   DIFFUSION_BARRIER(I) = DIFF_BINDING_RATIO_MANT*BINDING_ENERGY(I)
                end if
             end if
@@ -1074,9 +1074,9 @@ contains
 
       ! Set up constants, quantum rate info===================================
       do I = 1, nb_species
-         VIBRATION_FREQUENCY(I) = 0.d0
+         VIBRATION_FREQUENCY(I) = 0.0d0
          ! TUNNELING_RATE_TYPE_1(I)=0.d0
-         TUNNELING_RATE_TYPE_2(I) = 0.d0
+         TUNNELING_RATE_TYPE_2(I) = 0.0d0
          ! ------ For species which have been assigned surface info, SMASS=/=0
          if (SMASS(I) /= 0) then
             SMA = dble(SMASS(I))
@@ -1125,7 +1125,7 @@ contains
 
             ! ------ Branching ratio
             if (NPATH == 0) then
-               branching_ratio(J) = 0.d0
+               branching_ratio(J) = 0.0d0
             else
                !For Eley-Rideal reactions
                if (REACTION_COMPOUNDS_NAMES(1, J) == "JC-H2O     " .and. REACTION_COMPOUNDS_NAMES(2, J) == "JH         ") then
@@ -1345,12 +1345,12 @@ contains
 
                ! In case there is no evaporation channel, we set default values
                if (is_chem_des == 0) then
-                  EVFRAC_0(J) = 0.D0
+                  EVFRAC_0(J) = 0.0D0
                   !EVFRAC_0(index_nevap) = 0.D0
-                  if (REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'J          ') EVFRAC_0(J) = 1.D0
+                  if (REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'J          ') EVFRAC_0(J) = 1.0D0
                   ! if ((REACTION_COMPOUNDS_NAMES(4, J)(:1) == 'J          ').and.&
                   if ((REACTION_COMPOUNDS_NAMES(5, J) (:1) /= 'J          ') .and. &
-                      (REACTION_COMPOUNDS_NAMES(5, J) /= '           ')) EVFRAC_0(J) = 0.D0
+                      (REACTION_COMPOUNDS_NAMES(5, J) /= '           ')) EVFRAC_0(J) = 0.0D0
                end if
 
                ! Computing the enthalpy of reaction for the computation of the
@@ -1385,7 +1385,7 @@ contains
                   index_nevap3 = 0
                   index_nevap4 = 0
 
-                  if ((RATE_A(J) /= 0.d0) .and. (N5 == 0)) then
+                  if ((RATE_A(J) /= 0.0d0) .and. (N5 == 0)) then
 
                      ! Looking for the evaporation channels in case there is only one product
                      ! J index is the reaction without evaporation while index_nevap is the one
@@ -1405,11 +1405,11 @@ contains
 
                      ! In case there is no evaporation channel, we set default values
                      if (NEVAP == 0) then
-                        EVFRAC_0(J) = 1.D0
-                        EVFRAC_CD1(J) = 1.D0
-                        EVFRAC_CD2_water(J) = 1.D0
-                        EVFRAC_CD2_bare(J) = 1.D0
-                        EVFRAC_CD3(J) = 1.D0
+                        EVFRAC_0(J) = 1.0D0
+                        EVFRAC_CD1(J) = 1.0D0
+                        EVFRAC_CD2_water(J) = 1.0D0
+                        EVFRAC_CD2_bare(J) = 1.0D0
+                        EVFRAC_CD3(J) = 1.0D0
                      end if
 
                      ! Entering the test for the chemical desorption of Garrod et al. (2007)
@@ -1419,15 +1419,15 @@ contains
                         if (ATOMS == 2) SUM2 = SUM2**(3*ATOMS - 5)
                         if (ATOMS > 2) SUM2 = SUM2**(3*ATOMS - 6)
                         SUM2 = VIB_TO_DISSIP_FREQ_RATIO*SUM2
-                        EVFRAC_CD1(index_nevap) = SUM2/(1.D0 + SUM2)
+                        EVFRAC_CD1(index_nevap) = SUM2/(1.0D0 + SUM2)
                         EVFRAC_CD1(J) = 1.0d0 - EVFRAC_CD1(index_nevap)
 
                         ! putting the evaporation to zero in case there is no value for the enthalpies
                         ! of species or that it is an endothermic reaction
                         if ((FORMATION_ENTHALPY(reactant_1_idx(J)) <= -999.0) .or. &
                             (FORMATION_ENTHALPY(reactant_2_idx(J)) <= -999.0) &
-                            .or. (FORMATION_ENTHALPY(N4) <= -999.0) .or. (DHFSUM <= 0.D0)) then
-                           EVFRAC_CD1(index_nevap) = 0.D0
+                            .or. (FORMATION_ENTHALPY(N4) <= -999.0) .or. (DHFSUM <= 0.0D0)) then
+                           EVFRAC_CD1(index_nevap) = 0.0D0
                            EVFRAC_CD1(J) = 1.0d0
                         end if
                      end if
@@ -1435,12 +1435,12 @@ contains
                      ! Entering the test for the chemical desorption of Minisalle et al.
                      if (is_chem_des == 2 .and. index_nevap /= 0) then
 
-                        SUM1 = ((120.D0 - SPECIES_MASS(N4))**2.D0/(120.D0 + SPECIES_MASS(N4))**2.D0)*DHFSUM/3.0d0/ATOMS
+                        SUM1 = ((120.0D0 - SPECIES_MASS(N4))**2.0D0/(120.0D0 + SPECIES_MASS(N4))**2.0D0)*DHFSUM/3.0d0/ATOMS
                         ! Formalism for bare grains. The code automaticaly switches from one to the other
                         ! depending on the number of monolayers (4)
                         EVFRAC_CD2_bare(index_nevap) = exp(-BINDING_ENERGY(N4)/SUM1)
                         ! For water ices, we use the recommandation from Minissale:
-                        EVFRAC_CD2_water(index_nevap) = exp(-BINDING_ENERGY(N4)/SUM1)/10.D0
+                        EVFRAC_CD2_water(index_nevap) = exp(-BINDING_ENERGY(N4)/SUM1)/10.0D0
 
                         ! Since Minissale formalism is based on experiments, we are using the
                         ! experimental values for the studied systems.
@@ -1464,10 +1464,10 @@ contains
                         ! of species or that it is an endothermic reaction
                         if ((FORMATION_ENTHALPY(reactant_1_idx(J)) <= -999.0) .or. &
                             (FORMATION_ENTHALPY(reactant_2_idx(J)) <= -999.0) .or. &
-                            (FORMATION_ENTHALPY(N4) <= -999.0) .or. (DHFSUM <= 0.D0)) then
-                           EVFRAC_CD2_bare(index_nevap) = 0.D0
+                            (FORMATION_ENTHALPY(N4) <= -999.0) .or. (DHFSUM <= 0.0D0)) then
+                           EVFRAC_CD2_bare(index_nevap) = 0.0D0
                            EVFRAC_CD2_bare(J) = 1.0d0
-                           EVFRAC_CD2_water(index_nevap) = 0.D0
+                           EVFRAC_CD2_water(index_nevap) = 0.0D0
                            EVFRAC_CD2_water(J) = 1.0d0
                         end if
                      end if
@@ -1479,16 +1479,16 @@ contains
                         ! For reactions producing only one species
 
                         ! Only one product:
-                        EVFRAC_CD3(index_nevap) = 0.5D0*(1.D0 - exp(-(fraction_enthalpy1*DHFSUM - BINDING_ENERGY(N4))/ &
-                                                                    (3.D0*BINDING_ENERGY(N4))))
+                        EVFRAC_CD3(index_nevap) = 0.5D0*(1.0D0 - exp(-(fraction_enthalpy1*DHFSUM - BINDING_ENERGY(N4))/ &
+                                                                     (3.0D0*BINDING_ENERGY(N4))))
                         EVFRAC_CD3(J) = 1 - EVFRAC_CD3(index_nevap)
 
                         ! putting the evaporation to zero in case there is no value for the enthalpies
                         ! of species or that it is an endothermic reaction
                         if ((FORMATION_ENTHALPY(reactant_1_idx(J)) <= -999.0) .or. &
-                            (FORMATION_ENTHALPY(reactant_2_idx(J)) <= -999.0 .or. (DHFSUM <= 0.D0)) &
-                            .or. (FORMATION_ENTHALPY(N4) <= -999.0) .or. (EVFRAC_CD3(J) <= 0.D0)) then
-                           EVFRAC_CD3(index_nevap) = 0.D0
+                            (FORMATION_ENTHALPY(reactant_2_idx(J)) <= -999.0 .or. (DHFSUM <= 0.0D0)) &
+                            .or. (FORMATION_ENTHALPY(N4) <= -999.0) .or. (EVFRAC_CD3(J) <= 0.0D0)) then
+                           EVFRAC_CD3(index_nevap) = 0.0D0
                            EVFRAC_CD3(J) = 1.0d0
                         end if
                      end if
@@ -1498,7 +1498,7 @@ contains
                   ! channels.
                   if ((N5 /= 0) .and. (N6 == 0)) then
                      if ((REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'J          ') .and. &
-                         (REACTION_COMPOUNDS_NAMES(5, J) (:1) == 'J          ') .and. (RATE_A(J) /= 0.d0)) then
+                         (REACTION_COMPOUNDS_NAMES(5, J) (:1) == 'J          ') .and. (RATE_A(J) /= 0.0d0)) then
 
                         do K = 1, nb_reactions
                            if ((REACTION_COMPOUNDS_NAMES(1, J) == REACTION_COMPOUNDS_NAMES(1, K)) .and. &
@@ -1535,10 +1535,10 @@ contains
 
                         ! If there is no evaporation channel
                         if (NEVAP == 0) then
-                           EVFRAC_CD1(J) = 1.D0
-                           EVFRAC_CD2_water(J) = 1.D0
-                           EVFRAC_CD2_bare(J) = 1.D0
-                           EVFRAC_CD3(J) = 1.D0
+                           EVFRAC_CD1(J) = 1.0D0
+                           EVFRAC_CD2_water(J) = 1.0D0
+                           EVFRAC_CD2_bare(J) = 1.0D0
+                           EVFRAC_CD3(J) = 1.0D0
                         end if
 
                         ! If there are evaporation channels
@@ -1546,17 +1546,17 @@ contains
                            ! By default, we compute the fractions of evaporation using Fredon's formula
                            ! If the computed values are negative, it means that the reaction does
                            ! not produce enough energy for evaporation and the values are set to zero
-                           EVFRAC_CD3_2prods(1, index_nevap2) = 0.5D0*(1.D0 - exp(-(fraction_enthalpy2*SPECIES_MASS(N4)/ &
-                                                                                    (SPECIES_MASS(N4) + SPECIES_MASS(N5)) &
-                                                                                    *DHFSUM - BINDING_ENERGY(N4))/(3.D0*BINDING_ENERGY(N4))))
-                           if (EVFRAC_CD3_2prods(1, index_nevap2) <= 0.D0) EVFRAC_CD3_2prods(1, index_nevap2) = 0.D0
-                           EVFRAC_CD3_2prods(2, index_nevap3) = 0.5D0*(1.D0 - exp(-(fraction_enthalpy2*SPECIES_MASS(N5)/ &
-                                                                                    (SPECIES_MASS(N4) + SPECIES_MASS(N5)) &
-                                                                                    *DHFSUM - BINDING_ENERGY(N5))/(3.D0*BINDING_ENERGY(N5))))
-                           if (EVFRAC_CD3_2prods(2, index_nevap3) <= 0.D0) EVFRAC_CD3_2prods(2, index_nevap3) = 0.D0
+                           EVFRAC_CD3_2prods(1, index_nevap2) = 0.5D0*(1.0D0 - exp(-(fraction_enthalpy2*SPECIES_MASS(N4)/ &
+                                                                                     (SPECIES_MASS(N4) + SPECIES_MASS(N5)) &
+                                                                                     *DHFSUM - BINDING_ENERGY(N4))/(3.0D0*BINDING_ENERGY(N4))))
+                           if (EVFRAC_CD3_2prods(1, index_nevap2) <= 0.0D0) EVFRAC_CD3_2prods(1, index_nevap2) = 0.0D0
+                           EVFRAC_CD3_2prods(2, index_nevap3) = 0.5D0*(1.0D0 - exp(-(fraction_enthalpy2*SPECIES_MASS(N5)/ &
+                                                                                     (SPECIES_MASS(N4) + SPECIES_MASS(N5)) &
+                                                                                     *DHFSUM - BINDING_ENERGY(N5))/(3.0D0*BINDING_ENERGY(N5))))
+                           if (EVFRAC_CD3_2prods(2, index_nevap3) <= 0.0D0) EVFRAC_CD3_2prods(2, index_nevap3) = 0.0D0
 
-                           EVFRAC_CD3(J) = 1.D0 - (EVFRAC_CD3_2prods(2, index_nevap3) + EVFRAC_CD3_2prods(1, index_nevap2) - &
-                                                   EVFRAC_CD3_2prods(1, index_nevap2)*EVFRAC_CD3_2prods(2, index_nevap3))
+                           EVFRAC_CD3(J) = 1.0D0 - (EVFRAC_CD3_2prods(2, index_nevap3) + EVFRAC_CD3_2prods(1, index_nevap2) - &
+                                                    EVFRAC_CD3_2prods(1, index_nevap2)*EVFRAC_CD3_2prods(2, index_nevap3))
                            if (index_nevap3 /= 0) EVFRAC_CD3(index_nevap3) = EVFRAC_CD3_2prods(1, index_nevap2) - &
                                                                              EVFRAC_CD3_2prods(1, index_nevap2)* &
                                                                              EVFRAC_CD3_2prods(2, index_nevap3)
@@ -1568,29 +1568,29 @@ contains
 
                            if ((FORMATION_ENTHALPY(reactant_1_idx(J)) <= -999.0) .or. &
                                (FORMATION_ENTHALPY(reactant_2_idx(J)) <= -999.0) &
-                               .or. (FORMATION_ENTHALPY(N4) <= -999.0) .or. (DHFSUM <= 0.D0)) then
-                              EVFRAC_CD3(J) = 1.D0
-                              if (index_nevap2 /= 0) EVFRAC_CD3(index_nevap2) = 0.D0
-                              if (index_nevap3 /= 0) EVFRAC_CD3(index_nevap3) = 0.D0
-                              if (index_nevap4 /= 0) EVFRAC_CD3(index_nevap4) = 0.D0
+                               .or. (FORMATION_ENTHALPY(N4) <= -999.0) .or. (DHFSUM <= 0.0D0)) then
+                              EVFRAC_CD3(J) = 1.0D0
+                              if (index_nevap2 /= 0) EVFRAC_CD3(index_nevap2) = 0.0D0
+                              if (index_nevap3 /= 0) EVFRAC_CD3(index_nevap3) = 0.0D0
+                              if (index_nevap4 /= 0) EVFRAC_CD3(index_nevap4) = 0.0D0
                            end if
 
                            ! in the case of the two other formalisms, the evaporation is set to
                            ! zero because both of them assume that there is no
                            ! evaporation in case the energy is distributed over the two products
                            if (is_chem_des /= 3) then
-                              EVFRAC_CD1(J) = 1.D0
-                              if (index_nevap2 /= 0) EVFRAC_CD1(index_nevap2) = 0.D0
-                              if (index_nevap3 /= 0) EVFRAC_CD1(index_nevap3) = 0.D0
-                              if (index_nevap4 /= 0) EVFRAC_CD1(index_nevap4) = 0.D0
-                              EVFRAC_CD2_water(J) = 1.D0
-                              if (index_nevap2 /= 0) EVFRAC_CD2_water(index_nevap2) = 0.D0
-                              if (index_nevap3 /= 0) EVFRAC_CD2_water(index_nevap3) = 0.D0
-                              if (index_nevap4 /= 0) EVFRAC_CD2_water(index_nevap4) = 0.D0
-                              EVFRAC_CD2_bare(J) = 1.D0
-                              if (index_nevap2 /= 0) EVFRAC_CD2_bare(index_nevap2) = 0.D0
-                              if (index_nevap3 /= 0) EVFRAC_CD2_bare(index_nevap3) = 0.D0
-                              if (index_nevap4 /= 0) EVFRAC_CD2_bare(index_nevap4) = 0.D0
+                              EVFRAC_CD1(J) = 1.0D0
+                              if (index_nevap2 /= 0) EVFRAC_CD1(index_nevap2) = 0.0D0
+                              if (index_nevap3 /= 0) EVFRAC_CD1(index_nevap3) = 0.0D0
+                              if (index_nevap4 /= 0) EVFRAC_CD1(index_nevap4) = 0.0D0
+                              EVFRAC_CD2_water(J) = 1.0D0
+                              if (index_nevap2 /= 0) EVFRAC_CD2_water(index_nevap2) = 0.0D0
+                              if (index_nevap3 /= 0) EVFRAC_CD2_water(index_nevap3) = 0.0D0
+                              if (index_nevap4 /= 0) EVFRAC_CD2_water(index_nevap4) = 0.0D0
+                              EVFRAC_CD2_bare(J) = 1.0D0
+                              if (index_nevap2 /= 0) EVFRAC_CD2_bare(index_nevap2) = 0.0D0
+                              if (index_nevap3 /= 0) EVFRAC_CD2_bare(index_nevap3) = 0.0D0
+                              if (index_nevap4 /= 0) EVFRAC_CD2_bare(index_nevap4) = 0.0D0
                            end if
                         end if
                      end if
@@ -1601,36 +1601,36 @@ contains
                ! I have found some mistakes in the code so by default, I put them to zero here in case.
                if ((REACTION_COMPOUNDS_NAMES(1, J) (:1) == 'K          ') .and. &
                    ((REACTION_COMPOUNDS_NAMES(4, J) (:1) /= 'K          '))) then
-                  EVFRAC_CD1(J) = 0.D0
-                  EVFRAC_CD2_water(J) = 0.D0
-                  EVFRAC_CD2_bare(J) = 0.D0
-                  EVFRAC_CD3(J) = 0.D0
+                  EVFRAC_CD1(J) = 0.0D0
+                  EVFRAC_CD2_water(J) = 0.0D0
+                  EVFRAC_CD2_bare(J) = 0.0D0
+                  EVFRAC_CD3(J) = 0.0D0
                end if
 
                ! The non evaporative 3-body products are set to 1 by default
                if (REACTION_COMPOUNDS_NAMES(6, J) (:1) == 'J          ') then
-                  EVFRAC_CD1(J) = 1.D0
-                  EVFRAC_CD2_water(J) = 1.D0
-                  EVFRAC_CD2_bare(J) = 1.D0
-                  EVFRAC_CD3(J) = 1.D0
+                  EVFRAC_CD1(J) = 1.0D0
+                  EVFRAC_CD2_water(J) = 1.0D0
+                  EVFRAC_CD2_bare(J) = 1.0D0
+                  EVFRAC_CD3(J) = 1.0D0
                end if
 
                ! The reactions with 3 products are not evaporated. In case there is such reaction,
                ! I put it to zero.
                if ((REACTION_COMPOUNDS_NAMES(6, J) (:1) /= 'J          ') .and. &
                    (REACTION_COMPOUNDS_NAMES(6, J) (:1) /= '           ')) then
-                  EVFRAC_CD1(J) = 0.D0
-                  EVFRAC_CD2_water(J) = 0.D0
-                  EVFRAC_CD2_bare(J) = 0.D0
-                  EVFRAC_CD3(J) = 0.D0
+                  EVFRAC_CD1(J) = 0.0D0
+                  EVFRAC_CD2_water(J) = 0.0D0
+                  EVFRAC_CD2_bare(J) = 0.0D0
+                  EVFRAC_CD3(J) = 0.0D0
                end if
                ! This test is probably not needed but in case, any reactions with K are set to non DESORPTION.
                if ((REACTION_COMPOUNDS_NAMES(1, J) (:1) == 'K          ') .and. &
                    ((REACTION_COMPOUNDS_NAMES(4, J) (:1) == 'K          '))) then
-                  EVFRAC_CD1(J) = 1.D0
-                  EVFRAC_CD2_water(J) = 1.D0
-                  EVFRAC_CD2_bare(J) = 1.D0
-                  EVFRAC_CD3(J) = 1.D0
+                  EVFRAC_CD1(J) = 1.0D0
+                  EVFRAC_CD2_water(J) = 1.0D0
+                  EVFRAC_CD2_bare(J) = 1.0D0
+                  EVFRAC_CD3(J) = 1.0D0
                end if
                ! Special case for the reaction JH2 + JH2 -> JH2 + H2, which should be computed without chemical
                ! desorption (Hincelin et al.)
@@ -1638,10 +1638,10 @@ contains
                    (REACTION_COMPOUNDS_NAMES(2, J) == 'JH2        ') .and. &
                    (REACTION_COMPOUNDS_NAMES(4, J) == 'JH2        ') .and. &
                    (REACTION_COMPOUNDS_NAMES(5, J) == 'H2         ')) then
-                  EVFRAC_CD1(J) = 1.D0
-                  EVFRAC_CD2_water(J) = 1.D0
-                  EVFRAC_CD2_bare(J) = 1.D0
-                  EVFRAC_CD3(J) = 1.D0
+                  EVFRAC_CD1(J) = 1.0D0
+                  EVFRAC_CD2_water(J) = 1.0D0
+                  EVFRAC_CD2_bare(J) = 1.0D0
+                  EVFRAC_CD3(J) = 1.0D0
                end if
             end if
             ! End of calculation of the desorption fraction. In ode_solver, the rate coefficients are multiplied
@@ -1654,7 +1654,7 @@ contains
 
          ! === ITYPE 16 - C.R. DESORPTION
          if (REACTION_TYPE(J) == 16) then
-            if (SMASS(reactant_1_idx(J)) == 0) branching_ratio(J) = 0.d0
+            if (SMASS(reactant_1_idx(J)) == 0) branching_ratio(J) = 0.0d0
          end if
 
          ! === ITYPE 99 - ACCRETION

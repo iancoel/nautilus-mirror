@@ -9,8 +9,8 @@
 
 module global_variables
    use, intrinsic :: iso_fortran_env
-   use numerical_types
    use configuration, only: filenames_t, network_filenames_t, get_default_filenames, get_default_network_filenames
+   use numerical_types
    implicit none(type, external)
 
    character(len=:), allocatable :: netcdf_filename !< If present, the name of the file to use with netcdf.
@@ -56,7 +56,7 @@ module global_variables
    real(double_precision), parameter :: AU = 1.49597871d13 !< Astronomical unit in cm (mean earth-sun distance)
 
    real(double_precision) :: RELATIVE_TOLERANCE !< relative tolerance parameter (scalar) of DLSODES (of the ODEPACK package to solve ODE's)
-   real(double_precision) :: ABSOLUTE_TOLERANCE = 1.d-99 !< absolute tolerance parameter (scalar) of DLSODES (of the ODEPACK package to solve ODE's)
+   real(double_precision) :: ABSOLUTE_TOLERANCE = 1.0d-99 !< absolute tolerance parameter (scalar) of DLSODES (of the ODEPACK package to solve ODE's)
 
    real(double_precision) :: EVAPORATION_RATES_H2 !< evaporation rate for H2 [s-1]. We sum all
    !! the processes that are not time dependent. This is used for the encounter desorption process
@@ -450,43 +450,43 @@ contains
       species_name(1:nb_species) = ''
 
       allocate (abundances(nb_species, spatial_resolution))
-      abundances(1:nb_species, 1:spatial_resolution) = 0.d0
+      abundances(1:nb_species, 1:spatial_resolution) = 0.0d0
 
       allocate (SPECIES_MASS(nb_species))
-      SPECIES_MASS(1:nb_species) = 0.d0
+      SPECIES_MASS(1:nb_species) = 0.0d0
 
       allocate (STICK_SPEC(nb_species))
-      STICK_SPEC(1:nb_species) = 0.d0
+      STICK_SPEC(1:nb_species) = 0.0d0
 
       allocate (THERMAL_HOPING_RATE(nb_species))
-      THERMAL_HOPING_RATE(1:nb_species) = 0.d0
+      THERMAL_HOPING_RATE(1:nb_species) = 0.0d0
 
       allocate (ACCRETION_RATES(nb_species))
-      ACCRETION_RATES(1:nb_species) = 0.d0
+      ACCRETION_RATES(1:nb_species) = 0.0d0
 
       allocate (EVAPORATION_RATES(nb_species))
-      EVAPORATION_RATES(1:nb_species) = 0.d0
+      EVAPORATION_RATES(1:nb_species) = 0.0d0
 
       allocate (EVAPORATION_RATES_TEMPO(nb_species))
-      EVAPORATION_RATES_TEMPO(1:nb_species) = 0.d0
+      EVAPORATION_RATES_TEMPO(1:nb_species) = 0.0d0
 
       allocate (BINDING_ENERGY(nb_species))
-      BINDING_ENERGY(1:nb_species) = 0.d0
+      BINDING_ENERGY(1:nb_species) = 0.0d0
 
       allocate (DIFFUSION_BARRIER(nb_species))
-      DIFFUSION_BARRIER(1:nb_species) = 0.d0
+      DIFFUSION_BARRIER(1:nb_species) = 0.0d0
 
       allocate (FORMATION_ENTHALPY(nb_species))
-      FORMATION_ENTHALPY(1:nb_species) = 0.d0
+      FORMATION_ENTHALPY(1:nb_species) = 0.0d0
 
       allocate (VIBRATION_FREQUENCY(nb_species))
-      VIBRATION_FREQUENCY(1:nb_species) = 0.d0
+      VIBRATION_FREQUENCY(1:nb_species) = 0.0d0
 
       allocate (ACC_RATES_PREFACTOR(nb_species))
-      ACC_RATES_PREFACTOR(1:nb_species) = 0.d0
+      ACC_RATES_PREFACTOR(1:nb_species) = 0.0d0
 
       allocate (TUNNELING_RATE_TYPE_2(nb_species))
-      TUNNELING_RATE_TYPE_2(1:nb_species) = 0.d0
+      TUNNELING_RATE_TYPE_2(1:nb_species) = 0.0d0
 
       allocate (SPECIES_CHARGE(nb_species))
       SPECIES_CHARGE(1:nb_species) = 0
@@ -496,76 +496,76 @@ contains
 
       ! Variables associated with reactions
       allocate (branching_ratio(nb_reactions))
-      branching_ratio(1:nb_reactions) = 0.d0
+      branching_ratio(1:nb_reactions) = 0.0d0
 
       allocate (EVFRAC_0(nb_reactions))
-      EVFRAC_0(1:nb_reactions) = 0.d0
+      EVFRAC_0(1:nb_reactions) = 0.0d0
 
       allocate (EVFRAC_CD1(nb_reactions))
-      EVFRAC_CD1(1:nb_reactions) = 0.d0
+      EVFRAC_CD1(1:nb_reactions) = 0.0d0
 
       allocate (EVFRAC_CD2_bare(nb_reactions))
-      EVFRAC_CD2_bare(1:nb_reactions) = 0.d0
+      EVFRAC_CD2_bare(1:nb_reactions) = 0.0d0
 
       allocate (EVFRAC_CD2_water(nb_reactions))
-      EVFRAC_CD2_water(1:nb_reactions) = 0.d0
+      EVFRAC_CD2_water(1:nb_reactions) = 0.0d0
 
       allocate (EVFRAC_CD3(nb_reactions))
-      EVFRAC_CD3(1:nb_reactions) = 0.d0
+      EVFRAC_CD3(1:nb_reactions) = 0.0d0
 
       allocate (RATE_A(nb_reactions))
-      RATE_A(1:nb_reactions) = 0.d0
+      RATE_A(1:nb_reactions) = 0.0d0
 
       allocate (RATE_B(nb_reactions))
-      RATE_B(1:nb_reactions) = 0.d0
+      RATE_B(1:nb_reactions) = 0.0d0
 
       allocate (RATE_C(nb_reactions))
-      RATE_C(1:nb_reactions) = 0.d0
+      RATE_C(1:nb_reactions) = 0.0d0
 
       allocate (reaction_rates(nb_reactions))
-      reaction_rates(1:nb_reactions) = 0.d0
+      reaction_rates(1:nb_reactions) = 0.0d0
 
       allocate (reaction_rates_1D(nb_reactions, spatial_resolution))
-      reaction_rates_1D(1:nb_reactions, 1:spatial_resolution) = 0.d0
+      reaction_rates_1D(1:nb_reactions, 1:spatial_resolution) = 0.0d0
 
       allocate (barr_nodiff(nb_reactions))
-      barr_nodiff(1:nb_reactions) = 0.d0
+      barr_nodiff(1:nb_reactions) = 0.0d0
 
       allocate (tab_nodiff(nb_reactions))
-      tab_nodiff(1:nb_reactions) = 0.d0
+      tab_nodiff(1:nb_reactions) = 0.0d0
 
       allocate (Rcomp_1(nb_reactions))
-      Rcomp_1(1:nb_reactions) = 0.d0
+      Rcomp_1(1:nb_reactions) = 0.0d0
 
       allocate (Rcomp_2(nb_reactions))
-      Rcomp_2(1:nb_reactions) = 0.d0
+      Rcomp_2(1:nb_reactions) = 0.0d0
 
       allocate (RATE_APP_prop(2, 7, nb_reactions))
-      RATE_APP_prop(1:2, 1:7, 1:nb_reactions) = 0.D0
+      RATE_APP_prop(1:2, 1:7, 1:nb_reactions) = 0.0D0
 
       allocate (RATE_APP(nb_species))
-      RATE_APP(1:nb_species) = 0.D0
+      RATE_APP(1:nb_species) = 0.0D0
 
       allocate (DIFFUSION_RATE_1(nb_reactions))
-      DIFFUSION_RATE_1(1:nb_reactions) = 0.d0
+      DIFFUSION_RATE_1(1:nb_reactions) = 0.0d0
 
       allocate (DIFFUSION_RATE_2(nb_reactions))
-      DIFFUSION_RATE_2(1:nb_reactions) = 0.d0
+      DIFFUSION_RATE_2(1:nb_reactions) = 0.0d0
 
       allocate (EVAP_OVER_ACC_RATIO_1(nb_reactions))
-      EVAP_OVER_ACC_RATIO_1(1:nb_reactions) = 0.d0
+      EVAP_OVER_ACC_RATIO_1(1:nb_reactions) = 0.0d0
 
       allocate (EVAP_OVER_ACC_RATIO_2(nb_reactions))
-      EVAP_OVER_ACC_RATIO_2(1:nb_reactions) = 0.d0
+      EVAP_OVER_ACC_RATIO_2(1:nb_reactions) = 0.0d0
 
       allocate (REACTION_TMIN(nb_reactions))
-      REACTION_TMIN(1:nb_reactions) = 0.d0
+      REACTION_TMIN(1:nb_reactions) = 0.0d0
 
       allocate (REACTION_TMAX(nb_reactions))
-      REACTION_TMAX(1:nb_reactions) = 0.d0
+      REACTION_TMAX(1:nb_reactions) = 0.0d0
 
       allocate (SURF_REACT_PROBA(nb_reactions))
-      SURF_REACT_PROBA(1:nb_reactions) = 0.d0
+      SURF_REACT_PROBA(1:nb_reactions) = 0.0d0
 
       allocate (REACTION_TYPE(nb_reactions))
       REACTION_TYPE(1:nb_reactions) = 0
@@ -590,47 +590,47 @@ contains
 
       ! 1D arrays
       allocate (grid_sample(spatial_resolution))
-      grid_sample(1:spatial_resolution) = 0.d0
+      grid_sample(1:spatial_resolution) = 0.0d0
 
       allocate (gas_temperature(spatial_resolution))
-      gas_temperature(1:spatial_resolution) = 0.d0
+      gas_temperature(1:spatial_resolution) = 0.0d0
 
       allocate (visual_extinction(spatial_resolution))
-      visual_extinction(1:spatial_resolution) = 0.d0
+      visual_extinction(1:spatial_resolution) = 0.0d0
 
       allocate (dust_temperature(spatial_resolution))
-      dust_temperature(1:spatial_resolution) = 0.d0
+      dust_temperature(1:spatial_resolution) = 0.0d0
 
       allocate (H_number_density(spatial_resolution))
-      H_number_density(1:spatial_resolution) = 0.d0
+      H_number_density(1:spatial_resolution) = 0.0d0
 
       allocate (CR_IONISATION_RATE_1D(spatial_resolution))
-      CR_IONISATION_RATE_1D(1:spatial_resolution) = 0.d0
+      CR_IONISATION_RATE_1D(1:spatial_resolution) = 0.0d0
 
       allocate (GTODN_1D(spatial_resolution))
-      GTODN_1D(1:spatial_resolution) = 0.d0
+      GTODN_1D(1:spatial_resolution) = 0.0d0
 
       allocate (AV_NH_1D(spatial_resolution))
-      AV_NH_1D(1:spatial_resolution) = 0.d0
+      AV_NH_1D(1:spatial_resolution) = 0.0d0
 
       allocate (grain_radius_1D(spatial_resolution))
-      grain_radius_1D(1:spatial_resolution) = 0.d0
+      grain_radius_1D(1:spatial_resolution) = 0.0d0
 
       allocate (NH_z(spatial_resolution))
-      NH_z(1:spatial_resolution) = 0.d0
+      NH_z(1:spatial_resolution) = 0.0d0
 
       allocate (NH2_z(spatial_resolution))
-      NH2_z(1:spatial_resolution) = 0.d0
+      NH2_z(1:spatial_resolution) = 0.0d0
 
       allocate (NN2_z(spatial_resolution))
-      NN2_z(1:spatial_resolution) = 0.d0
+      NN2_z(1:spatial_resolution) = 0.0d0
 
       allocate (NCO_z(spatial_resolution))
-      NCO_z(1:spatial_resolution) = 0.d0
+      NCO_z(1:spatial_resolution) = 0.0d0
 
       ! Prime elements
       allocate (INITIAL_ELEMENTAL_ABUNDANCE(NB_PRIME_ELEMENTS))
-      INITIAL_ELEMENTAL_ABUNDANCE(1:NB_PRIME_ELEMENTS) = 0.d0
+      INITIAL_ELEMENTAL_ABUNDANCE(1:NB_PRIME_ELEMENTS) = 0.0d0
 
       allocate (PRIME_ELEMENT_IDX(NB_PRIME_ELEMENTS))
       PRIME_ELEMENT_IDX(1:NB_PRIME_ELEMENTS) = 0

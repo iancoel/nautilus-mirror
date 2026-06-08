@@ -25,9 +25,9 @@ contains
    end subroutine init_output
 
    subroutine close_output()
+      use global_variables, only: enable_netcdf_support
       !< This subroutine close the ouptut backend
       use nautilus_netcdf_io, only: close_netcdf
-      use global_variables, only: enable_netcdf_support
 
       if (enable_netcdf_support) call close_netcdf()
    end subroutine close_output
@@ -46,9 +46,9 @@ contains
 
    subroutine write_elemental_abundances(filename, el_abundances)
       use, intrinsic :: iso_fortran_env, only: error_unit
-      use numerical_types
       use global_variables, only: NB_PRIME_ELEMENTS, enable_netcdf_support
       use nautilus_default_io, only: write_elemental_abundances_txt => write_elemental_abundances
+      use numerical_types
       ! Input
       character(len=*), intent(in) :: filename !< [in] the name of the output file
       real(double_precision), intent(in), dimension(NB_PRIME_ELEMENTS) :: el_abundances !< [in] Elemental abundances, either initial or current ones
@@ -62,8 +62,8 @@ contains
    subroutine write_current_output(index)
       use global_variables
 
-      use nautilus_netcdf_io, only: write_current_output_netcdf => write_current_output
       use nautilus_default_io, only: write_current_output_txt => write_current_output
+      use nautilus_netcdf_io, only: write_current_output_netcdf => write_current_output
 
       integer, intent(in) :: index !<[in] The reference index of the current output
 
@@ -77,8 +77,8 @@ contains
 
    subroutine write_current_rates(index)
       use global_variables
-      use nautilus_netcdf_io, only: write_current_rates_netcdf => write_current_rates
       use nautilus_default_io, only: write_current_rates_txt => write_current_rates
+      use nautilus_netcdf_io, only: write_current_rates_netcdf => write_current_rates
 
       ! Input
       integer, intent(in) :: index !<[in] The reference index of the current output
@@ -93,8 +93,8 @@ contains
 
    subroutine write_H2_CO_col_dens(index)
       use global_variables
-      use nautilus_netcdf_io, only: write_H2_CO_col_dens_netcdf => write_H2_CO_col_dens
       use nautilus_default_io, only: write_H2_CO_col_dens_txt => write_H2_CO_col_dens
+      use nautilus_netcdf_io, only: write_H2_CO_col_dens_netcdf => write_H2_CO_col_dens
 
       ! Input
       integer, intent(in) :: index !<[in] The reference index of the current output
