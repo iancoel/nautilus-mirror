@@ -23,11 +23,11 @@ module nautilus_rates_inputs
       integer :: nb_outputs
       integer :: nb_spatial
 
-      type(network_t) :: network
+      type(network_t) :: network !< idx of the species of each reactions
 
       real(double_precision), dimension(:, :, :), allocatable :: abundances !< abundances over time for each species. (nb_species, nb_spatial,nb_outputs)
       real(double_precision), dimension(:, :), allocatable :: H_number_density !< H_number_density (nb_spatial,nb_outputs)
-      real(double_precision), dimension(:, :, :), allocatable :: reaction_rates !< ( nb_reactions,nb_spatial, nb_outputs)
+      real(double_precision), dimension(:, :, :), allocatable :: rates_coeff !< ( nb_reactions,nb_spatial, nb_outputs)
 
    contains
       procedure :: read_inputs
@@ -36,8 +36,8 @@ module nautilus_rates_inputs
    public :: network_t, inputs_t
 contains
    subroutine read_inputs(self, ncid)
-      use netcdf, only: nf90_inq_ncid, nf90_inq_varid, nf90_get_var
       use nautilus_netcdf_io, only: check
+      use netcdf, only: nf90_inq_ncid, nf90_inq_varid, nf90_get_var
 
       class(inputs_t), intent(inout) :: self
       integer, intent(in) :: ncid
@@ -63,7 +63,7 @@ contains
       self%nb_spatial = nb_spatial
       allocate (self%abundances(nb_species, nb_spatial, nb_outputs))
       allocate (self%H_number_density(nb_spatial, nb_outputs))
-      allocate (self%reaction_rates(nb_reactions, nb_spatial, nb_outputs))
+      allocate (self%rates_coeff(nb_reactions, nb_spatial, nb_outputs))
 
       self%network%shape%nb_species = nb_species
       self%network%shape%nb_reactions = nb_reactions
@@ -79,8 +79,8 @@ contains
       call check(nf90_inq_varid(grp_properties_id, 'H_number_density', varid))
       call check(nf90_get_var(grp_properties_id, varid, self%H_number_density))
 
-      call check(nf90_inq_varid(ncid, 'rates', varid))
-      call check(nf90_get_var(ncid, varid, self%reaction_rates))
+      call check(nf90_inq_varid(ncid, 'rates_coeff', varid))
+      call check(nf90_get_var(ncid, varid, self%rates_coeff))
 
       call check(nf90_inq_varid(grp_network_id, 'reaction_reactants', varid))
       call check(nf90_get_var(grp_network_id, varid, self%network%reactant_compounds_id))
@@ -90,8 +90,8 @@ contains
    end subroutine read_inputs
 
    function get_len_dim(ncid, dim_name) result(len)
-      use netcdf, only: nf90_inq_dimid, nf90_inquire_dimension
       use nautilus_netcdf_io, only: check
+      use netcdf, only: nf90_inq_dimid, nf90_inquire_dimension
 
       integer, intent(in) :: ncid
       character(*), intent(in) :: dim_name
@@ -130,7 +130,7 @@ module nautilus_rates_computations
    end type species_rate_t
 
    type species_rates_t
-      !< Store the rates of dewstruction/production per species for each non-zeros reactions
+      !< Store the rates of destruction/production per species for each non-zeros reactions
       integer :: nb_spatial
       integer :: nb_outputs
       integer :: nb_species
@@ -226,7 +226,6 @@ contains
 
             nb_reaction_per_species_product(i_s) = nb_reaction_per_species_product(i_s) + 1
             last_reaction_product(i_s) = i_r
-
          end do
       end do
 
@@ -321,10 +320,10 @@ program nautilus_rates
 
    use netcdf, only: nf90_open, nf90_close, NF90_NOWRITE, NF90_WRITE
 
-   use numerical_types, only: double_precision
    use nautilus_netcdf_io, only: check
-   use nautilus_rates_inputs, only: inputs_t, network_t
    use nautilus_rates_computations, only: species_rates_t
+   use nautilus_rates_inputs, only: inputs_t, network_t
+   use numerical_types, only: double_precision
 
    implicit none(type, external)
 
@@ -353,7 +352,7 @@ program nautilus_rates
    print *, achar(9), '- Computing `densities_species`.'
    call compute_densities_species(inputs, densities_species)
 
-   print *, achar(9), '- Computing `reaction_fluxes`.'
+   print *, achar(9), '- Computing `reaction_fluxes` (rates).'
    call compute_reaction_fluxes(inputs, densities_species, reaction_fluxes)
 
    ! Compute species rates
@@ -362,7 +361,7 @@ program nautilus_rates
    call species_rates%production%fill_rates(reaction_fluxes)
 
    ! Write `reaction_fluxes` and the species rates back to the file.
-   print *, achar(9), '- Writing `fluxes` group.'
+   print *, achar(9), '- Writing `rates` group.'
    call check(nf90_open(filename, NF90_WRITE, ncid))
    call write_outputs(ncid, reaction_fluxes, species_rates)
    call check(nf90_close(ncid))
@@ -408,7 +407,7 @@ contains
       do concurrent(i_r=1:nb_reactions)
          ! Perform reduction
          tmp = product(densities_species(inputs%network%reactant_compounds_id(:, i_r), :, :), dim=1)
-         reaction_fluxes(:, :, i_r) = inputs%reaction_rates(i_r, :, :)*tmp
+         reaction_fluxes(:, :, i_r) = inputs%rates_coeff(i_r, :, :)*tmp
       end do
    end subroutine compute_reaction_fluxes
 
@@ -436,33 +435,33 @@ contains
       end do
 
       ! Set densities of `no_species` to `1`.
-      densities_species(nb_species + 1, :, :) = 1.d0
+      densities_species(nb_species + 1, :, :) = 1.0d0
    end subroutine compute_densities_species
 
    subroutine write_outputs(ncid, reaction_fluxes, species_rates)
+      use nautilus_netcdf_io, only: define_real_var, check
       !< Create (or reuse) the `fluxes` group and write `reaction_fluxes` plus the
       !< full CSR representation of the species destruction/production rates.
       use netcdf, only: nf90_inq_ncid, nf90_def_grp, nf90_def_dim, nf90_def_var, nf90_inq_dimid, &
-                        nf90_inq_varid, nf90_enddef, nf90_redef, nf90_put_var, nf90_noerr, NF90_INT
-      use nautilus_netcdf_io, only: define_real_var, check
+                        nf90_put_att, nf90_inq_varid, nf90_enddef, nf90_redef, nf90_put_var, nf90_noerr, NF90_INT
 
       integer, intent(in) :: ncid
 
-      real(double_precision), dimension(:, :, :), intent(in) :: reaction_fluxes
+      real(double_precision), dimension(:, :, :), intent(in) :: reaction_fluxes !< reaction_rates
       type(species_rates_t), intent(in) :: species_rates
 
       integer :: grp_fluxes_id
       integer :: dim_spatial, dim_time, dim_reactions, dim_destruction, dim_production, dim_indptr
-      integer :: vid_fluxes
+      integer :: vid_reaction_rates
       integer :: vid_d_rates, vid_d_idx, vid_d_indptr
       integer :: vid_p_rates, vid_p_idx, vid_p_indptr
       integer :: istatus
 
-      istatus = nf90_inq_ncid(ncid, 'fluxes', grp_fluxes_id)
+      istatus = nf90_inq_ncid(ncid, 'rates', grp_fluxes_id)
 
       if (istatus == nf90_noerr) then
          ! Group already there: look up the existing variables to overwrite them.
-         call check(nf90_inq_varid(grp_fluxes_id, 'reaction_fluxes', vid_fluxes))
+         call check(nf90_inq_varid(grp_fluxes_id, 'reaction_rates', vid_reaction_rates))
 
          call check(nf90_inq_varid(grp_fluxes_id, 'destruction_rates', vid_d_rates))
          call check(nf90_inq_varid(grp_fluxes_id, 'destruction_reactions_per_species', vid_d_idx))
@@ -474,7 +473,7 @@ contains
       else
          ! Create the group, its dimensions and variables.
          call check(nf90_redef(ncid))
-         call check(nf90_def_grp(ncid, 'fluxes', grp_fluxes_id))
+         call check(nf90_def_grp(ncid, 'rates', grp_fluxes_id))
 
          ! `spatial`, `time` and `reactions` are root dims inherited by the subgroup.
          call check(nf90_inq_dimid(ncid, 'spatial', dim_spatial))
@@ -486,23 +485,26 @@ contains
          call check(nf90_def_dim(grp_fluxes_id, 'production_reactions', species_rates%production%n_non_zeros, dim_production))
          call check(nf90_def_dim(grp_fluxes_id, 'species_indptr', species_rates%nb_species + 1, dim_indptr))
 
-         call define_real_var(grp_fluxes_id, 'reaction_fluxes', [dim_spatial, dim_time, dim_reactions], vid_fluxes)
+         call define_real_var(grp_fluxes_id, 'reaction_rates', [dim_spatial, dim_time, dim_reactions], vid_reaction_rates)
+         call check(nf90_put_att(grp_fluxes_id, vid_reaction_rates, name='units', values='cm-3s-1'))
 
          ! Destruction CSR.
-         call define_real_var(grp_fluxes_id, 'destruction_rates', [dim_spatial, dim_time, dim_destruction], vid_d_rates)
-         call check(nf90_def_var(grp_fluxes_id, 'destruction_reactions_per_species', NF90_INT, [dim_destruction], vid_d_idx))
          call check(nf90_def_var(grp_fluxes_id, 'destruction_cumsum_reactions_per_species', NF90_INT, [dim_indptr], vid_d_indptr))
+         call check(nf90_def_var(grp_fluxes_id, 'destruction_reactions_per_species', NF90_INT, [dim_destruction], vid_d_idx))
+         call define_real_var(grp_fluxes_id, 'destruction_rates', [dim_spatial, dim_time, dim_destruction], vid_d_rates, &
+                              units='cm-3s-1')
 
          ! Production CSR.
-         call define_real_var(grp_fluxes_id, 'production_rates', [dim_spatial, dim_time, dim_production], vid_p_rates)
-         call check(nf90_def_var(grp_fluxes_id, 'production_reactions_per_species', NF90_INT, [dim_production], vid_p_idx))
          call check(nf90_def_var(grp_fluxes_id, 'production_cumsum_reactions_per_species', NF90_INT, [dim_indptr], vid_p_indptr))
+         call check(nf90_def_var(grp_fluxes_id, 'production_reactions_per_species', NF90_INT, [dim_production], vid_p_idx))
+         call define_real_var(grp_fluxes_id, 'production_rates', [dim_spatial, dim_time, dim_production], vid_p_rates, &
+                              units='cm-3s-1')
 
          call check(nf90_enddef(ncid))
       end if
 
       ! Write the values.
-      call check(nf90_put_var(grp_fluxes_id, vid_fluxes, reaction_fluxes))
+      call check(nf90_put_var(grp_fluxes_id, vid_reaction_rates, reaction_fluxes))
 
       call check(nf90_put_var(grp_fluxes_id, vid_d_rates, species_rates%destruction%rates))
       call check(nf90_put_var(grp_fluxes_id, vid_d_idx, species_rates%destruction%reactions_per_species))

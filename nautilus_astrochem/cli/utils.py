@@ -73,7 +73,7 @@ def read_csr_matrix(d: Dataset, kind: Kind, species: str) -> DataArray:
 
 def get_species_rate(d: DataTree, kind: Kind, species: str, n: int, percent: bool) -> DataArray:
     # Get rates of the reactions matching the species.
-    rates = read_csr_matrix(d['fluxes'], kind, species)
+    rates = read_csr_matrix(d['rates'], kind, species)
 
     # Sort rates to get the order.
     reactions = (
