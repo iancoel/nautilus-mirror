@@ -486,19 +486,19 @@ contains
          call check(nf90_def_dim(grp_fluxes_id, 'species_indptr', species_rates%nb_species + 1, dim_indptr))
 
          call define_real_var(grp_fluxes_id, 'reaction_rates', [dim_spatial, dim_time, dim_reactions], vid_reaction_rates)
-         call check(nf90_put_att(grp_fluxes_id, vid_reaction_rates, name='units', values='cm-3s-1'))
+         call check(nf90_put_att(grp_fluxes_id, vid_reaction_rates, name='units', values='cm^-3 s^-1'))
 
          ! Destruction CSR.
          call check(nf90_def_var(grp_fluxes_id, 'destruction_cumsum_reactions_per_species', NF90_INT, [dim_indptr], vid_d_indptr))
          call check(nf90_def_var(grp_fluxes_id, 'destruction_reactions_per_species', NF90_INT, [dim_destruction], vid_d_idx))
          call define_real_var(grp_fluxes_id, 'destruction_rates', [dim_spatial, dim_time, dim_destruction], vid_d_rates, &
-                              units='cm-3s-1')
+                              units='cm^-3 s^-1')
 
          ! Production CSR.
          call check(nf90_def_var(grp_fluxes_id, 'production_cumsum_reactions_per_species', NF90_INT, [dim_indptr], vid_p_indptr))
          call check(nf90_def_var(grp_fluxes_id, 'production_reactions_per_species', NF90_INT, [dim_production], vid_p_idx))
          call define_real_var(grp_fluxes_id, 'production_rates', [dim_spatial, dim_time, dim_production], vid_p_rates, &
-                              units='cm-3s-1')
+                              units='cm^-3 s^-1')
 
          call check(nf90_enddef(ncid))
       end if

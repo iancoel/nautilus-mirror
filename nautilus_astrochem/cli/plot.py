@@ -51,7 +51,10 @@ class PlotAbundances:
 
         import matplotlib.pyplot as plt
 
-        from .utils import convert_to_proper_units, enable_grid, select_time, select_spatial, select_species
+        from .utils import convert_to_proper_units, enable_grid, select_time, select_spatial, select_species, \
+            enable_pint_matplotlib_support
+
+        enable_pint_matplotlib_support()
 
         filename = self.filename or 'output.nc'
 
@@ -104,15 +107,23 @@ class PlotMajorReactions:
 
     def run(self):
         import pint_xarray  # noqa
+
         import xarray as xr
 
         import matplotlib.pyplot as plt
 
-        from .utils import convert_to_proper_units, enable_grid, get_species_rate, select_spatial
+        from .utils import convert_to_proper_units, enable_grid, get_species_rate, select_spatial, \
+            enable_pint_matplotlib_support
+
+        enable_pint_matplotlib_support()
 
         filename = self.filename or 'output.nc'
 
         d = xr.open_datatree(filename)
+        if 'rates' not in d:
+            raise ValueError("""Rates not found in the netCDF file.
+            You must run `nautilus-astrochem run-rates` before plotting major reactions.
+            """)
 
         d = select_spatial(d, self.x)
 
@@ -120,13 +131,17 @@ class PlotMajorReactions:
             rates = get_species_rate(d, kind, self.species, self.n, self.percent)
             rates = convert_to_proper_units(rates)
 
+            if self.percent is True:
+                rates.attrs['units'] = '%'
+
             fg = rates.plot(x='time', hue='reactions', col=self.col, row=self.row,
                             xscale=self.xscale, yscale=self.yscale,
-                            #size=5, aspect=1.6
+                            # size=5, aspect=1.6
+                            ylim=(0, 100) if self.percent is True else None,
                             )
 
             enable_grid(fg)
 
-            fg.fig.suptitle(f'Main {kind} reactions for {self.species}', y=1.02, fontsize=13)
+            fg.fig.suptitle(f'Main {kind} reactions for {self.species} (By max)', y=1.02, fontsize=13)
             fg.fig.savefig(f'major_{kind}_{self.species}.{self.ext}', bbox_inches='tight', dpi=300)
             plt.close(fg.fig)

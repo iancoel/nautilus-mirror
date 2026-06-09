@@ -14,7 +14,6 @@ def enable_grid(fg: FacetGrid, alpha: float = 0.3) -> None:
 def convert_to_proper_units[D: (Dataset | DataArray)](d: D) -> D:
     """Convert time and spatial units to proper units.
     """
-
     import pint_xarray  # noqa
 
     time = d['time'].pint.quantify().pint.to('yr')
@@ -72,15 +71,17 @@ def read_csr_matrix(d: Dataset, kind: Kind, species: str) -> DataArray:
 
 
 def get_species_rate(d: DataTree, kind: Kind, species: str, n: int, percent: bool) -> DataArray:
+    """Get reaction rates for a species, select using `max`"""
+
     # Get rates of the reactions matching the species.
     rates = read_csr_matrix(d['rates'], kind, species)
 
-    # Sort rates to get the order.
+    # Sort rates to get the order of the reactions.
     reactions = (
         rates.reactions
         .sortby(
             rates
-            .sum(['species', 'time', 'spatial'])
+            .max(['species', 'time', 'spatial'])
         )
         .tail(reactions=n)
     )
@@ -90,6 +91,11 @@ def get_species_rate(d: DataTree, kind: Kind, species: str, n: int, percent: boo
         rates = (100 * rates.squeeze('species') / rates.squeeze('species').sum('reactions')).expand_dims('species')
 
     return rates.sel(reactions=reactions)
+
+
+def enable_pint_matplotlib_support():
+    from pint_xarray import unit_registry as ureg
+    ureg.setup_matplotlib(False)
 
 
 def to_list[T](x: T | list[T]) -> list[T]:

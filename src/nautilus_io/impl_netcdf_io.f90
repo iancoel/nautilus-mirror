@@ -268,11 +268,11 @@ contains
       call define_real_var(ncids%properties%ncid, 'dust_temperature', shared_dims, ncids%properties%dust_temperature, units='K')
       call define_real_var(ncids%properties%ncid, 'H_number_density', shared_dims, ncids%properties%H_number_density, units='part/cm^3')
       call define_real_var(ncids%properties%ncid, 'visual_extinction', shared_dims, ncids%properties%visual_extinction, units='mag')
-      call define_real_var(ncids%properties%ncid, 'CR_IONISATION_RATE_1D', shared_dims, ncids%properties%CR_IONISATION_RATE_1D, units='s-1')
+      call define_real_var(ncids%properties%ncid, 'CR_IONISATION_RATE_1D', shared_dims, ncids%properties%CR_IONISATION_RATE_1D, units='s^-1')
 
       call define_real_var(ncids%properties%ncid, 'col_dens', &
                            [ncids%cdims%mol_column_density, ncids%cdims%spatial, ncids%cdims%time], &
-                           ncids%properties%col_dens, units='cm-2')
+                           ncids%properties%col_dens, units='cm^-2')
    end subroutine define_properties_group
 
    subroutine define_variables()

@@ -100,7 +100,7 @@ class Run:
 
 
 @dataclass
-class Rates:
+class RunRates:
     """Call `nautilus_rates`."""
 
     filename: Annotated[Path | None, tyro.conf.arg(aliases=["-f"])] = None
@@ -168,7 +168,7 @@ Plot = Annotated[
 
 def main():
     _configure_logging()
-    cli_args = tyro.cli(Run | Rates | Plot | Clean)
+    cli_args = tyro.cli(Run | RunRates | Plot | Clean)
     logger.debug(cli_args)
     cli_args.run()
 
