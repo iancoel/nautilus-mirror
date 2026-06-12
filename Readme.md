@@ -1,9 +1,8 @@
 # Nautilus gas-grain code for astrochemistry
 
-[![CMake](https://img.shields.io/badge/CMake-%23008FBA.svg?style=for-the-badge&logo=cmake&logoColor=white)](https://cmake.org/)
+[![Meson](https://img.shields.io/badge/Meson-%23007ACC.svg?style=for-the-badge&logo=meson&logoColor=white)](https://mesonbuild.com/)
 ![Fortran](https://img.shields.io/badge/Fortran-%23734F96.svg?style=for-the-badge&logo=fortran&logoColor=white)
 ![Python](https://img.shields.io/badge/python%3E=3.11-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
-
 
 Nautilus gas-grain code for astrochemistry.
 
@@ -11,93 +10,192 @@ Nautilus gas-grain code for astrochemistry.
 [![view - IN2P3 Doc](https://img.shields.io/badge/doc-Public-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/pnautilus "Go to live project documentation")
 [![view - Documentation](https://img.shields.io/badge/Doc-2.0.1-blue?style=for-the-badge)](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus/-/package_files/22892/download "Go to project public documentation")
 [![Open in Dev Containers](https://img.shields.io/badge/Dev%20Containers-Open-green?style=for-the-badge&logo=linuxcontainers)](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus)
-<!-- Reference badge devcontainer: https://code.visualstudio.com/docs/devcontainers/create-dev-container#_add-an-open-in-dev-container-badge -->
 
+<!-- Reference badge devcontainer: https://code.visualstudio.com/docs/devcontainers/create-dev-container#_add-an-open-in-dev-container-badge -->
 
 [![Framagit](https://img.shields.io/badge/Framagit-grey.svg?style=for-the-badge&logo=gitlab&logoColor=white)](https://framagit.org/Wakelam/nautilus)
 [![view - Framagit Doc](https://img.shields.io/badge/doc-private-grey?style=for-the-badge)](https://wakelam.frama.io/nautilus "Go to private project documentation")
 
 ## Description
 
-## Compile, install and use Nautilus
+This repository provides the code for the gas-grain code `nautilus`.
+
+The code base is split into two parts:
+
+- The Fortran code, `nautilus-astrochem-code`, which is the core of the code.
+- The Python CLI, `nautilus-astrochem`, which provides a convenient command-line interface for running simulations and
+    plotting their output.
+
+## Usage
+
+In this repository we assume that you want to **edit the code**, for example, to add new reactions implementations.
+
+> [!note]
+> If you just want to use the code, for example, by playing with the input files or the network, we recommend that you
+> follow the instructions in the [nautilus-examples](https://gitlab.in2p3.fr/alexandre.mechineau/nautilus-examples)
+> directory.
+
+Due to technical reasons, when editing the code, you will need to manually build the Fortran part of the code (or just run `task dev:compile`).
+However, you will be able to use the Python CLI, in a special mode, where you specify the directory where the Fortran
+code is built.
+
+Moreover, in this usage, you will not perform installation of the code, you will directly use the binary.
+
+## How to compile and run the code
 
 ### Prerequisites
 
-You will need three tools to be able to use Nautilus:
+You will need the following tools to be able to compile and run `nautilus`:
 
-- [uv](https://docs.astral.sh/uv/getting-started/installation/)
-- git
-- fortran compiler (**gfortran** *tested*) (with the netcdf library for fortran available)
-  - on Ubuntu, `sudo apt install gfortran libnetcdff-dev`
-  - on MacOS, `brew install gcc netcdf-fortran`
+- `git`: To fetch the code.
+- `gfortran`: fortran compiler (**gfortran** *tested*) (with the netcdf library for fortran available)
+    - on MacOS, `brew install gcc netcdf-fortran`
+    - on Ubuntu, `apt install gfortran libnetcdff-dev`
+- [uv](https://docs.astral.sh/uv/getting-started/installation/): To manage the dependencies. (provides `uvx`)
+    - generic, `curl -LsSf https://astral.sh/uv/install.sh | sh`
+- [meson](https://mesonbuild.com/Getting-meson.html): build system.
+    - generic, `uv tool install meson ninja-build`
+    - on MacOS, `brew install meson ninja`
+    - on Ubuntu, `apt install meson`
 
-To start, you need to fetch the latest version of Nautilus using *git*.
+The following tools are optional but recommended:
+
+- [tectonic](https://tectonic-typesetting.github.io/): self-contained TeX/LaTeX engine (PDF manual)
+    - generic, `curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net |sh`
+    - on MacOS, `brew install tectonic`
+- [task](https://taskfile.dev/): run predefined tasks (optional).
+    - generic, `uv tool install go-task-bin`
+    - on MacOS, `brew install go-task/tap/go-task`
+- [direnv](https://direnv.net/): manage the environment variables (optional).
+    Run `direnv allow`, after reviewing the content of the `.envrc` file.
+    - on MacOS, `brew install direnv`
+    - on Ubuntu, `apt install direnv`
+
+### Compile the code
+
+The compilation is done using the `meson` build system.
+To trigger the compilation, you will need to set up a build directory then compile the code.
+This is due to the fact that `meson` only support out-of-source builds (compilation artifacts do not mix with the
+code).
+
+> [!note]
+> Simply run `task dev:compile` to trigger the compilation from anywhere in the project.
+> No need to get into the `nautilus-astrochem-code` directory, the task will take care of it.
+
+As the code is split in two parts, go the `nautilus-astrochem-code` directory :
 
 ```shell
-git clone https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus.git nautilus
-cd nautilus
+cd nautilus-astrochem-code
 ```
 
-### Python package
-
-If you only need to run the code, you can use this package directly.
-Using `uvx` allows you to run the code directly from the pypi package, or from the git repository, or from a `local`
-directory.
-For git,you can specify the branch to use by adding `@branch_name`.
-
-> [!NOTE]
-> `uv` is configured to detect changes in the source code and automatically rebuild the binary.
-
-### Manual compilation
-
-To build the code manually, you can use `meson`, which is a build system generator.
-It uses an out-of-source directory to isolate the compilation from the source code.
+Producing the binaries from the code is as easy as instructing `meson` to create a build directory, then compiling the
+code.
+We assume that `buildDir` is the name of the build directory.
 
 ```shell
-meson setup build # create a build directory
-meson compile -C build # compile the code
+meson setup buildDir --buildtype=debugoptimized
 ```
 
-The binary will be available at `build/src/`
-
-You can install it as such:
+You can then compile the code by running the following command:
 
 ```shell
-meson setup build --reconfigure --prefix=$(pwd)/.local # or `~/.local`
-meson install -C build
+meson compile -C buildDir
 ```
 
-The binaries will then be available in `$(pwd)/.local/bin` or `~/.local/bin`.
+If the compilation succeeds, you should have a directory containing at least the following files:
 
-> [!NOTE]
-> You can enable some checks at runtime by providing the option `-Dverify=true` to `meson setup`.
+```console
+buildDir/
+├── src/
+│   ├── nautilus_code
+│   └── nautilus_rates_netcdf
+├── compile_commands.json
+└── subprojects/
+    └── opkd/
+```
 
-> ```shell
-> meson setup build --reconfigure -Dverify=true
-> ```
+> [!note]
+> The `compile_commands.json` file is used by the IDEs to provide the necessary information to build the code.
+> You can open it to check how each file is compiled.
 
-## Use Nautilus on the example
+### Run your newly built `nautilus_code`
 
-If you go inside `example_simulation`, you can now use your newly built version of nautilus.
-
-There are several ways to run the code:
-There is m
+Assuming that the compilation succeeded, you can now run the code on the `example_simulation` directory.
+Go back to the root directory of the project, then go to the example directory:
 
 ```shell
 cd example_simulation
-uv run nautilus_code # Use nautilus from the current project.
-../build/src/nautilus_code # use the binary compiled using meson.
-../$(pwd)/.local/bin/nautilus_code # or ~/.local/bin/nautilus_code, use the installed version from meson.
-uvx --from nautilus-astrochem nautilus_code # Use latest version from pypi.
-uvx --from .. nautilus_code # Use the local directory.
-uvx --from git+https://forge.oasu.u-bordeaux.fr/LAB/astrochem-tools/pnautilus.git nautilus_code # Use the git repository.
-uvx --from git+ssh://git@framagit.org/Wakelam/nautilus.git nautilus_code # Use the git repository.
 ```
 
-Start by running nautilus to compute the time-dependent species abundances:
+We offer two ways to run the code:
+
+- With the CLI, using a special environment variable, you will be able to use `nautilus-astrochem` to run and plots.
+- Without the CLI, you will run the code using the binary directly, then use `nautilus-astrochem` to plot.
+
+In both cases, when needing to call the python script `nautilus-astrochem`, to ensure we use the one provided by our
+code and not one installed elsewhere, we will use the `uv run nautilus-astrochem` command.
+This command will automatically activate the virtual environment before running the specified command.
+
+This allows us to not have to worry about activating the virtual environment before running the code.
+If you're sure that you have enabled the virtual environment, you can call `nautilus-astrochem` without the `uv run`
+part.
+
+#### With the CLI
+
+The goal is to ensure that `nautilus-astrochem run/run-rates` uses the binary built in the
+`nautilus-astrochem-code/buildDir` directory.
+To do so, we made it possible when developing the code, to add the path to where the code is built.
 
 ```shell
-uv run nautilus_code
+NAUTILUS_BUILD_DIR=../nautilus-astrochem-code/buildDir uv run nautilus-astrochem run
+NAUTILUS_BUILD_DIR=../nautilus-astrochem-code/buildDir uv run nautilus-astrochem run-rates
+```
+
+If you are a user of `direnv` and you allow the uses of it for this directory, `NAUTILUS_BUILD_DIR` will be already set:
+
+```shell
+uv run nautilus-astrochem run
+uv run nautilus-astrochem run-rates
+```
+
+> [!note]
+> using available tasks: `task dev:nautilus_code` and `task dev:nautilus_rates`.
+
+#### Without the CLI
+
+Preserving the old ways, you can now run the code by running the following command:
+
+```shell
+../nautilus-astrochem-code/buildDir/src/nautilus_code
+../nautilus-astrochem-code/buildDir/src/nautilus_rates_netcdf
+```
+
+### Post-processing
+
+To post-process the output of the code, you can use the `nautilus-astrochem plot` command.
+
+```shell
+uv run nautilus-astrochem plot abundances --species CO H2O C+
+uv run nautilus-astrochem plot reactions --species CO
+```
+
+## Documentation
+
+### Manual
+
+The manual is a PDF file that can be produced from the latex sources available at `doc/manual`
+
+Use the following task to trigger the build:
+
+```shell
+task docs:manual
+```
+
+Or manually build the PDF file:
+
+```shell
+cd doc/manual
+tectonic main.tex
 ```
 
 ## Contact

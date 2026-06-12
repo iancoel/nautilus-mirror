@@ -1,0 +1,17 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+tasks:
+  serve:
+    desc: Serve live docs
+    cmd: uv run mkdocs serve --livereload
+
+  build:
+    desc: Build docs
+    cmd: uv run mkdocs build --strict --verbose -d public
+
+  manual:
+    desc: Build manual
+    dir: doc/manual
+    cmd: tectonic main.tex

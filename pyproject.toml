@@ -1,89 +1,14 @@
-[build-system]
-build-backend = "mesonpy"
-requires = [ "meson>=1.10,<2", "meson-python>=0.19,<1" ]
-
-[project]
-name = "nautilus-astrochem"
-description = ""
-readme = "Readme.md"
-license = "MIT"
-authors = [
-    { name = "Valentine Wakelam", email = "valentine.wakelam@u-bordeaux.fr" },
-    { name = "Alexandre Mechineau", email = "alexandre.mechineau@u-bordeaux.fr" },
-]
-requires-python = ">=3.11"
-classifiers = [
-    "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-]
-dynamic = [ "version" ]
-dependencies = [
-    "h5netcdf>=1.8.1",
-    "h5py>=3.16",
-    "loguru>=0.7.3",
-    "matplotlib>=3.10.9",
-    "pint-xarray>=0.6.1",
-    "rich>=14.3.2",
-    "tyro>=1.0.13",
-    "xarray>=2026.4",
-]
-scripts.nautilus-astrochem = "nautilus_astrochem.cli.dispatcher:main"
-
 [dependency-groups]
 dev = [
-    "jupyter>=1.1.1",
-    "loguru>=0.7.3",
-    "tqdm>=4.67.1",
-]
-testing = [
-    "pytest>=8.3.4",
-    "pytest-clarity>=1.0.1",
-    "pytest-sugar>=1",
-    "typing>=3.10",
+  "mkdocs>=1.6.1",
+  "mkdocs-git-revision-date-localized-plugin>=1.5.2",
+  "mkdocs-include-markdown-plugin>=7.2.2",
+  "mkdocs-macros-plugin>=1.5",
+  "mkdocs-material>=9.7.6",
+  "mkdocs-open-in-new-tab>=1.0.8",
 ]
 
 [tool.uv]
-default-groups = [ "dev", "testing" ]
-cache-keys = [
-    { file = "pyproject.toml" },
-    { git = { commit = true, tags = true } },
-    { file = "meson.{build,options}" },
-    { file = "**/*/meson.{build,options}" },
-    { file = "{src,subprojects}/**/*.{f90}" },
-    { file = "{src,subprojects}/**/*.{f90}" },
-]
-
-[tool.cibuildwheel]
-build = "cp311-* cp312-* cp313-* cp314-*"
-skip = [
-    "*-musllinux*",
-    "cp314t-*",
-]
-linux.before-all = [
-    "yum install -y netcdf-devel netcdf-fortran-devel",
-]
-macos.before-all = [
-    "brew update",
-    "brew install gcc netcdf",
-]
-
-[tool.pyproject-fmt]
-indent = 4
-max_supported_python = "3.13"
-
-[tool.pytest]
-ini_options.minversion = "7.0"
-ini_options.addopts = "-p no:warnings"  # --cov --capture=no
-ini_options.testpaths = [ "tests" ]
-
-[tool.coverage]
-run.omit = [ "tests/*" ]
-
-[tool.uv-dynamic-versioning]
-vcs = "git"
-style = "pep440"
-bump = true
-pattern = "default-unprefixed"
-fallback_version = "0.0.0"
+sources.nautilus-astrochem-code = { workspace = true }
+package = false
+workspace.members = [ "nautilus-astrochem", "nautilus-astrochem-code" ]

@@ -1,9 +1,20 @@
 ---
 workflow:
+  auto_cancel:
+    on_new_commit: conservative
+
   rules:
-    - if: $CI_PIPELINE_SOURCE == "web"
-    - if: $CI_MERGE_REQUEST_IID
+    # If an MR is a `draft` state, do not run the pipeline.
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE =~ /^(\[Draft\]|\(Draft\)|Draft:)/
+      when: never
+
+    # Run if the pipeline coming from a merge_request_event or web event.
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "web"
+
+    # Run pipeline on tags.
     - if: $CI_COMMIT_TAG
+
+    # Run pipeline for commit on the main branch
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 variables:
@@ -31,42 +42,42 @@ default:
   image: gcc:15
   dependencies: [ ]
   before_script:
-    - apt update && apt-get install -y cmake ninja-build libnetcdff-dev
+    - apt update && apt-get install -y meson ninja-build libnetcdff-dev
     - curl -LsSf https://astral.sh/uv/install.sh | env UV_UNMANAGED_INSTALL="/usr/local/bin" sh
-    - mkdir -p build-$BUILD_TYPE && cd build-$BUILD_TYPE
-    - cmake -DCMAKE_BUILD_TYPE=$BUILD_TYPE -DCMAKE_INSTALL_PREFIX=../deploy/$BUILD_TYPE -DCMAKE_Fortran_COMPILER=gfortran ..
-  script:
-    - echo $(pwd)
-    - cmake --build .
-    - cmake --install . -v
+
 
 fprettify:
   stage: linter
-  image: python:3.12-alpine
+  image: ghcr.io/astral-sh/uv:python3.14-alpine
   before_script:
     - pip install uv
   script:
-    - uvx fprettify -c .gitlab/linters/.fprettify.yaml -d -r src tests > out.diff
+    - uvx fprettify -c .gitlab/linters/.fprettify.yaml -d -r nautilus-astrochem-code/src > out.diff
     - cat out.diff
     # [ -s out.diff ] && echo "File is not empty" || echo "File is empty"
     - |
       [ -s out.diff ] && exit 1 || exit 0
 
-build-debug:
-  extends:
-    - .build
-  variables:
-    BUILD_TYPE: Debug
 
-build-release:
+build:
   extends:
     - .build
-  variables:
-    BUILD_TYPE: Release
+  script:
+    - meson setup buildDir nautilus-astrochem-code -Dbuildtype=debugoptimized -Dverify=true
+    - meson compile -C buildDir
+    - cd example_simulation && ../buildDir/nautilus_code
+
+
+packages:
+  stage: build
+  dependencies: [ ]
+  script:
+    - uv build --package nautilus-astrochem-code
   artifacts:
-    expire_in: 1 days
     paths:
-      - deploy/Release
+      - dist/
+  rules:
+    - if: $CI_COMMIT_TAG != null
 
 manual:
   stage: doc

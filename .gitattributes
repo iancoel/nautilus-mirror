@@ -4,3 +4,7 @@
 example_simulation  export-ignore
 Networks            export-ignore
 doc                 export-ignore
+
+.vscode             export-ignore
+.devcontainer       export-ignore
+.gitlab             export-ignore

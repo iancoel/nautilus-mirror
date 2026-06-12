@@ -5,4 +5,15 @@ version: "3"
 tasks:
   pytest:
     desc: Run `pytest`.
-    cmd: uv run pytest
+    cmd: uv run pytest {{.CLI_ARGS}}
+
+  coverage:
+    desc: Run `pytest` with coverage support.
+    cmd: uv run pytest --cov {{.CLI_ARGS}}
+
+  pytest:ci:
+    desc: Provide `pytest` command with reporting for gitlab.
+    cmd:
+      task: coverage
+      vars:
+        CLI_ARGS: --cov-report term --cov-report xml:coverage.xml --junitxml=report.xml

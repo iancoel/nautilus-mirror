@@ -15,11 +15,14 @@ repos:
       - id: trailing-whitespace
         args: [ --markdown-linebreak-ext=md ]
 
-  # md, rst, toml, yaml
+  # See https://mdformat.readthedocs.io/en/stable/users/plugins.html
   - repo: https://github.com/hukkin/mdformat
     rev: 1.0.0
     hooks:
       - id: mdformat
+        additional_dependencies:
+          # https://github.com/KyleKing/mdformat-mkdocs
+          - mdformat-mkdocs[recommended-mdsf]>=5.1.0
 
   # pyproject.toml
   - repo: https://github.com/tox-dev/pyproject-fmt
@@ -33,11 +36,6 @@ repos:
       - id: validate-pyproject
         # Optional extra validations from SchemaStore:
         additional_dependencies: [ "validate-pyproject-schema-store[all]" ]
-
-  - repo: https://github.com/tox-dev/tox-ini-fmt
-    rev: 1.7.1
-    hooks:
-      - id: tox-ini-fmt
 
   # commit
   - repo: https://github.com/compilerla/conventional-pre-commit
@@ -57,7 +55,7 @@ repos:
     rev: v0.3.7
     hooks:
       - id: fprettify
-        args: [ '-c', '.gitlab/linters/.fprettify.yaml', '-r', 'src' ]
+        args: [ '-c', '.gitlab/linters/.fprettify.yaml', '-r', 'nautilus-astrochem-code/src' ]
 
   - repo: https://github.com/trim21/pre-commit-mirror-meson
     rev: v1.11.0

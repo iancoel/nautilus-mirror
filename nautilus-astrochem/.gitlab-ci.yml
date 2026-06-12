@@ -1,0 +1,108 @@
+---
+workflow:
+  auto_cancel:
+    on_new_commit: conservative
+
+  rules:
+    # If an MR is a `draft` state, do not run the pipeline.
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TITLE =~ /^(\[Draft\]|\(Draft\)|Draft:)/
+      when: never
+
+    # Run if the pipeline coming from a merge_request_event or web event.
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "web"
+
+    # Run pipeline on tags.
+    - if: $CI_COMMIT_TAG
+
+    # Run pipeline for commit on the main branch
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+
+variables:
+  PIP_CACHE_DIR: "${CI_PROJECT_DIR}/.cache/pip"
+  UV_CACHE_DIR: "${CI_PROJECT_DIR}/.cache/uv"
+
+  #  GIT_STRATEGY: "clone"
+  TRANSFER_METER_FREQUENCY: "1s"
+  # Reduce cpu usage
+  FF_USE_FASTZIP: "true"
+  ARTIFACT_COMPRESSION_LEVEL: "fast"
+  CACHE_COMPRESSION_LEVEL: "fast"
+
+
+stages:
+  - tests
+  - build
+  - deploy
+
+
+default:
+  image: ghcr.io/astral-sh/uv:python3.14-alpine
+
+  cache:
+    - key:
+        files:
+          - uv.lock
+      paths:
+        - $UV_CACHE_DIR
+
+  before_script:
+    - pip install uv go-task-bin prek
+    - uv sync
+
+  after_script:
+    - uv cache prune --ci
+
+# Documentation
+pages:
+  stage: deploy
+  script:
+    - apk add git
+    - uv run mkdocs build --strict --verbose -d public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+
+
+# Python package
+python-test:
+  stage: tests
+  dependencies: [ ]
+  script:
+    - task tests:pytest:ci
+  coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
+  artifacts:
+    paths:
+      - coverage.xml
+      - report.xml
+    reports:
+      junit: report.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+
+packages:
+  stage: build
+  dependencies: [ ]
+  script:
+    - uv build
+  artifacts:
+    paths:
+      - dist/
+  rules:
+    - if: $CI_COMMIT_TAG != null
+
+PyPI:
+  stage: deploy
+  dependencies:
+    - packages
+  when: manual
+  variables:
+    UV_PUBLISH_USERNAME: __token__
+    UV_PUBLISH_PASSWORD: $PYPI_PUBLISH_TOKEN
+  script:
+    - uv publish dist/*.whl
+  rules:
+    - if: $CI_COMMIT_TAG != null

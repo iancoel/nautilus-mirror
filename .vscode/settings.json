@@ -69,7 +69,6 @@
     "python.analysis.typeEvaluation.strictDictionaryInference": false,
     "debugpy.showPythonInlineValues": true,
     "output.smartScroll.enabled": true,
-    "C_Cpp.default.compileCommands": "/home/mechineau/Documents/CLionProjects/LAB/nautilus/builddir/compile_commands.json",
     "C_Cpp.default.configurationProvider": "mesonbuild.mesonbuild",
     "fortran.linter.initialize": true,
     "fortran.experimental.keepInitDiagnostics": true,

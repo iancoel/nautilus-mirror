@@ -4,17 +4,35 @@ version: "3"
 
 # https://taskfile.dev/
 
-vars:
-  package_name:
-    sh: uvx python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['name'].lower().replace('-', '_'))"
-  kernel_name: '{{ .package_name }}-uv'
-
 env: { }
 
+vars:
+  build_dir: buildDir
+
 includes:
+  docs: .taskfiles/docs
   tests: .taskfiles/tests
   packaging: .taskfiles/packaging
 
 tasks:
   default:
     cmd: task --list
+
+  dev:compile:
+    desc: Compile the Fortran code.
+    dir: nautilus-astrochem-code
+    cmds:
+      - meson setup {{.build_dir}}  --buildtype=debugoptimized --reconfigure
+      - meson compile -C {{.build_dir}}
+
+  dev:nautilus_code:
+    desc: Run `nautilus_code` on the example.
+    dir: example_simulation
+    deps:
+      - dev:compile
+    cmd: uv run nautilus-astrochem run
+
+  dev:nautilus_rates:
+    desc: Run `nautilus_rates_netcdf` on the example.
+    dir: example_simulation
+    cmd: uv run nautilus-astrochem run-rates

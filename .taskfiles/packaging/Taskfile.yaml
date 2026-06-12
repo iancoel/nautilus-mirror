@@ -3,10 +3,6 @@
 version: "3"
 
 tasks:
-  version:
-    desc: Get the version.
-    cmd: uvx uv-dynamic-versioning
-
   build:
     deps:
       - task: build:sdist
@@ -16,7 +12,7 @@ tasks:
     desc: Build `sdist` package.
     cmds:
       - cmd: rm -rf dist
-      - cmd: uv build --sdist
+      - cmd: uv build --package nautilus-astrochem-code --sdist
 
   build:cibuildwheel:
     desc: Build wheels for all supported platforms.
@@ -25,4 +21,4 @@ tasks:
       - task: build:cibuildwheel:linux
 
   build:cibuildwheel:linux:
-    cmd: uvx cibuildwheel --platform linux .
+    cmd: uvx cibuildwheel --platform linux nautilus-astrochem-code

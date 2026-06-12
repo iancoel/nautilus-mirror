@@ -1,0 +1,33 @@
+"""
+Shim for `nautilus_code`, allowing to document the cli arguments.
+"""
+
+from typing import Annotated
+
+import tyro
+from loguru import logger
+
+from nautilus_astrochem.cli.plot import PlotAbundances, PlotMajorReactions
+
+from .clean import Clean
+from .run_nautilus_code import Run
+from .run_nautilus_rates import RunRates
+from .version import Version
+from .init import Init
+
+Plot = Annotated[
+    Annotated[PlotAbundances, tyro.conf.subcommand(name="abundances")]
+    | Annotated[PlotMajorReactions, tyro.conf.subcommand(name="reactions")],
+    tyro.conf.subcommand(name="plot", description="Plot operations."),
+]
+
+
+def main():
+    cli_args = tyro.cli(Run | RunRates | Plot | Clean | Version | Init)
+    logger.debug(cli_args)
+
+    cli_args.run()
+
+
+if __name__ == "__main__":
+    main()
