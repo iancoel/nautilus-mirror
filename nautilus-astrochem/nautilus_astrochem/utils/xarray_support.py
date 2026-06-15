@@ -89,7 +89,7 @@ def get_species_rate(
     # Sort rates to get the order of the reactions.
     reactions = rates.reactions.sortby(rates.max(["species", "time", "spatial"])).tail(
         reactions=n
-    )
+    )[::-1]
 
     if percent is True:
         # Make percentages.
