@@ -148,6 +148,7 @@ class PlotMajorReactions:
 
         d = select_spatial(d, self.x)
 
+        figures = []
         for i, kind in enumerate(["production", "destruction"]):
             rates = get_species_rate(d, kind, self.species, self.n, self.percent)
             rates = convert_to_proper_units(rates)
@@ -173,9 +174,16 @@ class PlotMajorReactions:
                 y=1.02,
                 fontsize=13,
             )
+
             fg.fig.savefig(
                 f"major_{kind}_{self.species}.{self.ext}", bbox_inches="tight", dpi=300
             )
             if self.interactive is True:
-                plt.show()
-            plt.close(fg.fig)
+                figures.append(fg.fig)
+
+        # After the loop, show all figures at once
+        if self.interactive is True and figures:
+            plt.show()
+
+        # Close all figures after the interactive session ends
+        plt.close("all")
