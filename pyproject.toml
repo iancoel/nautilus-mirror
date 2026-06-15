@@ -12,3 +12,10 @@ dev = [
 sources.nautilus-astrochem-code = { workspace = true }
 package = false
 workspace.members = [ "nautilus-astrochem", "nautilus-astrochem-code" ]
+
+[tool.uv-dynamic-versioning]
+vcs = "git"
+style = "pep440"
+bump = true
+pattern = "default-unprefixed"
+fallback_version = "0.0.0"

@@ -1,7 +1,7 @@
 project(
     'Nautilus',
     ['fortran', 'c'],
-    version: run_command('version.sh', 'get-vcs', check: false).stdout().strip(),
+    version: run_command('version.sh', 'get-vcs', check: true).stdout().strip(),
     default_options: [
         'buildtype=release',
         'b_pie=true',

@@ -1,6 +1,6 @@
 [build-system]
 build-backend = "mesonpy"
-requires = [ "meson>=1.10,<2", "meson-python>=0.19,<1" ]
+requires = [ "meson>=1.10,<2", "meson-python>=0.19,<1", "uv-dynamic-versioning>=0.13" ]
 
 [project]
 name = "nautilus-astrochem-code"
