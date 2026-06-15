@@ -4,10 +4,12 @@ version: "3"
 
 # https://taskfile.dev/
 
-env: { }
-
 vars:
   build_dir: buildDir
+  nautilus_code: 'nautilus-astrochem-code'
+
+env:
+  NAUTILUS_BUILD_DIR: '{{.ROOT_DIR}}/{{.nautilus_code}}/{{.build_dir}}'
 
 includes:
   docs: .taskfiles/docs
@@ -20,7 +22,7 @@ tasks:
 
   dev:compile:
     desc: Compile the Fortran code.
-    dir: nautilus-astrochem-code
+    dir: '{{.nautilus_code}}'
     cmds:
       - meson setup {{.build_dir}}  --buildtype=debugoptimized --reconfigure
       - meson compile -C {{.build_dir}}
