@@ -147,14 +147,34 @@ class PlotMajorReactions:
             """)
 
         d = select_spatial(d, self.x)
+        cached_rates = {}
+        global_ymax = 0
+        global_ymin = float("inf")
 
-        figures = []
         for i, kind in enumerate(["production", "destruction"]):
             rates = get_species_rate(d, kind, self.species, self.n, self.percent)
             rates = convert_to_proper_units(rates)
+            cached_rates[kind] = rates
+            global_ymax = max(global_ymax, rates.max().item())
+            global_ymin = min(global_ymin, rates.min().item())
+
+        figures = []
+        for i, kind in enumerate(["production", "destruction"]):
+            rates = cached_rates[kind]
 
             if self.percent is True:
                 rates.attrs["units"] = "%"
+
+            if self.percent is True:
+                if self.yscale == "log":
+                    ylim = (global_ymin / 2, global_ymax * 2)
+                else:
+                    ylim = (0, 100)
+            else:
+                if self.yscale == "log":
+                    ylim = (global_ymin / 2, global_ymax * 2)
+                else:
+                    ylim = (0, global_ymax * 1.1)
 
             fg = rates.plot(
                 x="time",
@@ -163,15 +183,19 @@ class PlotMajorReactions:
                 row=self.row,
                 xscale=self.xscale,
                 yscale=self.yscale,
-                # size=5, aspect=1.6
-                ylim=(0, 100) if self.percent is True else None,
+                size=5,
+                aspect=1.6,
+                ylim=ylim,
             )
+
+            # make room for the legend and title
+            fg.fig.subplots_adjust(top=0.9, right=0.65)
 
             enable_grid(fg)
 
             fg.fig.suptitle(
-                f"Main {kind} reactions for {self.species} (By max)",
-                y=1.02,
+                f"Main {kind} reactions for {self.species} (sorted by decreasing maximum rate)",
+                y=0.98,
                 fontsize=13,
             )
 
