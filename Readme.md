@@ -28,12 +28,12 @@ The code base is split into two parts:
 
 ## Usage
 
-In this repository we assume that you want to **edit the code**, for example, to add new reactions implementations.
+In this repository we assume that you want to **edit the code**, for example, to implement new physical or chemical processes or reaction types.
 
 > [!note]
 > If you just want to use the code, for example, by playing with the input files or the network, we recommend that you
-> follow the instructions in the [nautilus-examples](https://gitlab.in2p3.fr/alexandre.mechineau/nautilus-examples)
-> directory.
+> follow the instructions in the dedicated [nautilus-examples](https://gitlab.in2p3.fr/alexandre.mechineau/nautilus-examples)
+> repository.
 
 Due to technical reasons, when editing the code, you will need to manually build the Fortran part of the code (or just run `task dev:compile`).
 However, you will be able to use the Python CLI, in a special mode, where you specify the directory where the Fortran
@@ -49,38 +49,51 @@ You will need the following tools to be able to compile and run `nautilus`:
 
 - `git`: To fetch the code.
 - `gfortran`: fortran compiler (**gfortran** *tested*) (with the netcdf library for fortran available)
-    - on MacOS, `brew install gcc netcdf-fortran`
+    - on MacOS: either,
+      - `brew install gcc netcdf-fortran` or, 
+      - `sudo port install gcc14 netcdf-fortran`
     - on Ubuntu, `apt install gfortran libnetcdff-dev`
 - [uv](https://docs.astral.sh/uv/getting-started/installation/): To manage the dependencies. (provides `uvx`)
     - generic, `curl -LsSf https://astral.sh/uv/install.sh | sh`
 - [meson](https://mesonbuild.com/Getting-meson.html): build system.
-    - generic, `uv tool install meson ninja-build`
-    - on MacOS, `brew install meson ninja`
-    - on Ubuntu, `apt install meson`
+    - generic, `uv tool install meson && uv tool install ninja`
+    - If you'd rather use system specific options
+      - on MacOS: either, 
+        - `brew install meson ninja` or, 
+        - `sudo port install meson ninja`
+      - on Ubuntu, `apt install meson`
 
 The following tools are optional but recommended:
 
 - [tectonic](https://tectonic-typesetting.github.io/): self-contained TeX/LaTeX engine (PDF manual)
     - generic, `curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net |sh`
-    - on MacOS, `brew install tectonic`
+    - If you'd rather use system specific options
+      - on MacOS: either, 
+        - `brew install tectonic` or, 
+        - `sudo port install tectonic`
 - [task](https://taskfile.dev/): run predefined tasks (optional).
     - generic, `uv tool install go-task-bin`
-    - on MacOS, `brew install go-task/tap/go-task`
+    - If you'd rather use system specific options
+      - on MacOS: either, 
+        - `brew install go-task/tap/go-task` or, 
+        - `sudo port install go-task`
 - [direnv](https://direnv.net/): manage the environment variables (optional).
     Run `direnv allow`, after reviewing the content of the `.envrc` file.
-    - on MacOS, `brew install direnv`
+    - on MacOS: either,
+      - `brew install direnv` or,
+      - `sudo port install direnv`
     - on Ubuntu, `apt install direnv`
 
 ### Compile the code
 
-The compilation is done using the `meson` build system.
-To trigger the compilation, you will need to set up a build directory then compile the code.
-This is due to the fact that `meson` only support out-of-source builds (compilation artifacts do not mix with the
-code).
 
 > [!note]
 > Simply run `task dev:compile` to trigger the compilation from anywhere in the project.
-> No need to get into the `nautilus-astrochem-code` directory, the task will take care of it.
+> No need to get into the `nautilus-astrochem-code` directory, the task will take care of it. You can skip directly to the [section about running the code](#run-your-newly-built-nautilus_code).
+
+The compilation is done using the `meson` build system.
+If you prefer to compile manually, you will need to set up a build directory then compile the code. This is due to the fact that `meson` only support out-of-source builds (compilation artifacts do not mix with the
+code).
 
 As the code is split in two parts, go the `nautilus-astrochem-code` directory :
 
@@ -159,7 +172,7 @@ uv run nautilus-astrochem run-rates
 ```
 
 > [!note]
-> using available tasks: `task dev:nautilus_code` and `task dev:nautilus_rates`.
+> Another way to run the code is to use the available tasks: `task dev:nautilus_code` and `task dev:nautilus_rates`.
 
 #### Without the CLI
 
