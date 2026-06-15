@@ -28,14 +28,17 @@ The code base is split into two parts:
 
 ## Usage
 
-In this repository we assume that you want to **edit the code**, for example, to implement new physical or chemical processes or reaction types.
+In this repository we assume that you want to **edit the code**, for example, to implement new physical or chemical
+processes or reaction types.
 
 > [!note]
 > If you just want to use the code, for example, by playing with the input files or the network, we recommend that you
-> follow the instructions in the dedicated [nautilus-examples](https://gitlab.in2p3.fr/alexandre.mechineau/nautilus-examples)
+> follow the instructions in the
+> dedicated [nautilus-examples](https://gitlab.in2p3.fr/alexandre.mechineau/nautilus-examples)
 > repository.
 
-Due to technical reasons, when editing the code, you will need to manually build the Fortran part of the code (or just run `task dev:compile`).
+Due to technical reasons, when editing the code, you will need to manually build the Fortran part of the code (or just
+run `task dev:compile`).
 However, you will be able to use the Python CLI, in a special mode, where you specify the directory where the Fortran
 code is built.
 
@@ -49,50 +52,60 @@ You will need the following tools to be able to compile and run `nautilus`:
 
 - `git`: To fetch the code.
 - `gfortran`: fortran compiler (**gfortran** *tested*) (with the netcdf library for fortran available)
-    - on MacOS: either,
-      - `brew install gcc netcdf-fortran` or, 
-      - `sudo port install gcc14 netcdf-fortran`
+    - on macOS: either,
+        - `brew install gcc netcdf-fortran` or,
+        - `sudo port install gcc14 netcdf-fortran`
     - on Ubuntu, `apt install gfortran libnetcdff-dev`
 - [uv](https://docs.astral.sh/uv/getting-started/installation/): To manage the dependencies. (provides `uvx`)
     - generic, `curl -LsSf https://astral.sh/uv/install.sh | sh`
 - [meson](https://mesonbuild.com/Getting-meson.html): build system.
     - generic, `uv tool install meson && uv tool install ninja`
-    - If you'd rather use system specific options
-      - on MacOS: either, 
-        - `brew install meson ninja` or, 
-        - `sudo port install meson ninja`
-      - on Ubuntu, `apt install meson`
+    - If you'd rather use system-specific options
+        - on macOS: either,
+            - `brew install meson ninja` or,
+            - `sudo port install meson ninja`
+        - on Ubuntu, `apt install meson`
+- [task](https://taskfile.dev/): run predefined tasks (quality of life).
+    - generic, `uv tool install go-task-bin`
+    - If you'd rather use system-specific options
+        - on macOS: either,
+            - `brew install go-task/tap/go-task` or,
+            - `sudo port install go-task`
 
 The following tools are optional but recommended:
 
 - [tectonic](https://tectonic-typesetting.github.io/): self-contained TeX/LaTeX engine (PDF manual)
     - generic, `curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net |sh`
-    - If you'd rather use system specific options
-      - on MacOS: either, 
-        - `brew install tectonic` or, 
-        - `sudo port install tectonic`
-- [task](https://taskfile.dev/): run predefined tasks (optional).
-    - generic, `uv tool install go-task-bin`
-    - If you'd rather use system specific options
-      - on MacOS: either, 
-        - `brew install go-task/tap/go-task` or, 
-        - `sudo port install go-task`
+    - If you'd rather use system-specific options
+        - on macOS: either,
+            - `brew install tectonic` or,
+            - `sudo port install tectonic`
 - [direnv](https://direnv.net/): manage the environment variables (optional).
     Run `direnv allow`, after reviewing the content of the `.envrc` file.
-    - on MacOS: either,
-      - `brew install direnv` or,
-      - `sudo port install direnv`
+    - on macOS: either,
+        - `brew install direnv` or,
+        - `sudo port install direnv`
     - on Ubuntu, `apt install direnv`
+
+> [!note]
+> Most of the command that you will need to use can be ran through the use of `task`.
+> It is an alternative to `make` and `makefile`.
+>
+> You can list all the available tasks by running `task -l`, or `task`.
+> The tasks take care of which directory to be, so no need to move to the correct one.
+>
+> If you want to know more about a given task, add `--dry`, it will output the command that would be run
+> (but not the environment variables or the selected directory).
 
 ### Compile the code
 
-
 > [!note]
 > Simply run `task dev:compile` to trigger the compilation from anywhere in the project.
-> No need to get into the `nautilus-astrochem-code` directory, the task will take care of it. You can skip directly to the [section about running the code](#run-your-newly-built-nautilus_code).
+> You can skip directly to the [section about running the code](#run-your-newly-built-nautilus_code).
 
 The compilation is done using the `meson` build system.
-If you prefer to compile manually, you will need to set up a build directory then compile the code. This is due to the fact that `meson` only support out-of-source builds (compilation artifacts do not mix with the
+If you prefer to compile manually, you will need to set up a build directory then compile the code. This is due to the
+fact that `meson` only support out-of-source builds (compilation artifacts do not mix with the
 code).
 
 As the code is split in two parts, go the `nautilus-astrochem-code` directory :
@@ -134,7 +147,17 @@ buildDir/
 ### Run your newly built `nautilus_code`
 
 Assuming that the compilation succeeded, you can now run the code on the `example_simulation` directory.
-Go back to the root directory of the project, then go to the example directory:
+
+> [!note]
+> As for the compilation, the following tasks take care of everything:
+>
+> - `task dev:nautilus_code`
+> - `task dev:nautilus_rates`
+>
+> You can skip directly to the [section about post-processing](#Post-processing)
+
+If you want to do things manually,
+go back to the root directory of the project, then go to the example directory:
 
 ```shell
 cd example_simulation
@@ -164,15 +187,13 @@ NAUTILUS_BUILD_DIR=../nautilus-astrochem-code/buildDir uv run nautilus-astrochem
 NAUTILUS_BUILD_DIR=../nautilus-astrochem-code/buildDir uv run nautilus-astrochem run-rates
 ```
 
-If you are a user of `direnv` and you allow the uses of it for this directory, `NAUTILUS_BUILD_DIR` will be already set:
-
-```shell
-uv run nautilus-astrochem run
-uv run nautilus-astrochem run-rates
-```
-
 > [!note]
-> Another way to run the code is to use the available tasks: `task dev:nautilus_code` and `task dev:nautilus_rates`.
+> If you are using `direnv`, the environment variable will be automatically set for you.
+>
+> ```shell
+> uv run nautilus-astrochem run
+> uv run nautilus-astrochem run-rates
+> ```
 
 #### Without the CLI
 
