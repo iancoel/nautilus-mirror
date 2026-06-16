@@ -20,7 +20,7 @@ class Run:
 
     structure_evolution: Path | None = None
     """Optional path to a structure evolution file"""
-    oneD_static: Annotated[Path | None, tyro.conf.arg(name="1D-static")] = None
+    oneD_static: Annotated[Path | None, tyro.conf.arg(name='1D-static')] = None  # noqa: N815
     """Optional path to a 1D static file"""
 
     output: Path | None = None
@@ -29,44 +29,46 @@ class Run:
     def run(self):
         from nautilus_astrochem.utils.utils import invoke_nautilus
 
-        binary = "nautilus_code"
+        binary = 'nautilus_code'
         cmd = [
             binary,
         ]
 
         if (network := self.network) is not None:
             if not network.is_dir():
-                raise NotADirectoryError(f"Network directory not found: `{network}`")
+                msg = f'Network directory not found: `{network}`'
+                raise NotADirectoryError(msg)
 
-            logger.info(f"Using network directory at: `{network}`.")
-            cmd.append(f"--network={network}")
+            logger.info(f'Using network directory at: `{network}`.')
+            cmd.append(f'--network={network}')
 
         if (abundances := self.abundances) is not None:
             if not abundances.is_file():
-                raise FileNotFoundError(f"Abundances file not found: `{abundances}`")
+                msg = f'Abundances file not found: `{abundances}`'
+                raise FileNotFoundError(msg)
 
-            logger.info(f"Using abundances file at: `{abundances}`.")
-            cmd.append(f"--abundances={abundances}")
+            logger.info(f'Using abundances file at: `{abundances}`.')
+            cmd.append(f'--abundances={abundances}')
 
         if (structure_evolution := self.structure_evolution) is not None:
             if not structure_evolution.is_file():
-                raise FileNotFoundError(
-                    f"Structure evolution file not found: `{structure_evolution}`."
-                )
+                msg = f'Structure evolution file not found: `{structure_evolution}`.'
+                raise FileNotFoundError(msg)
 
-            logger.info(f"Using structure evolution file at: `{structure_evolution}`.")
-            cmd.append(f"--structure_evolution={structure_evolution}")
+            logger.info(f'Using structure evolution file at: `{structure_evolution}`.')
+            cmd.append(f'--structure_evolution={structure_evolution}')
 
-        if (oneD_static := self.oneD_static) is not None:
+        if (oneD_static := self.oneD_static) is not None:  # noqa: N806
             if not oneD_static.is_file():
-                raise FileNotFoundError(f"1D static file not found: `{oneD_static}`.")
+                msg = f'1D static file not found: `{oneD_static}`.'
+                raise FileNotFoundError(msg)
 
-            logger.info(f"Using 1D static file at: `{oneD_static}`.")
-            cmd.append(f"--1D-static={oneD_static}")
+            logger.info(f'Using 1D static file at: `{oneD_static}`.')
+            cmd.append(f'--1D-static={oneD_static}')
 
         if (output := self.output) is not None:
-            logger.info(f"Using output file at: `{output}`.")
-            logger.warning("Will force netCDF output.")
-            cmd.append(f"--output={output}")
+            logger.info(f'Using output file at: `{output}`.')
+            logger.warning('Will force netCDF output.')
+            cmd.append(f'--output={output}')
 
         invoke_nautilus(cmd)

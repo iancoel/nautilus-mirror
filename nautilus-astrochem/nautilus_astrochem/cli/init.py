@@ -6,9 +6,8 @@ import tyro
 
 
 def write_abundances(filename: Path) -> None:
-    with open(filename, "w") as f:
-        f.write(
-            """! Abundances in relative abundances with respect to Hydrogen
+    Path(filename).write_text(
+        """! Abundances in relative abundances with respect to Hydrogen
 He          = 9.000000D-02
 N           = 6.200000D-05
 O           = 2.400000D-04
@@ -24,13 +23,14 @@ P+          = 2.000000D-10
 Cl+         = 1.000000D-09
 F           = 6.680000D-09
 
-"""
-        )
+""",
+        encoding='utf-8',
+    )
 
 
 def write_structure_evolution(filename: Path):
-    with open(filename, "w") as f:
-        f.write("""! time    log(Av)    log(n)    log(T)
+    Path(filename).write_text(
+        """! time    log(Av)    log(n)    log(T)
 ! (yr)   (mag)      (cm-3)    (K)
 0.000e+00 -1.231e+00 1.813e+00 1.698e+00
 2.360e-01 -1.233e+00 1.758e+00 1.712e+00
@@ -262,27 +262,31 @@ def write_structure_evolution(filename: Path):
 5.350e+01 -9.820e-01 2.114e+00 1.577e+00
 5.373e+01 -9.940e-01 2.097e+00 1.585e+00
 5.397e+01 -1.024e+00 2.058e+00 1.594e+00
-""")
+""",
+        encoding='utf-8',
+    )
 
 
 def write_1d_static(filename: Path):
-    with open(filename, "w") as f:
-        f.write("""! Distance [AU] ; H Gas density [part/cm^3] ; Gas Temperature [K] ; Visual Extinction [mag] ; Dust Temperature [K] ; 1/abundance of grains ; AV/NH conversion factor ; radius of grains (cm); zeta_H2
+    Path(filename).write_text(
+        """! Distance [AU] ; H Gas density [part/cm^3] ; Gas Temperature [K] ; Visual Extinction [mag] ; Dust Temperature [K] ; 1/abundance of grains ; AV/NH conversion factor ; radius of grains (cm); zeta_H2
 3.353267e+04 5.545700e+02 1.413000e+01 1.850000e+00 1.446000e+01 0.000000e+00 0.000000e+00 0.000000e+00 1.070212e-16
 3.252265e+04 6.316200e+02 1.418000e+01 1.910000e+00 1.441000e+01 0.000000e+00 0.000000e+00 0.000000e+00 1.034940e-16
 3.151263e+04 7.222000e+02 1.421000e+01 1.960000e+00 1.437000e+01 0.000000e+00 0.000000e+00 0.000000e+00 1.007236e-16
 3.050261e+04 8.292200e+02 1.423000e+01 2.030000e+00 1.431000e+01 0.000000e+00 0.000000e+00 0.000000e+00 9.707986e-17
-""")
+""",  # noqa: E501
+        encoding='utf-8',
+    )
 
 
-def write_parameters(filename: Path, kind: Literal["0D", "0D+T", "1D"]):
+def write_parameters(filename: Path, kind: Literal['0D', '0D+T', '1D']):
 
-    spatial_resolution: Literal[1, 4] = 4 if kind == "1D" else 1
-    is_structure_evolution: Literal[0, 1] = 1 if kind == "0D+T" else 0
-    structure_type: Literal["0D", "1D_no_diff"] = "1D_no_diff" if kind == "1D" else "0D"
+    spatial_resolution: Literal[1, 4] = 4 if kind == '1D' else 1
+    is_structure_evolution: Literal[0, 1] = 1 if kind == '0D+T' else 0
+    structure_type: Literal['0D', '1D_no_diff'] = '1D_no_diff' if kind == '1D' else '0D'
 
-    with open(filename, "w") as f:
-        f.write(f"""!# ------------------------------------------------
+    Path(filename).write_text(
+        f"""!# ------------------------------------------------
 !# Parameter file for various properties of the disk.
 !# ------------------------------------------------
 !# blanck line or with spaces will be skipped.
@@ -392,17 +396,17 @@ output_type = log ! linear, log
 ! log   : Outputs times are log-spaced
 relative_tolerance =  1.000E-04 ! Relative tolerance of the solver
 minimum_initial_abundance = 1.0000E-40 ! default minimum initial fraction abundance
-""")
+""",  # noqa: E501
+        encoding='utf-8',
+    )
 
 
 @dataclass
 class Init:
     """Initialize a nautilus simulation, with default parameters."""
 
-    directory: Annotated[Path, tyro.conf.arg(aliases=["-d"])] = Path(
-        "example_simulation"
-    )
-    kind: Literal["0D", "0D+T", "1D"] = "0D"
+    directory: Annotated[Path, tyro.conf.arg(aliases=['-d'])] = Path('example_simulation')
+    kind: Literal['0D', '0D+T', '1D'] = '0D'
     """Kind of simulation"""
 
     force: bool = False
@@ -410,25 +414,26 @@ class Init:
 
     def run(self):
         if self.directory.exists() and not self.force:
-            raise FileExistsError(f"Directory {self.directory} already exists.")
+            msg = f'Directory {self.directory} already exists.'
+            raise FileExistsError(msg)
 
         self.directory.mkdir(exist_ok=self.force)
 
         if self.force is True:
             for name in (
-                "abundances.in",
-                "structure_evolution.dat",
-                "1D_static.dat",
-                "parameters.in",
+                'abundances.in',
+                'structure_evolution.dat',
+                '1D_static.dat',
+                'parameters.in',
             ):
                 if (f := self.directory / name).exists():
                     f.unlink()
 
-        write_abundances(self.directory / "abundances.in")
-        write_parameters(self.directory / "parameters.in", self.kind)
+        write_abundances(self.directory / 'abundances.in')
+        write_parameters(self.directory / 'parameters.in', self.kind)
 
-        if self.kind == "0D+T":
-            write_structure_evolution(self.directory / "structure_evolution.dat")
+        if self.kind == '0D+T':
+            write_structure_evolution(self.directory / 'structure_evolution.dat')
 
-        if self.kind == "1D":
-            write_1d_static(self.directory / "1D_static.dat")
+        if self.kind == '1D':
+            write_1d_static(self.directory / '1D_static.dat')

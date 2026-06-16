@@ -1,50 +1,36 @@
 import os
+import shutil
+import subprocess  # noqa: S404
 from pathlib import Path
+from subprocess import CompletedProcess  # noqa: S404
 
 from loguru import logger
 
 
-def is_editable_install(package_name: str) -> bool:
-    """Allow to check if a package is installed in editable mode"""
+def invoke_nautilus(cmd: list[str]) -> CompletedProcess[str]:
+    """
+    Invoke a nautilus executable, using the one from the path, or if `NAUTILUS_BUILD_DIR` is set, use the one from it.
+    """
+    # Get build path
+    build_dir = os.environ.get('NAUTILUS_BUILD_DIR')
+    if build_dir is not None:
+        build_dir = Path(build_dir) if build_dir != '' else None
 
-    import importlib.metadata
-    import json
+    binary = cmd[0]
+    if build_dir is not None:
+        if not build_dir.exists():
+            msg = f'Build directory `{build_dir}` does not exist. Please call meson prior to `nautilus-astrochem run`.'
+            raise ValueError(msg)
 
-    dist = importlib.metadata.distribution(package_name)
-    # Editable installations have a direct_url.json with "editable": true
-    direct_url = dist.read_text("direct_url.json")
+        # binary to run
+        if not (binary := build_dir / 'src' / cmd[0]).exists():
+            msg = f"""Command `{cmd[0]}` not found in build directory `{build_dir}`.
+                Please compile the code prior to `nautilus-astrochem run`."""
+            raise ValueError(msg)
 
-    if direct_url is None:
-        return False
+        logger.warning(f'Running nautilus-astrochem with custom build: `{build_dir}`')
+        binary = binary.as_posix()
 
-    data = json.loads(direct_url)
-    return data.get("dir_info", {}).get("editable", False)
+    logger.debug(f'Using: {shutil.which(binary)}')
 
-
-def invoke_nautilus(cmd: list[str]) -> None:
-
-    env = os.environ.copy()
-    if is_editable_install("nautilus-astrochem-code"):
-        build_dir = env.get("NAUTILUS_BUILD_DIR")
-        if build_dir is None:
-            raise ValueError(
-                "`nautilus-astrochem-code` is installed in editable mode but `NAUTILUS_BUILD_DIR` is not set."
-            )
-
-        if not (build_dir := Path(build_dir)).exists():
-            raise ValueError(
-                f"Build directory `{build_dir}` does not exist."
-                f"Please call meson prior to `nautilus-astrochem run`."
-            )
-
-        if not (build_dir / "src" / cmd[0]).exists():
-            raise ValueError(
-                f"Command `{cmd[0]}` not found in build directory `{build_dir}`."
-                f"Please call meson compile prior to `nautilus-astrochem run`."
-            )
-
-        logger.warning(f"Running nautilus-astrochem in editable mode: `{build_dir}`")
-
-        env["PATH"] = str(build_dir / "src") + os.pathsep + env.get("PATH", "")
-
-    os.execvpe(cmd[0], cmd, env)
+    return subprocess.run([binary, *cmd[1:]], capture_output=False, text=True, check=True)  # noqa: S603
