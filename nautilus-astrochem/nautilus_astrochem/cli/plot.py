@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Annotated, Literal
 
 import tyro
 
+from nautilus_astrochem.utils.utils import check_output_file_exists
+
 if TYPE_CHECKING:
     from pathlib import Path
 
@@ -67,7 +69,7 @@ class PlotAbundances:
 
         enable_pint_matplotlib_support()
 
-        filename = self.filename or 'output.nc'
+        filename = check_output_file_exists(self.filename)
 
         ds = convert_to_proper_units(xr.open_dataset(filename)['abundances'])
         ds = select_time(ds, self.t, self.tmin, self.tmax)
@@ -137,12 +139,12 @@ class PlotMajorReactions:
 
         enable_pint_matplotlib_support()
 
-        filename = self.filename or 'output.nc'
+        filename = check_output_file_exists(self.filename)
 
         d = xr.open_datatree(filename)
         if 'rates' not in d:
             msg = """Rates not found in the netCDF file.
-            You must run `nautilus-astrochem run-rates` before plotting major reactions.
+            Run `nautilus-astrochem run-rates` before plotting major reactions.
             """
             raise ValueError(msg)
 
@@ -152,7 +154,7 @@ class PlotMajorReactions:
         global_ymin = float('inf')
 
         for _i, kind in enumerate(['production', 'destruction']):
-            rates = get_species_rate(d, kind, self.species, self.n, self.percent)
+            rates = get_species_rate(d, kind, self.species, self.n, percent=self.percent)
             rates = convert_to_proper_units(rates)
             cached_rates[kind] = rates
             global_ymax = max(global_ymax, rates.max().item())

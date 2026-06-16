@@ -1,5 +1,5 @@
-"""
-Shim for `nautilus_code`, allowing to document the cli arguments.
+"""Entrypoint for the CLI, allowing dispatch to the appropriate subcommand.
+Allow properly documenting CLI options.
 """
 
 from typing import Annotated

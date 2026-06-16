@@ -4,6 +4,8 @@ from typing import Annotated
 
 import tyro
 
+from nautilus_astrochem.utils.utils import check_output_file_exists
+
 
 @dataclass
 class RunRates:
@@ -15,12 +17,4 @@ class RunRates:
     def run(self):
         from nautilus_astrochem.utils.utils import invoke_nautilus
 
-        binary = 'nautilus_rates_netcdf'
-        cmd = [
-            binary,
-        ]
-
-        if (filename := self.filename) is not None:
-            cmd.append(filename.as_posix())
-
-        invoke_nautilus(cmd)
+        invoke_nautilus(['nautilus_rates_netcdf', check_output_file_exists(self.filename)])
