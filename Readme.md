@@ -88,11 +88,13 @@ The following tools are optional but recommended:
     - on Ubuntu, `apt install direnv`
 
 > [!note]
-> Most of the command that you will need to use can be ran through the use of `task`.
+> Most of the command that you will need to use can be run through the use of `task`.
 > It is an alternative to `make` and `makefile`.
 >
 > You can list all the available tasks by running `task -l`, or `task`.
 > The tasks take care of which directory to be, so no need to move to the correct one.
+> They also specify the environment variables that are needed to run the code
+> (no need to set them manually or use `direnv`).
 >
 > If you want to know more about a given task, add `--dry`, it will output the command that would be run
 > (but not the environment variables or the selected directory).
@@ -104,9 +106,9 @@ The following tools are optional but recommended:
 > You can skip directly to the [section about running the code](#run-your-newly-built-nautilus_code).
 
 The compilation is done using the `meson` build system.
-If you prefer to compile manually, you will need to set up a build directory then compile the code. This is due to the
-fact that `meson` only support out-of-source builds (compilation artifacts do not mix with the
-code).
+If you prefer to compile manually, you will need to set up a build directory then compile the code.
+This is due to the fact that `meson` only support out-of-source builds
+(compilation artifacts do not mix with the code).
 
 As the code is split in two parts, go the `nautilus-astrochem-code` directory :
 
@@ -155,6 +157,8 @@ Assuming that the compilation succeeded, you can now run the code on the `exampl
 > - `task dev:nautilus_rates`
 >
 > You can skip directly to the [section about post-processing](#Post-processing)
+>
+> Moreover, the tasks take care of compiling the code, so you can just call them directly.
 
 If you want to do things manually,
 go back to the root directory of the project, then go to the example directory:
@@ -197,7 +201,7 @@ NAUTILUS_BUILD_DIR=../nautilus-astrochem-code/buildDir uv run nautilus-astrochem
 
 #### Without the CLI
 
-Preserving the old ways, you can now run the code by running the following command:
+Preserving the old ways, you can run the code by running the following command:
 
 ```shell
 ../nautilus-astrochem-code/buildDir/src/nautilus_code
@@ -207,6 +211,7 @@ Preserving the old ways, you can now run the code by running the following comma
 ### Post-processing
 
 To post-process the output of the code, you can use the `nautilus-astrochem plot` command.
+As before, if you're sure that you have enabled the virtual environment, you can strip the `uv run` part.
 
 ```shell
 uv run nautilus-astrochem plot abundances --species CO H2O C+
