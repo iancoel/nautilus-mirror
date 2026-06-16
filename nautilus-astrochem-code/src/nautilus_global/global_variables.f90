@@ -106,6 +106,8 @@ module global_variables
    character(len=11), allocatable, dimension(:) :: species_name !< dim(nb_species)
    integer, allocatable, dimension(:, :) :: species_composition !< dim(NB_PRIME_ELEMENTS,nb_species) number of atom of each element composition the given species.
    real(double_precision), allocatable, dimension(:, :) :: abundances !< dim(nb_species,spatial_resolution) Species abundances (relative to H) [number ratio]
+   real(double_precision), allocatable, dimension(:, :) :: elemental_abundance_s !< dim(NB_PRIME_ELEMENTS,spatial_resolution)
+
    real(double_precision), allocatable, dimension(:) :: SPECIES_MASS !< dim(nb_species) Species mass [a.m.u]
    real(double_precision), allocatable, dimension(:) :: STICK_SPEC !< dim(nb_species) Species sticking probability
    real(double_precision), allocatable, dimension(:) :: THERMAL_HOPING_RATE !< dim(nb_species) Diffusion rate by thermal hopping [s-1]:
@@ -451,6 +453,9 @@ contains
 
       allocate (abundances(nb_species, spatial_resolution))
       abundances(1:nb_species, 1:spatial_resolution) = 0.0d0
+
+      allocate (elemental_abundance_s(NB_PRIME_ELEMENTS, spatial_resolution))
+      elemental_abundance_s(1:NB_PRIME_ELEMENTS, 1:spatial_resolution) = 0.0d0
 
       allocate (SPECIES_MASS(nb_species))
       SPECIES_MASS(1:nb_species) = 0.0d0

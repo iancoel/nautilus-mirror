@@ -13,7 +13,7 @@ nautilus_io_sources = [
 nautilus_impl_io_lib = library(
     'nautilus_impl_io',
     impl_io_sources,
-    dependencies: [netcdf_dep, nautilus_global_dep],
+    dependencies: [netcdf_dep, nautilus_global_dep, git_infos_dep],
     install: false,
 )
 

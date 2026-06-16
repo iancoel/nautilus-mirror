@@ -23,23 +23,23 @@ module nautilus_main
 
 contains
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Franck Hersant
-!
-!> @date 2003
-!
-! DESCRIPTION:
-!> @brief Check if elementary abundances are conserved. If not, display a warning.
-!! The option CONSERVATION_TYPE can override abundances and skip the warning display.
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Franck Hersant
+   !
+   !> @date 2003
+   !
+   ! DESCRIPTION:
+   !> @brief Check if elementary abundances are conserved. If not, display a warning.
+   !! The option CONSERVATION_TYPE can override abundances and skip the warning display.
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine check_conservation(temp_abundances)
       use global_variables
 
       ! Inputs/outputs
       real(double_precision), intent(inout), dimension(nb_species) :: temp_abundances !< [in,out] The list of abundances for all species.
-!! Can be overwritten if CONSERVATION_TYPE is on, and force conservation.
+      !! Can be overwritten if CONSERVATION_TYPE is on, and force conservation.
 
       ! Locals
       real(double_precision), dimension(NB_PRIME_ELEMENTS) :: elemental_abundance
@@ -78,8 +78,8 @@ contains
 
       call write_elemental_abundances(filename='elemental_abundances.tmp', el_abundances=elemental_abundance)
 
-! VW fev 2012 add a test for the helium and H2 abundance in the gas phase
-! warn for excessive depletion
+      ! VW fev 2012 add a test for the helium and H2 abundance in the gas phase
+      ! warn for excessive depletion
 
       do k = 1, NB_PRIME_ELEMENTS
          if (abs(INITIAL_ELEMENTAL_ABUNDANCE(K) - elemental_abundance(K))/INITIAL_ELEMENTAL_ABUNDANCE(K) >= 0.01d0) then
@@ -91,9 +91,9 @@ contains
             if (abs(INITIAL_ELEMENTAL_ABUNDANCE(K) - (temp_abundances(INDH2)*2.0D0 + temp_abundances(INDH))/ &
                     INITIAL_ELEMENTAL_ABUNDANCE(K)) >= 0.01d0) then
                write (Error_unit, '(a,a,a,es10.2e2,a,a,a,a,a,es10.2e2)') 'H is too depleted on the grains: initial &
-                           &        Y(', trim(species_name(K)), ') =', INITIAL_ELEMENTAL_ABUNDANCE(K), ' ; Y(',&
-                            &       trim(species_name(INDH2)), ')*2 + Y(', trim(species_name(INDH)), ') =',&
-                             &          temp_abundances(INDH2)*2.0d0 + temp_abundances(INDH)
+                  &        Y(', trim(species_name(K)), ') =', INITIAL_ELEMENTAL_ABUNDANCE(K), ' ; Y(', &
+                  &       trim(species_name(INDH2)), ')*2 + Y(', trim(species_name(INDH)), ') =', &
+                  &          temp_abundances(INDH2)*2.0d0 + temp_abundances(INDH)
             end if
          end if
          if (species_name(PRIME_ELEMENT_IDX(K)) == YHE) then
@@ -110,26 +110,26 @@ contains
       return
    end subroutine check_conservation
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Christophe Cossou
-!
-!> @date 2014
-!
-! DESCRIPTION:
-!> @brief Routine that calculate the elemantal abundances from
-!! all abundances of all species
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Christophe Cossou
+   !
+   !> @date 2014
+   !
+   ! DESCRIPTION:
+   !> @brief Routine that calculate the elemantal abundances from
+   !! all abundances of all species
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine get_elemental_abundance(all_abundances, el_abundances)
 
-! Inputs
+      ! Inputs
       real(double_precision), intent(in), dimension(nb_species) :: all_abundances !< [in] List of abundances for all existing species
 
-! Outputs
+      ! Outputs
       real(double_precision), intent(out), dimension(NB_PRIME_ELEMENTS) :: el_abundances !< [out] list of abundances for all fundamental elements
 
-! Locals
+      ! Locals
       integer :: i, j
 
       el_abundances(1:NB_PRIME_ELEMENTS) = 0.0d0
@@ -142,38 +142,59 @@ contains
 
    end subroutine get_elemental_abundance
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Christophe Cossou
-!
-!> @date 2014
-!
-! DESCRIPTION:
-!> @brief To check coherence of the parameter files, reactions and so on.
-!! Writing information in 'info.out', appending to the file created by 'write_general_infos'
-! There is a switch in the parameters.in file
-! The following tests are done :
-!   - check that all species are both produced and destroyed
-!   - Check the balance of the reactions for elements and charges
-!   - check for reactions with alpha = 0
-!   - Check that Tmin < Tmax for all reactions
-!   - check for reactions with the same ID (must have the same reactants and products and
-!       have complementary T range)
-!   - check that each gas species as a grain equivalent
-!   - check that each gas neutral has a depletion reaction
-!   - check that each grain species has a desorption reaction for each type
-!   - check that each surface species has a binding energy
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   ! DESCRIPTION:
+   !> @brief Routine that calculate the elemantal abundances from
+   !! all abundances of all species spatially
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   subroutine compute_elemental_abundances()
+      use global_variables, only: abundances, elemental_abundance_s, species_composition, nb_species, NB_PRIME_ELEMENTS
+      ! Locals
+      integer :: i, j
+
+      elemental_abundance_s = 0.0d0
+
+      do i = 1, nb_species
+         do j = 1, NB_PRIME_ELEMENTS
+            elemental_abundance_s(j, :) = elemental_abundance_s(j, :) + species_composition(j, i)*abundances(i, :)
+         end do
+      end do
+
+   end subroutine compute_elemental_abundances
+
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Christophe Cossou
+   !
+   !> @date 2014
+   !
+   ! DESCRIPTION:
+   !> @brief To check coherence of the parameter files, reactions and so on.
+   !! Writing information in 'info.out', appending to the file created by 'write_general_infos'
+   ! There is a switch in the parameters.in file
+   ! The following tests are done :
+   !   - check that all species are both produced and destroyed
+   !   - Check the balance of the reactions for elements and charges
+   !   - check for reactions with alpha = 0
+   !   - Check that Tmin < Tmax for all reactions
+   !   - check for reactions with the same ID (must have the same reactants and products and
+   !       have complementary T range)
+   !   - check that each gas species as a grain equivalent
+   !   - check that each gas neutral has a depletion reaction
+   !   - check that each grain species has a desorption reaction for each type
+   !   - check that each surface species has a binding energy
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine preliminary_tests()
 
-! Parameters
+      ! Parameters
       character(len=80), parameter :: information_file = 'info.out' !< File in which all warnings will be displayed
 
-! Locals
+      ! Locals
       integer :: i, j, species, reaction, compound, element !< For loops
 
-! To check production and destruction reactions for each species
+      ! To check production and destruction reactions for each species
       integer :: nb_production_reactions !< Number of reactions that produce a given species.
       integer :: nb_destruction_reactions !< Number of reactions that destruct a given species.
       integer :: production_reaction_id !< last reaction id for production of a given species
@@ -181,27 +202,27 @@ contains
       character(len=11) :: tmp_name !< Name of one species. Only a local temporary variable used to construct the reaction string line
       character(len=80) :: reaction_line !< will store the line of a given reaction, that will be constructed by concatenation
 
-! To check if reactions are equilibrated
+      ! To check if reactions are equilibrated
       integer :: left_sum, right_sum !< The sum of one prime element for each side of a reaction
 
-! To check reactions with identical ID's
+      ! To check reactions with identical ID's
       integer :: reaction2 !< Index for the reaction second loop
       integer :: ref_id !< reference ID to find twin reactions
       real(double_precision) :: range1_max, range2_min !< To test overlap between temperature ranges of reactions
 
-! To check reactions with alpha = 0
+      ! To check reactions with alpha = 0
       logical :: alpha_equal_zero !< If any (at least one) reaction has alpha = 0, then display a warning.
 
-! To check gas and grain species
+      ! To check gas and grain species
       logical :: no_grain_equivalent !< true if a gas species has no grain equivalent.
 
-! To check that some species are at least reactant of one reaction of a given type
+      ! To check that some species are at least reactant of one reaction of a given type
       logical :: no_itype !< False if one species is the reactant of at least one reaction of a given type
 
-! To check reaction_ID index start and stop
+      ! To check reaction_ID index start and stop
       integer :: id_start, id_stop
 
-!-------------------------------------------------
+      !-------------------------------------------------
 
       if (IS_TEST == 1) then
          open (12, file=information_file, position='append')
@@ -252,8 +273,8 @@ contains
                write (Error_unit, *) 'Error: ', trim(species_name(species)), ' have no destruction reaction.'
                call exit(14)
             else if (nb_destruction_reactions == 1) then
-               write (12, '(a,a,a,i0,a)') 'Warning: ', trim(species_name(species)), ' have only one destruction reaction (number ',&
-                                   &REACTION_ID(destruction_reaction_id), '):'
+               write (12, '(a,a,a,i0,a)') 'Warning: ', trim(species_name(species)), ' have only one destruction reaction (number ', &
+                  &REACTION_ID(destruction_reaction_id), '):'
 
                ! We construct the reaction string display
                reaction_line = trim(REACTION_COMPOUNDS_NAMES(1, destruction_reaction_id))
@@ -279,8 +300,8 @@ contains
                write (Error_unit, *) 'Error: ', trim(species_name(species)), ' have no production reaction.'
                call exit(14)
             else if (nb_production_reactions == 1) then
-               write (12, '(a,a,a,i0,a)') 'Warning: ', trim(species_name(species)), ' have only one production reaction (number ',&
-                                    &REACTION_ID(production_reaction_id), '):'
+               write (12, '(a,a,a,i0,a)') 'Warning: ', trim(species_name(species)), ' have only one production reaction (number ', &
+                  &REACTION_ID(production_reaction_id), '):'
 
                ! We construct the reaction string display
                reaction_line = trim(REACTION_COMPOUNDS_NAMES(1, production_reaction_id))
@@ -385,7 +406,7 @@ contains
          end do
 
          ! Check reactions with the same reaction ID. We want them to have the same reactants and products. We also want them to have
-  !! complementary temperature ranges
+         !! complementary temperature ranges
          do reaction = 1, nb_reactions - 1
             ref_id = REACTION_ID(reaction)
 
@@ -415,8 +436,8 @@ contains
                   if (range2_min < range1_max) then
                      write (Error_Unit, '(a,i0,a)') 'Error: The reactions with ID=', REACTION_ID(reaction), &
                         ' have overlapping temperature ranges'
-                     write (Error_Unit, '(a,4(es10.3e2,a))') 'range1 = [', REACTION_TMIN(reaction), ';', REACTION_TMAX(reaction),&
-                                   &   '] ; range2 = [', REACTION_TMIN(reaction2), ':', REACTION_TMAX(reaction2), ']'
+                     write (Error_Unit, '(a,4(es10.3e2,a))') 'range1 = [', REACTION_TMIN(reaction), ';', REACTION_TMAX(reaction), &
+                        &   '] ; range2 = [', REACTION_TMIN(reaction2), ':', REACTION_TMAX(reaction2), ']'
                      call exit(17)
                   end if
 
@@ -450,7 +471,7 @@ contains
             if (no_grain_equivalent) then
                write (Error_Unit, '(4a)') 'Warning: The species ', trim(species_name(species)), &
                   ' has no grain equivalent : ', trim(tmp_name)
-!      call exit(18)
+               !      call exit(18)
             end if
 
             ! Check that each gas species has a grain equivalent (K+name)
@@ -467,7 +488,7 @@ contains
                if (no_grain_equivalent) then
                   write (Error_Unit, '(4a)') 'Warning: The species ', trim(species_name(species)), &
                      ' has no grain equivalent : ', trim(tmp_name)
-!       call exit(18)
+                  !       call exit(18)
                end if
             end if
 
@@ -503,7 +524,7 @@ contains
                if (no_itype) then
                   write (Error_Unit, '(4a)') 'Warning: The species ', trim(species_name(species)), &
                      ' has no desorption reaction (ITYPE=15)'
-!      call exit(20)
+                  !      call exit(20)
                end if
 
                ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
@@ -517,7 +538,7 @@ contains
                if (no_itype) then
                   write (Error_Unit, '(4a)') 'Warning: The species ', trim(species_name(species)), &
                      ' has no desorption reaction (ITYPE=16)'
-!      call exit(20)
+                  !      call exit(20)
                end if
 
                ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
@@ -531,7 +552,7 @@ contains
                if (no_itype) then
                   write (Error_Unit, '(4a)') 'Warning: The species ', trim(species_name(species)), &
                      ' has no desorption reaction (ITYPE=66)'
-!      call exit(20)
+                  !      call exit(20)
                end if
 
                ! Check that each surface species possess one desorption reaction (for ITYPE 15, 16, 66, 67)
@@ -545,7 +566,7 @@ contains
                if (no_itype) then
                   write (Error_Unit, '(4a)') 'Warning: The species ', trim(species_name(species)), &
                      ' has no desorption reaction (ITYPE=67)'
-!      call exit(20)
+                  !      call exit(20)
                end if
 
             end if
@@ -607,43 +628,43 @@ contains
             call exit(21)
          end if
 
-! Above tests are done only if IS_TEST=1.
+         ! Above tests are done only if IS_TEST=1.
       end if
 
    end subroutine preliminary_tests
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Christophe Cossou
-!
-!> @date 2014
-!
-! DESCRIPTION:
-!> @brief Routine that contain all initialisation that needs to be done in the code
-!! before the integration
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Christophe Cossou
+   !
+   !> @date 2014
+   !
+   ! DESCRIPTION:
+   !> @brief Routine that contain all initialisation that needs to be done in the code
+   !! before the integration
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine initialisation()
       use global_variables
 
-! Locals
+      ! Locals
       integer :: i, j ! For loops
       real(double_precision), dimension(:), allocatable :: temp_abundances !< Temporary variable to store abundances summed over all 1D points
       real(double_precision) :: CHASUM
 
-! Initializing global time
+      ! Initializing global time
       current_time = 0.0d0
 
-! Read list of prime elements, including their atomic mass (in AMU)
+      ! Read list of prime elements, including their atomic mass (in AMU)
       call read_element_in()
 
-! Get various size needed for allocatable arrays
+      ! Get various size needed for allocatable arrays
       call get_array_sizes()
 
-! Read simulation parameters. Need to read it before initializing arrays because some of the arrays sizes are carved into it.
+      ! Read simulation parameters. Need to read it before initializing arrays because some of the arrays sizes are carved into it.
       call read_parameters_in()
 
-! Initialize structure evolution
+      ! Initialize structure evolution
       select case (IS_STRUCTURE_EVOLUTION)
       case (0)
          get_structure_properties => get_structure_properties_fixed
@@ -660,7 +681,7 @@ contains
          call exit(9)
       end select
 
-! Initialize grain temperature
+      ! Initialize grain temperature
       select case (GRAIN_TEMPERATURE_TYPE)
       case ('fixed') !Tgrain = initial_Tgrain
          get_grain_temperature => get_grain_temperature_fixed
@@ -687,20 +708,20 @@ contains
          call exit(10)
       end select
 
-! Init global allocatable arrays. From now on, we can read data files
+      ! Init global allocatable arrays. From now on, we can read data files
       call initialize_global_arrays()
 
-!0D, 1D_no_diff
-! Initialize structure pointers
+      !0D, 1D_no_diff
+      ! Initialize structure pointers
       select case (STRUCTURE_TYPE)
       case ('0D') ! No structure at all. Point towards routines that do almost nothing.
          get_timestep => get_timestep_0D
          structure_diffusion => structure_no_diffusion
 
-!  case('1D_diff') ! 1D structure with species diffusion
-!    call init_1D_static()
-!    get_timestep => get_timestep_1D_diff
-!    structure_diffusion => structure_diffusion_1D
+         !  case('1D_diff') ! 1D structure with species diffusion
+         !    call init_1D_static()
+         !    get_timestep => get_timestep_1D_diff
+         !    structure_diffusion => structure_diffusion_1D
 
       case ('1D_no_diff') ! 1D structure but without species diffusion
          call init_1D_static()
@@ -714,44 +735,44 @@ contains
          call exit(21)
       end select
 
-! Read list of species, either for gas or grain reactions
+      ! Read list of species, either for gas or grain reactions
       call read_species()
 
-! Read list of reactions for gas and grains
+      ! Read list of reactions for gas and grains
       call read_reactions()
 
-! Overwrite the parameter file to update the syntax, organization and add default values for parameters that did not exist or weren't defined
-!      call write_parameters()
+      ! Overwrite the parameter file to update the syntax, organization and add default values for parameters that did not exist or weren't defined
+      !      call write_parameters()
 
-! Set initial abundances. Will define a minimum value for species that are not present in the input file
+      ! Set initial abundances. Will define a minimum value for species that are not present in the input file
       call read_abundances()
 
-! From the total list of species, determine the exact number of species that are in gas phase, and on the surface of grains.
-! This is different from the list in input files were the lists correspond to species NEEDED for reactions in gas phase or on grains.
-! Gas species can be needed for surface reactions, and vice versa.
+      ! From the total list of species, determine the exact number of species that are in gas phase, and on the surface of grains.
+      ! This is different from the list in input files were the lists correspond to species NEEDED for reactions in gas phase or on grains.
+      ! Gas species can be needed for surface reactions, and vice versa.
       call get_gas_surface_species()
 
-! Initialization of elemental/chemical quantities
+      ! Initialization of elemental/chemical quantities
       call index_datas()
 
-! Calculate the initial abundances for all elements that compose the species
-! Here it is assumed that all the cells in 1D have the same elemental abundances
+      ! Calculate the initial abundances for all elements that compose the species
+      ! Here it is assumed that all the cells in 1D have the same elemental abundances
       allocate (temp_abundances(nb_species))
       temp_abundances(1:nb_species) = sum(abundances(1:nb_species, 1:spatial_resolution), dim=2)/float(spatial_resolution)
       call get_elemental_abundance(all_abundances=temp_abundances(1:nb_species), el_abundances=INITIAL_ELEMENTAL_ABUNDANCE)
 
-! Store initial elemental abundances
+      ! Store initial elemental abundances
       call write_elemental_abundances(filename='elemental_abundances.out', el_abundances=INITIAL_ELEMENTAL_ABUNDANCE)
 
-! Recompute initial_dtg_mass_ratio to remove He
-! In the following, initial_dtg_mass_ratio is used as a H/dust mass ratio
+      ! Recompute initial_dtg_mass_ratio to remove He
+      ! In the following, initial_dtg_mass_ratio is used as a H/dust mass ratio
       do i = 1, NB_PRIME_ELEMENTS
          if (species_name(PRIME_ELEMENT_IDX(I)) == YHE) then
             initial_dtg_mass_ratio = initial_dtg_mass_ratio*(1.0d0 + 4*INITIAL_ELEMENTAL_ABUNDANCE(I))
          end if
       end do
 
-! Compute the grain abundance
+      ! Compute the grain abundance
       GTODN = (4.0d0*PI*GRAIN_DENSITY*grain_radius*grain_radius*grain_radius)/(3.0d0*initial_dtg_mass_ratio*AMU)
 
       abundances(INDGRAIN, 1:spatial_resolution) = 1.0/GTODN
@@ -763,8 +784,8 @@ contains
          end do
       end if
 
-!Compute the initial abundance of electrons
-! this is particularly needed for 1D simulations since the subroutine check_conservation is not done in 1D
+      !Compute the initial abundance of electrons
+      ! this is particularly needed for 1D simulations since the subroutine check_conservation is not done in 1D
 
       do j = 1, spatial_resolution
          CHASUM = 0.0d0
@@ -775,10 +796,10 @@ contains
          abundances(INDEL, j) = CHASUM
       end do
 
-! Set the electron abundance via conservation===========
-! And check at the same time that nls_init has the same elemental abundance
-! as nls_control
-! Make comparison for the sum of abundances for a 0D structure evolving with time. Here the initial abundance of electrons was also computed
+      ! Set the electron abundance via conservation===========
+      ! And check at the same time that nls_init has the same elemental abundance
+      ! as nls_control
+      ! Make comparison for the sum of abundances for a 0D structure evolving with time. Here the initial abundance of electrons was also computed
 
       if (spatial_resolution == 1) then
          call check_conservation(abundances(1:nb_species, 1))
@@ -793,59 +814,59 @@ contains
                                  uv_factor=UV_FLUX, & ! Inputs
                                  grain_temperature=dust_temperature(1)) ! Outputs
 
-! We can't add input variables in dlsodes called routines, so we must store the values as global variables
+      ! We can't add input variables in dlsodes called routines, so we must store the values as global variables
       actual_gas_temp = gas_temperature(1)
       actual_dust_temp = dust_temperature(1)
       actual_av = visual_extinction(1)
       actual_gas_density = H_number_density(1)
       actual_zeta = CR_IONISATION_RATE_1D(1)
 
-! Write species name/index correspondance
+      ! Write species name/index correspondance
       call write_species()
 
-! Initialize indices of reactants and products
+      ! Initialize indices of reactants and products
       call set_chemical_reactants()
 
-! Initialize the arrays that list, for each species, the reactions using it as a reactant
-!! max_reactions_same_species is set here. nb_reactions_using_species and relevant_reactions array are set here.
+      ! Initialize the arrays that list, for each species, the reactions using it as a reactant
+      !! max_reactions_same_species is set here. nb_reactions_using_species and relevant_reactions array are set here.
       call init_relevant_reactions()
 
-! Calculate the optimum number for temporary solving-arrays in ODEPACK, based on the number of non-zeros values in
-!! the jacobian
+      ! Calculate the optimum number for temporary solving-arrays in ODEPACK, based on the number of non-zeros values in
+      !! the jacobian
       call count_nonzeros()
 
-! Write information about the code at the very end of initialisation
+      ! Write information about the code at the very end of initialisation
       call write_general_infos()
 
-! Do preliminary tests, before starting the integration
-! Writing information in 'info.out', appending to the file created by 'write_general_infos'
+      ! Do preliminary tests, before starting the integration
+      ! Writing information in 'info.out', appending to the file created by 'write_general_infos'
       call preliminary_tests()
 
    end subroutine initialisation
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Franck Hersant
-!
-!> @date 2003
-!
-! DESCRIPTION:
-!> @brief Read and retrieve information for species.
-!! Save index for prime elements in the full species array
-!!
-!! Save other interesting index for special species
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Franck Hersant
+   !
+   !> @date 2003
+   !
+   ! DESCRIPTION:
+   !> @brief Read and retrieve information for species.
+   !! Save index for prime elements in the full species array
+   !!
+   !! Save other interesting index for special species
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine index_datas()
       use global_variables
 
-! Locals
+      ! Locals
       real(double_precision) :: MSUM
       integer :: ILAB, j, k, i, isptemp
       integer :: KSUM ! sum of number of primary element composing the species. If equal to 1, the current species is elemental
 
-! Set elements' characteristics=========================================
-! --- Find the atomic species associated with a given element
+      ! Set elements' characteristics=========================================
+      ! --- Find the atomic species associated with a given element
 
       ILAB = 1
       do J = 1, nb_species
@@ -873,7 +894,7 @@ contains
          end if
       end do
 
-! --- Re-arrange order of elements to match species_composition columns (reactions file)
+      ! --- Re-arrange order of elements to match species_composition columns (reactions file)
       do J = 1, NB_PRIME_ELEMENTS - 1
          if (species_composition(J, PRIME_ELEMENT_IDX(J)) /= 1) then
             do K = J + 1, NB_PRIME_ELEMENTS
@@ -888,9 +909,9 @@ contains
          end if
       end do
 
-! Set species' characteristics==========================================
+      ! Set species' characteristics==========================================
 
-! --- Set reference species
+      ! --- Set reference species
       do I = 1, nb_species
          ! ------ Calculate elemental_masses
          MSUM = 0.0d0
@@ -904,14 +925,14 @@ contains
          end if
       end do
 
-! Initialize the Av/NH ratio
-! Can be scaled for different dust/gas ratios
-! Here initial_dtg_elemental_mass_ratio is the original dust/gas elemental_mass ratio (from nls_control.d)
-! initial_dtg_elemental_mass_ratio is changed later into the dust/hydrogen elemental_mass ratio
+      ! Initialize the Av/NH ratio
+      ! Can be scaled for different dust/gas ratios
+      ! Here initial_dtg_elemental_mass_ratio is the original dust/gas elemental_mass ratio (from nls_control.d)
+      ! initial_dtg_elemental_mass_ratio is changed later into the dust/hydrogen elemental_mass ratio
 
       AV_NH_ratio = 5.34d-22*(initial_dtg_mass_ratio/1.0d-2)
 
-! Find ITYPE first and last reactions===================================
+      ! Find ITYPE first and last reactions===================================
       do I = 0, MAX_NUMBER_REACTION_TYPE - 1
          type_id_start(I) = 0
          type_id_stop(I) = 0
@@ -921,7 +942,7 @@ contains
          end do
       end do
 
-! Find the index of CO, H2, H, He and grain0
+      ! Find the index of CO, H2, H, He and grain0
       do i = 1, nb_species
          if (species_name(i) == YH2) INDH2 = i
          if (species_name(i) == YH) INDH = i
@@ -933,26 +954,26 @@ contains
          if (species_name(i) == 'GRAIN-     ') INDGRAIN_MINUS = i
       end do
 
-! Compute nb_sites_per_grain = number of sites per grain
+      ! Compute nb_sites_per_grain = number of sites per grain
       nb_sites_per_grain = SURFACE_SITE_DENSITY*4.0d0*PI*grain_radius**2
 
-! Initialise reaction rates=============================================
+      ! Initialise reaction rates=============================================
       call init_reaction_rates()
 
       return
    end subroutine index_datas
 
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-!> @author
-!> Franck Hersant
-!
-!> @date 2000
-!
-! DESCRIPTION:
-!> @brief compute surface info (thermodynamic, quantum and kinetic data)
-!! from datafiles
-!
-!%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+   !> @author
+   !> Franck Hersant
+   !
+   !> @date 2000
+   !
+   ! DESCRIPTION:
+   !> @brief compute surface info (thermodynamic, quantum and kinetic data)
+   !! from datafiles
+   !
+   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine init_reaction_rates()
       use global_variables
       use utilities, only: get_linenumber
@@ -1667,11 +1688,11 @@ contains
 
       end do
 
-! === Zero dummy H2 formation rxns, if necc.
-!      if (IS_GRAIN_REACTIONS.NE.0) then
-!         branching_ratio(1)=0.d0
-!         branching_ratio(2)=0.d0
-!      endif
+      ! === Zero dummy H2 formation rxns, if necc.
+      !      if (IS_GRAIN_REACTIONS.NE.0) then
+      !         branching_ratio(1)=0.d0
+      !         branching_ratio(2)=0.d0
+      !      endif
 
       return
    end subroutine init_reaction_rates

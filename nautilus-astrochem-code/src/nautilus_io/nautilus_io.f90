@@ -53,10 +53,9 @@ contains
       character(len=*), intent(in) :: filename !< [in] the name of the output file
       real(double_precision), intent(in), dimension(NB_PRIME_ELEMENTS) :: el_abundances !< [in] Elemental abundances, either initial or current ones
 
-      call write_elemental_abundances_txt(filename, el_abundances)
-      ! TODO: also store it in the nectdf file
-      !         write(error_unit, *) 'Warning: `write_elemental_abundances` not supported in netcdf mode.'
-
+      if (.not. enable_netcdf_support) then
+         call write_elemental_abundances_txt(filename, el_abundances)
+      end if
    end subroutine write_elemental_abundances
 
    subroutine write_current_output(index)
@@ -69,8 +68,9 @@ contains
 
       if (enable_netcdf_support) then
          call write_current_output_netcdf(index)
+      else
+         call write_current_output_txt(index)
       end if
-      call write_current_output_txt(index)
 
    end subroutine write_current_output
 

@@ -93,7 +93,6 @@
 
 program Gasgrain
    use, intrinsic :: iso_fortran_env
-
    use dust_temperature_module
    use global_variables
    use nautilus_io
@@ -350,6 +349,7 @@ program Gasgrain
       call write_current_rates(index=output_idx)
 
       ! Output of the abundances
+      call compute_elemental_abundances() ! Compute elemental abundances
       call write_current_output(index=output_idx)
 
       first_step_done = .true.
