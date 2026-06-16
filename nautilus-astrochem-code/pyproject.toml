@@ -21,6 +21,10 @@ classifiers = [
 ]
 dynamic = [ "version" ]
 
+[tool.meson-python]
+args.setup = [ "--default-library=static" ]
+args.install = [ "--skip-subprojects" ]
+
 [tool.uv]
 default-groups = []
 cache-keys = [

@@ -6,12 +6,14 @@ version: "3"
 
 vars:
   build_dir: buildDir
+  build_type: debugoptimized
   nautilus_code: 'nautilus-astrochem-code'
 
 env:
   NAUTILUS_BUILD_DIR: '{{.ROOT_DIR}}/{{.nautilus_code}}/{{.build_dir}}'
 
 includes:
+  dev: .taskfiles/dev
   docs: .taskfiles/docs
   tests: .taskfiles/tests
   packaging: .taskfiles/packaging
@@ -19,22 +21,3 @@ includes:
 tasks:
   default:
     cmd: task --list
-
-  dev:compile:
-    desc: Compile the Fortran code.
-    dir: '{{.nautilus_code}}'
-    cmds:
-      - meson setup {{.build_dir}}  --buildtype=debugoptimized --reconfigure
-      - meson compile -C {{.build_dir}}
-
-  dev:nautilus_code:
-    desc: Run `nautilus_code` on the example.
-    dir: example_simulation
-    deps:
-      - dev:compile
-    cmd: uv run nautilus-astrochem run
-
-  dev:nautilus_rates:
-    desc: Run `nautilus_rates_netcdf` on the example.
-    dir: example_simulation
-    cmd: uv run nautilus-astrochem run-rates

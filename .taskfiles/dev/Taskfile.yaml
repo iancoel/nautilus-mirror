@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+tasks:
+  compile:
+    desc: Compile the Fortran code.
+    dir: '{{.nautilus_code}}'
+    cmds:
+      - meson setup {{.build_dir}} --buildtype={{.build_type}}
+      - meson compile -C {{.build_dir}}
+
+  reconfigure:
+    desc: Force Meson to reconfigure build directory.
+    dir: '{{.nautilus_code}}'
+    cmds:
+      - meson setup {{.build_dir}} --reconfigure --wipe
+
+  nautilus_code:
+    desc: Run `nautilus_code` on the example.
+    dir: example_simulation
+    deps:
+      - compile
+    cmd: uv run nautilus-astrochem run
+
+  nautilus_rates:
+    desc: Run `nautilus_rates_netcdf` on the example.
+    dir: example_simulation
+    preconditions:
+      - test -f output.nc
+    cmd: uv run nautilus-astrochem run-rates
