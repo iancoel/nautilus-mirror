@@ -11,7 +11,6 @@ project(
         'warning_level=0',
         # -std=legacy: -Wargument-mismatch/-fallow-argument-mismatch, treat `Type mismatch in argument` as warning
         'fortran_std=legacy',
-        'default_library=static',
     ],
 )
 

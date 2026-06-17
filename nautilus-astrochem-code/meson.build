@@ -3,7 +3,6 @@ project(
     ['fortran', 'c'],
     version: run_command('version.sh', 'get-vcs', check: true).stdout().strip(),
     default_options: [
-        'buildtype=release',
         'b_pie=true',
         'b_lto=true',
         'b_lto_mode=thin',

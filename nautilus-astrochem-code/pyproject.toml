@@ -22,7 +22,10 @@ classifiers = [
 dynamic = [ "version" ]
 
 [tool.meson-python]
-args.setup = [ "--default-library=static" ]
+args.setup = [
+    "--default-library=static",
+    "--warnlevel=0",
+]
 args.install = [ "--skip-subprojects" ]
 
 [tool.uv]
