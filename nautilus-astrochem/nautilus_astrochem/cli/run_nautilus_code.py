@@ -23,11 +23,11 @@ class Run:
     oneD_static: Annotated[Path | None, tyro.conf.arg(name='1D-static')] = None  # noqa: N815
     """Optional path to a 1D static file"""
 
-    output: Path | None = None
-    """Optional path of the netCDF output file"""
+    output: Annotated[Path, tyro.conf.arg(aliases=['-o'])] = Path('output.nc')
+    """Path of the netCDF output file"""
 
     def run(self):
-        from nautilus_astrochem.utils.utils import invoke_nautilus
+        from nautilus_astrochem.utils.utils import check_output_file_not_locked, invoke_nautilus
 
         binary = 'nautilus_code'
         cmd = [
@@ -66,9 +66,14 @@ class Run:
             logger.info(f'Using 1D static file at: `{oneD_static}`.')
             cmd.append(f'--1D-static={oneD_static}')
 
-        if (output := self.output) is not None:
-            logger.info(f'Using output file at: `{output}`.')
-            logger.warning('Will force netCDF output.')
-            cmd.append(f'--output={output}')
+        logger.info(f'Using output file at: `{self.output}`.')
+        cmd.append(f'--output={self.output}')
+
+        if not check_output_file_not_locked(self.output):
+            msg_0 = """Output file is locked.
+Please close the file and try again.
+(Maybe you opened it in xarray, call `.close()`)
+"""
+            raise BlockingIOError(msg_0)
 
         invoke_nautilus(cmd)
