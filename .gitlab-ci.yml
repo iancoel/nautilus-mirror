@@ -18,12 +18,17 @@ workflow:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 variables:
+  PACKAGE_REGISTRY_URL_DOC: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/documentation/${CI_COMMIT_TAG}"
+
+  PIP_CACHE_DIR: "${CI_PROJECT_DIR}/.cache/pip"
+  UV_CACHE_DIR: "${CI_PROJECT_DIR}/.cache/uv"
+
+  #  GIT_STRATEGY: "clone"
   TRANSFER_METER_FREQUENCY: "1s"
   # Reduce cpu usage
   FF_USE_FASTZIP: "true"
   ARTIFACT_COMPRESSION_LEVEL: "fast"
   CACHE_COMPRESSION_LEVEL: "fast"
-  PACKAGE_REGISTRY_URL_DOC: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/documentation/${CI_COMMIT_TAG}"
 
 stages:
   - linter
@@ -36,14 +41,21 @@ stages:
 
 default:
   interruptible: true
+  image: ghcr.io/astral-sh/uv:python3.14-alpine
 
-.build:
-  stage: build
-  image: gcc:15
-  dependencies: [ ]
+  cache:
+    - key:
+        files:
+          - uv.lock
+      paths:
+        - $UV_CACHE_DIR
+
   before_script:
-    - apt update && apt-get install -y meson ninja-build libnetcdff-dev
-    - curl -LsSf https://astral.sh/uv/install.sh | env UV_UNMANAGED_INSTALL="/usr/local/bin" sh
+    - apk add gfortran netcdf-fortran samurai
+    - pip install uv go-task-bin prek meson
+
+  after_script:
+    - uv cache prune --ci
 
 
 fprettify:
@@ -60,12 +72,12 @@ fprettify:
 
 
 build:
-  extends:
-    - .build
+  stage: build
+  image: gcc:16
   script:
     - meson setup buildDir nautilus-astrochem-code -Dbuildtype=debugoptimized -Dverify=true
     - meson compile -C buildDir
-    - cd example_simulation && ../buildDir/nautilus_code
+    - task dev:nautilus_code
 
 
 packages:
@@ -73,6 +85,7 @@ packages:
   dependencies: [ ]
   script:
     - uv build --package nautilus-astrochem-code
+    - uv build --package nautilus-astrochem
   artifacts:
     paths:
       - dist/
@@ -123,6 +136,7 @@ pages:
       - public
 
 upload:
+  # Upload PDF as an artifact for a tag.
   stage: upload
   image: curlimages/curl:latest
   rules:
