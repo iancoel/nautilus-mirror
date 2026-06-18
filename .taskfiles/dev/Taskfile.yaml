@@ -3,14 +3,23 @@
 version: "3"
 
 tasks:
-  compile:
+  meson:setup:
+    desc: Setup meson directory.
+    dir: '{{.nautilus_code}}'
+    status:
+      - test -d {{.build_dir}}
+    cmd: meson setup {{.build_dir}} --buildtype={{.build_type}}
+
+
+  meson:compile:
     desc: Compile the Fortran code.
     dir: '{{.nautilus_code}}'
+    deps:
+      - meson:setup
     cmds:
-      - meson setup {{.build_dir}} --buildtype={{.build_type}}
       - meson compile -C {{.build_dir}}
 
-  reconfigure:
+  meson:reconfigure:
     desc: Force Meson to reconfigure build directory.
     dir: '{{.nautilus_code}}'
     cmds:
@@ -20,7 +29,7 @@ tasks:
     desc: Run `nautilus_code` on the example.
     dir: example_simulation
     deps:
-      - compile
+      - meson:compile
     cmd: uv run nautilus-astrochem run
 
   nautilus_rates:
