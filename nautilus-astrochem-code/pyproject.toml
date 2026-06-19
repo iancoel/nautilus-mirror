@@ -44,7 +44,7 @@ cache-keys = [
 build = "cp313-*"
 linux.archs = [ "auto", "aarch64" ]
 linux.before-all = [
-    "yum install -y netcdf-devel netcdf-fortran-devel",
+    "yum install -y blas-devel netcdf-devel netcdf-fortran-devel",
 ]
 macos.archs = [ "x86_64", "universal2", "arm64" ]
 macos.before-all = [
@@ -52,9 +52,11 @@ macos.before-all = [
     "brew install gcc netcdf",
 ]
 windows.config-settings = { setup-args = "--vsenv" }
-overrides = [ { select = "*-musllinux*", before-all = [
-    "apk add --no-cache netcdf-dev netcdf-fortran-dev",
-] } ]
+overrides = [
+    { select = "*-musllinux*", before-all = [
+        "apk add --no-cache blas-dev netcdf-dev netcdf-fortran-dev",
+    ] }
+]
 
 [tool.pyproject-fmt]
 indent = 4
