@@ -51,7 +51,8 @@ default:
         - $UV_CACHE_DIR
 
   before_script:
-    - apk add gfortran netcdf-fortran samurai
+    - apk add --no-cache build-base git pkgconf samurai
+    - apk add --no-cache gfortran blas-dev netcdf-fortran-dev
     - pip install uv go-task-bin prek meson
 
   after_script:
@@ -60,7 +61,6 @@ default:
 
 fprettify:
   stage: linter
-  image: ghcr.io/astral-sh/uv:python3.14-alpine
   before_script:
     - pip install uv
   script:
@@ -73,7 +73,6 @@ fprettify:
 
 build:
   stage: build
-  image: gcc:16
   script:
     - meson setup buildDir nautilus-astrochem-code -Dbuildtype=debugoptimized -Dverify=true
     - meson compile -C buildDir
@@ -84,7 +83,7 @@ packages:
   stage: build
   dependencies: [ ]
   script:
-    - uv build --package nautilus-astrochem-code
+    - uv build --package nautilus-astrochem-code --sdist
     - uv build --package nautilus-astrochem
   artifacts:
     paths:
@@ -94,7 +93,6 @@ packages:
 
 manual:
   stage: doc
-  image: alpine:3.20
   before_script:
     - apk add tectonic
   script:
@@ -107,7 +105,6 @@ manual:
 
 pages:
   stage: pages
-  image: alpine:3.20
   # Only publish Pages from the default branch.
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
