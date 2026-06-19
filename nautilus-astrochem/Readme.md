@@ -21,11 +21,19 @@ plus plotting and post-processing helpers built on xarray.
 
 ## Getting started
 
-To get started with `nautilus-astrochem`, we offer a
-repository, [nautilus-examples](https://gitlab.in2p3.fr/alexandre.mechineau/nautilus-examples),
+To get started with `nautilus-astrochem`, we offer a repository,
+[nautilus-examples](https://gitlab.in2p3.fr/alexandre.mechineau/nautilus-examples),
 with examples of use cases ready to run.
 You get access to the companion website [nautilus-examples Web](https://nautilus-examples-1df2da.pages.in2p3.fr/),
 where the content of the documentation is available.
+
+## Installation
+
+To install globally, you can use [`uv`](https://docs.astral.sh/uv/).
+
+```shell
+uv tool install --with-executables-from nautilus-astrochem-code nautilus-astrochem
+```
 
 ## Usage
 

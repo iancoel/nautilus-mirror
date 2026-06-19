@@ -237,6 +237,20 @@ cd doc/manual
 tectonic main.tex
 ```
 
+## Isolated validation
+
+If you want to run code using the git repository as your source of truth, you can do it as such:
+
+```shell
+uvx git+ssh://git@framagit.org/Wakelam/nautilus.git@am/wip#subdirectory=nautilus-astrochem
+```
+
+You can also easily install the code globally, using the following command:
+
+```shell
+uv tool install --with-executables-from nautilus-astrochem-code git+ssh://git@framagit.org/Wakelam/nautilus.git@am/wip#subdirectory=nautilus-astrochem
+```
+
 ## Contact
 
 Requests or questions can be sent to valentine.wakelam@u-bordeaux.fr
