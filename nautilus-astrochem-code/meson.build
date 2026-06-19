@@ -62,4 +62,5 @@ if get_option('verify')
     )
 endif
 
+subdir('doc')
 subdir('src')

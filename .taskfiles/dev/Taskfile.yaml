@@ -19,6 +19,15 @@ tasks:
     cmds:
       - meson compile -C {{.build_dir}}
 
+  meson:compile:doc:
+    desc: Generate Doxygen documentation.
+    dir: '{{.nautilus_code}}'
+    deps:
+      - meson:setup
+    cmds:
+      - meson compile -C {{.build_dir}} doc
+      - cmd: echo "Documentation available at":" $(pwd)/{{.build_dir}}/doc_doxygen/html/index.html"
+
   meson:reconfigure:
     desc: Force Meson to reconfigure build directory.
     dir: '{{.nautilus_code}}'

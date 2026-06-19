@@ -220,6 +220,14 @@ uv run nautilus-astrochem plot reactions --species CO
 
 ## Documentation
 
+### Doxygen
+
+The doxygen documentation can be built using the following task:
+
+```shell
+task dev:meson:compile:doc
+```
+
 ### Manual
 
 The manual is a PDF file that can be produced from the latex sources available at `doc/manual`
