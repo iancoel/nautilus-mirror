@@ -8,8 +8,10 @@ dev = [
   "mkdocs-open-in-new-tab>=1.0.8",
   "uv-dynamic-versioning>=0.14",
 ]
+testing = []
 
 [tool.uv]
+default-groups = [ "dev", "testing" ]
 sources.nautilus-astrochem-code = { workspace = true }
 package = false
 workspace.members = [ "nautilus-astrochem", "nautilus-astrochem-code" ]

@@ -12,13 +12,32 @@ tasks:
     desc: Build `sdist` package.
     cmds:
       - cmd: rm -rf dist
+      - cmd: uv build --package nautilus-astrochem
       - cmd: uv build --package nautilus-astrochem-code --sdist
 
   build:cibuildwheel:
     desc: Build wheels for all supported platforms.
+
     cmds:
       - cmd: rm -rf wheelhouse
-      - task: build:cibuildwheel:linux
 
-  build:cibuildwheel:linux:
+      - task: build:cibuildwheel:linux:auto64
+      - task: build:cibuildwheel:linux:aarch64
+
+  build:cibuildwheel:linux:auto64:
+    platforms: [ linux/amd64 ]
+    env:
+      CIBW_ARCHS: "auto64"
     cmd: uvx cibuildwheel --platform linux nautilus-astrochem-code
+
+  build:cibuildwheel:linux:aarch64:
+    platforms: [ linux ]
+    env:
+      CIBW_ARCHS: "aarch64"
+      CIBW_CONFIG_SETTINGS: "setup-args=-Db_lto=false" # compile-args=-j4
+      CIBW_CONTAINER_ENGINE: "docker; create_args: --ulimit stack=67108864"
+    cmds:
+      - cmd: docker run --privileged --rm tonistiigi/binfmt:qemu-v10.2.3-68 --uninstall qemu-*
+      - defer: docker run --privileged --rm tonistiigi/binfmt:qemu-v10.2.3-68 --uninstall qemu-*
+      - cmd: docker run --privileged --rm tonistiigi/binfmt:qemu-v10.2.3-68 --install all
+      - cmd: uvx cibuildwheel --platform linux nautilus-astrochem-code

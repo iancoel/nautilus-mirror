@@ -42,16 +42,19 @@ cache-keys = [
 # The wheel only ships native executables (no extension modules), so
 # meson-python tags it `py3-none-*`: one CPython build is enough.
 build = "cp313-*"
-skip = [
-    "*-musllinux*",
-]
+linux.archs = [ "auto", "aarch64" ]
 linux.before-all = [
     "yum install -y netcdf-devel netcdf-fortran-devel",
 ]
+macos.archs = [ "x86_64", "universal2", "arm64" ]
 macos.before-all = [
     "brew update",
     "brew install gcc netcdf",
 ]
+windows.config-settings = { setup-args = "--vsenv" }
+overrides = [ { select = "*-musllinux*", before-all = [
+    "apk add --no-cache netcdf-dev netcdf-fortran-dev",
+] } ]
 
 [tool.pyproject-fmt]
 indent = 4
