@@ -1,3 +1,5 @@
+import contextlib
+import hashlib
 import os
 import shutil
 import subprocess  # noqa: S404
@@ -35,6 +37,43 @@ def check_output_file_not_locked(filename: Path) -> bool:
         else:
             # If no exception was raised, the file is not locked
             return True
+
+
+def fingerprint_network(d: Path) -> str:
+    """This function computes a hash for the network files."""
+    if not d.exists() or not d.is_dir():
+        raise NotADirectoryError
+
+    files: list[Path] = [
+        d / file
+        for file in [
+            'activation_energies_refs.in',
+            'gas_species.in',
+            'grain_species.in',
+            'gas_reactions.in',
+            'grain_reactions.in',
+            'surface_parameters.in',
+        ]
+    ]
+
+    hash = hashlib.sha256()  # noqa: A001
+
+    for file in files:
+        if not file.exists():
+            msg = f'File `{file}` not found.'
+            raise FileNotFoundError(msg)
+        if not file.is_file():
+            msg = f'File `{file}` is not a file.'
+            raise ValueError(msg)
+
+        with contextlib.suppress(IsADirectoryError):
+            hash.update(file.read_bytes())
+
+    if len(hexdigest := hash.hexdigest()) != 64:  # noqa: PLR2004
+        msg = f'Hash length is not 64: {len(hexdigest)}'
+        raise ValueError(msg)
+
+    return hexdigest
 
 
 def invoke_nautilus(cmd: list[str]) -> CompletedProcess[str]:

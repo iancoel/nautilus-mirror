@@ -2,12 +2,14 @@
 Allow properly documenting CLI options.
 """
 
+import os
+import sys
 from typing import Annotated
 
 import tyro
 from loguru import logger
 
-from nautilus_astrochem.cli.plot import PlotAbundances, PlotMajorReactions
+from nautilus_astrochem.cli.plot import PlotAbundances, PlotElementalAbundances, PlotReactions
 
 from .clean import Clean
 from .init import Init
@@ -17,16 +19,38 @@ from .version import Version
 
 Plot = Annotated[
     Annotated[PlotAbundances, tyro.conf.subcommand(name='abundances')]
-    | Annotated[PlotMajorReactions, tyro.conf.subcommand(name='reactions')],
+    | Annotated[PlotElementalAbundances, tyro.conf.subcommand(name='elemental-abundances')]
+    | Annotated[PlotReactions, tyro.conf.subcommand(name='reactions')],
     tyro.conf.subcommand(name='plot', description='Plot operations.'),
 ]
 
 
 def main():
-    cli_args = tyro.cli(Run | RunRates | Plot | Clean | Version | Init)
+    enable_traceback = os.environ.get('NAUTILUS_PYTHON_TRACEBACK')
+    enable_traceback: bool = bool(enable_traceback) if enable_traceback is not None else False
+
+    if enable_traceback is False:
+        logger.remove()
+        logger.add(sys.stderr, filter=lambda record: record['level'].name != 'ERROR')
+        logger.add(
+            sys.stderr,
+            format='<level>{message}</level>',
+            level='ERROR',
+            filter=lambda record: record['level'].name == 'ERROR',
+            colorize=True,
+        )
+
+    cli_args = tyro.cli(Run | RunRates | Plot | Clean | Version | Init, prog='nautilus-astrochem')
     logger.debug(cli_args)
 
-    cli_args.run()
+    if enable_traceback is True:
+        cli_args.run()
+    else:
+        try:
+            cli_args.run()
+        except Exception as e:  # noqa: BLE001
+            logger.error(f'{type(e).__name__}: {e}')
+            sys.exit(1)
 
 
 if __name__ == '__main__':

@@ -38,6 +38,60 @@ nautilus-astrochem init --help       # initialize a new simulation from default
 nautilus-astrochem version           # Get version of the code
 ```
 
+## Tab completion
+
+Tab completion will only work if you have installed the `nautilus-astrochem` package, and it is available in your
+`PATH`.
+You can enable your venv, or use `uv tool install nautilus-astrochem`.
+
+The CLI is implemented with [tyro](https://github.com/tyro-dev/tyro).
+This library provides support for tab completion in several shells.
+You can follow the instructions below extracted from
+the [official documentation](https://brentyi.github.io/tyro/tab_completion/).
+Refer to it for more details, in them, you will see `python 01_functions.py`, replace it by `nautilus-astrochem`.
+All credits go to the authors of `tyro`.
+
+### Fish
+
+```shell
+# (1) Create the completions directory if it doesn't exist.
+mkdir -p ~/.config/fish/completions/
+
+# (2) Write the completion script.
+nautilus-astrochem --tyro-write-completion fish ~/.config/fish/completions/nautilus-astrochem.fish
+```
+
+### Zsh
+
+```shell
+# (1) Make directory for local completions.
+mkdir -p ~/.zfunc
+
+# (2) Write completion script.
+nautilus-astrochem --tyro-write-completion zsh ~/.zfunc/_nautilus-astrochem
+```
+
+And if it’s not in your `.zshrc` already:
+
+```shell
+# (3) Add .zfunc to our function search path, then initialize completions.
+# Ideally this should go in your .zshrc!
+fpath+=~/.zfunc
+autoload -Uz compinit && compinit
+```
+
+### Bash
+
+```shell
+# (1) Find and make completion directory.
+completion_dir=${BASH_COMPLETION_USER_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion}/completions/
+mkdir -p $completion_dir
+
+# (2) Write completion scripts. The name of the completion script must match
+# the name of the file.
+nautilus-astrochem --tyro-write-completion bash ${completion_dir}/nautilus-astrochem
+```
+
 ## Contact
 
 Requests or questions can be sent to valentine.wakelam@u-bordeaux.fr
