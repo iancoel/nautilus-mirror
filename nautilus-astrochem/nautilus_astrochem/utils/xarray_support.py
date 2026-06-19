@@ -48,6 +48,10 @@ def select_species[D: (DataTree | Dataset | DataArray)](d: D, species: str | lis
     return d.sel(species=to_list(species))
 
 
+def select_elemental_species[D: (DataTree | Dataset | DataArray)](d: D, elemental_species: str | list[str]) -> D:
+    return d.sel(elemental_species=to_list(elemental_species))
+
+
 def read_csr_matrix(d: Dataset, kind: Kind, species: str) -> DataArray:
     # Get index of the species
     species_idx = d['species'].get_index('species').get_indexer([species])

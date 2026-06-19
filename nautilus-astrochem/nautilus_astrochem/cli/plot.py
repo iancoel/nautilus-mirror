@@ -103,7 +103,7 @@ class PlotAbundances:
 class PlotElementalAbundances:
     """Plot the evolution of abundances for a set of elemental species."""
 
-    species: str | list[str]
+    elemental_species: str | list[str] | None = None
     """List of elemental species to display"""
 
     x: Annotated[int | list[int] | None, tyro.conf.arg(aliases=['-x'])] = None
@@ -123,11 +123,11 @@ class PlotElementalAbundances:
     ext: str = 'png'
     """Extension for the output files"""
 
-    col: Literal['spatial', 'species', 'time'] | None = 'spatial'
+    col: Literal['spatial', 'elemental_species', 'time'] | None = 'spatial'
     """Faceting to use for columns"""
-    row: Literal['spatial', 'species', 'time'] | None = None
+    row: Literal['spatial', 'elemental_species', 'time'] | None = None
     """Faceting to use for rows"""
-    hue: Literal['spatial', 'species'] | None = 'species'
+    hue: Literal['spatial', 'elemental_species'] | None = 'elemental_species'
     """Faceting to use for hues (line)"""
 
     xaxis: Literal['time', 'spatial'] = 'time'
@@ -155,8 +155,8 @@ class PlotElementalAbundances:
             convert_to_proper_units,
             enable_grid,
             enable_pint_matplotlib_support,
+            select_elemental_species,
             select_spatial,
-            select_species,
             select_time,
         )
 
@@ -169,7 +169,9 @@ class PlotElementalAbundances:
 
         da = select_time(da, self.t, self.tmin, self.tmax)
         da = select_spatial(da, self.x)
-        da = select_species(da, self.species)
+
+        if self.elemental_species is not None:
+            da = select_elemental_species(da, self.elemental_species)
 
         fg = da.plot(
             x=self.xaxis,
