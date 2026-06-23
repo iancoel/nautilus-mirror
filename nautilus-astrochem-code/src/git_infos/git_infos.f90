@@ -3,7 +3,7 @@
 ! ******************************************************************************
 !
 ! DESCRIPTION:
-! > @brief Automatically generated module (with CMake) that contain
+! > @brief Automatically generated module (with Meson) that contain
 ! ! information on code version and branch name.
 !
 ! ******************************************************************************

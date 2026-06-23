@@ -871,7 +871,6 @@ contains
       use global_variables
 
       ! Locals
-      real(double_precision) :: MSUM
       integer :: ILAB, j, k, i, isptemp
       integer :: KSUM ! sum of number of primary element composing the species. If equal to 1, the current species is elemental
 
@@ -882,9 +881,11 @@ contains
       do J = 1, nb_species
          KSUM = 0
          ! ------ Calculate species' elemental_mass
+         ! KSUM = SUM(species_composition(:, J))
          do K = 1, NB_PRIME_ELEMENTS
             KSUM = KSUM + species_composition(K, J)
          end do
+
          ! ------ Check for atomic species
          if ((KSUM == 1) .and. (SPECIES_CHARGE(J) == 0) .and. &
              (species_name(J) (:1) /= 'J          ') .and. (species_name(J) (:1) /= 'K          ') .and. &
@@ -903,6 +904,12 @@ contains
             INDEL = J
          end if
       end do
+
+      if (any(PRIME_ELEMENT_IDX == 0)) then
+         print *, 'Missing elemental species in gas_species.in'
+         print *, 'Only found:', species_name(PRIME_ELEMENT_IDX(1:ILAB - 1))
+         stop 1
+      end if
 
       ! --- Re-arrange order of elements to match species_composition columns (reactions file)
       do J = 1, NB_PRIME_ELEMENTS - 1
@@ -924,13 +931,10 @@ contains
       ! --- Set reference species
       do I = 1, nb_species
          ! ------ Calculate elemental_masses
-         MSUM = 0.0d0
-         do K = 1, NB_PRIME_ELEMENTS
-            MSUM = MSUM + elemental_mass(K)*species_composition(K, I)
-         end do
-         SPECIES_MASS(I) = MSUM
+         SPECIES_MASS(I) = sum(elemental_mass*species_composition(:, I))
+
          if (species_name(I) == YE) SPECIES_MASS(I) = ELECTRON_MASS ! electron mass in amu
-         if (species_name(I) == YGRAIN .or. species_name(I) == 'GRAIN-      ') then
+         if (species_name(I) == YGRAIN .or. species_name(I) == 'GRAIN-') then
             SPECIES_MASS(I) = 4.0*PI*grain_radius*grain_radius*grain_radius*GRAIN_DENSITY/3.0/AMU
          end if
       end do
@@ -961,7 +965,7 @@ contains
          if (species_name(i) == YHE) INDHE = i
          if (species_name(i) == YN2) INDN2 = i
          if (species_name(i) == YGRAIN) INDGRAIN = i
-         if (species_name(i) == 'GRAIN-     ') INDGRAIN_MINUS = i
+         if (species_name(i) == 'GRAIN-') INDGRAIN_MINUS = i
       end do
 
       ! Compute nb_sites_per_grain = number of sites per grain

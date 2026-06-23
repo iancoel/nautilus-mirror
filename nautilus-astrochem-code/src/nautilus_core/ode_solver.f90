@@ -738,6 +738,7 @@ contains
          call set_dependant_rates_3phase(Y)
 
          do i = type_id_start(40), type_id_stop(40)
+            if (i == 0) cycle
             reactant1_idx = REACTION_COMPOUNDS_ID(1, i)
             reactant2_idx = REACTION_COMPOUNDS_ID(2, i)
             reactant3_idx = REACTION_COMPOUNDS_ID(3, i)
@@ -769,6 +770,7 @@ contains
          end do
 
          do i = type_id_start(41), type_id_stop(41)
+            if (i == 0) cycle
             reactant1_idx = REACTION_COMPOUNDS_ID(1, i)
             reactant2_idx = REACTION_COMPOUNDS_ID(2, i)
             reactant3_idx = REACTION_COMPOUNDS_ID(3, i)
@@ -1022,7 +1024,6 @@ contains
    !
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine set_constant_rates()
-
       use global_variables
 
       ! Locals
@@ -1108,185 +1109,186 @@ contains
          if ((type_id_start(J) /= 0) .and. (NSTA == 0)) NSTA = J
          if (type_id_stop(J) /= 0) NFIN = J
       end do
-      do J = type_id_start(NSTA), type_id_stop(NFIN)
+      if (NSTA /= 0) then
+         do J = type_id_start(NSTA), type_id_stop(NFIN)
 
-         !---------------  Kooij (modified Arhenius) - formula = 3
-         if (RATE_FORMULA(J) == 3) then
-            ! Check for temperature boundaries
-            if (actual_gas_temp < REACTION_TMIN(J)) then
-               reaction_rates(J) = RATE_A(J)*((REACTION_TMIN(J)/300.0D0)**RATE_B(J))*exp(-RATE_C(J)/REACTION_TMIN(J))
-            else if (actual_gas_temp > REACTION_TMAX(J)) then
-               reaction_rates(J) = RATE_A(J)*((REACTION_TMAX(J)/300.0D0)**RATE_B(J))*exp(-RATE_C(J)/REACTION_TMAX(J))
-            else
-               reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*exp(-RATE_C(J)/actual_gas_temp)
-            end if
-
-            ! Check for the presence of several rate coefficients present in the network for the
-            ! the same reaction
-            if (REACTION_ID(J + 1) == REACTION_ID(J)) then
-               INDICE(W) = J
-               distmin(w) = REACTION_TMIN(j) - actual_gas_temp
-               distmax(w) = actual_gas_temp - REACTION_TMAX(j)
-               W = W + 1
-            end if
-
-            if ((REACTION_ID(J + 1) /= REACTION_ID(J)) .and. (W /= 1)) then
-
-               INDICE(W) = J
-               distmin(w) = REACTION_TMIN(j) - actual_gas_temp
-               distmax(w) = actual_gas_temp - REACTION_TMAX(j)
-
-               do M = 1, W
-                  N = INDICE(M)
-                  !if(IT==1) write(*,*) N,M, REACTION_COMPOUNDS_NAMES(:,N), REACTION_TMIN(N), REACTION_TMAX(N),distmin(M),distmax(M)
-                  if (actual_gas_temp < REACTION_TMIN(N)) reaction_rates(N) = 0.0d0
-                  if (actual_gas_temp > REACTION_TMAX(N)) reaction_rates(N) = 0.0d0
-               end do
-
-               if (maxval(reaction_rates(indice(1:w))) < 1.0d-99) then
-
-                  if (minval(abs(distmin)) < minval(abs(distmax))) then
-                     N = indice(minloc(abs(distmin), dim=1))
-                     reaction_rates(N) = RATE_A(N)*((REACTION_TMIN(N)/300.0D0)**RATE_B(N))*exp(-RATE_C(N)/REACTION_TMIN(N))
-                  else
-                     N = indice(minloc(abs(distmax), dim=1))
-                     reaction_rates(N) = RATE_A(N)*((REACTION_TMAX(N)/300.0D0)**RATE_B(N))*exp(-RATE_C(N)/REACTION_TMAX(N))
-                  end if
+            !---------------  Kooij (modified Arhenius) - formula = 3
+            if (RATE_FORMULA(J) == 3) then
+               ! Check for temperature boundaries
+               if (actual_gas_temp < REACTION_TMIN(J)) then
+                  reaction_rates(J) = RATE_A(J)*((REACTION_TMIN(J)/300.0D0)**RATE_B(J))*exp(-RATE_C(J)/REACTION_TMIN(J))
+               else if (actual_gas_temp > REACTION_TMAX(J)) then
+                  reaction_rates(J) = RATE_A(J)*((REACTION_TMAX(J)/300.0D0)**RATE_B(J))*exp(-RATE_C(J)/REACTION_TMAX(J))
+               else
+                  reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*exp(-RATE_C(J)/actual_gas_temp)
                end if
 
-               W = 1
-               INDICE(:) = 0
-               distmin(:) = 9999.0d0
-               distmax(:) = 9999.0d0
-            end if
-         end if
-
-         !---------------  Ionpol1 - formula = 4
-         if (RATE_FORMULA(J) == 4) then
-            reaction_rates(J) = RATE_A(J)*RATE_B(J)*(0.62d0 + 0.4767d0*RATE_C(J)*((300.0D0/actual_gas_temp)**0.5))
-
-            ! Check for temperature boundaries
-            if (actual_gas_temp < REACTION_TMIN(J)) then
-               reaction_rates(J) = RATE_A(J)*RATE_B(J)*(0.62d0 + 0.4767d0*RATE_C(J)*((300.0D0/REACTION_TMIN(J))**0.5))
-            end if
-            if (actual_gas_temp > REACTION_TMAX(J)) then
-               reaction_rates(J) = RATE_A(J)*RATE_B(J)*(0.62d0 + 0.4767d0*RATE_C(J)*((300.0D0/REACTION_TMAX(J))**0.5))
-            end if
-
-            ! Check for the presence of several rate coefficients present in the network for the
-            ! the same reaction
-            if (REACTION_ID(J + 1) == REACTION_ID(J)) then
-               INDICE(W) = J
-               distmin(w) = REACTION_TMIN(j) - actual_gas_temp
-               distmax(w) = actual_gas_temp - REACTION_TMAX(j)
-               W = W + 1
-            end if
-
-            if ((REACTION_ID(J + 1) /= REACTION_ID(J)) .and. (W /= 1)) then
-
-               INDICE(W) = J
-               distmin(w) = REACTION_TMIN(j) - actual_gas_temp
-               distmax(w) = actual_gas_temp - REACTION_TMAX(j)
-
-               do M = 1, W
-                  N = INDICE(M)
-                  if (actual_gas_temp < REACTION_TMIN(N)) reaction_rates(N) = 0.0d0
-                  if (actual_gas_temp > REACTION_TMAX(N)) reaction_rates(N) = 0.0d0
-               end do
-
-               if (maxval(reaction_rates(indice(1:w))) < 1.0d-99) then
-                  if (minval(abs(distmin)) < minval(abs(distmax))) then
-                     N = indice(minloc(abs(distmin), dim=1))
-                     reaction_rates(N) = RATE_A(N)*RATE_B(N)*(0.62d0 + 0.4767d0*RATE_C(N)*((300.0D0/REACTION_TMIN(N))**0.5))
-                  else
-                     N = indice(minloc(abs(distmax), dim=1))
-                     reaction_rates(N) = RATE_A(N)*RATE_B(N)*(0.62d0 + 0.4767d0*RATE_C(N)*((300.0D0/REACTION_TMAX(N))**0.5))
-                  end if
+               ! Check for the presence of several rate coefficients present in the network for the
+               ! the same reaction
+               if (REACTION_ID(J + 1) == REACTION_ID(J)) then
+                  INDICE(W) = J
+                  distmin(w) = REACTION_TMIN(j) - actual_gas_temp
+                  distmax(w) = actual_gas_temp - REACTION_TMAX(j)
+                  W = W + 1
                end if
 
-               W = 1
-               INDICE(:) = 0
-               distmin(:) = 9999.0d0
-               distmax(:) = 9999.0d0
-            end if
-         end if
+               if ((REACTION_ID(J + 1) /= REACTION_ID(J)) .and. (W /= 1)) then
 
-         !---------------  Ionpol2 - formula = 5
-         if (RATE_FORMULA(J) == 5) then
+                  INDICE(W) = J
+                  distmin(w) = REACTION_TMIN(j) - actual_gas_temp
+                  distmax(w) = actual_gas_temp - REACTION_TMAX(j)
 
-            ! Check for temperature boundaries and apply the formula in consequence
-            if (actual_gas_temp < REACTION_TMIN(J)) then
-               reaction_rates(J) = RATE_A(J)*RATE_B(J)*((1.0d0 + 0.0967*RATE_C(J)*(300.0D0/REACTION_TMIN(J))**0.5) + &
-                                                        (RATE_C(J)**2*300.0d0/(10.526*REACTION_TMIN(J))))
-            else if (actual_gas_temp > REACTION_TMAX(J)) then
-               reaction_rates(J) = RATE_A(J)*RATE_B(J)*((1.0d0 + 0.0967*RATE_C(J)*(300.0D0/REACTION_TMAX(J))**0.5) + &
-                                                        (RATE_C(J)**2*300.0d0/(10.526*REACTION_TMAX(J))))
-            else
-               reaction_rates(J) = RATE_A(J)*RATE_B(J)*((1.0d0 + 0.0967*RATE_C(J)*(300.0D0/actual_gas_temp)**0.5) + &
-                                                        (RATE_C(J)**2*300.0d0/(10.526*actual_gas_temp)))
-            end if
+                  do M = 1, W
+                     N = INDICE(M)
+                     !if(IT==1) write(*,*) N,M, REACTION_COMPOUNDS_NAMES(:,N), REACTION_TMIN(N), REACTION_TMAX(N),distmin(M),distmax(M)
+                     if (actual_gas_temp < REACTION_TMIN(N)) reaction_rates(N) = 0.0d0
+                     if (actual_gas_temp > REACTION_TMAX(N)) reaction_rates(N) = 0.0d0
+                  end do
 
-            ! Check for the presence of several rate coefficients present in the network for the
-            !! the same reaction
-            if (REACTION_ID(J + 1) == REACTION_ID(J)) then
-               INDICE(W) = J
-               distmin(w) = REACTION_TMIN(j) - actual_gas_temp
-               distmax(w) = actual_gas_temp - REACTION_TMAX(j)
-               W = W + 1
-            end if
+                  if (maxval(reaction_rates(indice(1:w))) < 1.0d-99) then
 
-            if ((REACTION_ID(J + 1) /= REACTION_ID(J)) .and. (W /= 1)) then
-
-               INDICE(W) = J
-               distmin(w) = REACTION_TMIN(j) - actual_gas_temp
-               distmax(w) = actual_gas_temp - REACTION_TMAX(j)
-
-               do M = 1, W
-                  N = INDICE(M)
-                  if (actual_gas_temp < REACTION_TMIN(N)) reaction_rates(N) = 0.0d0
-                  if (actual_gas_temp > REACTION_TMAX(N)) reaction_rates(N) = 0.0d0
-               end do
-
-               if (maxval(reaction_rates(indice(1:w))) < 1.0d-99) then
-                  if (minval(abs(distmin)) < minval(abs(distmax))) then
-                     N = indice(minloc(abs(distmin), dim=1))
-                     reaction_rates(N) = RATE_A(N)*RATE_B(N)*((1.0d0 + 0.0967*RATE_C(N)*(300.0D0/REACTION_TMIN(N))**0.5) + &
-                                                              (RATE_C(N)**2*300.0d0/(10.526*REACTION_TMIN(N))))
-                  else
-                     N = indice(minloc(abs(distmax), dim=1))
-                     reaction_rates(N) = RATE_A(N)*RATE_B(N)*((1.0d0 + 0.0967*RATE_C(N)*(300.0D0/REACTION_TMAX(N))**0.5) + &
-                                                              (RATE_C(N)**2*300.0d0/(10.526*REACTION_TMAX(N))))
+                     if (minval(abs(distmin)) < minval(abs(distmax))) then
+                        N = indice(minloc(abs(distmin), dim=1))
+                        reaction_rates(N) = RATE_A(N)*((REACTION_TMIN(N)/300.0D0)**RATE_B(N))*exp(-RATE_C(N)/REACTION_TMIN(N))
+                     else
+                        N = indice(minloc(abs(distmax), dim=1))
+                        reaction_rates(N) = RATE_A(N)*((REACTION_TMAX(N)/300.0D0)**RATE_B(N))*exp(-RATE_C(N)/REACTION_TMAX(N))
+                     end if
                   end if
+
+                  W = 1
+                  INDICE(:) = 0
+                  distmin(:) = 9999.0d0
+                  distmax(:) = 9999.0d0
+               end if
+            end if
+
+            !---------------  Ionpol1 - formula = 4
+            if (RATE_FORMULA(J) == 4) then
+               reaction_rates(J) = RATE_A(J)*RATE_B(J)*(0.62d0 + 0.4767d0*RATE_C(J)*((300.0D0/actual_gas_temp)**0.5))
+
+               ! Check for temperature boundaries
+               if (actual_gas_temp < REACTION_TMIN(J)) then
+                  reaction_rates(J) = RATE_A(J)*RATE_B(J)*(0.62d0 + 0.4767d0*RATE_C(J)*((300.0D0/REACTION_TMIN(J))**0.5))
+               end if
+               if (actual_gas_temp > REACTION_TMAX(J)) then
+                  reaction_rates(J) = RATE_A(J)*RATE_B(J)*(0.62d0 + 0.4767d0*RATE_C(J)*((300.0D0/REACTION_TMAX(J))**0.5))
                end if
 
-               W = 1
-               INDICE(:) = 0
-               distmin(:) = 9999.0d0
-               distmax(:) = 9999.0d0
-            end if
-         end if
+               ! Check for the presence of several rate coefficients present in the network for the
+               ! the same reaction
+               if (REACTION_ID(J + 1) == REACTION_ID(J)) then
+                  INDICE(W) = J
+                  distmin(w) = REACTION_TMIN(j) - actual_gas_temp
+                  distmax(w) = actual_gas_temp - REACTION_TMAX(j)
+                  W = W + 1
+               end if
 
-         ! VW Oct 2017 - Reduced network
-         !---------------  New formula - formula = 7
-         if (RATE_FORMULA(J) == 7) then
-            if (behavior_flags%enable_rate_d .eqv. .false.) then
-               print *, 'Support for 4 column rates not enabled'
-               stop 7
-            end if
-            reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*RATE_D(J)/(RATE_D(J) + exp(RATE_C(J)/actual_gas_temp))
-         end if
+               if ((REACTION_ID(J + 1) /= REACTION_ID(J)) .and. (W /= 1)) then
 
-         ! VW Oct 2017 - Reduced network
-         !---------------  New formula - formula = 8
-         if (RATE_FORMULA(J) == 8) then
-            if (behavior_flags%enable_rate_d .eqv. .false.) then
-               print *, 'Support for 4 column rates not enabled'
-               stop 8
-            end if
-            reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*exp(RATE_C(J)/actual_gas_temp)/(RATE_D(J) + exp(RATE_C(J)/actual_gas_temp))
-         end if
-      end do
+                  INDICE(W) = J
+                  distmin(w) = REACTION_TMIN(j) - actual_gas_temp
+                  distmax(w) = actual_gas_temp - REACTION_TMAX(j)
 
+                  do M = 1, W
+                     N = INDICE(M)
+                     if (actual_gas_temp < REACTION_TMIN(N)) reaction_rates(N) = 0.0d0
+                     if (actual_gas_temp > REACTION_TMAX(N)) reaction_rates(N) = 0.0d0
+                  end do
+
+                  if (maxval(reaction_rates(indice(1:w))) < 1.0d-99) then
+                     if (minval(abs(distmin)) < minval(abs(distmax))) then
+                        N = indice(minloc(abs(distmin), dim=1))
+                        reaction_rates(N) = RATE_A(N)*RATE_B(N)*(0.62d0 + 0.4767d0*RATE_C(N)*((300.0D0/REACTION_TMIN(N))**0.5))
+                     else
+                        N = indice(minloc(abs(distmax), dim=1))
+                        reaction_rates(N) = RATE_A(N)*RATE_B(N)*(0.62d0 + 0.4767d0*RATE_C(N)*((300.0D0/REACTION_TMAX(N))**0.5))
+                     end if
+                  end if
+
+                  W = 1
+                  INDICE(:) = 0
+                  distmin(:) = 9999.0d0
+                  distmax(:) = 9999.0d0
+               end if
+            end if
+
+            !---------------  Ionpol2 - formula = 5
+            if (RATE_FORMULA(J) == 5) then
+
+               ! Check for temperature boundaries and apply the formula in consequence
+               if (actual_gas_temp < REACTION_TMIN(J)) then
+                  reaction_rates(J) = RATE_A(J)*RATE_B(J)*((1.0d0 + 0.0967*RATE_C(J)*(300.0D0/REACTION_TMIN(J))**0.5) + &
+                                                           (RATE_C(J)**2*300.0d0/(10.526*REACTION_TMIN(J))))
+               else if (actual_gas_temp > REACTION_TMAX(J)) then
+                  reaction_rates(J) = RATE_A(J)*RATE_B(J)*((1.0d0 + 0.0967*RATE_C(J)*(300.0D0/REACTION_TMAX(J))**0.5) + &
+                                                           (RATE_C(J)**2*300.0d0/(10.526*REACTION_TMAX(J))))
+               else
+                  reaction_rates(J) = RATE_A(J)*RATE_B(J)*((1.0d0 + 0.0967*RATE_C(J)*(300.0D0/actual_gas_temp)**0.5) + &
+                                                           (RATE_C(J)**2*300.0d0/(10.526*actual_gas_temp)))
+               end if
+
+               ! Check for the presence of several rate coefficients present in the network for the
+               !! the same reaction
+               if (REACTION_ID(J + 1) == REACTION_ID(J)) then
+                  INDICE(W) = J
+                  distmin(w) = REACTION_TMIN(j) - actual_gas_temp
+                  distmax(w) = actual_gas_temp - REACTION_TMAX(j)
+                  W = W + 1
+               end if
+
+               if ((REACTION_ID(J + 1) /= REACTION_ID(J)) .and. (W /= 1)) then
+
+                  INDICE(W) = J
+                  distmin(w) = REACTION_TMIN(j) - actual_gas_temp
+                  distmax(w) = actual_gas_temp - REACTION_TMAX(j)
+
+                  do M = 1, W
+                     N = INDICE(M)
+                     if (actual_gas_temp < REACTION_TMIN(N)) reaction_rates(N) = 0.0d0
+                     if (actual_gas_temp > REACTION_TMAX(N)) reaction_rates(N) = 0.0d0
+                  end do
+
+                  if (maxval(reaction_rates(indice(1:w))) < 1.0d-99) then
+                     if (minval(abs(distmin)) < minval(abs(distmax))) then
+                        N = indice(minloc(abs(distmin), dim=1))
+                        reaction_rates(N) = RATE_A(N)*RATE_B(N)*((1.0d0 + 0.0967*RATE_C(N)*(300.0D0/REACTION_TMIN(N))**0.5) + &
+                                                                 (RATE_C(N)**2*300.0d0/(10.526*REACTION_TMIN(N))))
+                     else
+                        N = indice(minloc(abs(distmax), dim=1))
+                        reaction_rates(N) = RATE_A(N)*RATE_B(N)*((1.0d0 + 0.0967*RATE_C(N)*(300.0D0/REACTION_TMAX(N))**0.5) + &
+                                                                 (RATE_C(N)**2*300.0d0/(10.526*REACTION_TMAX(N))))
+                     end if
+                  end if
+
+                  W = 1
+                  INDICE(:) = 0
+                  distmin(:) = 9999.0d0
+                  distmax(:) = 9999.0d0
+               end if
+            end if
+
+            ! VW Oct 2017 - Reduced network
+            !---------------  New formula - formula = 7
+            if (RATE_FORMULA(J) == 7) then
+               if (behavior_flags%enable_rate_d .eqv. .false.) then
+                  print *, 'Support for 4 column rates not enabled'
+                  stop 7
+               end if
+               reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*RATE_D(J)/(RATE_D(J) + exp(RATE_C(J)/actual_gas_temp))
+            end if
+
+            ! VW Oct 2017 - Reduced network
+            !---------------  New formula - formula = 8
+            if (RATE_FORMULA(J) == 8) then
+               if (behavior_flags%enable_rate_d .eqv. .false.) then
+                  print *, 'Support for 4 column rates not enabled'
+                  stop 8
+               end if
+               reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*exp(RATE_C(J)/actual_gas_temp)/(RATE_D(J) + exp(RATE_C(J)/actual_gas_temp))
+            end if
+         end do
+      end if
       !------------------------------------------------------------
       !
       !      --- GRAIN REACTIONS
@@ -1300,6 +1302,7 @@ contains
          !-------------------------------------------------------------
 
          do J = type_id_start(15), type_id_stop(15)
+            if (j == 0) cycle
             reaction_rates(J) = RATE_A(J)*branching_ratio(J)*VIBRATION_FREQUENCY(reactant_1_idx(J))*exp(-BINDING_ENERGY(reactant_1_idx(J))/ &
                                                                                                         actual_dust_temp)
             EVAPORATION_RATES(reactant_1_idx(J)) = EVAPORATION_RATES(reactant_1_idx(J)) + reaction_rates(J)
@@ -1312,6 +1315,7 @@ contains
          !-------------------------------------------------------------
 
          do J = type_id_start(16), type_id_stop(16)
+            if (j == 0) cycle
             reaction_rates(J) = RATE_A(J)*branching_ratio(J)*(actual_zeta/1.3D-17) &
                                 *VIBRATION_FREQUENCY(reactant_1_idx(J))*FE_IONISATION_RATE*CR_PEAK_DURATION &
                                 *exp(-BINDING_ENERGY(reactant_1_idx(J))/CR_PEAK_GRAIN_TEMP)
@@ -1723,7 +1727,7 @@ contains
          !-------------------------------------------------------------
 
          do J = type_id_start(99), type_id_stop(99)
-
+            if (j == 0) cycle
             ! ========= Set accretion rates
             ! Calling special cases for H and H2
             if ((species_name(reactant_1_idx(J)) == YH) .or. (species_name(reactant_1_idx(J)) == YH2)) then
@@ -1868,6 +1872,7 @@ contains
          !-------------------------------------------------------------
 
          do J = type_id_start(17), type_id_stop(17)
+            if (j == 0) cycle
             reaction_rates(J) = RATE_A(J)*actual_zeta*Y(INDH2)/0.5D0
          end do
 

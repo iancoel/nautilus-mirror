@@ -229,8 +229,8 @@ program Gasgrain
                                        av=visual_extinction(x_i), uv_factor=UV_FLUX, & ! inputs
                                        grain_temperature=dust_temperature(x_i)) ! Outputs
 
-! VW Dec 2022: Modifications of the cosmic-ray ionization rate according to Av based on discussions
-! with M. Chabot (emails Dec 2022). The reference is Clément et al. (2023)
+            ! VW Dec 2022: Modifications of the cosmic-ray ionization rate according to Av based on discussions
+            ! with M. Chabot (emails Dec 2022). The reference is Clément et al. (2023)
             if (is_compute_zeta == 1) then
                if (actual_av < 0.5D0) then
                   CR_IONISATION_RATE_1D(x_i) = 4.22d-16
