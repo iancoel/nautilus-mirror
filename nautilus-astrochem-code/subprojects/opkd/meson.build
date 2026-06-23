@@ -56,4 +56,5 @@ opkd_lib = library(
 # expose dependency
 opkd_dep = declare_dependency(
     link_with: opkd_lib,
+    link_args: ['-Wno-lto-type-mismatch'],
 )
