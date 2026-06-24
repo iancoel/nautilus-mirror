@@ -403,7 +403,7 @@ minimum_initial_abundance = 1.0000E-40 ! default minimum initial fraction abunda
 
 @dataclass
 class Init:
-    """Initialize a nautilus simulation, with default parameters."""
+    """Initialize a nautilus simulation, with default parameters. [BETA]"""
 
     directory: Annotated[Path, tyro.conf.arg(aliases=['-d'])] = Path('example_simulation')
     kind: Literal['0D', '0D+T', '1D'] = '0D'

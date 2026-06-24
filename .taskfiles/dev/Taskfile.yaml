@@ -47,3 +47,7 @@ tasks:
     preconditions:
       - test -f output.nc
     cmd: uv run nautilus-astrochem run-rates
+
+  oras:registry:
+    desc: Run a local ORAS registry.
+    cmd: docker run -it --rm -p 5000:5000 ghcr.io/oras-project/registry:latest

@@ -13,6 +13,7 @@ from nautilus_astrochem.cli.plot import PlotAbundances, PlotElementalAbundances,
 
 from .clean import Clean
 from .init import Init
+from .network import NetworkList, NetworkPull, NetworkPush
 from .run_nautilus_code import Run
 from .run_nautilus_rates import RunRates
 from .version import Version
@@ -22,6 +23,13 @@ Plot = Annotated[
     | Annotated[PlotElementalAbundances, tyro.conf.subcommand(name='elemental-abundances')]
     | Annotated[PlotReactions, tyro.conf.subcommand(name='reactions')],
     tyro.conf.subcommand(name='plot', description='Plot operations.'),
+]
+
+Network = Annotated[
+    Annotated[NetworkList, tyro.conf.subcommand(name='list')]
+    | Annotated[NetworkPull, tyro.conf.subcommand(name='pull')]
+    | Annotated[NetworkPush, tyro.conf.subcommand(name='push')],
+    tyro.conf.subcommand(name='network', description='Manage chemistry networks using OCI artifacts. [BETA]'),
 ]
 
 
@@ -40,7 +48,7 @@ def main():
             colorize=True,
         )
 
-    cli_args = tyro.cli(Run | RunRates | Plot | Clean | Version | Init, prog='nautilus-astrochem')
+    cli_args = tyro.cli(Run | RunRates | Plot | Clean | Version | Init | Network, prog='nautilus-astrochem')
     logger.debug(cli_args)
 
     if enable_traceback is True:
