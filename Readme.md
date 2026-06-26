@@ -4,7 +4,7 @@
 ![Fortran](https://img.shields.io/badge/Fortran-%23734F96.svg?style=for-the-badge&logo=fortran&logoColor=white)
 ![Python](https://img.shields.io/badge/python%3E=3.11-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
 
-Nautilus gas-grain code for astrochemistry.
+Source repository for the Nautilus gas-grain astrochemistry code.
 
 [![IN2P3](https://img.shields.io/badge/IN2P3-green.svg?style=for-the-badge&logo=gitlab&logoColor=white)](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus)
 [![view - IN2P3 Doc](https://img.shields.io/badge/doc-Public-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/pnautilus "Go to live project documentation")
@@ -22,9 +22,18 @@ This repository provides the code for the gas-grain code `nautilus`.
 
 The code base is split into two parts:
 
-- The Fortran code, `nautilus-astrochem-code`, which is the core of the code.
-- The Python CLI, `nautilus-astrochem`, which provides a convenient command-line interface for running simulations and
+- The Fortran code, [`nautilus-astrochem-code`](./nautilus-astrochem-code), which is the core of the code.
+- The Python CLI, [`nautilus-astrochem`](./nautilus-astrochem), which provides a convenient command-line interface for
+    running simulations and
     plotting their output.
+
+## Getting the code
+
+You can fetch the code using the following command:
+
+```shell
+git clone git@framagit.org:Wakelam/nautilus.git
+```
 
 ## Usage
 
@@ -38,11 +47,12 @@ processes or reaction types.
 > repository.
 
 Due to technical reasons, when editing the code, you will need to manually build the Fortran part of the code (or just
-run `task dev:compile`).
+run `task dev:meson:compile`).
 However, you will be able to use the Python CLI, in a special mode, where you specify the directory where the Fortran
 code is built.
 
-Moreover, in this usage, you will not perform installation of the code, you will directly use the binary.
+Moreover, in this usage, you will not perform installation of the Fortran code;
+you will directly use the binary.
 
 ## How to compile and run the code
 
@@ -92,7 +102,7 @@ The following tools are optional but recommended:
 > It is an alternative to `make` and `makefile`.
 >
 > You can list all the available tasks by running `task -l`, or `task`.
-> The tasks take care of which directory to be, so no need to move to the correct one.
+> The tasks take care of which directory to be in, so no need to move to the correct one.
 > They also specify the environment variables that are needed to run the code
 > (no need to set them manually or use `direnv`).
 >
@@ -102,7 +112,7 @@ The following tools are optional but recommended:
 ### Compile the code
 
 > [!note]
-> Simply run `task dev:compile` to trigger the compilation from anywhere in the project.
+> Simply run `task dev:meson:compile` to trigger the compilation from anywhere in the project.
 > You can skip directly to the [section about running the code](#run-your-newly-built-nautilus_code).
 
 The compilation is done using the `meson` build system.
@@ -110,7 +120,7 @@ If you prefer to compile manually, you will need to set up a build directory the
 This is due to the fact that `meson` only support out-of-source builds
 (compilation artifacts do not mix with the code).
 
-As the code is split in two parts, go the `nautilus-astrochem-code` directory :
+As the code is split in two parts, go to the `nautilus-astrochem-code` directory :
 
 ```shell
 cd nautilus-astrochem-code
@@ -156,7 +166,7 @@ Assuming that the compilation succeeded, you can now run the code on the `exampl
 > - `task dev:nautilus_code`
 > - `task dev:nautilus_rates`
 >
-> You can skip directly to the [section about post-processing](#Post-processing)
+> You can skip directly to the [section about post-processing](#post-processing)
 >
 > Moreover, the tasks take care of compiling the code, so you can just call them directly.
 
@@ -177,8 +187,19 @@ code and not one installed elsewhere, we will use the `uv run nautilus-astrochem
 This command will automatically activate the virtual environment before running the specified command.
 
 This allows us to not have to worry about activating the virtual environment before running the code.
-If you're sure that you have enabled the virtual environment, you can call `nautilus-astrochem` without the `uv run`
-part.
+
+#### Manually enabling the virtual environment
+
+If you want to enable the virtual environment, instruct `uv` to create it:
+
+```shell
+uv sync
+```
+
+Then, apply the proper `source .venv/bin/activate` command-like to your shell.
+Now, you can call `nautilus-astrochem` without the `uv run` part.
+
+If your editor allows selecting the virtual environment, you may skip the `source` command.
 
 #### With the CLI
 
@@ -201,7 +222,7 @@ NAUTILUS_BUILD_DIR=../nautilus-astrochem-code/buildDir uv run nautilus-astrochem
 
 #### Without the CLI
 
-Preserving the old ways, you can run the code by running the following command:
+Preserving the old ways, you can run the code by running the following commands:
 
 ```shell
 ../nautilus-astrochem-code/buildDir/src/nautilus_code

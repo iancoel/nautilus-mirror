@@ -1,10 +1,8 @@
 # Nautilus gas-grain code for astrochemistry
 
-[![Meson](https://img.shields.io/badge/Meson-%23007ACC.svg?style=for-the-badge&logo=meson&logoColor=white)](https://mesonbuild.com/)
-![Fortran](https://img.shields.io/badge/Fortran-%23734F96.svg?style=for-the-badge&logo=fortran&logoColor=white)
 ![Python](https://img.shields.io/badge/python%3E=3.11-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
 
-Nautilus gas-grain code for astrochemistry.
+Python CLI for the Nautilus gas-grain astrochemistry code.
 
 [![IN2P3](https://img.shields.io/badge/IN2P3-green.svg?style=for-the-badge&logo=gitlab&logoColor=white)](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus)
 [![view - IN2P3 Doc](https://img.shields.io/badge/doc-Public-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/pnautilus "Go to live project documentation")
@@ -15,45 +13,56 @@ Nautilus gas-grain code for astrochemistry.
 
 This package is part of the [Nautilus](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus) project.
 
-This package provides the `nautilus-astrochem` command, a front-end to the Fortran simulation binaries shipped by the
-companion package `nautilus-astrochem-code` (`nautilus_code`, `nautilus_rates_netcdf`),
+This package provides the `nautilus-astrochem` command, a front-end to the Fortran Nautilus code shipped by the
+companion package [`nautilus-astrochem-code`](https://pypi.org/project/nautilus-astrochem-code) (`nautilus_code`, `nautilus_rates_netcdf`),
 plus plotting and post-processing helpers built on xarray.
-
-## Getting started
-
-To get started with `nautilus-astrochem`, we offer a repository,
-[nautilus-examples](https://gitlab.in2p3.fr/alexandre.mechineau/nautilus-examples),
-with examples of use cases ready to run.
-You get access to the companion website [nautilus-examples Web](https://nautilus-examples-1df2da.pages.in2p3.fr/),
-where the content of the documentation is available.
 
 ## Installation
 
-To install globally, you can use [`uv`](https://docs.astral.sh/uv/).
+You can use classical tools like `pip` to install the package, in a virtual environment or system wide.
+However, system wide installation is not recommended, and virtual environments may make the use of the package
+more difficult.
+
+The recommended way to install `nautilus-astrochem` is to use the [`uv`](https://docs.astral.sh/uv/).
+This tool allows managing python installation, environment and global installed tools easily.
+
+After installing `uv`, you can install the package globally with:
 
 ```shell
 uv tool install --with-executables-from nautilus-astrochem-code nautilus-astrochem
 ```
 
+`uv` will install the package in its own virtual environment, and make available the `nautilus-astrochem` command.
+The binaries from the `nautilus-astrochem-code` package are also made available.
+
 ## Usage
 
+Each command and subcommand has its own help message.
+
 ```shell
+nautilus-astrochem --help            # show help
 nautilus-astrochem run --help        # run a simulation
 nautilus-astrochem run-rates --help  # compute reaction rates
 nautilus-astrochem plot --help       # plot abundances / major reactions
 nautilus-astrochem clean --help      # clean simulation intermediates
-nautilus-astrochem init --help       # initialize a new simulation from default
 nautilus-astrochem version           # Get version of the code
 ```
+
+## Getting started
+
+To get started with `nautilus-astrochem`, we offer a repository
+[nautilus-examples](https://gitlab.in2p3.fr/alexandre.mechineau/nautilus-examples),
+with examples of use cases ready to run.
+You get access to the companion website [nautilus-examples Web](https://nautilus-examples-1df2da.pages.in2p3.fr/),
+where the content of the documentation is available.
 
 ## Tab completion
 
 Tab completion will only work if you have installed the `nautilus-astrochem` package, and it is available in your
-`PATH`.
-You can enable your venv, or use `uv tool install nautilus-astrochem`.
+`PATH`
 
-The CLI is implemented with [tyro](https://github.com/tyro-dev/tyro).
-This library provides support for tab completion in several shells.
+The CLI is implemented with [tyro](https://github.com/tyro-dev/tyro), and it provides support for tab completion in
+several shells.
 You can follow the instructions below extracted from
 the [official documentation](https://brentyi.github.io/tyro/tab_completion/).
 Refer to it for more details, in them, you will see `python 01_functions.py`, replace it by `nautilus-astrochem`.
