@@ -21,6 +21,7 @@ classifiers = [
 ]
 dynamic = [ "version" ]
 dependencies = [
+    "dask>=2026.6",
     "h5netcdf>=1.8.1",
     "h5py>=3.16",
     "loguru>=0.7.3",
