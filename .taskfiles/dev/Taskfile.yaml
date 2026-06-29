@@ -32,7 +32,7 @@ tasks:
     desc: Force Meson to reconfigure build directory.
     dir: '{{.nautilus_code}}'
     cmds:
-      - meson setup {{.build_dir}} --reconfigure --wipe
+      - meson setup {{.build_dir}} --reconfigure --wipe  --buildtype={{.build_type}}
 
   nautilus_code:
     desc: Run `nautilus_code` on the example.
