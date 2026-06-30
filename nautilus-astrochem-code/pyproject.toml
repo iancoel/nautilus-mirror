@@ -1,6 +1,6 @@
 [build-system]
 build-backend = "mesonpy"
-requires = [ "meson>=1.10,<2", "meson-python>=0.19,<1", "uv-dynamic-versioning>=0.13" ]
+requires = [ "meson>=1.9,<2", "meson-python>=0.19,<1", "uv-dynamic-versioning>=0.13" ]
 
 [project]
 name = "nautilus-astrochem-code"
@@ -25,6 +25,8 @@ dynamic = [ "version" ]
 args.setup = [
     "--default-library=static",
     "--warnlevel=0",
+    "-Denable_doxygen=false",
+    "-Denable_ascii_binaries=false",
 ]
 args.install = [ "--skip-subprojects" ]
 

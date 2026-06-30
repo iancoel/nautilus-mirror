@@ -3,7 +3,7 @@
 project(
     'opkd',
     'fortran',
-    meson_version: '>=1.10',
+    meson_version: '>=1.9',
     version: 'latest',
     default_options: [
         'buildtype=release',

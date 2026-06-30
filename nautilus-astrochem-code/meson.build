@@ -9,7 +9,7 @@ project(
         'warning_level=3',
         'default_library=static',
     ],
-    meson_version: '>=1.10',
+    meson_version: '>=1.9',
 )
 meson.add_dist_script('version.sh', 'set-dist', meson.project_version())
 
@@ -62,5 +62,9 @@ if get_option('verify')
     )
 endif
 
-subdir('doc')
 subdir('src')
+
+# Disable with `-Denable_doxygen=false`
+if get_option('enable_doxygen')
+    subdir('doc')
+endif
