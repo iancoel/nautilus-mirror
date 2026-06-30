@@ -990,7 +990,7 @@ contains
       real(double_precision) :: cond
       integer :: i, j, k, l, n4, n5, n6, index_nevap, index_nevap2, index_nevap3, index_nevap4
 
-      character(len=80) :: filename !< name of the file to be read
+      character(len=4096) :: filename !< name of the file to be read
       character(len=80) :: line_format
       character(len=200) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
