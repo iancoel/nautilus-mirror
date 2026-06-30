@@ -35,6 +35,69 @@ You can fetch the code using the following command:
 git clone git@framagit.org:Wakelam/nautilus.git
 ```
 
+## TLDR
+
+### Compilation
+
+In the directory where the code is:
+
+- If the code is not compiled yet or just to be sure:
+
+    ```shell
+    uv sync # install the virtual environment
+    cd nautilus-astrochem-code # Go to the fortran src directory
+    meson setup buildDir --reconfigure --wipe  --buildtype=debugoptimized # or release
+    meson compile -C buildDir # compile the code
+    cd ..
+    ```
+
+    All the exectuable are now in `nautilus-astrochem-code/buildDir/src`, for example:
+    `nautilus_code` is now available in `nautilus-astrochem-code/buildDir/src/nautilus_code`.
+
+### Execution
+
+Now, anywhere you want to run the code, you can simply:
+
+- Activate the virtual environment:
+    ```shell
+    source <path to nautilus>/.venv/bin/activate
+    ```
+- Run the code:
+    ```shell
+    <path to nautilus>/nautilus-astrochem-code/buildDir/src/nautilus_code
+    ```
+- Plot, (check user documentation for more details):
+    ```shell
+    nautilus-astrochem plot abundances --species CO H2O C+
+    ```
+
+### Execution - direnv
+
+To be able to use the code, without specifying the path everytime,
+you can add the following to your `.envrc` file in your work directory:
+
+```dotenv
+# Set the path to the nautilus directory.
+# Use absolute path, then you can just copy-paste the .envrc file everywhere you need.
+export PATH_TO_NAUTILUS=$(expand_path <path to nautilus>)
+
+# WARNING: This is the directory where the code is compiled.
+# Adjust if not using the default.
+export NAUTILUS_BUILD_DIR=$(expand_path $PATH_TO_NAUTILUS/nautilus-astrochem-code/buildDir)
+
+# AUTO: Use the virtual environment from the nautilus directory.
+export VIRTUAL_ENV=$(expand_path $PATH_TO_NAUTILUS/.venv)
+if [[ -d "$VIRTUAL_ENV" ]]; then
+  # catch case where user did not call uv sync, in this case do nothing
+  layout python3
+fi
+
+# AUTO: Make the binary available in the path.
+PATH_add $NAUTILUS_BUILD_DIR/src
+```
+
+If allowed, you can directly run the code with `nautilus_code`, `nautilus-astrochem run` and `nautilus-astrochem plot`.
+
 ## Usage
 
 In this repository we assume that you want to **edit the code**, for example, to implement new physical or chemical
