@@ -1,30 +1,61 @@
+from __future__ import annotations
+
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from loguru import logger
+from tyro.extras import SubcommandApp
 
-from nautilus_astrochem.network.oci import registry_from_env
+from nautilus_astrochem.network import registry_from_env
+
+app_network = SubcommandApp()
+
+
+@app_network.command(name='list')
+def network_list(p: NautilusNetworkList):
+    """List available networks in the registry."""
+    logger.debug(p)
+
+    registry = registry_from_env(p.registry, p.package_path)
+    tags = registry.get_tags()
+
+    logger.info(f'Available networks in {registry.hostname} with package path {registry.package_path}:')
+    logger.info('\n'.join(tags))
+
+
+@app_network.command(name='pull')
+def network_pull(p: NautilusNetworkPull):
+    """Pull a network from the registry into the current directory."""
+    logger.debug(p)
+
+    reg = registry_from_env(p.registry, p.package_path)
+    result = reg.pull_network(p.name, p.dest)
+    logger.info(f'Pulled {reg.package_path}:{p.name} to {result.path}')
+
+
+@app_network.command(name='push')
+def network_push(p: NautilusNetworkPush):
+    """Push a local network directory to the registry."""
+    from nautilus_astrochem.network.utils import NautilusNetwork
+
+    logger.debug(p)
+
+    network = NautilusNetwork.from_path(p.name, p.path)
+
+    reg = registry_from_env(p.registry, p.package_path)
+    logger.info(f'Pushing {p.path} as {p.name} to {reg.hostname} with package path {reg.package_path}')
+    reg.push_network(network)
+    logger.info(f'Pushed {p.path} as {p.name}')
 
 
 @dataclass
-class NetworkList:
-    """List available networks in the registry."""
-
+class NautilusNetworkList:
     registry: str | None = field(default=None, metadata={'help': 'Registry hostname (or set NAUTILUS_REGISTRY)'})
     package_path: str = 'nautilus-astrochem/network'
 
-    def run(self):
-        registry = registry_from_env(self.registry, self.package_path)
-        tags = registry.get_tags()
-
-        logger.info(f'Available networks in {registry.hostname} with package path {registry.package_path}:')
-        logger.info('\n'.join(tags))
-
 
 @dataclass
-class NetworkPull:
-    """Pull a network from the registry into the current directory."""
-
+class NautilusNetworkPull:
     name: str
     """Network reference, e.g. Networks/kida.uva.2024"""
 
@@ -35,16 +66,9 @@ class NetworkPull:
     """Registry hostname (or set NAUTILUS_REGISTRY)"""
     package_path: str = 'nautilus-astrochem/network'
 
-    def run(self):
-        reg = registry_from_env(self.registry, self.package_path)
-        result = reg.pull_network(self.name, self.dest)
-        logger.info(f'Pulled {reg.package_path}:{self.name} to {result.path}')
-
 
 @dataclass
-class NetworkPush:
-    """Push a local network directory to the registry."""
-
+class NautilusNetworkPush:
     name: str
     """
     Name of the network. (Example: kida.uva.2024)
@@ -56,13 +80,3 @@ class NetworkPush:
     """Registry hostname (or set NAUTILUS_REGISTRY)"""
 
     package_path: str = 'nautilus-astrochem/network'
-
-    def run(self):
-        from nautilus_astrochem.network.utils import NautilusNetwork
-
-        network = NautilusNetwork.from_path(self.name, self.path)
-
-        reg = registry_from_env(self.registry, self.package_path)
-        logger.info(f'Pushing {self.path} as {self.name} to {reg.hostname} with package path {reg.package_path}')
-        reg.push_network(network)
-        logger.info(f'Pushed {self.path} as {self.name}')

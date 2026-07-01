@@ -1,8 +1,51 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
 
 import tyro
+from loguru import logger
+
+
+def nautilus_init(p: NautilusInit):
+    """Initialize a nautilus simulation, with default parameters. [BETA]"""
+    logger.debug(p)
+
+    if p.directory.exists() and not p.force:
+        msg = f'Directory {p.directory} already exists.'
+        raise FileExistsError(msg)
+
+    p.directory.mkdir(exist_ok=p.force)
+
+    if p.force is True:
+        for name in (
+            'abundances.in',
+            'structure_evolution.dat',
+            '1D_static.dat',
+            'parameters.in',
+        ):
+            if (f := p.directory / name).exists():
+                f.unlink()
+
+    write_abundances(p.directory / 'abundances.in')
+    write_parameters(p.directory / 'parameters.in', p.kind)
+
+    if p.kind == '0D+T':
+        write_structure_evolution(p.directory / 'structure_evolution.dat')
+
+    if p.kind == '1D':
+        write_1d_static(p.directory / '1D_static.dat')
+
+
+@dataclass
+class NautilusInit:
+    directory: Annotated[Path, tyro.conf.arg(aliases=['-d'])] = Path('example_simulation')
+    kind: Literal['0D', '0D+T', '1D'] = '0D'
+    """Kind of simulation"""
+
+    force: bool = False
+    """Do not check if the directory already exists."""
 
 
 def write_abundances(filename: Path) -> None:
@@ -399,41 +442,3 @@ minimum_initial_abundance = 1.0000E-40 ! default minimum initial fraction abunda
 """,  # noqa: E501
         encoding='utf-8',
     )
-
-
-@dataclass
-class Init:
-    """Initialize a nautilus simulation, with default parameters. [BETA]"""
-
-    directory: Annotated[Path, tyro.conf.arg(aliases=['-d'])] = Path('example_simulation')
-    kind: Literal['0D', '0D+T', '1D'] = '0D'
-    """Kind of simulation"""
-
-    force: bool = False
-    """Do not check if the directory already exists."""
-
-    def run(self):
-        if self.directory.exists() and not self.force:
-            msg = f'Directory {self.directory} already exists.'
-            raise FileExistsError(msg)
-
-        self.directory.mkdir(exist_ok=self.force)
-
-        if self.force is True:
-            for name in (
-                'abundances.in',
-                'structure_evolution.dat',
-                '1D_static.dat',
-                'parameters.in',
-            ):
-                if (f := self.directory / name).exists():
-                    f.unlink()
-
-        write_abundances(self.directory / 'abundances.in')
-        write_parameters(self.directory / 'parameters.in', self.kind)
-
-        if self.kind == '0D+T':
-            write_structure_evolution(self.directory / 'structure_evolution.dat')
-
-        if self.kind == '1D':
-            write_1d_static(self.directory / '1D_static.dat')

@@ -55,6 +55,8 @@ ignore = [
     'DOC',
 ]
 
+future-annotations = true
+
 [lint.flake8-tidy-imports]
 ban-relative-imports = 'parents'
 

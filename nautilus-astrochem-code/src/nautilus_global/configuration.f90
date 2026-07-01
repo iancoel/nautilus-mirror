@@ -108,6 +108,9 @@ contains
             network_filenames = network_from_directory(value, network_filenames)
 
             ! Allow to override `filenames_t` content.
+         else if (starts_with(arg, '--parameters=')) then
+            value = arg(len('--parameters=') + 1:)
+            input_filenames%parameters = trim(value)
          else if (starts_with(arg, '--abundances=')) then
             value = arg(len('--abundances=') + 1:)
             input_filenames%abundances = trim(value)

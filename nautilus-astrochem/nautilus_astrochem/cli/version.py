@@ -1,15 +1,20 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 from loguru import logger
 
 
-@dataclass
-class Version:
+def nautilus_version(p: NautilusVersion):
     """Print the version of the package."""
+    import importlib.metadata
 
-    def run(self):  # noqa: PLR6301
-        import importlib.metadata
+    logger.debug(p)
 
-        version = importlib.metadata.version('nautilus-astrochem')
+    version = importlib.metadata.version('nautilus-astrochem')
 
-        logger.info(f'nautilus-astrochem: {version}')
+    logger.info(f'nautilus-astrochem: {version}')
+
+
+@dataclass
+class NautilusVersion: ...

@@ -1,7 +1,11 @@
-from typing import Literal
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Literal
 
 from xarray import DataArray, Dataset, DataTree
-from xarray.plot import FacetGrid
+
+if TYPE_CHECKING:
+    from xarray.plot import FacetGrid
 
 type Kind = Literal['destruction', 'production']
 
@@ -13,15 +17,13 @@ def enable_grid(fg: FacetGrid, alpha: float = 0.3) -> None:
 
 def convert_to_proper_units[D: (Dataset | DataArray)](d: D) -> D:
     """Convert time and spatial units to proper units."""
-    import pint_xarray  # noqa: F401
-
     time = d['time'].pint.quantify().pint.to('yr')
     spatial = d['spatial'].pint.quantify().pint.to('au')
 
     return d.assign_coords(time=time, spatial=spatial)
 
 
-def select_time[D: (DataTree | Dataset | DataArray)](
+def select_time[D: (Dataset | DataArray)](
     d: D, t: int | list[int] | None, tmin: int | None = None, tmax: int | None = None
 ) -> D:
     if t is not None:
@@ -29,10 +31,10 @@ def select_time[D: (DataTree | Dataset | DataArray)](
 
     time = d['time']
     if tmin is not None:
-        d = d.where(time >= time.isel(tmin))
+        d = d.where(time >= time.isel(time=tmin))
 
     if tmax is not None:
-        d = d.where(time <= time.isel(tmax))
+        d = d.where(time <= time.isel(time=tmax))
 
     return d
 
@@ -74,7 +76,7 @@ def get_species_rate(d: DataTree, kind: Kind, species: str, n: int, *, percent: 
     """Get reaction rates for a species, select using `max`"""
 
     # Get rates of the reactions matching the species.
-    rates = read_csr_matrix(d['rates'], kind, species)
+    rates = read_csr_matrix(d['rates'], kind, species)  # pyright: ignore[reportArgumentType]
 
     # Sort rates to get the order of the reactions.
     reactions = rates.reactions.sortby(rates.max(['species', 'time', 'spatial'])).tail(reactions=n)[::-1]

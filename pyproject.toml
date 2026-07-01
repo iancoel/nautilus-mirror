@@ -1,5 +1,6 @@
 [dependency-groups]
 dev = [
+  "basedpyright>=1.39.9",
   "mkdocs>=1.6.1",
   "mkdocs-git-revision-date-localized-plugin>=1.5.2",
   "mkdocs-include-markdown-plugin>=7.2.2",
@@ -22,3 +23,32 @@ style = "pep440"
 bump = true
 pattern = "default-unprefixed"
 fallback_version = "0.0.0"
+
+[tool.basedpyright]
+include = [ "nautilus-astrochem", "nautilus-astrochem-code" ]
+allowedUntypedLibraries = [
+  "fortranformat",
+  "oras",
+  "pint_xarray",
+]
+failOnWarnings = false
+typeCheckingMode = "recommended"
+strictListInference = true
+strictDictionaryInference = true
+strictSetInference = true
+reportUnknownVariableType = false
+reportMissingTypeArgument = false
+reportMissingParameterType = false
+reportUnknownParameterType = false
+reportUnknownArgumentType = false
+reportUnknownMemberType = false
+reportUnusedCallResult = false
+reportUnknownLambdaType = false
+reportRedeclaration = false
+reportAny = false
+reportImportCycles = false
+reportIgnoreCommentWithoutRule = false
+strictGenericNarrowing = true
+reportInvalidCast = true
+reportPrivateLocalImportUsage = true
+reportImplicitRelativeImport = true

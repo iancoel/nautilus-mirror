@@ -5,12 +5,205 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 import tyro
+from loguru import logger
+from tyro.extras import SubcommandApp
 
 from nautilus_astrochem.utils.utils import check_output_file_exists
 
+app_plot = SubcommandApp()
+
+
+@app_plot.command
+def abundances(p: NautilusPlotAbundances):
+    """Plot the evolution of abundances for a set of species."""
+    import matplotlib.pyplot as plt
+    import pint_xarray  # noqa: F401  # pyright: ignore[reportUnusedImport]
+    import xarray as xr
+
+    from nautilus_astrochem.utils.xarray_support import (
+        convert_to_proper_units,
+        enable_grid,
+        enable_pint_matplotlib_support,
+        select_spatial,
+        select_species,
+        select_time,
+    )
+
+    logger.debug(p)
+
+    enable_pint_matplotlib_support()
+
+    check_output_file_exists(p.filename)
+
+    with xr.open_dataset(p.filename) as d:
+        da = convert_to_proper_units(d['abundances']).load()
+
+    da = select_time(da, p.t, p.tmin, p.tmax)
+    da = select_spatial(da, p.x)
+    da = select_species(da, p.species)
+
+    fg = da.plot(  # pyright: ignore[reportCallIssue]
+        x=p.xaxis,
+        col=p.col,
+        row=p.row,
+        hue=p.hue,
+        xscale=p.xscale,
+        yscale=p.yscale,
+        marker=p.marker,
+    )
+
+    if p.grid is True:
+        enable_grid(fg)
+
+    plt.gcf().savefig(f'abundances.{p.ext}', dpi=300)
+    if p.interactive is True:
+        plt.show()
+
+
+@app_plot.command
+def elemental_abundances(p: NautilusPlotElementalAbundances):
+    """Plot the evolution of abundances for a set of elemental species."""
+    import matplotlib.pyplot as plt
+    import pint_xarray  # noqa: F401  # pyright: ignore[reportUnusedImport]
+    import xarray as xr
+
+    from nautilus_astrochem.utils.xarray_support import (
+        convert_to_proper_units,
+        enable_grid,
+        enable_pint_matplotlib_support,
+        select_elemental_species,
+        select_spatial,
+        select_time,
+    )
+
+    logger.debug(p)
+
+    enable_pint_matplotlib_support()
+
+    check_output_file_exists(p.filename)
+
+    with xr.open_dataset(p.filename) as d:
+        da = convert_to_proper_units(d['elemental_abundances']).load()
+
+    da = select_time(da, p.t, p.tmin, p.tmax)
+    da = select_spatial(da, p.x)
+
+    if p.elemental_species is not None:
+        da = select_elemental_species(da, p.elemental_species)
+
+    fg = da.plot(  # pyright: ignore[reportCallIssue]
+        x=p.xaxis,
+        col=p.col,
+        row=p.row,
+        hue=p.hue,
+        xscale=p.xscale,
+        yscale=p.yscale,
+        marker=p.marker,
+    )
+
+    if p.grid is True:
+        enable_grid(fg)
+
+    plt.gcf().savefig(f'elemental-abundances.{p.ext}', dpi=300)
+    if p.interactive is True:
+        plt.show()
+
+
+@app_plot.command
+def reactions(p: NautilusPlotReactions):
+    """Plot the major destructive and productive reactions for a given species."""
+    import matplotlib.pyplot as plt
+    import pint_xarray  # noqa: F401  # pyright: ignore[reportUnusedImport]
+    import xarray as xr
+
+    from nautilus_astrochem.utils.xarray_support import (
+        convert_to_proper_units,
+        enable_grid,
+        enable_pint_matplotlib_support,
+        get_species_rate,
+        select_spatial,
+    )
+
+    logger.debug(p)
+
+    enable_pint_matplotlib_support()
+
+    check_output_file_exists(p.filename)
+
+    with xr.open_datatree(p.filename) as d:
+        d.load()
+
+    if 'rates' not in d:
+        msg = """Rates not found in the netCDF file.
+        Run `nautilus-astrochem run-rates` before plotting major reactions.
+        """
+        raise ValueError(msg)
+
+    d = select_spatial(d, p.x)
+    cached_rates = {}
+    global_ymax = 0
+    global_ymin = float('inf')
+
+    for _i, kind in enumerate(['production', 'destruction']):
+        rates = get_species_rate(d, kind, p.species, p.n, percent=p.percent)  # pyright: ignore[reportArgumentType]
+        rates = convert_to_proper_units(rates)
+        cached_rates[kind] = rates
+        global_ymax = max(global_ymax, rates.max().item())
+        global_ymin = min(global_ymin, rates.min().item())
+
+    figures = []
+    for _i, kind in enumerate(['production', 'destruction']):
+        rates = cached_rates[kind]
+
+        if p.percent is True:
+            rates.attrs['units'] = '%'
+
+        if p.percent is True:
+            ylim = (global_ymin / 2, global_ymax * 2) if p.yscale == 'log' else (0, 100)
+        elif p.yscale == 'log':
+            ylim = (global_ymin / 2, global_ymax * 2)
+        else:
+            ylim = (0, global_ymax * 1.1)
+
+        fg = rates.plot(
+            x='time',
+            hue='reactions',
+            col=p.col,
+            row=p.row,
+            xscale=p.xscale,
+            yscale=p.yscale,
+            size=5,
+            aspect=1.6,
+            ylim=ylim,
+            marker=p.marker,
+        )
+
+        # make room for the legend and title
+        fg.fig.subplots_adjust(top=0.9, right=0.65)
+
+        if p.grid is True:
+            enable_grid(fg)
+
+        fg.fig.suptitle(
+            f'Main {kind} reactions for {p.species} (sorted by decreasing maximum rate)',
+            y=0.98,
+            fontsize=13,
+        )
+
+        fg.fig.savefig(f'major_{kind}_{p.species}.{p.ext}', bbox_inches='tight', dpi=300)
+        if p.interactive is True:
+            figures.append(fg.fig)
+
+    # After the loop, show all figures at once
+    if p.interactive is True and figures:
+        plt.show()
+
+    # Close all figures after the interactive session ends
+    plt.close('all')
+
 
 @dataclass
-class PlotAbundances:
+class NautilusPlotAbundances:
     """Plot the evolution of abundances for a set of species."""
 
     species: str | list[str]
@@ -56,51 +249,9 @@ class PlotAbundances:
     interactive: Annotated[bool, tyro.conf.arg(aliases=['-i'])] = False
     """Show the plot in a window"""
 
-    def run(self):
-        import matplotlib.pyplot as plt
-        import pint_xarray  # noqa: F401
-        import xarray as xr
-
-        from nautilus_astrochem.utils.xarray_support import (
-            convert_to_proper_units,
-            enable_grid,
-            enable_pint_matplotlib_support,
-            select_spatial,
-            select_species,
-            select_time,
-        )
-
-        enable_pint_matplotlib_support()
-
-        check_output_file_exists(self.filename)
-
-        with xr.open_dataset(self.filename) as d:
-            da = convert_to_proper_units(d['abundances']).load()
-
-        da = select_time(da, self.t, self.tmin, self.tmax)
-        da = select_spatial(da, self.x)
-        da = select_species(da, self.species)
-
-        fg = da.plot(
-            x=self.xaxis,
-            col=self.col,
-            row=self.row,
-            hue=self.hue,
-            xscale=self.xscale,
-            yscale=self.yscale,
-            marker=self.marker,
-        )
-
-        if self.grid is True:
-            enable_grid(fg)
-
-        plt.gcf().savefig(f'abundances.{self.ext}', dpi=300)
-        if self.interactive is True:
-            plt.show()
-
 
 @dataclass
-class PlotElementalAbundances:
+class NautilusPlotElementalAbundances:
     """Plot the evolution of abundances for a set of elemental species."""
 
     elemental_species: str | list[str] | None = None
@@ -146,53 +297,9 @@ class PlotElementalAbundances:
     interactive: Annotated[bool, tyro.conf.arg(aliases=['-i'])] = False
     """Show the plot in a window"""
 
-    def run(self):
-        import matplotlib.pyplot as plt
-        import pint_xarray  # noqa: F401
-        import xarray as xr
-
-        from nautilus_astrochem.utils.xarray_support import (
-            convert_to_proper_units,
-            enable_grid,
-            enable_pint_matplotlib_support,
-            select_elemental_species,
-            select_spatial,
-            select_time,
-        )
-
-        enable_pint_matplotlib_support()
-
-        check_output_file_exists(self.filename)
-
-        with xr.open_dataset(self.filename) as d:
-            da = convert_to_proper_units(d['elemental_abundances']).load()
-
-        da = select_time(da, self.t, self.tmin, self.tmax)
-        da = select_spatial(da, self.x)
-
-        if self.elemental_species is not None:
-            da = select_elemental_species(da, self.elemental_species)
-
-        fg = da.plot(
-            x=self.xaxis,
-            col=self.col,
-            row=self.row,
-            hue=self.hue,
-            xscale=self.xscale,
-            yscale=self.yscale,
-            marker=self.marker,
-        )
-
-        if self.grid is True:
-            enable_grid(fg)
-
-        plt.gcf().savefig(f'elemental-abundances.{self.ext}', dpi=300)
-        if self.interactive is True:
-            plt.show()
-
 
 @dataclass
-class PlotReactions:
+class NautilusPlotReactions:
     """Plot the major destructive and productive reactions for a given species."""
 
     species: str
@@ -230,91 +337,3 @@ class PlotReactions:
 
     interactive: Annotated[bool, tyro.conf.arg(aliases=['-i'])] = False
     """Show the plot in a window"""
-
-    def run(self):
-        import matplotlib.pyplot as plt
-        import pint_xarray  # noqa: F401
-        import xarray as xr
-
-        from nautilus_astrochem.utils.xarray_support import (
-            convert_to_proper_units,
-            enable_grid,
-            enable_pint_matplotlib_support,
-            get_species_rate,
-            select_spatial,
-        )
-
-        enable_pint_matplotlib_support()
-
-        check_output_file_exists(self.filename)
-
-        with xr.open_datatree(self.filename) as d:
-            d.load()
-
-        if 'rates' not in d:
-            msg = """Rates not found in the netCDF file.
-            Run `nautilus-astrochem run-rates` before plotting major reactions.
-            """
-            raise ValueError(msg)
-
-        d = select_spatial(d, self.x)
-        cached_rates = {}
-        global_ymax = 0
-        global_ymin = float('inf')
-
-        for _i, kind in enumerate(['production', 'destruction']):
-            rates = get_species_rate(d, kind, self.species, self.n, percent=self.percent)
-            rates = convert_to_proper_units(rates)
-            cached_rates[kind] = rates
-            global_ymax = max(global_ymax, rates.max().item())
-            global_ymin = min(global_ymin, rates.min().item())
-
-        figures = []
-        for _i, kind in enumerate(['production', 'destruction']):
-            rates = cached_rates[kind]
-
-            if self.percent is True:
-                rates.attrs['units'] = '%'
-
-            if self.percent is True:
-                ylim = (global_ymin / 2, global_ymax * 2) if self.yscale == 'log' else (0, 100)
-            elif self.yscale == 'log':
-                ylim = (global_ymin / 2, global_ymax * 2)
-            else:
-                ylim = (0, global_ymax * 1.1)
-
-            fg = rates.plot(
-                x='time',
-                hue='reactions',
-                col=self.col,
-                row=self.row,
-                xscale=self.xscale,
-                yscale=self.yscale,
-                size=5,
-                aspect=1.6,
-                ylim=ylim,
-                marker=self.marker,
-            )
-
-            # make room for the legend and title
-            fg.fig.subplots_adjust(top=0.9, right=0.65)
-
-            if self.grid is True:
-                enable_grid(fg)
-
-            fg.fig.suptitle(
-                f'Main {kind} reactions for {self.species} (sorted by decreasing maximum rate)',
-                y=0.98,
-                fontsize=13,
-            )
-
-            fg.fig.savefig(f'major_{kind}_{self.species}.{self.ext}', bbox_inches='tight', dpi=300)
-            if self.interactive is True:
-                figures.append(fg.fig)
-
-        # After the loop, show all figures at once
-        if self.interactive is True and figures:
-            plt.show()
-
-        # Close all figures after the interactive session ends
-        plt.close('all')

@@ -1,9 +1,14 @@
+from __future__ import annotations
+
 import os
-from pathlib import Path
+from typing import TYPE_CHECKING, override
 
 import oras.provider
 
 from .utils import NautilusNetwork
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 class NautilusNetworkRegistry(oras.provider.Registry):
@@ -17,10 +22,11 @@ class NautilusNetworkRegistry(oras.provider.Registry):
     ):
         super().__init__(hostname, insecure, tls_verify, auth_backend)
 
-        self.package_path = package_path
+        self.package_path: str | None = package_path
 
-    def get_tags(self) -> list[str]:
-        return super().get_tags(self.package_path)
+    @override
+    def get_tags(self) -> list[str]:  # pyright: ignore[reportIncompatibleMethodOverride]
+        return super().get_tags(self.package_path)  # pyright: ignore[reportArgumentType]
 
     def pull_network(self, name: str, dest: Path) -> NautilusNetwork:
         """Pull a network from the registry into dest/<reference>."""
