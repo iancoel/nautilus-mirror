@@ -55,16 +55,16 @@ class NautilusNetworkRegistry(oras.provider.Registry):
 
 
 def registry_from_env(hostname: str | None, package_path: str | None) -> NautilusNetworkRegistry:
-    """Build a registry, resolving hostname from arg then NAUTILUS_REGISTRY env var."""
-    host = hostname or os.environ.get('NAUTILUS_REGISTRY')
-    package_path = package_path or os.environ.get('NAUTILUS_PACKAGE_PATH')
+    """Build a registry, resolving hostname from arg then NAUTILUS_ASTROCHEM_REGISTRY env var."""
+    host = hostname or os.environ.get('NAUTILUS_ASTROCHEM_REGISTRY')
+    package_path = package_path or os.environ.get('NAUTILUS_ASTROCHEM_PACKAGE_PATH')
 
     if not host:
-        msg = 'Registry hostname required: pass --registry or set NAUTILUS_REGISTRY'
+        msg = 'Registry hostname required: pass --registry or set NAUTILUS_ASTROCHEM_REGISTRY'
         raise ValueError(msg)
 
     if package_path is None:
-        msg = 'Package path required: pass --package-path or set NAUTILUS_PACKAGE_PATH'
+        msg = 'Package path required: pass --package-path or set NAUTILUS_ASTROCHEM_PACKAGE_PATH'
         raise ValueError(msg)
 
     insecure = not host.startswith('https://')

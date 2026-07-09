@@ -2,35 +2,72 @@
 # yaml-language-server: $schema=https://taskfile.dev/schema.json
 version: "3"
 
-tasks:
-  build:
-    deps:
-      - task: build:sdist
-      - task: build:cibuildwheel
+vars:
+  PYTHON_T_VERSIONS: '3.14.6'
+  PYTHON_VERSIONS: '3.11.9 3.12.10 3.13.14 {{.PYTHON_T_VERSIONS}}'
 
-  build:sdist:
+tasks:
+  sdist:
     desc: Build `sdist` package.
     cmds:
       - cmd: rm -rf dist
       - cmd: uv build --package nautilus-astrochem
       - cmd: uv build --package nautilus-astrochem-code --sdist
 
-  build:cibuildwheel:
+  cibuildwheel:linux:
     desc: Build wheels for all supported platforms.
 
     cmds:
-      - cmd: rm -rf wheelhouse
-
       - task: build:cibuildwheel:linux:auto64
       - task: build:cibuildwheel:linux:aarch64
+  cibuildwheel:macOS:prepare:
+    desc: Prepare macOS.
+    cmds:
+      # Ensure Rosetta is installed
+      - cmd: softwareupdate --install-rosetta --agree-to-license
+      # Install intel flavor of brew
+      - cmd: NONINTERACTIVE=1 arch -x86_64 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-  build:cibuildwheel:linux:auto64:
+      - for: { var: PYTHON_VERSIONS }
+        cmd: curl -o python-{{.ITEM}}-macos11.pkg "https://www.python.org/ftp/python/{{.ITEM}}/python-{{.ITEM}}-macos11.pkg"
+      - for: { var: PYTHON_VERSIONS }
+        cmd: sudo installer -pkg python-{{.ITEM}}-macos11.pkg -target /
+      - for: { var: PYTHON_T_VERSIONS }
+        cmd: |
+          cat > ./choicechanges-{{.ITEM}}.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <array>
+                  <dict>
+                          <key>attributeSetting</key>
+                          <integer>1</integer>
+                          <key>choiceAttribute</key>
+                          <string>selected</string>
+                          <key>choiceIdentifier</key>
+                          <string>org.python.Python.PythonTFramework-{{regexReplaceAll `\.\d+$` .ITEM ""}}</string>
+                  </dict>
+          </array>
+          </plist>
+          EOF
+      - for: { var: PYTHON_T_VERSIONS }
+        cmd: sudo installer -pkg python-{{.ITEM}}-macos11.pkg -applyChoiceChangesXML ./choicechanges-{{.ITEM}}.plist -target /
+
+
+
+  cibuildwheel:macOS:
+    desc: Build wheels for macOS, both Intel and Apple Silicon.
+    cmds:
+      - cmd: uvx cibuildwheel --archs arm64 nautilus-astrochem-code
+      - cmd: uvx cibuildwheel --archs x86_64 nautilus-astrochem-code
+
+  cibuildwheel:linux:auto64:
     platforms: [ linux/amd64 ]
     env:
       CIBW_ARCHS: "auto64"
     cmd: uvx cibuildwheel --platform linux nautilus-astrochem-code
 
-  build:cibuildwheel:linux:aarch64:
+  cibuildwheel:linux:aarch64:
     platforms: [ linux ]
     env:
       CIBW_ARCHS: "aarch64"

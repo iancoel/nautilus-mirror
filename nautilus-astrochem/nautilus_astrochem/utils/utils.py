@@ -1,12 +1,16 @@
+from __future__ import annotations
+
 import contextlib
 import hashlib
 import os
-import shutil
 import subprocess  # noqa: S404
-from pathlib import Path
 from subprocess import CompletedProcess  # noqa: S404
+from typing import TYPE_CHECKING, Any, Literal
 
-from loguru import logger
+import tyro
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def check_output_file_exists(filename: Path) -> bool:
@@ -76,30 +80,24 @@ def fingerprint_network(d: Path) -> str:
     return hexdigest
 
 
-def invoke_nautilus(cmd: list[str]) -> CompletedProcess[str]:
+def invoke_nautilus(
+    binary_name: Literal['nautilus_code', 'nautilus_rates_netcdf'], cmd: list[str]
+) -> CompletedProcess[str]:
     """
-    Invoke a nautilus executable, using the one from the path, or if `NAUTILUS_BUILD_DIR` is set, use the one from it.
+    Invoke a nautilus executable
     """
-    # Get build path
-    build_dir = os.environ.get('NAUTILUS_BUILD_DIR')
-    if build_dir is not None:
-        build_dir = Path(build_dir) if build_dir != '' else None
 
-    binary = cmd[0]
-    if build_dir is not None:
-        if not build_dir.exists():
-            msg = f'Build directory `{build_dir}` does not exist. Please call meson prior to `nautilus-astrochem run`.'
-            raise ValueError(msg)
+    from nautilus_astrochem_code import get_nautilus_binary
 
-        # binary to run
-        if not (binary := build_dir / 'src' / cmd[0]).exists():
-            msg = f"""Command `{cmd[0]}` not found in build directory `{build_dir}`.
-                Please compile the code prior to `nautilus-astrochem run`."""
-            raise ValueError(msg)
+    with get_nautilus_binary(binary_name) as bin_path:
+        bin_str = str(bin_path)
 
-        logger.warning(f'Running nautilus-astrochem with custom build: `{build_dir}`')
-        binary = binary.as_posix()
+        return subprocess.run([bin_str, *cmd], capture_output=False, text=True, check=True)  # noqa: S603
 
-    logger.debug(f'Using: {shutil.which(binary)}')
 
-    return subprocess.run([binary, *cmd[1:]], capture_output=False, text=True, check=True)  # noqa: S603
+def tyro_env(var_name: str) -> Any:  # ruff:ignore[any-type]  # pyright: ignore[reportExplicitAny]
+    """Returns tyro metadata for loading default from environment variable."""
+
+    # From https://github.com/brentyi/tyro/issues/455#issuecomment-4202787446
+
+    return tyro.conf.arg(default=os.environ.get(var_name, tyro.MISSING))

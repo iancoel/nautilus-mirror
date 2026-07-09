@@ -29,7 +29,7 @@ This tool allows managing python installation, environment and global installed 
 After installing `uv`, you can install the package globally with:
 
 ```shell
-uv tool install --with-executables-from nautilus-astrochem-code nautilus-astrochem
+uv tool install nautilus-astrochem
 ```
 
 `uv` will install the package in its own virtual environment, and make available the `nautilus-astrochem` command.

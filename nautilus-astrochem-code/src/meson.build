@@ -9,6 +9,7 @@ executable(
     'nautilus.f90',
     dependencies: [nautilus_core_dep, opkd_dep],
     install: true,
+    install_dir: pkg_install_dir,
 )
 
 executable(
@@ -16,6 +17,7 @@ executable(
     'nautilus_rates_netcdf.f90',
     dependencies: [nautilus_core_dep, netcdf_dep],
     install: true,
+    install_dir: pkg_install_dir,
 )
 
 # Disable with `-Denable_ascii_binaries=false`

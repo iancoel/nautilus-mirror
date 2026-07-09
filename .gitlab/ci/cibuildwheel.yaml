@@ -1,0 +1,32 @@
+---
+spec:
+  inputs:
+    debug_wheels:
+      description: Force the wheels to be built.
+      type: boolean
+      default: false
+---
+#cibuildwheel:linux: {}
+
+cibuildwheel:macOS:
+  stage: build
+  image: ghcr.io/cirruslabs/macos-sonoma-base:latest
+  variables:
+    TART_EXECUTOR_HOST_DIR: 'true'
+  before_script:
+    - brew install uv go-task
+    - task packaging:cibuildwheel:macOS:prepare
+
+  script:
+    - task packaging:cibuildwheel:macOS
+
+  after_script: []
+  artifacts:
+    paths:
+      - wheelhouse/
+    expire_in: 1 days
+  tags:
+    - tart-installed
+  rules:
+    - if: $CI_COMMIT_TAG
+    - if: $[[ inputs.debug_wheels ]] == true

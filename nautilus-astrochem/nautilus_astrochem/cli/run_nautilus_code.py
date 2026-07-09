@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
@@ -12,12 +13,9 @@ def nautilus_code(p: NautilusCode):
     """Call `nautilus_code`."""
     from nautilus_astrochem.utils.utils import check_output_file_not_locked, invoke_nautilus
 
+    p.load_env()
     logger.debug(p)
-
-    binary = 'nautilus_code'
-    cmd = [
-        binary,
-    ]
+    cmd = []
 
     if not (abundances := p.abundances).is_file():
         msg = f'Abundances file not found: `{abundances}`'
@@ -30,8 +28,6 @@ def nautilus_code(p: NautilusCode):
     if not (network := p.network).is_dir():
         msg = f'Network directory not found: `{network}`'
         raise NotADirectoryError(msg)
-
-    cmd.append(f'--output={p.output}')
 
     if not check_output_file_not_locked(output := p.output):
         msg_0 = """Output file is locked.
@@ -68,7 +64,7 @@ def nautilus_code(p: NautilusCode):
         logger.info(f'Using 1D static file at: `{oneD_static}`.')
         cmd.append(f'--1D-static={oneD_static}')
 
-    invoke_nautilus(cmd)
+    invoke_nautilus('nautilus_code', cmd)
 
 
 @dataclass
@@ -88,3 +84,8 @@ class NautilusCode:
 
     output: Annotated[Path, tyro.conf.arg(aliases=['-o'])] = Path('output.nc')
     """Path of the netCDF output file"""
+
+    def load_env(self):
+        """Load environment variables."""
+        if (output := os.getenv('NAUTILUS_ASTROCHEM_OUTPUT')) is not None:
+            self.output = Path(output)

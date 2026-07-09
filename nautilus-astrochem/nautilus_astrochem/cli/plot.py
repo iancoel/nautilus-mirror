@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
+from io import StringIO
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -13,11 +15,27 @@ from nautilus_astrochem.utils.utils import check_output_file_exists
 app_plot = SubcommandApp()
 
 
+def save_figure(fig, filename: str | None = None, *, use_buffer: bool = False, **kwargs):  # ruff:ignore[missing-type-function-argument, missing-type-kwargs]
+
+    if use_buffer is False and filename is None:
+        msg = 'Either filename or use_buffer must be provided'
+        raise ValueError(msg)
+
+    if use_buffer is True:
+        buffer = StringIO()
+        fig.savefig(buffer, format='svg', **kwargs)
+
+        # Display svg content in the terminal
+        print(buffer.getvalue())  # ruff:ignore[print]
+        return
+
+    fig.savefig(f'{os.getenv("NAUTILUS_ASTROCHEM_PLOT_PREFIX") or ""}{filename}', **kwargs)
+
+
 @app_plot.command
 def abundances(p: NautilusPlotAbundances):
     """Plot the evolution of abundances for a set of species."""
     import matplotlib.pyplot as plt
-    import pint_xarray  # noqa: F401  # pyright: ignore[reportUnusedImport]
     import xarray as xr
 
     from nautilus_astrochem.utils.xarray_support import (
@@ -29,6 +47,7 @@ def abundances(p: NautilusPlotAbundances):
         select_time,
     )
 
+    p.load_env()
     logger.debug(p)
 
     enable_pint_matplotlib_support()
@@ -42,6 +61,8 @@ def abundances(p: NautilusPlotAbundances):
     da = select_spatial(da, p.x)
     da = select_species(da, p.species)
 
+    with xr.set_options(display_expand_data=False):
+        logger.debug(da)
     fg = da.plot(  # pyright: ignore[reportCallIssue]
         x=p.xaxis,
         col=p.col,
@@ -55,7 +76,7 @@ def abundances(p: NautilusPlotAbundances):
     if p.grid is True:
         enable_grid(fg)
 
-    plt.gcf().savefig(f'abundances.{p.ext}', dpi=300)
+    save_figure(plt.gcf(), filename=f'abundances.{p.ext}', use_buffer=p.buffer, dpi=300)
     if p.interactive is True:
         plt.show()
 
@@ -64,7 +85,7 @@ def abundances(p: NautilusPlotAbundances):
 def elemental_abundances(p: NautilusPlotElementalAbundances):
     """Plot the evolution of abundances for a set of elemental species."""
     import matplotlib.pyplot as plt
-    import pint_xarray  # noqa: F401  # pyright: ignore[reportUnusedImport]
+    import pint_xarray  # ruff:ignore[unused-import]  # pyright: ignore[reportUnusedImport]
     import xarray as xr
 
     from nautilus_astrochem.utils.xarray_support import (
@@ -76,6 +97,7 @@ def elemental_abundances(p: NautilusPlotElementalAbundances):
         select_time,
     )
 
+    p.load_env()
     logger.debug(p)
 
     enable_pint_matplotlib_support()
@@ -91,6 +113,8 @@ def elemental_abundances(p: NautilusPlotElementalAbundances):
     if p.elemental_species is not None:
         da = select_elemental_species(da, p.elemental_species)
 
+    with xr.set_options(display_expand_data=False):
+        logger.debug(da)
     fg = da.plot(  # pyright: ignore[reportCallIssue]
         x=p.xaxis,
         col=p.col,
@@ -104,7 +128,7 @@ def elemental_abundances(p: NautilusPlotElementalAbundances):
     if p.grid is True:
         enable_grid(fg)
 
-    plt.gcf().savefig(f'elemental-abundances.{p.ext}', dpi=300)
+    save_figure(plt.gcf(), filename=f'elemental-abundances.{p.ext}', use_buffer=p.buffer, dpi=300)
     if p.interactive is True:
         plt.show()
 
@@ -113,7 +137,7 @@ def elemental_abundances(p: NautilusPlotElementalAbundances):
 def reactions(p: NautilusPlotReactions):
     """Plot the major destructive and productive reactions for a given species."""
     import matplotlib.pyplot as plt
-    import pint_xarray  # noqa: F401  # pyright: ignore[reportUnusedImport]
+    import pint_xarray  # ruff:ignore[unused-import]  # pyright: ignore[reportUnusedImport]
     import xarray as xr
 
     from nautilus_astrochem.utils.xarray_support import (
@@ -124,6 +148,7 @@ def reactions(p: NautilusPlotReactions):
         select_spatial,
     )
 
+    p.load_env()
     logger.debug(p)
 
     enable_pint_matplotlib_support()
@@ -165,6 +190,8 @@ def reactions(p: NautilusPlotReactions):
         else:
             ylim = (0, global_ymax * 1.1)
 
+        with xr.set_options(display_expand_data=False):
+            logger.debug(rates)
         fg = rates.plot(
             x='time',
             hue='reactions',
@@ -190,7 +217,9 @@ def reactions(p: NautilusPlotReactions):
             fontsize=13,
         )
 
-        fg.fig.savefig(f'major_{kind}_{p.species}.{p.ext}', bbox_inches='tight', dpi=300)
+        save_figure(
+            fg.fig, filename=f'major_{kind}_{p.species}.{p.ext}', use_buffer=p.buffer, bbox_inches='tight', dpi=300
+        )
         if p.interactive is True:
             figures.append(fg.fig)
 
@@ -223,14 +252,14 @@ class NautilusPlotAbundances:
     tmin: int | None = None
     """Index of the beginning of the output"""
 
-    ext: str = 'png'
+    ext: Literal['png', 'svg'] | str = 'png'  # ruff:ignore[redundant-literal-union]
     """Extension for the output files"""
 
     col: Literal['spatial', 'species', 'time'] | None = 'spatial'
     """Faceting to use for columns"""
     row: Literal['spatial', 'species', 'time'] | None = None
     """Faceting to use for rows"""
-    hue: Literal['spatial', 'species'] | None = 'species'
+    hue: Literal['spatial', 'species', 'time'] | None = 'species'
     """Faceting to use for hues (line)"""
 
     xaxis: Literal['time', 'spatial'] = 'time'
@@ -248,6 +277,20 @@ class NautilusPlotAbundances:
 
     interactive: Annotated[bool, tyro.conf.arg(aliases=['-i'])] = False
     """Show the plot in a window"""
+
+    buffer: bool = False
+    """Allow to output the plot using a buffer to display them on stdout."""
+
+    def load_env(self):
+        """Load environment variables."""
+
+        if (filename := os.getenv('NAUTILUS_ASTROCHEM_FILENAME')) is not None:
+            logger.debug(f'Loading environment variable NAUTILUS_ASTROCHEM_FILENAME={filename}')
+            self.filename = Path(filename)
+
+        if (buffer := os.getenv('NAUTILUS_ASTROCHEM_BUFFER')) is not None:
+            logger.debug(f'Loading environment variable NAUTILUS_ASTROCHEM_BUFFER={buffer}')
+            self.buffer = bool(buffer)
 
 
 @dataclass
@@ -271,7 +314,7 @@ class NautilusPlotElementalAbundances:
     tmin: int | None = None
     """Index of the beginning of the output"""
 
-    ext: str = 'png'
+    ext: Literal['png', 'svg'] | str = 'png'  # ruff:ignore[redundant-literal-union]
     """Extension for the output files"""
 
     col: Literal['spatial', 'elemental_species', 'time'] | None = 'spatial'
@@ -297,6 +340,18 @@ class NautilusPlotElementalAbundances:
     interactive: Annotated[bool, tyro.conf.arg(aliases=['-i'])] = False
     """Show the plot in a window"""
 
+    buffer: bool = False
+    """Allow to output the plot using a buffer to display them on stdout."""
+
+    def load_env(self):
+        """Load environment variables."""
+
+        if (filename := os.getenv('NAUTILUS_ASTROCHEM_FILENAME')) is not None:
+            self.filename = Path(filename)
+
+        if (buffer := os.getenv('NAUTILUS_ASTROCHEM_BUFFER')) is not None:
+            self.buffer = bool(buffer)
+
 
 @dataclass
 class NautilusPlotReactions:
@@ -317,7 +372,7 @@ class NautilusPlotReactions:
     percent: bool = True
     """Plot the rates as percentages"""
 
-    ext: str = 'png'
+    ext: Literal['png', 'svg'] | str = 'png'  # ruff:ignore[redundant-literal-union]
     """Extension for the output files"""
 
     col: Literal['spatial', 'species'] = 'spatial'
@@ -337,3 +392,15 @@ class NautilusPlotReactions:
 
     interactive: Annotated[bool, tyro.conf.arg(aliases=['-i'])] = False
     """Show the plot in a window"""
+
+    buffer: bool = False
+    """Allow to output the plot using a buffer to display them on stdout."""
+
+    def load_env(self):
+        """Load environment variables."""
+
+        if (filename := os.getenv('NAUTILUS_ASTROCHEM_FILENAME')) is not None:
+            self.filename = Path(filename)
+
+        if (buffer := os.getenv('NAUTILUS_ASTROCHEM_BUFFER')) is not None:
+            self.buffer = bool(buffer)

@@ -6,6 +6,13 @@ option(
 )
 
 option(
+    'enable_python',
+    type: 'boolean',
+    value: false,
+    description: 'Build the python package',
+)
+
+option(
     'enable_doxygen',
     type: 'boolean',
     value: true,

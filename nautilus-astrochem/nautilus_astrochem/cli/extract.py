@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
@@ -22,6 +23,7 @@ def abundances(p: NautilusExtractAbundances):
     """Extract the abundances of the species at a given timestep.
     Supported only in `0D` mode.
     """
+    p.load_env()
     logger.debug(p)
 
     check_output_file_exists(p.filename)
@@ -53,6 +55,13 @@ class NautilusExtractAbundances:
     """Optional path of the netCDF input file"""
 
     output: Annotated[Path, tyro.conf.arg(aliases=['-o'])] = Path('abundances.out')
+
+    def load_env(self):
+        """Load environment variables."""
+        if (filename := os.getenv('NAUTILUS_ASTROCHEM_FILENAME')) is not None:
+            self.filename = Path(filename)
+        if (output := os.getenv('NAUTILUS_ASTROCHEM_OUTPUT')) is not None:
+            self.output = Path(output)
 
 
 def write_abundances(da: DataArray, output: Path) -> None:

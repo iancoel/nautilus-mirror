@@ -3,6 +3,13 @@
 version: "3"
 
 tasks:
+  venv:
+    desc: Create a virtual environment supporting editable installs.
+    cmds:
+      - cmd: uv venv --clear
+      - cmd: uv pip install meson meson-python uv-dynamic-versioning
+      - cmd: uv sync
+
   meson:setup:
     desc: Setup meson directory.
     dir: '{{.nautilus_code}}'

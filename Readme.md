@@ -44,6 +44,7 @@ In the directory where the code is:
 - If the code is not compiled yet or just to be sure:
 
     ```shell
+    uv venv && uv pip install meson-python # Editable build issues
     uv sync # install the virtual environment
     cd nautilus-astrochem-code # Go to the fortran src directory
     meson setup buildDir --reconfigure --wipe  --buildtype=debugoptimized # or release
@@ -256,6 +257,7 @@ This allows us to not have to worry about activating the virtual environment bef
 If you want to enable the virtual environment, instruct `uv` to create it:
 
 ```shell
+uv venv && uv pip install meson meson-python uv-dynamic-versioning
 uv sync
 ```
 
@@ -340,7 +342,7 @@ uvx git+ssh://git@framagit.org/Wakelam/nautilus.git@am/wip#subdirectory=nautilus
 You can also easily install the code globally, using the following command:
 
 ```shell
-uv tool install --with-executables-from nautilus-astrochem-code git+ssh://git@framagit.org/Wakelam/nautilus.git@am/wip#subdirectory=nautilus-astrochem
+uv tool install git+ssh://git@framagit.org/Wakelam/nautilus.git@am/wip#subdirectory=nautilus-astrochem
 ```
 
 ## Contact

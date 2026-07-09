@@ -1,21 +1,39 @@
 [dependency-groups]
 dev = [
-  "basedpyright>=1.39.9",
-  "mkdocs>=1.6.1",
-  "mkdocs-git-revision-date-localized-plugin>=1.5.2",
-  "mkdocs-include-markdown-plugin>=7.2.2",
-  "mkdocs-macros-plugin>=1.5",
-  "mkdocs-material>=9.7.6",
-  "mkdocs-open-in-new-tab>=1.0.8",
-  "uv-dynamic-versioning>=0.14",
+    "basedpyright>=1.39.9",
+    "meson>=1.11,<2",
+    "meson-python>=0.20,<1",
+    "uv-dynamic-versioning>=0.13",
+]
+docs = [
+    "mkdocs>=1.6.1",
+    "mkdocs-git-revision-date-localized-plugin>=1.5.2",
+    "mkdocs-include-markdown-plugin>=7.2.2",
+    "mkdocs-macros-plugin>=1.5",
+    "mkdocs-material>=9.7.6",
+    "mkdocs-open-in-new-tab>=1.0.8",
 ]
 testing = []
 
+
 [tool.uv]
-default-groups = [ "dev", "testing" ]
-sources.nautilus-astrochem-code = { workspace = true }
+default-groups = [ "dev", "testing", "docs" ]
+no-build-isolation-package = [ "nautilus-astrochem-code" ]
 package = false
-workspace.members = [ "nautilus-astrochem", "nautilus-astrochem-code" ]
+
+[tool.uv.extra-build-dependencies]
+# From nautilus-astrochem-code, add support for editable wheel
+nautilus-astrochem-code = [ "meson", "meson-python", "uv-dynamic-versioning" ]
+
+[tool.uv.sources]
+nautilus-astrochem-code = { workspace = true }
+
+[tool.uv.workspace]
+members = [
+    "nautilus-astrochem-code",
+    "nautilus-astrochem",
+]
+
 
 [tool.uv-dynamic-versioning]
 vcs = "git"
@@ -24,31 +42,33 @@ bump = true
 pattern = "default-unprefixed"
 fallback_version = "0.0.0"
 
+
 [tool.basedpyright]
-include = [ "nautilus-astrochem", "nautilus-astrochem-code" ]
-allowedUntypedLibraries = [
-  "fortranformat",
-  "oras",
-  "pint_xarray",
-]
-failOnWarnings = false
 typeCheckingMode = "recommended"
+failOnWarnings = false
+include = [ "nautilus-astrochem", "nautilus-astrochem-code" ]
+extraPaths = [ "nautilus-astrochem-code" ]
 strictListInference = true
 strictDictionaryInference = true
 strictSetInference = true
-reportUnknownVariableType = false
-reportMissingTypeArgument = false
-reportMissingParameterType = false
-reportUnknownParameterType = false
-reportUnknownArgumentType = false
-reportUnknownMemberType = false
-reportUnusedCallResult = false
-reportUnknownLambdaType = false
-reportRedeclaration = false
 reportAny = false
-reportImportCycles = false
 reportIgnoreCommentWithoutRule = false
-strictGenericNarrowing = true
-reportInvalidCast = true
-reportPrivateLocalImportUsage = true
 reportImplicitRelativeImport = true
+reportImportCycles = false
+reportInvalidCast = true
+reportMissingParameterType = false
+reportMissingTypeArgument = false
+reportPrivateLocalImportUsage = true
+reportRedeclaration = false
+reportUnknownArgumentType = false
+reportUnknownLambdaType = false
+reportUnknownMemberType = false
+reportUnknownParameterType = false
+reportUnknownVariableType = false
+reportUnusedCallResult = false
+allowedUntypedLibraries = [
+    "fortranformat",
+    "oras",
+    "pint_xarray",
+]
+strictGenericNarrowing = true

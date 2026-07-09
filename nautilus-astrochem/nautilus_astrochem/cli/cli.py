@@ -9,6 +9,7 @@ import tyro
 from loguru import logger
 from tyro.extras import SubcommandApp
 
+from .export import app_export
 from .extract import app_extract
 from .init import nautilus_init
 from .network import app_network
@@ -21,7 +22,9 @@ app = SubcommandApp()
 
 
 def main():
-    enable_traceback: bool = bool(val) if (val := os.environ.get('NAUTILUS_PYTHON_TRACEBACK')) is not None else False
+    enable_traceback: bool = (
+        bool(val) if (val := os.environ.get('NAUTILUS_ASTROCHEM_PYTHON_TRACEBACK')) is not None else False
+    )
 
     if enable_traceback is False:
         logger.remove()
@@ -30,8 +33,10 @@ def main():
     app.command(nautilus_code, name='run', is_default=True)  # pyright: ignore[reportCallIssue, reportArgumentType]
     app.command(nautilus_rates, name='run-rates')  # pyright: ignore[reportCallIssue, reportArgumentType]
 
-    app.command(app_plot, name='plot', help='Plot operations.')
-    app.command(app_extract, name='extract', help='Extract operations.')
+    app.command(app_plot, name='plot', help='Plot data from output.')
+
+    app.command(app_extract, name='extract', help='Extract data from output.')
+    app.command(app_export, name='export', help='Export netcdf output to other format. [WIP]')
 
     app.command(nautilus_init, name='init')  # pyright: ignore[reportCallIssue, reportArgumentType]
     app.command(app_network, name='network', help='Manage chemistry networks using OCI artifacts. [BETA]')

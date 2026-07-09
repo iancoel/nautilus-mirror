@@ -655,7 +655,6 @@ cython_debug/
 .idea/
 
 .gitlab-ci-local
-uv.lock
 wheelhouse
 
 build

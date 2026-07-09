@@ -50,7 +50,9 @@ def network_push(p: NautilusNetworkPush):
 
 @dataclass
 class NautilusNetworkList:
-    registry: str | None = field(default=None, metadata={'help': 'Registry hostname (or set NAUTILUS_REGISTRY)'})
+    registry: str | None = field(
+        default=None, metadata={'help': 'Registry hostname (or set NAUTILUS_ASTROCHEM_REGISTRY)'}
+    )
     package_path: str = 'nautilus-astrochem/network'
 
 
@@ -63,7 +65,7 @@ class NautilusNetworkPull:
     """Destination directory; network is placed at <dest>/<network>."""
 
     registry: str | None = None
-    """Registry hostname (or set NAUTILUS_REGISTRY)"""
+    """Registry hostname (or set NAUTILUS_ASTROCHEM_REGISTRY)"""
     package_path: str = 'nautilus-astrochem/network'
 
 
@@ -77,6 +79,6 @@ class NautilusNetworkPush:
     """Path of the network."""
 
     registry: str | None = None
-    """Registry hostname (or set NAUTILUS_REGISTRY)"""
+    """Registry hostname (or set NAUTILUS_ASTROCHEM_REGISTRY)"""
 
     package_path: str = 'nautilus-astrochem/network'
