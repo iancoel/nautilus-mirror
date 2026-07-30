@@ -4,8 +4,11 @@ version: "3"
 
 tasks:
   serve:
-    desc: Serve live docs
-    cmd: uv run mkdocs serve --livereload
+    desc: Serve the docs.
+    cmds:
+      - # Delete the site and cache folders at the end.
+        defer: rm -rf site/ .cache/
+      - cmd: uv run zensical serve
 
   build:
     desc: Build docs
