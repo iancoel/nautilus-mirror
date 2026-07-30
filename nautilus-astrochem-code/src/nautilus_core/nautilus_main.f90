@@ -1563,7 +1563,7 @@ contains
                         end if
 
                         ! If there are evaporation channels
-                        if (NEVAP /= 0) then
+                        if (NEVAP /= 0 .and. index_nevap2 > 0) then
                            ! By default, we compute the fractions of evaporation using Fredon's formula
                            ! If the computed values are negative, it means that the reaction does
                            ! not produce enough energy for evaporation and the values are set to zero

@@ -56,7 +56,7 @@ def _invoke_nautilus_binary(binary_name: Literal['nautilus_code', 'nautilus_rate
         bin_str = str(bin_path)
         # replace this process rather than spawning a child:
         # correct exit code, correct signal forwarding (Ctrl+C, SIGTERM), no double process
-        os.execv(bin_str, [bin_str, *sys.argv[1:]])  # noqa: S606
+        os.execv(bin_str, [bin_str, *sys.argv[1:]])  # ruff: ignore[start-process-with-no-shell]
 
 
 def invoke_nautilus_code() -> None:

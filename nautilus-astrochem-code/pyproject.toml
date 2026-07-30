@@ -32,9 +32,9 @@ dependencies = [
 ]
 
 [project.scripts]
-nautilus-astrochem-code = "nautilus_astrochem_code:invoke_nautilus_code"
-nautilus_code = "nautilus_astrochem_code:invoke_nautilus_code"
-nautilus_rates_netcdf = "nautilus_astrochem_code:invoke_nautilus_rates"
+nautilus-astrochem-code = "nautilus_astrochem_code.cli:invoke_nautilus_code"
+nautilus_code = "nautilus_astrochem_code.cli:invoke_nautilus_code"
+nautilus_rates_netcdf = "nautilus_astrochem_code.cli:invoke_nautilus_rates"
 
 
 [tool.meson-python]
@@ -49,7 +49,8 @@ setup = [
     "-Denable_doxygen=false",
     "-Denable_python=true",
     # Only if debug needed: "plain", "debug", "debugoptimized", "release", "minsize", "custom"
-    # '-Dbuildtype=debugoptimized',
+    # "-Dbuildtype=debugoptimized",
+    # "-Dverify=true"
 ]
 install = [ "--skip-subprojects" ]
 
