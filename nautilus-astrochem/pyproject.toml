@@ -27,17 +27,14 @@ classifiers = [
 ]
 dynamic = [ "version" ]
 dependencies = [
-    "dask>=2026.6",
     "fortranformat>=2.0.3",
-    "h5netcdf>=1.8.1",
-    "h5py>=3.16",
+    "h5netcdf[h5py]>=1.8.1",
     "loguru>=0.7.3",
     "matplotlib>=3.10.9",
     "nautilus-astrochem-code",
     "oras>=0.2.42",
     "pint-xarray>=0.6.1",
-    "platformdirs>=4.10",
-    "rich>=14.3.2",
+    "pydantic>=2.13.4",
     "tyro>=1.0.13",
     "xarray>=2026.4",
 ]
@@ -57,6 +54,7 @@ dev = [
 testing = [
     "pytest>=8.3.4",
     "pytest-clarity>=1.0.1",
+    "pytest-loguru>=0.4.1",
     "pytest-sugar>=1",
 ]
 

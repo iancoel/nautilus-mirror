@@ -45,11 +45,11 @@ select = [
     'FBT', # detect boolean traps
 ]
 ignore = [
-    'COM812', # redundant rule, trailing commas
-    'S101', # https://docs.astral.sh/ruff/rules/assert/
+    'missing-trailing-comma', # redundant rule, trailing commas
+    'assert', # https://docs.astral.sh/ruff/rules/assert/
     'CPY', # (flake8-copyright)[https://docs.astral.sh/ruff/rules/#flake8-copyright-cpy]
-    'PLC0415', # https://docs.astral.sh/ruff/rules/import-outside-top-level
-    'PLC1901',
+    'import-outside-top-level', # https://docs.astral.sh/ruff/rules/import-outside-top-level
+    'compare-to-empty-string',
     # To improve:
     'D',
     'DOC',

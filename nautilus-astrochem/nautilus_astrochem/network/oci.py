@@ -15,8 +15,8 @@ class NautilusNetworkRegistry(oras.provider.Registry):
     def __init__(
         self,
         hostname: str | None = None,
-        insecure: bool = False,  # noqa: FBT001, FBT002
-        tls_verify: bool | str = True,  # noqa: FBT001, FBT002
+        insecure: bool = False,  # ruff: ignore[boolean-type-hint-positional-argument, boolean-default-value-positional-argument]
+        tls_verify: bool | str = True,  # ruff: ignore[boolean-type-hint-positional-argument, boolean-default-value-positional-argument]
         auth_backend: str = 'token',
         package_path: str | None = None,
     ):

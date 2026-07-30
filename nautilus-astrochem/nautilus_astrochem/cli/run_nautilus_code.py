@@ -56,7 +56,7 @@ def nautilus_code(p: NautilusCode):
         logger.info(f'Using structure evolution file at: `{structure_evolution}`.')
         cmd.append(f'--structure_evolution={structure_evolution}')
 
-    if (oneD_static := p.oneD_static) is not None:  # noqa: N806
+    if (oneD_static := p.oneD_static) is not None:  # ruff: ignore[non-lowercase-variable-in-function]
         if not oneD_static.is_file():
             msg = f'1D static file not found: `{oneD_static}`.'
             raise FileNotFoundError(msg)
@@ -79,7 +79,7 @@ class NautilusCode:
 
     structure_evolution: Path | None = None
     """Optional path to a structure evolution file"""
-    oneD_static: Annotated[Path | None, tyro.conf.arg(name='1D-static')] = None  # noqa: N815
+    oneD_static: Annotated[Path | None, tyro.conf.arg(name='1D-static')] = None  # ruff: ignore[mixed-case-variable-in-class-scope]
     """Optional path to a 1D static file"""
 
     output: Annotated[Path, tyro.conf.arg(aliases=['-o'])] = Path('output.nc')

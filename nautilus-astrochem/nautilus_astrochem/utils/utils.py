@@ -3,8 +3,8 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import os
-import subprocess  # noqa: S404
-from subprocess import CompletedProcess  # noqa: S404
+import subprocess  # ruff: ignore[suspicious-subprocess-import]
+from subprocess import CompletedProcess  # ruff: ignore[suspicious-subprocess-import]
 from typing import TYPE_CHECKING, Any, Literal
 
 import tyro
@@ -60,7 +60,7 @@ def fingerprint_network(d: Path) -> str:
         ]
     ]
 
-    hash = hashlib.sha256()  # noqa: A001
+    hash = hashlib.sha256()  # ruff: ignore[builtin-variable-shadowing]
 
     for file in files:
         if not file.exists():
@@ -73,7 +73,7 @@ def fingerprint_network(d: Path) -> str:
         with contextlib.suppress(IsADirectoryError):
             hash.update(file.read_bytes())
 
-    if len(hexdigest := hash.hexdigest()) != 64:  # noqa: PLR2004
+    if len(hexdigest := hash.hexdigest()) != 64:  # ruff: ignore[magic-value-comparison]
         msg = f'Hash length is not 64: {len(hexdigest)}'
         raise ValueError(msg)
 
@@ -92,7 +92,7 @@ def invoke_nautilus(
     with get_nautilus_binary(binary_name) as bin_path:
         bin_str = str(bin_path)
 
-        return subprocess.run([bin_str, *cmd], capture_output=False, text=True, check=True)  # noqa: S603
+        return subprocess.run([bin_str, *cmd], capture_output=False, text=True, check=True)  # ruff: ignore[subprocess-without-shell-equals-true]
 
 
 def tyro_env(var_name: str) -> Any:  # ruff:ignore[any-type]  # pyright: ignore[reportExplicitAny]
