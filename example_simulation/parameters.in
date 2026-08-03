@@ -8,13 +8,6 @@
 !# Line must not be longer than 80 character, but comments can be far
 !# bigger than that, even on line with a parameter to read.
 
-!****************************************************
-!*                    Use Netcdf                    *
-!* If `netcdf_output_file` present, enable its use. *
-!****************************************************
-
-netcdf_output_file = output.nc ! filename for the netcdf file.
-
 !*****************************
 !*   Switch 2/3 phase model  *
 !*****************************

@@ -7,7 +7,7 @@ tasks:
     desc: Create a virtual environment supporting editable installs.
     cmds:
       - cmd: uv venv --clear
-      - cmd: uv pip install meson meson-python uv-dynamic-versioning
+      - cmd: uv pip install meson meson-python ninja uv-dynamic-versioning
       - cmd: uv sync
 
   meson:setup:

@@ -13,36 +13,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
-def check_output_file_exists(filename: Path) -> bool:
-    """Check if the output file exists and return the filename applying default if needed."""
-    if not filename.exists():
-        msg = f'Output file `{filename}` not found. Please run `nautilus-astrochem run` first.'
-        raise FileNotFoundError(msg)
-
-    return True
-
-
-def check_output_file_not_locked(filename: Path) -> bool:
-    """Check if the file is locked"""
-    import fcntl
-
-    if not filename.exists():
-        return True
-
-    with filename.open('rb') as f:
-        try:
-            # Try to acquire a lock on the file
-            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-
-            # If succeeded, release the lock
-            fcntl.flock(f, fcntl.LOCK_UN)
-        except BlockingIOError:
-            return False
-        else:
-            # If no exception was raised, the file is not locked
-            return True
-
-
 def fingerprint_network(d: Path) -> str:
     """This function computes a hash for the network files."""
     if not d.exists() or not d.is_dir():

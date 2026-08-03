@@ -372,10 +372,6 @@ contains
                case ('absolute_tolerance')
                   read (value, '(e12.6)') ABSOLUTE_TOLERANCE
 
-               case ('netcdf_output_file')
-                  netcdf_filename = trim(value)
-                  enable_netcdf_support = .true.
-
                   !Switches
                case ('is_3_phase')
                   read (value, '(i2)') is_3_phase
@@ -599,17 +595,6 @@ contains
       write (10, '(a)') "!# (each value must be separated with at least one space."
       write (10, '(a)') "!# Line must not be longer than 80 character, but comments can be far"
       write (10, '(a)') "!# bigger than that, even on line with a parameter to read."
-      write (10, '(a)') ""
-      write (10, '(a)') "!****************************************************"
-      write (10, '(a)') "!*                    Use Netcdf                    *"
-      write (10, '(a)') "!* If `netcdf_output_file` present, enable its use. *"
-      write (10, '(a)') "!****************************************************"
-      write (10, '(a)') ""
-
-      !if (enable_netcdf_support) then
-      !   write (10, '(a,a,a)') 'netcdf_output_file = ', netcdf_filename, ' ! filename for the netcdf file.'
-      !end if
-      write (10, '(a)') "!netcdf_output_file = output.nc ! filename for the netcdf file."
 
       write (10, '(a)') ""
       write (10, '(a)') "!*****************************"

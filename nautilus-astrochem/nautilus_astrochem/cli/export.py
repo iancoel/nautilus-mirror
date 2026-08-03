@@ -13,7 +13,7 @@ app_export = SubcommandApp()
 
 
 @app_export.command
-def ascii(p: NautilusExportAscii) -> None:  # ruff: ignore[builtin-variable-shadowing]
+def ascii(p: Annotated[NautilusExportAscii, tyro.conf.arg(name='')]) -> None:  # ruff: ignore[builtin-variable-shadowing]
     """Export the netcdf file content to the old ascii format."""
 
     p.load_env()

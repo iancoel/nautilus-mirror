@@ -110,8 +110,8 @@ contains
    subroutine init_netcdf(filename, shapes)
       use netcdf, only: nf90_netcdf4, nf90_create, nf90_enddef, nf90_put_var
 
-      use global_variables, only: grid_sample, species_name, element_name
       use git_infos, only: git_commit => commit
+      use global_variables, only: grid_sample, species_name, element_name
 
       ! Arguments
       character(len=*), intent(in) :: filename

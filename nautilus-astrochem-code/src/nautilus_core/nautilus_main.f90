@@ -645,12 +645,19 @@ contains
    !
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
    subroutine initialisation()
+      use configuration, only: get_default_filenames, get_default_network_filenames, parse_command_arguments_files
       use global_variables
 
       ! Locals
       integer :: i, j ! For loops
       real(double_precision), dimension(:), allocatable :: temp_abundances !< Temporary variable to store abundances summed over all 1D points
       real(double_precision) :: CHASUM
+
+      ! Initialize file names
+      input_filenames = get_default_filenames()
+      network_filenames = get_default_network_filenames()
+      ! Override default using cli args
+      call parse_command_arguments_files(input_filenames, network_filenames)
 
       ! Initializing global time
       current_time = 0.0d0

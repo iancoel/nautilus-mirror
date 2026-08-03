@@ -15,24 +15,7 @@ meson.add_dist_script('version.sh', 'set-dist', meson.project_version())
 
 # Enable python packaging
 if get_option('enable_python')
-    nautilus_pkg_name = 'nautilus_astrochem_code'
-
-    # Install the executables inside the python package so the shared
-    # libraries vendored by auditwheel/delocate resolve via package-relative
-    # paths. Console-script entry points expose them on PATH.
-    py = import('python').find_installation(pure: false)
-    pkg_install_dir = py.get_install_dir(pure: false) / nautilus_pkg_name
-
-    py.install_sources(
-        nautilus_pkg_name / '__init__.py',
-        nautilus_pkg_name / 'cli.py',
-        subdir: nautilus_pkg_name,
-    )
-
-    summary(
-        {'binaries installed to': pkg_install_dir},
-        section: 'Python packaging',
-    )
+    subdir('nautilus_astrochem_code')
 else
     pkg_install_dir = get_option('bindir')
 endif

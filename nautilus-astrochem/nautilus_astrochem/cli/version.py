@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Annotated
 
+import tyro
 from loguru import logger
 
 
-def nautilus_version(p: NautilusVersion):
+def nautilus_version(p: Annotated[NautilusVersion, tyro.conf.arg(name='')]):
     """Print the version of the package."""
     import importlib.metadata
 

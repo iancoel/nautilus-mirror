@@ -32,9 +32,12 @@ dependencies = [
     "loguru>=0.7.3",
     "matplotlib>=3.10.9",
     "nautilus-astrochem-code",
+    "numpy>=2.4.6",
     "oras>=0.2.42",
     "pint-xarray>=0.6.1",
     "pydantic>=2.13.4",
+    "pydantic-numpy>=8.0.1",
+    "pyvalem>=2.8",
     "tyro>=1.0.13",
     "xarray>=2026.4",
 ]
@@ -47,26 +50,11 @@ homepage = "https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus"
 repository = "https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus"
 
 
-[dependency-groups]
-dev = [
-    "jupyter>=1.1.1",
-]
-testing = [
-    "pytest>=8.3.4",
-    "pytest-clarity>=1.0.1",
-    "pytest-loguru>=0.4.1",
-    "pytest-sugar>=1",
-]
-
-
 [tool.hatch]
 
 [tool.hatch.version]
 source = "uv-dynamic-versioning"
 
-
-[tool.uv]
-default-groups = [ "dev", "testing" ]
 
 [tool.uv.sources]
 nautilus-astrochem-code = { workspace = true }

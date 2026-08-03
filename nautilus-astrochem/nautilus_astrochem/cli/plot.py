@@ -8,9 +8,8 @@ from typing import Annotated, Literal
 
 import tyro
 from loguru import logger
+from nautilus_astrochem_code.binaries.utils import check_output_file_exists
 from tyro.extras import SubcommandApp
-
-from nautilus_astrochem.utils.utils import check_output_file_exists
 
 app_plot = SubcommandApp()
 
@@ -33,7 +32,7 @@ def save_figure(fig, filename: str | None = None, *, use_buffer: bool = False, *
 
 
 @app_plot.command
-def abundances(p: NautilusPlotAbundances):
+def abundances(p: Annotated[NautilusPlotAbundances, tyro.conf.arg(name='')]):
     """Plot the evolution of abundances for a set of species."""
     import matplotlib.pyplot as plt
     import xarray as xr
@@ -82,7 +81,7 @@ def abundances(p: NautilusPlotAbundances):
 
 
 @app_plot.command
-def elemental_abundances(p: NautilusPlotElementalAbundances):
+def elemental_abundances(p: Annotated[NautilusPlotElementalAbundances, tyro.conf.arg(name='')]):
     """Plot the evolution of abundances for a set of elemental species."""
     import matplotlib.pyplot as plt
     import pint_xarray  # ruff:ignore[unused-import]  # pyright: ignore[reportUnusedImport]
@@ -134,7 +133,7 @@ def elemental_abundances(p: NautilusPlotElementalAbundances):
 
 
 @app_plot.command
-def reactions(p: NautilusPlotReactions):
+def reactions(p: Annotated[NautilusPlotReactions, tyro.conf.arg(name='')]):
     """Plot the major destructive and productive reactions for a given species."""
     import matplotlib.pyplot as plt
     import pint_xarray  # ruff:ignore[unused-import]  # pyright: ignore[reportUnusedImport]
@@ -252,9 +251,6 @@ class NautilusPlotAbundances:
     tmin: int | None = None
     """Index of the beginning of the output"""
 
-    ext: Literal['png', 'svg'] | str = 'png'  # ruff:ignore[redundant-literal-union]
-    """Extension for the output files"""
-
     col: Literal['spatial', 'species', 'time'] | None = 'spatial'
     """Faceting to use for columns"""
     row: Literal['spatial', 'species', 'time'] | None = None
@@ -270,15 +266,18 @@ class NautilusPlotAbundances:
     yscale: Literal['linear', 'log'] = 'log'
     """y-axis scale to use"""
 
-    grid: bool = True
+    ext: Literal['png', 'svg'] | str = 'png'  # ruff:ignore[redundant-literal-union]
+    """Extension for the output files"""
+
+    grid: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
     """Show the grid"""
     marker: str | None = None
     """Marker to use for the points"""
 
-    interactive: Annotated[bool, tyro.conf.arg(aliases=['-i'])] = False
+    interactive: Annotated[bool, tyro.conf.arg(aliases=['-i']), tyro.conf.FlagCreatePairsOff] = False
     """Show the plot in a window"""
 
-    buffer: bool = False
+    buffer: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
     """Allow to output the plot using a buffer to display them on stdout."""
 
     def load_env(self):
@@ -314,9 +313,6 @@ class NautilusPlotElementalAbundances:
     tmin: int | None = None
     """Index of the beginning of the output"""
 
-    ext: Literal['png', 'svg'] | str = 'png'  # ruff:ignore[redundant-literal-union]
-    """Extension for the output files"""
-
     col: Literal['spatial', 'elemental_species', 'time'] | None = 'spatial'
     """Faceting to use for columns"""
     row: Literal['spatial', 'elemental_species', 'time'] | None = None
@@ -332,15 +328,18 @@ class NautilusPlotElementalAbundances:
     yscale: Literal['linear', 'log'] = 'log'
     """y-axis scale to use"""
 
-    grid: bool = True
+    ext: Literal['png', 'svg'] | str = 'png'  # ruff:ignore[redundant-literal-union]
+    """Extension for the output files"""
+
+    grid: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
     """Show the grid"""
     marker: str | None = None
     """Marker to use for the points"""
 
-    interactive: Annotated[bool, tyro.conf.arg(aliases=['-i'])] = False
+    interactive: Annotated[bool, tyro.conf.arg(aliases=['-i']), tyro.conf.FlagCreatePairsOff] = False
     """Show the plot in a window"""
 
-    buffer: bool = False
+    buffer: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
     """Allow to output the plot using a buffer to display them on stdout."""
 
     def load_env(self):
@@ -372,9 +371,6 @@ class NautilusPlotReactions:
     percent: bool = True
     """Plot the rates as percentages"""
 
-    ext: Literal['png', 'svg'] | str = 'png'  # ruff:ignore[redundant-literal-union]
-    """Extension for the output files"""
-
     col: Literal['spatial', 'species'] = 'spatial'
     """Faceting to use for columns"""
     row: Literal['spatial', 'species'] = 'species'
@@ -385,15 +381,18 @@ class NautilusPlotReactions:
     yscale: Literal['linear', 'log'] = 'linear'
     """y-axis scale to use"""
 
-    grid: bool = True
+    ext: Literal['png', 'svg'] | str = 'png'  # ruff:ignore[redundant-literal-union]
+    """Extension for the output files"""
+
+    grid: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
     """Show the grid"""
     marker: str | None = None
     """Marker to use for the points"""
 
-    interactive: Annotated[bool, tyro.conf.arg(aliases=['-i'])] = False
+    interactive: Annotated[bool, tyro.conf.arg(aliases=['-i']), tyro.conf.FlagCreatePairsOff] = False
     """Show the plot in a window"""
 
-    buffer: bool = False
+    buffer: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
     """Allow to output the plot using a buffer to display them on stdout."""
 
     def load_env(self):

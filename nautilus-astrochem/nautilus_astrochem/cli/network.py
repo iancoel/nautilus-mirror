@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Annotated
 
+import tyro
 from loguru import logger
 from tyro.extras import SubcommandApp
 
@@ -12,7 +14,7 @@ app_network = SubcommandApp()
 
 
 @app_network.command(name='list')
-def network_list(p: NautilusNetworkList):
+def network_list(p: Annotated[NautilusNetworkList, tyro.conf.arg(name='')]):
     """List available networks in the registry."""
     logger.debug(p)
 
@@ -24,7 +26,7 @@ def network_list(p: NautilusNetworkList):
 
 
 @app_network.command(name='pull')
-def network_pull(p: NautilusNetworkPull):
+def network_pull(p: Annotated[NautilusNetworkPull, tyro.conf.arg(name='')]):
     """Pull a network from the registry into the current directory."""
     logger.debug(p)
 
@@ -34,7 +36,7 @@ def network_pull(p: NautilusNetworkPull):
 
 
 @app_network.command(name='push')
-def network_push(p: NautilusNetworkPush):
+def network_push(p: Annotated[NautilusNetworkPush, tyro.conf.arg(name='')]):
     """Push a local network directory to the registry."""
     from nautilus_astrochem.network.utils import NautilusNetwork
 

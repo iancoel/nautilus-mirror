@@ -8,9 +8,8 @@ from typing import TYPE_CHECKING, Annotated
 import tyro
 import xarray as xr
 from loguru import logger
+from nautilus_astrochem_code.binaries.utils import check_output_file_exists
 from tyro.extras import SubcommandApp
-
-from nautilus_astrochem.utils.utils import check_output_file_exists
 
 if TYPE_CHECKING:
     from xarray.core.dataarray import DataArray

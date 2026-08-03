@@ -5,17 +5,16 @@ Allow properly documenting CLI options.
 import os
 import sys
 
-import tyro
 from loguru import logger
+from nautilus_astrochem_code.binaries import nautilus_code, nautilus_rates
 from tyro.extras import SubcommandApp
 
+from .clean import clean as app_clean
 from .export import app_export
 from .extract import app_extract
 from .init import nautilus_init
 from .network import app_network
 from .plot import app_plot
-from .run_nautilus_code import nautilus_code
-from .run_nautilus_rates import nautilus_rates
 from .version import nautilus_version
 
 app = SubcommandApp()
@@ -30,8 +29,9 @@ def main():
         logger.remove()
         logger.add(sys.stderr, format='<level>{level} - {message}</level>')
 
-    app.command(nautilus_code, name='run', is_default=True)  # pyright: ignore[reportCallIssue, reportArgumentType]
+    app.command(nautilus_code, name='run')  # pyright: ignore[reportCallIssue, reportArgumentType]
     app.command(nautilus_rates, name='run-rates')  # pyright: ignore[reportCallIssue, reportArgumentType]
+    app.command(app_clean, name='clean')  # pyright: ignore[reportCallIssue, reportArgumentType]
 
     app.command(app_plot, name='plot', help='Plot data from output.')
 
@@ -44,7 +44,7 @@ def main():
     app.command(nautilus_version, name='version')  # pyright: ignore[reportCallIssue, reportArgumentType]
 
     try:
-        app.cli(config=(tyro.conf.OmitArgPrefixes,), prog='nautilus-astrochem')
+        app.cli(prog='nautilus-astrochem')
     except Exception as e:
         if enable_traceback is True:
             raise

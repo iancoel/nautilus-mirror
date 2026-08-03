@@ -9,17 +9,10 @@ The added benefit is that the code python and fortran are recompiled when import
 
 from __future__ import annotations
 
-import os
 import sys
-from contextlib import contextmanager
-from importlib import resources
-from typing import TYPE_CHECKING, Literal
 
+import tyro
 from loguru import logger
-
-if TYPE_CHECKING:
-    from collections.abc import Generator
-    from pathlib import Path
 
 
 def setup_loguru():
@@ -28,46 +21,64 @@ def setup_loguru():
     logger.add(sys.stderr, format='<level>{message}</level>')
 
 
-def get_version() -> str:
-    """Get the version of the package."""
-    import importlib.metadata
-
-    return importlib.metadata.version('nautilus-astrochem-code')
+setup_loguru()
 
 
-@contextmanager
-def get_nautilus_binary(binary_name: Literal['nautilus_code', 'nautilus_rates_netcdf']) -> Generator[Path]:
-    """Get the path to a nautilus binary from the package.
+def invoke_nautilus_code():
+    from .binaries import NautilusCode, nautilus_code
 
-    Log the path and version of the binary.
-    """
-    binary = resources.files(__package__).joinpath(binary_name)
-    with resources.as_file(binary) as bin_path:
-        if not os.access(bin_path, os.X_OK):
-            bin_path.chmod(0o755)
+    p = tyro.cli(
+        NautilusCode,
+        config=(tyro.conf.OmitArgPrefixes,),
+        prog='nautilus_code',
+        description="""Call `nautilus_code`.""",
+    )
+    p.subprocess = False
 
-        logger.debug(f'Using `{binary_name}` -> {bin_path} [{get_version()}]')
-        yield bin_path
-
-
-def _invoke_nautilus_binary(binary_name: Literal['nautilus_code', 'nautilus_rates_netcdf']) -> None:
-    """Invoke a nautilus binary by reusing the current process."""
-    with get_nautilus_binary(binary_name) as bin_path:
-        bin_str = str(bin_path)
-        # replace this process rather than spawning a child:
-        # correct exit code, correct signal forwarding (Ctrl+C, SIGTERM), no double process
-        os.execv(bin_str, [bin_str, *sys.argv[1:]])  # ruff: ignore[start-process-with-no-shell]
+    nautilus_code(p)
 
 
-def invoke_nautilus_code() -> None:
-    """Entrypoint for the nautilus_code binary."""
-    setup_loguru()
+def invoke_nautilus_rates():
+    from .binaries import NautilusRates, nautilus_rates
 
-    _invoke_nautilus_binary('nautilus_code')
+    p = tyro.cli(
+        NautilusRates,
+        config=(tyro.conf.OmitArgPrefixes,),
+        prog='nautilus_rates',
+        description="""Call `nautilus_rates`.""",
+    )
+    p.subprocess = False
+
+    nautilus_rates(p)
 
 
-def invoke_nautilus_rates() -> None:
-    """Entrypoint for the nautilus_rates_netcdf binary."""
-    setup_loguru()
+def invoke_nautilus_outputs():
+    from .binaries.nautilus_ascii import nautilus_ascii_binary
 
-    _invoke_nautilus_binary('nautilus_rates_netcdf')
+    logger.warning('Using binary for nautilus ascii outputs, no cli support')
+
+    nautilus_ascii_binary('nautilus_outputs')
+
+
+def invoke_nautilus_select_outputs():
+    from .binaries.nautilus_ascii import nautilus_ascii_binary
+
+    logger.warning('Using binary for nautilus ascii outputs, no cli support')
+
+    nautilus_ascii_binary('nautilus_select_outputs')
+
+
+def invoke_nautilus_major_reactions():
+    from .binaries.nautilus_ascii import nautilus_ascii_binary
+
+    logger.warning('Using binary for nautilus ascii outputs, no cli support')
+
+    nautilus_ascii_binary('nautilus_major_reactions')
+
+
+def invoke_nautilus_trace_major():
+    from .binaries.nautilus_ascii import nautilus_ascii_binary
+
+    logger.warning('Using binary for nautilus ascii outputs, no cli support')
+
+    nautilus_ascii_binary('nautilus_trace_major')

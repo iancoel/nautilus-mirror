@@ -3,13 +3,14 @@ from __future__ import annotations
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
-from typing import TYPE_CHECKING, ClassVar, Literal, Self
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, Self, cast, get_args, get_origin
 
 from loguru import logger
 from pydantic import BaseModel, ConfigDict, field_serializer, model_validator
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator, Iterator
+    from io import TextIOWrapper
 
     from pydantic.fields import FieldInfo
 
@@ -78,7 +79,7 @@ computed_hocuk: computes the dust temperature using the approximation from Hocuk
             is_h2_adhoc_form := self.is_h2_adhoc_form
         ) is False:
             logger.warning(
-                f'`{is_grain_reactions=}` is not compatible with `{is_h2_adhoc_form=}`, the code will behave as `is_h2_adhoc_form=True`'
+                f'`{is_grain_reactions=}` is not compatible with `{is_h2_adhoc_form=}`, the code will behave as `is_h2_adhoc_form=True`'  # ruff: ignore[line-too-long]
             )
 
         return self
@@ -273,7 +274,7 @@ we advise using a slightly larger value of {recommended_thickness:.3E} to limit 
         return self
 
     @contextmanager
-    def as_file(self, *, delete: bool = True):
+    def as_file(self, *, delete: bool = True) -> Generator[Path]:
         """Yield the path to a temporary file for `parameters.in`.
         The file is deleted when the context manager exits.
 
@@ -288,6 +289,82 @@ we advise using a slightly larger value of {recommended_thickness:.3E} to limit 
 
     def get_unset(self) -> dict:
         return self.model_dump(exclude_unset=True, exclude_defaults=True)
+
+    @classmethod
+    def from_file(cls, path: str | Path) -> Parameters:
+        """Parse a `parameters.in` file into a `Parameters` instance."""
+        with Path(path).open(encoding='utf-8') as f:
+            return parse_parameters_content(f)
+
+
+def parse_parameters_content(f: TextIOWrapper) -> Parameters:  # ruff: ignore[complex-structure]
+    UNMODELED_KEYS = {'netcdf_output_file'}  # ruff: ignore[non-lowercase-variable-in-function]
+
+    # field name -> (group attribute name on Parameters, submodel class)
+    FIELD_TO_GROUP: dict[str, tuple[str, type[BaseModel]]] = {  # ruff: ignore[non-lowercase-variable-in-function]
+        field_name: (group_name, cast('type[BaseModel]', group_info.annotation))
+        for group_name, group_info in Parameters.model_fields.items()
+        for field_name in cast('type[BaseModel]', group_info.annotation).model_fields
+    }
+
+    def coerce_value(field_info: FieldInfo, raw: str) -> Any:  # ruff: ignore[any-type, too-many-return-statements]  # pyright: ignore[reportExplicitAny]
+        annotation = field_info.annotation
+
+        if get_origin(annotation) is Literal:
+            sample = get_args(annotation)[0]
+            if isinstance(sample, bool):
+                return bool(int(raw))
+            if isinstance(sample, int):
+                return int(raw)
+            return raw
+
+        if annotation is bool:
+            return bool(int(raw))
+        if annotation is int:
+            return int(raw)
+        if annotation is float:
+            return float(raw.replace('D', 'E').replace('d', 'e'))
+
+        return raw
+
+    # Transform file as dict of keys -> values.
+    raw_values: dict[str, str] = {}
+    for raw_line in f:
+        line = raw_line.split('!', 1)[0]
+
+        if '=' not in line or line.strip() == '':
+            continue
+
+        # Extract key, value
+        key, _, value = line.partition('=')
+        key = key.strip()
+        value = value.strip()
+
+        raw_values[key] = value
+
+    group_kwargs: dict[str, dict[str, Any]] = {  # pyright: ignore[reportExplicitAny]
+        group_name: {} for group_name in Parameters.model_fields
+    }
+
+    for key, value in raw_values.items():
+        if key in UNMODELED_KEYS:
+            continue
+
+        target = FIELD_TO_GROUP.get(key)
+        if target is None:
+            logger.warning(f'Unknown parameter `{key}` in parameters.in, ignoring it')
+            continue
+
+        group_name, model_cls = target
+        field_info = model_cls.model_fields[key]
+        group_kwargs[group_name][key] = coerce_value(field_info, value)
+
+    return Parameters(
+        features_flags=FeaturesFlags(**group_kwargs['features_flags']),
+        gas_parameters=GasParameters(**group_kwargs['gas_parameters']),
+        grain_parameters=GrainParameters(**group_kwargs['grain_parameters']),
+        simulation_parameters=SimulationParameters(**group_kwargs['simulation_parameters']),
+    )
 
 
 def generate_parameters_content(p: Parameters) -> Iterator[str]:
@@ -340,15 +417,6 @@ def generate_parameters_content(p: Parameters) -> Iterator[str]:
 !# (each value must be separated with at least one space.
 !# Line must not be longer than 80 character, but comments can be far
 !# bigger than that, even on line with a parameter to read.
-"""
-
-    yield """
-!****************************************************
-!*                    Use Netcdf                    *
-!* If `netcdf_output_file` present, enable its use. *
-!****************************************************
-
-netcdf_output_file = output.nc ! filename for the netcdf file.
 """
 
     yield """

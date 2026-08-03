@@ -44,7 +44,7 @@ In the directory where the code is:
 - If the code is not compiled yet or just to be sure:
 
     ```shell
-    uv venv && uv pip install meson-python # Editable build issues
+    uv venv && uv pip install meson-python ninja # Editable build issues
     uv sync # install the virtual environment
     cd nautilus-astrochem-code # Go to the fortran src directory
     meson setup buildDir --reconfigure --wipe  --buildtype=debugoptimized # or release

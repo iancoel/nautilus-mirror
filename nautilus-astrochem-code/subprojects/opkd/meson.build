@@ -14,8 +14,6 @@ project(
     ],
 )
 
-use_blas = get_option('use_blas')
-
 # Compiler-specific flags
 if meson.get_compiler('fortran').get_id() == 'gcc'
     args = []
@@ -35,22 +33,85 @@ endif
 sources = files('opkdmain.f90', 'opkda1.f90', 'opkda2.f90', 'opkda2-linpack.f90')
 
 # define blas dependency
-blas_dep = dependency(
-    'blas',
-    required: use_blas.enabled(),  # if `true`, hard constraint
-)
+blas_choice = get_option('blas')
+have_blas = false
+blas_dep = disabler()
 
-if not blas_dep.found() or use_blas.disabled()
-    # add blas alternative
-    warning('Not using system blas implementation')
+
+if blas_choice == 'none'
+    # explicitly disabled — leave have_blas false, blas_dep unset
+
+elif blas_choice == 'openblas'
+    blas_dep = dependency('openblas', required: true)
+    have_blas = true
+
+elif blas_choice == 'mkl'
+    blas_dep = dependency('mkl-dynamic-lp64-seq', required: false)
+    if not blas_dep.found()
+        blas_dep = dependency(
+            'MKL',
+            method: 'cmake',
+            modules: ['MKL::MKL'],
+            required: true,
+        )
+    endif
+    have_blas = true
+
+elif blas_choice == 'accelerate'
+    if host_machine.system() != 'darwin'
+        error('Accelerate is only available on macOS')
+    endif
+    blas_dep = dependency('Accelerate', required: true)
+    have_blas = true
+
+elif blas_choice == 'flexiblas'
+    blas_dep = dependency('flexiblas', required: true)
+    have_blas = true
+
+elif blas_choice == 'blis'
+    blas_dep = dependency('blis', required: true)
+    have_blas = true
+
+elif blas_choice == 'netlib'
+    blas_dep = dependency('blas', required: true)
+    have_blas = true
+
+elif blas_choice == 'auto'
+    foreach name : ['openblas', 'flexiblas', 'mkl-dynamic-lp64-seq', 'blis']
+        if not blas_dep.found()
+            blas_dep = dependency(name, required: false)
+        endif
+
+    endforeach
+
+    if not blas_dep.found() and host_machine.system() == 'darwin'
+        blas_dep = dependency('Accelerate', required: false)
+    endif
+
+    if not blas_dep.found()
+        blas_dep = dependency('blas', required: false)        # soft fallback now
+    endif
+
+    have_blas = blas_dep.found()
+    if not have_blas
+        warning('No BLAS implementation found; building without BLAS support')
+    endif
+endif
+
+if not have_blas
+    warning('Not using system BLAS implementation')
     sources += files('opkda2-blas.f90')
+endif
+
+if have_blas
+    summary('Using BLAS', blas_dep, section: 'opkd')
 endif
 
 # create library
 opkd_lib = library(
     'opkd',
     sources,
-    dependencies: (blas_dep.found() and not use_blas.disabled()) ? [blas_dep] : [],
+    dependencies: have_blas ? [blas_dep] : [],
 )
 
 # expose dependency

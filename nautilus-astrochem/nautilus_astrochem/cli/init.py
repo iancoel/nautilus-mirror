@@ -14,7 +14,7 @@ from nautilus_astrochem.inputs import (
 )
 
 
-def nautilus_init(p: NautilusInit):
+def nautilus_init(p: Annotated[NautilusInit, tyro.conf.arg(name='')]):
     """Initialize a nautilus simulation, with default parameters. [BETA]"""
     logger.debug(p)
 

@@ -3,8 +3,8 @@
 version: "3"
 
 vars:
-  PYTHON_T_VERSIONS: '3.14.6'
-  PYTHON_VERSIONS: '3.11.9 3.12.10 3.13.14 {{.PYTHON_T_VERSIONS}}'
+  PYTHON_T_VERSIONS: '' # '3.14.6'
+  PYTHON_VERSIONS: '3.11.9' # '3.12.10 3.13.14 {{.PYTHON_T_VERSIONS}}'
 
 tasks:
   sdist:
@@ -18,8 +18,8 @@ tasks:
     desc: Build wheels for all supported platforms.
 
     cmds:
-      - task: build:cibuildwheel:linux:auto64
-      - task: build:cibuildwheel:linux:aarch64
+      - task: cibuildwheel:linux:auto64
+      - task: cibuildwheel:linux:aarch64
   cibuildwheel:macOS:prepare:
     desc: Prepare macOS.
     cmds:

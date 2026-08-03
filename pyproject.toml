@@ -1,19 +1,27 @@
 [dependency-groups]
 dev = [
     "basedpyright>=1.39.9",
-    "meson>=1.11,<2",
-    "meson-python>=0.20,<1",
-    "uv-dynamic-versioning>=0.13",
 ]
 docs = [
     "markdown-exec[ansi]>=1.12.3",
     "zensical>=0.0.51",
 ]
-testing = []
+notebook = [
+    "jupyter>=1.1.1",
+    "nautilus-astrochem",
+    "nautilus-astrochem-code",
+]
+testing = [
+    "pytest>=8.3.4",
+    "pytest-clarity>=1.0.1",
+    "pytest-cov>=7.1",
+    "pytest-loguru>=0.4.1",
+    "pytest-sugar>=1",
+]
 
 
 [tool.uv]
-default-groups = [ "dev", "testing", "docs" ]
+default-groups = [ "dev", "testing", "docs", "notebook" ]
 no-build-isolation-package = [ "nautilus-astrochem-code" ]
 package = false
 
@@ -21,7 +29,14 @@ package = false
 # From nautilus-astrochem-code, add support for editable wheel
 nautilus-astrochem-code = [ "meson", "meson-python", "uv-dynamic-versioning" ]
 
+[[tool.uv.index]]
+name = "testpypi"
+url = "https://test.pypi.org/simple/"
+publish-url = "https://test.pypi.org/legacy/"
+explicit = true
+
 [tool.uv.sources]
+nautilus-astrochem = { workspace = true }
 nautilus-astrochem-code = { workspace = true }
 
 [tool.uv.workspace]

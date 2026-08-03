@@ -9,7 +9,7 @@ import tyro
 from loguru import logger
 
 
-def clean(p: NautilusClean):
+def clean(p: Annotated[NautilusClean, tyro.conf.arg(name='')]):
     """Clean intermediary files from a nautilus simulation.
     Only if `parameters.in` exist.
     """

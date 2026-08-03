@@ -100,8 +100,6 @@ program Gasgrain
    use shielding
    use utilities
 
-   use configuration, only: get_default_filenames, get_default_network_filenames, parse_command_arguments_files
-
    implicit none(type, external)
 
    ! Parameters for DLSODES. RTOL is the RELATIVE_ABUNDANCE parameter in global_variables.f90
@@ -125,12 +123,6 @@ program Gasgrain
    real(double_precision) :: code_start_time, code_current_time, code_elapsed_time !< cpu time in seconds, allowing to predict the expected ending time of the simulation
 
    integer :: i, x_i !< For loops
-
-   ! Initialize file names
-   input_filenames = get_default_filenames()
-   network_filenames = get_default_network_filenames()
-   ! Override default using cli args
-   call parse_command_arguments_files(input_filenames, network_filenames)
 
    call initialisation()
 
