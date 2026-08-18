@@ -15,7 +15,7 @@ option(
 option(
     'enable_doxygen',
     type: 'boolean',
-    value: true,
+    value: false,
     description: 'Build the doxygen documentation',
 )
 

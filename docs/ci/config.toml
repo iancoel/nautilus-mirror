@@ -1,18 +1,32 @@
 concurrent = 1
 
 [[runners]]
-  # ...
-  executor = "custom"
-  builds_dir = "/Users/admin/builds" # directory inside the VM
-  cache_dir = "/Users/admin/cache"
-  [runners.feature_flags]
-    FF_RESOLVE_FULL_TLS_CHAIN = false
-  [runners.custom]
-    config_exec = "gitlab-tart-executor"
-    config_args = ["config"]
-    prepare_exec = "sudo"
-    prepare_args = ["-E", "gitlab-tart-executor", "prepare", "--user", "alexandre", "--concurrency", "2", "--cpu", "auto", "--memory", "auto"]
-    run_exec = "sudo"
-    run_args = ["-E", "gitlab-tart-executor", "run", "--user", "alexandre"]
-    cleanup_exec = "gitlab-tart-executor"
-    cleanup_args = ["cleanup"]
+# ...
+executor   = 'custom'
+builds_dir = '/Users/admin/builds'  # directory inside the VM
+cache_dir  = '/Users/admin/cache'
+
+[runners.feature_flags]
+FF_RESOLVE_FULL_TLS_CHAIN = false
+
+[runners.custom]
+config_exec  = 'gitlab-tart-executor'
+config_args  = ['config']
+prepare_exec = 'sudo'
+prepare_args = [
+  '-E',
+  'gitlab-tart-executor',
+  'prepare',
+  '--user',
+  'alexandre',
+  '--concurrency',
+  '2',
+  '--cpu',
+  'auto',
+  '--memory',
+  'auto'
+]
+run_exec     = 'sudo'
+run_args     = ['-E', 'gitlab-tart-executor', 'run', '--user', 'alexandre']
+cleanup_exec = 'gitlab-tart-executor'
+cleanup_args = ['cleanup']

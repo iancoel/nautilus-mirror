@@ -1,18 +1,18 @@
 [workspace]
-channels = ["https://prefix.dev/conda-forge"]
-name = "nautilus-workspace"
+channels = ['https://prefix.dev/conda-forge']
+name     = 'nautilus-workspace'
 
-platforms = ["linux-64", "linux-aarch64", "osx-arm64", "osx-64"]
+platforms = ['linux-64', 'linux-aarch64', 'osx-arm64', 'osx-64']
 
 [dependencies]
-python = ">=3.11,<3.12"
+python = '>=3.11,<3.12'
 
-git = ">=2.55.0,<3"
-pkg-config = ">=0.29.2,<0.30"
-gfortran = "*"
+git        = '>=2.55.0,<3'
+pkg-config = '>=0.29.2,<0.30'
+gfortran   = '*'
 
-meson = ">=1.11.1,<2"
+meson = '>=1.11.1,<2'
 
-netcdf-fortran = ">=4.6.3,<5"
-libblas = ">=3.11.0,<4"
-blas-devel = ">=3.11.0,<4"
+netcdf-fortran = '>=4.6.3,<5'
+libblas        = '>=3.11.0,<4'
+blas-devel     = '>=3.11.0,<4'

@@ -3,9 +3,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import os
-import subprocess  # ruff: ignore[suspicious-subprocess-import]
-from subprocess import CompletedProcess  # ruff: ignore[suspicious-subprocess-import]
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any
 
 import tyro
 
@@ -48,21 +46,6 @@ def fingerprint_network(d: Path) -> str:
         raise ValueError(msg)
 
     return hexdigest
-
-
-def invoke_nautilus(
-    binary_name: Literal['nautilus_code', 'nautilus_rates_netcdf'], cmd: list[str]
-) -> CompletedProcess[str]:
-    """
-    Invoke a nautilus executable
-    """
-
-    from nautilus_astrochem_code import get_nautilus_binary
-
-    with get_nautilus_binary(binary_name) as bin_path:
-        bin_str = str(bin_path)
-
-        return subprocess.run([bin_str, *cmd], capture_output=False, text=True, check=True)  # ruff: ignore[subprocess-without-shell-equals-true]
 
 
 def tyro_env(var_name: str) -> Any:  # ruff:ignore[any-type]  # pyright: ignore[reportExplicitAny]

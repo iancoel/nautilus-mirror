@@ -1,0 +1,19 @@
+repos:
+  # Fortran
+  - repo: https://github.com/PlasmaFAIR/fortitude-pre-commit
+    rev: v0.9.2
+    hooks:
+      - id: fortitude
+        args: [ '--config-file=.fortitude.toml', '--fix' ]
+  - repo: https://github.com/fortran-lang/fprettify
+    rev: v0.3.7
+    hooks:
+      - id: fprettify
+        args: [ '-c', '.fprettify.yaml', '-r', 'nautilus-astrochem-code/src' ]
+  - repo: https://github.com/trim21/pre-commit-mirror-meson
+    rev: v1.12.0
+    hooks:
+      - id: meson-fmt
+        args: [ '--inplace', '--recursive' ]
+      - id: meson-fmt
+        args: [ '--check-only', '--recursive' ]

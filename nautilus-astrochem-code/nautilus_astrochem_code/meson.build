@@ -1,3 +1,11 @@
+# Enable python packaging
+
+## Fast exit
+if not get_option('enable_python')
+    pkg_install_dir = get_option('bindir')
+    subdir_done()
+endif
+
 nautilus_pkg_name = 'nautilus_astrochem_code'
 nautilus_pkg_pure = false
 

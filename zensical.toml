@@ -6,6 +6,23 @@ repo_name = 'Nautilus gas-grain code for astrochemistry'
 repo_url  = 'https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus'
 edit_uri  = 'edit/main/docs/'
 
+nav = [
+  { 'Introduction' = [
+    'index.md',
+    'project-structure.md',
+    'dependencies.md',
+    { 'Compilation/ Installation' = [
+      'compilation-installation/index.md',
+      'compilation-installation/build-options.md',
+      'compilation-installation/manual-compilation.md'
+    ] },
+    'usage.md',
+    'documentation.md',
+  ] },
+  { 'Testing / Validation' = ['testing/index.md'] },
+  { 'CI' = ['ci/index.md'] },
+  { 'Authoring' = ['authoring/index.md', 'authoring/admonition.md', 'authoring/macros.md'] }
+]
 
 extra_javascript = [
   '_extra/js/extra.js',
@@ -20,6 +37,10 @@ extra_css        = [
 icon = 'fontawesome/brands/gitlab'
 link = 'https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus'
 name = 'nautilus-astrochem'
+
+[[project.extra.social]]
+icon = 'fontawesome/brands/python'
+link = 'https://pypi.org/project/nautilus-astrochem/'
 
 [project.theme]
 variant = 'modern'  # 'classic' or 'modern'
@@ -110,9 +131,17 @@ invalid_link_anchors = true  # anchor does not exist
 [project.markdown_extensions.md_in_html]
 
 [project.markdown_extensions.toc]
-permalink = true
+permalink = '⚓︎'
 
+# https://zensical.org/docs/setup/extensions/python-markdown-extensions/#caret-mark-tilde
 [project.markdown_extensions.pymdownx.caret]
+
+# See: https://facelessuser.github.io/pymdown-extensions/extensions/caret/
+[project.markdown_extensions.pymdownx.mark]
+
+# See: https://facelessuser.github.io/pymdown-extensions/extensions/mark/
+[project.markdown_extensions.pymdownx.tilde]
+# See: https://facelessuser.github.io/pymdown-extensions/extensions/tilde/
 
 [project.markdown_extensions.pymdownx.details]
 
@@ -125,8 +154,6 @@ emoji_index     = 'zensical.extensions.emoji.twemoji'
 [project.markdown_extensions.pymdownx.keys]
 
 [project.markdown_extensions.pymdownx.magiclink]
-
-[project.markdown_extensions.pymdownx.mark]
 
 [project.markdown_extensions.pymdownx.smartsymbols]
 
@@ -145,8 +172,6 @@ kwds   = { case = 'lower' }
 [project.markdown_extensions.pymdownx.tasklist]
 custom_checkbox = true
 
-[project.markdown_extensions.pymdownx.tilde]
-
 [project.markdown_extensions.pymdownx.snippets]
 base_path   = ['.']
 check_paths = true
@@ -157,11 +182,51 @@ smart_enable = 'all'
 
 [project.markdown_extensions.pymdownx.blocks]
 caption = {}
-tab     = { alternate_style = true }
-details = {}
+
+[project.markdown_extensions.pymdownx.blocks.details]
+types = [
+  { name = 'details-note', class = 'note' },
+  { name = 'details-abstract', class = 'abstract' },
+  { name = 'details-info', class = 'info' },
+  { name = 'details-tip', class = 'tip' },
+  { name = 'details-success', class = 'success' },
+  { name = 'details-question', class = 'question' },
+  { name = 'details-warning', class = 'warning' },
+  { name = 'details-failure', class = 'failure' },
+  { name = 'details-danger', class = 'danger' },
+  { name = 'details-bug', class = 'bug' },
+  { name = 'details-example', class = 'example' },
+  { name = 'details-quote', class = 'quote' },
+]
 
 [project.markdown_extensions.pymdownx.blocks.admonition]
-types = ['note', 'attention', 'caution', 'danger', 'error', 'tip', 'hint', 'warning', 'important', 'info', 'question']
+types = [
+  'note',
+  'abstract',
+  'info',
+  'tip',
+  'success',
+  'question',
+  'warning',
+  'failure',
+  'danger',
+  'bug',
+  'example',
+  'quote',
+  'userdoc'
+]
+
+[project.markdown_extensions.pymdownx.blocks.tab]
+alternate_style     = true
+combine_header_slug = true
+
+[project.markdown_extensions.pymdownx.blocks.tab.slugify]
+# Content links for tab use nice slug
+object = 'pymdownx.slugs.slugify'
+kwds   = { case = 'lower' }
+
+[project.markdown_extensions.pymdownx.quotes]
+callouts = true
 
 ## Extension
 [project.markdown_extensions.pymdownx.arithmatex]
@@ -175,6 +240,11 @@ pygments_lang_class = true      # Allow identifying the language of the code blo
 auto_title          = true      # Add name to tab
 
 [project.markdown_extensions.tables]
+
+[project.markdown_extensions.zensical.extensions.macros]
+module_name   = 'docs/macros'
+on_undefined  = 'strict'
+on_error_fail = true
 
 [project.markdown_extensions.zensical.extensions.glightbox]
 # See: https://zensical.org/docs/setup/extensions/glightbox/

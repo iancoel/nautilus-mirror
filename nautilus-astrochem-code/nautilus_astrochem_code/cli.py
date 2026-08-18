@@ -5,6 +5,7 @@ To support macOS, the binary needs to be contained into the python lib directory
 They are now exposed through entrypoints scripts that directly invoke them from the package.
 
 The added benefit is that the code python and fortran are recompiled when importing or executing the scripts.
+They also benefit from the nice cli interface.
 """
 
 from __future__ import annotations

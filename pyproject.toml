@@ -8,8 +8,6 @@ docs = [
 ]
 notebook = [
     "jupyter>=1.1.1",
-    "nautilus-astrochem",
-    "nautilus-astrochem-code",
 ]
 testing = [
     "pytest>=8.3.4",
@@ -22,12 +20,11 @@ testing = [
 
 [tool.uv]
 default-groups = [ "dev", "testing", "docs", "notebook" ]
-no-build-isolation-package = [ "nautilus-astrochem-code" ]
 package = false
 
-[tool.uv.extra-build-dependencies]
-# From nautilus-astrochem-code, add support for editable wheel
-nautilus-astrochem-code = [ "meson", "meson-python", "uv-dynamic-versioning" ]
+[tool.uv.sources]
+nautilus-astrochem = { workspace = true }
+nautilus-astrochem-code = { workspace = true }
 
 [[tool.uv.index]]
 name = "testpypi"
@@ -35,9 +32,9 @@ url = "https://test.pypi.org/simple/"
 publish-url = "https://test.pypi.org/legacy/"
 explicit = true
 
-[tool.uv.sources]
-nautilus-astrochem = { workspace = true }
-nautilus-astrochem-code = { workspace = true }
+[tool.uv.extra-build-dependencies]
+# From nautilus-astrochem-code, add support for editable wheel
+nautilus-astrochem-code = [ "meson", "meson-python", "uv-dynamic-versioning", "ninja" ]
 
 [tool.uv.workspace]
 members = [

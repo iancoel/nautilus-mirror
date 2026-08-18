@@ -57,13 +57,13 @@ limited-api = true
 
 [tool.meson-python.args]
 setup = [
-    "--default-library=static",
-    "--warnlevel=0",
-    "-Doptimization=3",
+    # Flags to support python package
     "-Dpython.allow_limited_api=true",
-    "-Denable_doxygen=false",
     "-Denable_python=true",
-    "-Denable_ascii_binaries=false",
+    "--default-library=static",
+    # Optimization, verbosity
+    "--warnlevel=0",
+    "-Dbuildtype=release",
     # Only if debug needed: "plain", "debug", "debugoptimized", "release", "minsize", "custom"
     # "-Dbuildtype=debugoptimized",
     # "-Dverify=true"

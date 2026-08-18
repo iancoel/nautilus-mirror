@@ -13,12 +13,6 @@ project(
 )
 meson.add_dist_script('version.sh', 'set-dist', meson.project_version())
 
-# Enable python packaging
-if get_option('enable_python')
-    subdir('nautilus_astrochem_code')
-else
-    pkg_install_dir = get_option('bindir')
-endif
 
 # Common flags to optimize used by both, `nautilus` and `opkd`
 # -ffast-math -finit-real=nan
@@ -69,5 +63,9 @@ if get_option('verify')
     )
 endif
 
+# add python package
+subdir('nautilus_astrochem_code')
+# add fortran source
 subdir('src')
+# add doxygen doc
 subdir('doc')

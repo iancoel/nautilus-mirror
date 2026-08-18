@@ -6,7 +6,7 @@
 
 Source repository for the Nautilus gas-grain astrochemistry code.
 
-[![IN2P3](https://img.shields.io/badge/IN2P3-green.svg?style=for-the-badge&logo=gitlab&logoColor=white)](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus)
+[![IN2P3](https://img.shields.io/badge/IN2P3%E2%A0%80%E2%A0%80%E2%A0%80-green.svg?style=for-the-badge&logo=gitlab&logoColor=white)](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus)
 [![view - IN2P3 Doc](https://img.shields.io/badge/doc-Public-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/pnautilus "Go to live project documentation")
 [![view - Documentation](https://img.shields.io/badge/Doc-2.0.1-blue?style=for-the-badge)](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus/-/package_files/22892/download "Go to project public documentation")
 [![Open in Dev Containers](https://img.shields.io/badge/Dev%20Containers-Open-green?style=for-the-badge&logo=linuxcontainers)](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus)
@@ -47,7 +47,7 @@ In the directory where the code is:
     uv venv && uv pip install meson-python ninja # Editable build issues
     uv sync # install the virtual environment
     cd nautilus-astrochem-code # Go to the fortran src directory
-    meson setup buildDir --reconfigure --wipe  --buildtype=debugoptimized # or release
+    meson setup buildDir --reconfigure --wipe  -Dbuildtype=debugoptimized # or release
     meson compile -C buildDir # compile the code
     cd ..
     ```
@@ -59,10 +59,6 @@ In the directory where the code is:
 
 Now, anywhere you want to run the code, you can simply:
 
-- Activate the virtual environment:
-    ```shell
-    source <path to nautilus>/.venv/bin/activate
-    ```
 - Run the code:
     ```shell
     <path to nautilus>/nautilus-astrochem-code/buildDir/src/nautilus_code

@@ -42,12 +42,12 @@ dependencies = [
     "xarray>=2026.4",
 ]
 
-[project.scripts]
-nautilus-astrochem = "nautilus_astrochem.cli:main"
-
 [project.urls]
 homepage = "https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus"
 repository = "https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus"
+
+[project.scripts]
+nautilus-astrochem = "nautilus_astrochem.cli:main"
 
 
 [tool.hatch]
