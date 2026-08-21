@@ -7,7 +7,11 @@ from pydantic import ValidationError
 
 
 class TestInputsParameters:
-    filename: Path = Path('../example_simulation/parameters.in')
+    relative_filename: Path = Path('../example_simulation/parameters.in')
+
+    @pytest.fixture(autouse=True)
+    def filename(self, pytestconfig) -> Path:
+        return pytestconfig.rootpath / self.relative_filename
 
     @staticmethod
     def test_structure_type_args():
@@ -36,38 +40,50 @@ class TestInputsParameters:
             in caplog.text
         )
 
-    def test_file_exists(self):
-        assert self.filename.exists()
+    def test_file_exists(self, filename):
+        assert filename.exists()
 
-    def test_load(self):
-        Parameters.from_file(self.filename)
+    def test_load(self, filename):
+        Parameters.from_file(filename)
 
 
 class TestInputsAbundances:
-    filename: Path = Path('../example_simulation/abundances.in')
+    relative_filename: Path = Path('../example_simulation/abundances.in')
 
-    def test_file_exists(self):
-        assert self.filename.exists()
+    @pytest.fixture(autouse=True)
+    def filename(self, pytestconfig) -> Path:
+        return pytestconfig.rootpath / self.relative_filename
 
-    def test_load(self):
-        Abundances.from_file(self.filename)
+    def test_file_exists(self, filename):
+        assert filename.exists()
+
+    def test_load(self, filename):
+        Abundances.from_file(filename)
 
 
 class TestInputsStructureEvolution:
-    filename: Path = Path('../example_simulation/structure_evolution.dat')
+    relative_filename: Path = Path('../example_simulation/structure_evolution.dat')
 
-    def test_file_exists(self):
-        assert self.filename.exists()
+    @pytest.fixture(autouse=True)
+    def filename(self, pytestconfig) -> Path:
+        return pytestconfig.rootpath / self.relative_filename
 
-    def test_load(self):
-        StructureEvolution.from_file(self.filename)
+    def test_file_exists(self, filename):
+        assert filename.exists()
+
+    def test_load(self, filename):
+        StructureEvolution.from_file(filename)
 
 
 class TestInputsOneDStatic:
-    filename: Path = Path('../example_simulation/1D_static.dat')
+    relative_filename: Path = Path('../example_simulation/1D_static.dat')
 
-    def test_file_exists(self):
-        assert self.filename.exists()
+    @pytest.fixture(autouse=True)
+    def filename(self, pytestconfig) -> Path:
+        return pytestconfig.rootpath / self.relative_filename
 
-    def test_load(self):
-        OneDStatic.from_file(self.filename)
+    def test_file_exists(self, filename):
+        assert filename.exists()
+
+    def test_load(self, filename):
+        OneDStatic.from_file(filename)

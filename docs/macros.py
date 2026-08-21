@@ -1,30 +1,37 @@
 from __future__ import annotations  # ruff: ignore[implicit-namespace-package]
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, assert_never
 
 if TYPE_CHECKING:
     from zensical.extensions.macros import MacroEnv
 
 
 def define_env(env: MacroEnv):
-    # Dirty patch to support project.markdown_extensions.pymdownx.blocks.admonition from output of markdown-exec
-    try:
-        from markdown_exec import markdown_config
-    except ImportError:
-        return
-
-    extensions = env.conf.get('markdown_extensions')
-    mdx_configs = env.conf.get('mdx_configs')
-
-    if extensions is not None:
-        markdown_config.save(extensions, mdx_configs or {})
+    style = 'for-the-badge'
 
     @env.macro
-    def icon_in2p3() -> str:  # pyright: ignore[reportUnusedFunction]
+    def icon_forge(*, forge: Literal['in2p3', 'framagit'], is_doc: bool = False) -> str:  # pyright: ignore[reportUnusedFunction]
         """Return logo for in2p3 forge"""
-        return '![](https://img.shields.io/badge/IN2P3-green.svg?style=for-the-badge&logo=gitlab&logoColor=white)'
+        match forge:
+            case 'in2p3':
+                forge_str = 'IN2P3'
+                forge_color = 'green'
+                doc_str = 'Public'
+            case 'framagit':
+                forge_str = 'Framagit'
+                forge_color = 'grey'
+                doc_str = 'Private'
+            case _:
+                assert_never(forge)
+
+        match is_doc:
+            case False:
+                return f'![](https://img.shields.io/badge/{forge_str}-{forge_color}.svg?style={style}&logo=gitlab&logoColor=white)'
+            case True:
+                return f'![](https://img.shields.io/badge/doc-{doc_str}-{forge_color}?style={style})'
+            case _:
+                assert_never(is_doc)
 
     @env.macro
-    def icon_framagit() -> str:  # pyright: ignore[reportUnusedFunction]
-        """Return logo for Framagit forge"""
-        return '![](https://img.shields.io/badge/Framagit-grey.svg?style=for-the-badge&logo=gitlab&logoColor=white)'
+    def icon_user_doc() -> str:  # pyright: ignore[reportUnusedFunction]
+        return f'![](https://img.shields.io/badge/doc-Users-green?style={style})'

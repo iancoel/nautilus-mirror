@@ -61,7 +61,7 @@ where the content of the documentation is available.
 Tab completion will only work if you have installed the `nautilus-astrochem` package, and it is available in your
 `PATH`
 
-The CLI is implemented with [tyro](https://github.com/tyro-dev/tyro), and it provides support for tab completion in
+The CLI is implemented with [tyro](https://github.com/brentyi/tyro), and it provides support for tab completion in
 several shells.
 You can follow the instructions below extracted from
 the [official documentation](https://brentyi.github.io/tyro/tab_completion/).

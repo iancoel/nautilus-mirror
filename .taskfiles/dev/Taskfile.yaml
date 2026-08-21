@@ -41,19 +41,6 @@ tasks:
     cmds:
       - meson setup {{.build_dir}} --reconfigure --wipe  --buildtype={{.build_type}}
 
-  nautilus_code:
-    desc: Run `nautilus_code` on the example.
-    dir: example_simulation
-    deps:
-      - meson:compile
-    cmd: uv run nautilus-astrochem run
-
-  nautilus_rates:
-    desc: Run `nautilus_rates_netcdf` on the example.
-    dir: example_simulation
-    preconditions:
-      - test -f output.nc
-    cmd: uv run nautilus-astrochem run-rates
 
   oras:registry:
     desc: Run a local ORAS registry.

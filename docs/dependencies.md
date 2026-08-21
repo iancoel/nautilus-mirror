@@ -169,7 +169,8 @@ $ task --list
 
 You can serve this documentation locally with the following command:
 
-```console
+```console exec="1" source="console"
+$ export TASK_DRY=1  # markdown-exec: hide
 $ task docs:serve
 ```
 ///
@@ -232,7 +233,7 @@ exists).
 
 ### [`prek`](https://prek.j178.dev/)
 
-Allow running multiple tools, referenced as hooks, on the code at will or before commiting.
+Allow running multiple tools, referenced as hooks, on the code at will or before committing.
 
 /// tab | :material-apple: brew
 

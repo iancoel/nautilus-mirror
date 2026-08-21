@@ -11,7 +11,7 @@ nav = [
     'index.md',
     'project-structure.md',
     'dependencies.md',
-    { 'Compilation/ Installation' = [
+    { 'Compilation / Installation' = [
       'compilation-installation/index.md',
       'compilation-installation/venv.md',
       'compilation-installation/build-options.md',

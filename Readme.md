@@ -16,27 +16,6 @@ Source repository for the Nautilus gas-grain astrochemistry code.
 [![Framagit](https://img.shields.io/badge/Framagit-grey.svg?style=for-the-badge&logo=gitlab&logoColor=white)](https://framagit.org/Wakelam/nautilus)
 [![view - Framagit Doc](https://img.shields.io/badge/doc-private-grey?style=for-the-badge)](https://wakelam.frama.io/nautilus "Go to private project documentation")
 
-## Description
-
-This repository provides the code for the gas-grain code `nautilus`.
-
-The code base is split into two parts:
-
-- The Fortran code, [`nautilus-astrochem-code`](./nautilus-astrochem-code), which is the core of the code.
-- The Python CLI, [`nautilus-astrochem`](./nautilus-astrochem), which provides a convenient command-line interface for
-    running simulations and
-    plotting their output.
-
-## Getting the code
-
-You can fetch the code using the following command:
-
-```shell
-git clone git@framagit.org:Wakelam/nautilus.git
-```
-
-## TLDR
-
 ### Compilation
 
 In the directory where the code is:
@@ -97,65 +76,9 @@ If allowed, you can directly run the code with `nautilus_code`, `nautilus-astroc
 
 ## Usage
 
-In this repository we assume that you want to **edit the code**, for example, to implement new physical or chemical
-processes or reaction types.
-
-> [!note]
-> If you just want to use the code, for example, by playing with the input files or the network, we recommend that you
-> follow the instructions in the
-> dedicated [nautilus-examples](https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus-doc)
-> repository.
-
-Due to technical reasons, when editing the code, you will need to manually build the Fortran part of the code (or just
-run `task dev:meson:compile`).
-However, you will be able to use the Python CLI, in a special mode, where you specify the directory where the Fortran
-code is built.
-
-Moreover, in this usage, you will not perform installation of the Fortran code;
-you will directly use the binary.
-
 ## How to compile and run the code
 
 ### Prerequisites
-
-You will need the following tools to be able to compile and run `nautilus`:
-
-- `git`: To fetch the code.
-- `gfortran`: fortran compiler (**gfortran** *tested*) (with the netcdf library for fortran available)
-    - on macOS: either,
-        - `brew install gcc netcdf-fortran` or,
-        - `sudo port install gcc14 netcdf-fortran`
-    - on Ubuntu, `apt install gfortran libnetcdff-dev`
-- [uv](https://docs.astral.sh/uv/getting-started/installation/): To manage the dependencies. (provides `uvx`)
-    - generic, `curl -LsSf https://astral.sh/uv/install.sh | sh`
-- [meson](https://mesonbuild.com/Getting-meson.html): build system.
-    - generic, `uv tool install meson && uv tool install ninja`
-    - If you'd rather use system-specific options
-        - on macOS: either,
-            - `brew install meson ninja` or,
-            - `sudo port install meson ninja`
-        - on Ubuntu, `apt install meson`
-- [task](https://taskfile.dev/): run predefined tasks (quality of life).
-    - generic, `uv tool install go-task-bin`
-    - If you'd rather use system-specific options
-        - on macOS: either,
-            - `brew install go-task/tap/go-task` or,
-            - `sudo port install go-task`
-
-The following tools are optional but recommended:
-
-- [tectonic](https://tectonic-typesetting.github.io/): self-contained TeX/LaTeX engine (PDF manual)
-    - generic, `curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net |sh`
-    - If you'd rather use system-specific options
-        - on macOS: either,
-            - `brew install tectonic` or,
-            - `sudo port install tectonic`
-- [direnv](https://direnv.net/): manage the environment variables (optional).
-    Run `direnv allow`, after reviewing the content of the `.envrc` file.
-    - on macOS: either,
-        - `brew install direnv` or,
-        - `sudo port install direnv`
-    - on Ubuntu, `apt install direnv`
 
 > [!note]
 > Most of the command that you will need to use can be run through the use of `task`.
@@ -198,18 +121,6 @@ You can then compile the code by running the following command:
 
 ```shell
 meson compile -C buildDir
-```
-
-If the compilation succeeds, you should have a directory containing at least the following files:
-
-```console
-buildDir/
-├── src/
-│   ├── nautilus_code
-│   └── nautilus_rates_netcdf
-├── compile_commands.json
-└── subprojects/
-    └── opkd/
 ```
 
 > [!note]
@@ -300,33 +211,6 @@ uv run nautilus-astrochem plot abundances --species CO H2O C+
 uv run nautilus-astrochem plot reactions --species CO
 ```
 
-## Documentation
-
-### Doxygen
-
-The doxygen documentation can be built using the following task:
-
-```shell
-task dev:meson:compile:doc
-```
-
-### Manual
-
-The manual is a PDF file that can be produced from the latex sources available at `doc/manual`
-
-Use the following task to trigger the build:
-
-```shell
-task docs:manual
-```
-
-Or manually build the PDF file:
-
-```shell
-cd doc/manual
-tectonic main.tex
-```
-
 ## Isolated validation
 
 If you want to run code using the git repository as your source of truth, you can do it as such:
@@ -340,7 +224,3 @@ You can also easily install the code globally, using the following command:
 ```shell
 uv tool install git+ssh://git@framagit.org/Wakelam/nautilus.git@am/wip#subdirectory=nautilus-astrochem
 ```
-
-## Contact
-
-Requests or questions can be sent to valentine.wakelam@u-bordeaux.fr

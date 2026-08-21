@@ -1,8 +1,9 @@
 function cleanupClipboardText(targetSelector) {
     const targetElement = document.querySelector(targetSelector);
 
-    // exclude "Generic Prompt" and "Generic Output" spans from copy
-    const excludedClasses = ["gp", "go"];
+    // exclude "Generic Prompt" and "Generic Output" spans, and code annotation
+    // markers/tooltips, from copy
+    const excludedClasses = ["gp", "go", "md-annotation"];
 
     // Walk the DOM recursively instead of only looking at direct children:
     // some generators (e.g. zensical) wrap each line in its own span, so the

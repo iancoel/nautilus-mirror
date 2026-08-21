@@ -5,14 +5,15 @@ icon: lucide/hand
 
 The two main cases for manual compilation are:
 
-- Validating that the code builds properly
+- Validating that the code builds properly, ie solving compilation issues.
 - Building the code to get the executable.
 
 ## Compiling
 
 ### Using `task`
 
-```console
+```console exec="1" source="console"
+$ export TASK_DRY=1  # markdown-exec: hide
 $ task dev:meson:compile # (1)!
 ```
 
@@ -37,7 +38,7 @@ $ cd nautilus-astrochem-code
 
 /// tab | setup
 
-```console { .no-copy }
+```console
 $ meson setup buildDir --buildtype=debugoptimized
 ```
 ///
@@ -46,20 +47,35 @@ $ meson setup buildDir --buildtype=debugoptimized
 
 If the build directory already exists, add the `--reconfigure` flag.
 
-```console { .no-copy }
+```console
 $ meson setup buildDir --reconfigure --buildtype=release
 ```
 ///
 
 #### Compile the code
 
-```console { .no-copy }
+```console
 $ meson compile -C buildDir
 ```
 
-#### Run the code
+## Successful compilation
 
-/// success
+If the compilation succeeds, you should have a directory containing at least the following files:
 
-The executable is in `buildDir/src/nautilus_code`.
+```{ .tree .no-copy}
+buildDir/
+  compile_commands.json
+  src/
+    nautilus_code
+    nautilus_rates_netcdf
+  subprojects/
+    opkd/
+```
+
+See the [usage section](../usage.md#usage_manual){ data-preview } for more information.
+
+/// tip
+
+You could execute those binaries directly, but the next section will show you how to sideload them.
+This will instruct the Python scripts `nautilus_code` and `nautilus_rates` to use your executables.
 ///
