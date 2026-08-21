@@ -6,7 +6,7 @@ import os
 import sys
 
 from loguru import logger
-from nautilus_astrochem_code.binaries import nautilus_code, nautilus_rates
+from nautilus_astrochem_code import nautilus_code, nautilus_rates
 from tyro.extras import SubcommandApp
 
 from .clean import clean as app_clean

@@ -8,7 +8,9 @@ from typing import TYPE_CHECKING, ClassVar, Self
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, model_validator
-from pydantic_numpy import np_array_pydantic_annotated_typing  # ruff: ignore[typing-only-third-party-import]
+from pydantic_numpy import (  # pyright: ignore[reportMissingTypeStubs]
+    np_array_pydantic_annotated_typing,  # ruff: ignore[typing-only-third-party-import]
+)
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterator

@@ -22,11 +22,10 @@ def setup_loguru():
     logger.add(sys.stderr, format='<level>{message}</level>')
 
 
-setup_loguru()
+def _invoke_nautilus_code():  # pyright: ignore[reportUnusedFunction]
+    from .binaries.nautilus_code import NautilusCode, nautilus_code
 
-
-def invoke_nautilus_code():
-    from .binaries import NautilusCode, nautilus_code
+    setup_loguru()
 
     p = tyro.cli(
         NautilusCode,
@@ -35,12 +34,15 @@ def invoke_nautilus_code():
         description="""Call `nautilus_code`.""",
     )
     p.subprocess = False
+    p._allow_sideload = True  # ruff: ignore[private-member-access]  # pyright: ignore[reportPrivateUsage]
 
     nautilus_code(p)
 
 
-def invoke_nautilus_rates():
-    from .binaries import NautilusRates, nautilus_rates
+def _invoke_nautilus_rates():  # pyright: ignore[reportUnusedFunction]
+    from .binaries.nautilus_rates import NautilusRates, nautilus_rates
+
+    setup_loguru()
 
     p = tyro.cli(
         NautilusRates,
@@ -49,37 +51,46 @@ def invoke_nautilus_rates():
         description="""Call `nautilus_rates`.""",
     )
     p.subprocess = False
+    p._allow_sideload = True  # ruff: ignore[private-member-access]  # pyright: ignore[reportPrivateUsage]
 
     nautilus_rates(p)
 
 
-def invoke_nautilus_outputs():
+def _invoke_nautilus_outputs():  # pyright: ignore[reportUnusedFunction]
     from .binaries.nautilus_ascii import nautilus_ascii_binary
+
+    setup_loguru()
 
     logger.warning('Using binary for nautilus ascii outputs, no cli support')
 
-    nautilus_ascii_binary('nautilus_outputs')
+    nautilus_ascii_binary('nautilus_outputs', allow_sideload=True)
 
 
-def invoke_nautilus_select_outputs():
+def _invoke_nautilus_select_outputs():  # pyright: ignore[reportUnusedFunction]
     from .binaries.nautilus_ascii import nautilus_ascii_binary
+
+    setup_loguru()
 
     logger.warning('Using binary for nautilus ascii outputs, no cli support')
 
-    nautilus_ascii_binary('nautilus_select_outputs')
+    nautilus_ascii_binary('nautilus_select_outputs', allow_sideload=True)
 
 
-def invoke_nautilus_major_reactions():
+def _invoke_nautilus_major_reactions():  # pyright: ignore[reportUnusedFunction]
     from .binaries.nautilus_ascii import nautilus_ascii_binary
+
+    setup_loguru()
 
     logger.warning('Using binary for nautilus ascii outputs, no cli support')
 
-    nautilus_ascii_binary('nautilus_major_reactions')
+    nautilus_ascii_binary('nautilus_major_reactions', allow_sideload=True)
 
 
-def invoke_nautilus_trace_major():
+def _invoke_nautilus_trace_major():  # pyright: ignore[reportUnusedFunction]
     from .binaries.nautilus_ascii import nautilus_ascii_binary
+
+    setup_loguru()
 
     logger.warning('Using binary for nautilus ascii outputs, no cli support')
 
-    nautilus_ascii_binary('nautilus_trace_major')
+    nautilus_ascii_binary('nautilus_trace_major', allow_sideload=True)

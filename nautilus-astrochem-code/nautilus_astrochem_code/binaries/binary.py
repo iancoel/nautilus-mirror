@@ -1,7 +1,3 @@
-"""This submodule take care of properly exposing the binary from the nautilus astrochemistry code.
-From the proper cli api for their arguments to their invocation as subprocess or inplace.
-"""
-
 from __future__ import annotations
 
 import os
@@ -32,12 +28,45 @@ def get_version() -> str:
     return importlib.metadata.version('nautilus-astrochem-code')
 
 
-@contextmanager
-def get_nautilus_binary(binary_name: NautilusBinary | NautilusAsciiBinary) -> Generator[Path]:
-    """Get the path to a nautilus binary from the package.
+def get_sideloaded_nautilus_binary(binary_name: NautilusBinary | NautilusAsciiBinary, build_dir: Path) -> Path:
+    logger.warning(f'Sideloading `{binary_name}` -> {build_dir} [from NAUTILUS_ASTROCHEM_BUILD_DIR]')
 
+    bin_path = build_dir / 'src' / binary_name
+
+    if not bin_path.is_file():
+        msg = f'`NAUTILUS_ASTROCHEM_BUILD_DIR` set to `{build_dir}`, but `{bin_path}` was not found.'
+        raise FileNotFoundError(msg)
+
+    if not os.access(bin_path, os.X_OK):
+        bin_path.chmod(0o755)
+
+    return bin_path
+
+
+@contextmanager
+def get_nautilus_binary(
+    binary_name: NautilusBinary | NautilusAsciiBinary, *, allow_sideload: bool = False
+) -> Generator[Path]:
+    """Get the path to a nautilus binary.
+
+    If `allow_sideload` is set and `NAUTILUS_ASTROCHEM_BUILD_DIR` is set, sideload the binary
+    from that user-managed meson build directory, instead of the one bundled in the package.
+     Useful during development to pick up a Fortran rebuild without reinstalling the python package.
+
+    `allow_sideload` is only ever set by `nautilus_astrochem_code`'s own CLI entrypoints: downstream
+    consumers are unable to enable it, so their users cannot sideload binaries regardless
+    of environment variables set on their machine.
+
+    Otherwise, fall back to the binary bundled with the package.
     Log the path and version of the binary.
     """
+    from pathlib import Path
+
+    # Fast path: if sideload is allowed and build dir is set, use that
+    if allow_sideload is True and (build_dir := os.getenv('NAUTILUS_ASTROCHEM_BUILD_DIR')) is not None:
+        yield get_sideloaded_nautilus_binary(binary_name, Path(build_dir))
+        return
+
     from importlib import resources
 
     binary = resources.files(__package__).joinpath(binary_name)
@@ -51,24 +80,42 @@ def get_nautilus_binary(binary_name: NautilusBinary | NautilusAsciiBinary) -> Ge
 
 @overload
 def invoke_binary(
-    binary_name: NautilusBinary | NautilusAsciiBinary, args: list[str], *, dry: bool, use_subprocess: Literal[True]
+    binary_name: NautilusBinary | NautilusAsciiBinary,
+    args: list[str],
+    *,
+    dry: bool,
+    use_subprocess: Literal[True],
+    allow_sideload: bool,
 ) -> CompletedProcess[str]: ...
 
 
 @overload
 def invoke_binary(
-    binary_name: NautilusBinary | NautilusAsciiBinary, args: list[str], *, dry: bool, use_subprocess: Literal[False]
+    binary_name: NautilusBinary | NautilusAsciiBinary,
+    args: list[str],
+    *,
+    dry: bool,
+    use_subprocess: Literal[False],
+    allow_sideload: bool,
 ) -> NoReturn: ...
 
 
 def invoke_binary(
-    binary_name: NautilusBinary | NautilusAsciiBinary, args: list[str], *, dry: bool, use_subprocess: bool
+    binary_name: NautilusBinary | NautilusAsciiBinary,
+    args: list[str],
+    *,
+    dry: bool,
+    use_subprocess: bool,
+    allow_sideload: bool = False,
 ) -> CompletedProcess[str]:
-    """Allow to invoke a `NautilusBinary`."""
+    """Allow invoking a binary matching `NautilusBinary | NautilusAsciiBinary` with its arguments.
+
+    The other flags allow controlling the invocations.
+    """
     import subprocess  # ruff: ignore[suspicious-subprocess-import]
     import sys
 
-    with get_nautilus_binary(binary_name) as bin_path:
+    with get_nautilus_binary(binary_name, allow_sideload=allow_sideload) as bin_path:
         logger.debug(f'With: {args}')
         bin_str = str(bin_path)
 

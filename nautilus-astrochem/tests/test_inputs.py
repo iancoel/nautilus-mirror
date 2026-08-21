@@ -1,13 +1,14 @@
 import logging
 from pathlib import Path
 
-from nautilus_astrochem.inputs import StructureEvolution
 import pytest
-from nautilus_astrochem.inputs import Abundances, FeaturesFlags, OneDStatic, Parameters, SimulationParameters
+from nautilus_astrochem.inputs import Abundances, FeaturesFlags, OneDStatic, Parameters, StructureEvolution
 from pydantic import ValidationError
 
 
 class TestInputsParameters:
+    filename: Path = Path('../example_simulation/parameters.in')
+
     @staticmethod
     def test_structure_type_args():
         with pytest.raises(ValidationError):
@@ -34,6 +35,12 @@ class TestInputsParameters:
             '`is_grain_reactions=False` is not compatible with `is_h2_adhoc_form=False`, the code will behave as `is_h2_adhoc_form=True`'
             in caplog.text
         )
+
+    def test_file_exists(self):
+        assert self.filename.exists()
+
+    def test_load(self):
+        Parameters.from_file(self.filename)
 
 
 class TestInputsAbundances:

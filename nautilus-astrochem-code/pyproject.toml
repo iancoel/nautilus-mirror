@@ -33,14 +33,14 @@ dependencies = [
 ]
 
 [project.scripts]
-nautilus-astrochem-code = "nautilus_astrochem_code.cli:invoke_nautilus_code"
-nautilus_code = "nautilus_astrochem_code.cli:invoke_nautilus_code"
-nautilus_rates = "nautilus_astrochem_code.cli:invoke_nautilus_rates"
+nautilus-astrochem-code = "nautilus_astrochem_code.cli:_invoke_nautilus_code"
+nautilus_code = "nautilus_astrochem_code.cli:_invoke_nautilus_code"
+nautilus_rates = "nautilus_astrochem_code.cli:_invoke_nautilus_rates"
 # ascii entrypoints
-# nautilus_outputs = "nautilus_astrochem_code.cli:invoke_nautilus_outputs"
-# nautilus_select_outputs = "nautilus_astrochem_code.cli:invoke_nautilus_select_outputs"
-# nautilus_major_reactions = "nautilus_astrochem_code.cli:invoke_nautilus_major_reactions"
-# nautilus_trace_major = "nautilus_astrochem_code.cli:invoke_nautilus_trace_major"
+# nautilus_outputs = "nautilus_astrochem_code.cli:_invoke_nautilus_outputs"
+# nautilus_select_outputs = "nautilus_astrochem_code.cli:_invoke_nautilus_select_outputs"
+# nautilus_major_reactions = "nautilus_astrochem_code.cli:_invoke_nautilus_major_reactions"
+# nautilus_trace_major = "nautilus_astrochem_code.cli:_invoke_nautilus_trace_major"
 
 
 [dependency-groups]
@@ -81,9 +81,6 @@ cache-keys = [
     { file = "**/*/meson.{build,options}" },
     { file = "{src,subprojects}/**/*.{f90}" },
 ]
-
-[tool.uv.extra-build-dependencies]
-nautilus-astrochem-code = [ "meson-python", "uv-dynamic-versioning", "ninja" ]
 
 
 [tool.cibuildwheel]

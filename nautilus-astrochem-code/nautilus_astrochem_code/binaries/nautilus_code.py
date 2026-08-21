@@ -47,7 +47,13 @@ def nautilus_code(
 
         logger.info(f'Using output file at: `{p.output}`.')
 
-    invoke_binary('nautilus_code', p.as_cmd_list(), dry=p.dry, use_subprocess=p.subprocess)
+    invoke_binary(
+        'nautilus_code',
+        p.as_cmd_list(),
+        dry=p.dry,
+        use_subprocess=p.subprocess,
+        allow_sideload=p._allow_sideload,  # pyright: ignore[reportPrivateUsage]  # ruff: ignore[private-member-access]
+    )
 
 
 OutputMode = tyro.conf.create_mutex_group(required=False, title='output mode')
@@ -79,6 +85,8 @@ class NautilusCode:
 
     dry: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
     subprocess: tyro.conf.Suppress[bool] = True
+    _allow_sideload: tyro.conf.Suppress[bool] = False
+    """Internal attributes to allow sideloading the binary."""
 
     def load_env(self):
         """Load environment variables."""

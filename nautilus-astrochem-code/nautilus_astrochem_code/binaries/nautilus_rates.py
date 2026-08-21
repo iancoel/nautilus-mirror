@@ -18,7 +18,13 @@ def nautilus_rates(p: Annotated[NautilusRates, tyro.conf.arg(name='')]):
 
     match p.ascii:
         case True:
-            invoke_binary('nautilus_rates', p.as_cmd_list(), dry=p.dry, use_subprocess=p.subprocess)
+            invoke_binary(
+                'nautilus_rates',
+                p.as_cmd_list(),
+                dry=p.dry,
+                use_subprocess=p.subprocess,
+                allow_sideload=p._allow_sideload,  # ruff: ignore[private-member-access]  # pyright: ignore[reportPrivateUsage]
+            )
         case False:
             check_output_file_exists(p.output)
             # check that there is no lock on the output file
@@ -26,7 +32,13 @@ def nautilus_rates(p: Annotated[NautilusRates, tyro.conf.arg(name='')]):
 
             logger.info(f'Using output file at: `{p.output}`.')
 
-            invoke_binary('nautilus_rates_netcdf', p.as_cmd_list(), dry=p.dry, use_subprocess=p.subprocess)
+            invoke_binary(
+                'nautilus_rates_netcdf',
+                p.as_cmd_list(),
+                dry=p.dry,
+                use_subprocess=p.subprocess,
+                allow_sideload=p._allow_sideload,  # ruff: ignore[private-member-access]  # pyright: ignore[reportPrivateUsage]
+            )
 
 
 OutputMode = tyro.conf.create_mutex_group(required=False, title='output mode')
@@ -42,6 +54,8 @@ class NautilusRates:
 
     dry: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
     subprocess: tyro.conf.Suppress[bool] = True
+    _allow_sideload: tyro.conf.Suppress[bool] = False
+    """Internal attributes to allow sideloading the binary."""
 
     def load_env(self):
         """Load environment variables."""

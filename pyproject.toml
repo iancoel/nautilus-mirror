@@ -20,6 +20,7 @@ testing = [
 
 [tool.uv]
 default-groups = [ "dev", "testing", "docs", "notebook" ]
+no-build-isolation-package = [ "nautilus-astrochem-code" ]
 package = false
 
 [tool.uv.sources]
