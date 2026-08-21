@@ -103,7 +103,7 @@ processes or reaction types.
 > [!note]
 > If you just want to use the code, for example, by playing with the input files or the network, we recommend that you
 > follow the instructions in the
-> dedicated [nautilus-examples](https://gitlab.in2p3.fr/alexandre.mechineau/nautilus-examples)
+> dedicated [nautilus-examples](https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus-doc)
 > repository.
 
 Due to technical reasons, when editing the code, you will need to manually build the Fortran part of the code (or just

@@ -51,9 +51,9 @@ nautilus-astrochem version           # Get version of the code
 ## Getting started
 
 To get started with `nautilus-astrochem`, we offer a repository
-[nautilus-examples](https://gitlab.in2p3.fr/alexandre.mechineau/nautilus-examples),
+[nautilus-examples](https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus-doc),
 with examples of use cases ready to run.
-You get access to the companion website [nautilus-examples Web](https://nautilus-examples-1df2da.pages.in2p3.fr/),
+You get access to the companion website [nautilus-examples Web](https://lab.pages.in2p3.fr/astrochem-tools/nautilus-doc//),
 where the content of the documentation is available.
 
 ## Tab completion

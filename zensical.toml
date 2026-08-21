@@ -1,6 +1,6 @@
 [project]
 site_name = 'Nautilus gas-grain code for astrochemistry'
-site_url  = 'https://nautilus-examples-1df2da.pages.in2p3.fr'
+site_url  = 'https://lab.pages.in2p3.fr/astrochem-tools/pnautilus'
 
 repo_name = 'Nautilus gas-grain code for astrochemistry'
 repo_url  = 'https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus'

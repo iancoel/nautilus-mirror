@@ -21,7 +21,7 @@ title: Nautilus gas-grain code
 
 <!-- @formatter:on -->
 
-You can find the scientific documentation and examples at: https://nautilus-examples-1df2da.pages.in2p3.fr/.
+You can find the scientific documentation and examples at: https://lab.pages.in2p3.fr/astrochem-tools/nautilus-doc//.
 ///
 
 ---
