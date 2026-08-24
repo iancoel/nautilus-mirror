@@ -49,7 +49,7 @@ stages:
 
 default:
   interruptible: true
-  image: ghcr.io/astral-sh/uv:python3.11-alpine
+  image: ghcr.io/astral-sh/uv:python3.13-alpine
   cache:
     - key:
         files:
