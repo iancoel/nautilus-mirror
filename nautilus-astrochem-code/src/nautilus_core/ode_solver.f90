@@ -485,7 +485,7 @@ contains
       !! will have 'max_reactions' reactions involving it).
 
       ! For each species, we get the references of reactions that have it as a reactant. The number of reactions is different for each species
-      !! Thus, at least one species will have a full line of meaningfull indexes. The other will have the rest of their line completed by zeros.
+      !! Thus, at least one species will have a full line of meaningful indexes. The other will have the rest of their line completed by zeros.
       do species = 1, nb_species
          idx = 1
          do reaction = 1, nb_reactions
@@ -861,7 +861,7 @@ contains
                ! is a reactant and are unimolecular reactions
                if (any(REACTION_COMPOUNDS_ID(1:3, J) == reactant2_idx)) then
                   if (reactant2_idx2 == no_species) then
-                     !we then compute the rate of apperance of reactant1 removing the abundance of reactant2
+                     !we then compute the rate of appearance of reactant1 removing the abundance of reactant2
                      RATE_APP_prop(1, 2, I) = RATE_APP_prop(1, 2, I) + reaction_rates(J)
                   else
                      ! For bimolecular reactions
@@ -872,7 +872,7 @@ contains
                if (any(REACTION_COMPOUNDS_ID(1:3, J) == product1_idx)) then
                   ! Then we look at the reactions producing reactant1 in which product1 is a reactant
                   if (reactant2_idx2 == no_species) then
-                     !we then compute the rate of apperance of reactant1 removing the abundance of product1
+                     !we then compute the rate of appearance of reactant1 removing the abundance of product1
                      RATE_APP_prop(1, 3, I) = RATE_APP_prop(1, 3, I) + reaction_rates(J)
                   else
                      ! For bimolecular reactions
@@ -883,7 +883,7 @@ contains
                if (product2_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product2_idx)) then
                   ! Then we look at the reactions producing reactant1 in which product2 is a reactant
                   if (reactant2_idx2 == no_species) then
-                     !we then compute the rate of apperance of reactant1 removing the abundance of product2
+                     !we then compute the rate of appearance of reactant1 removing the abundance of product2
                      RATE_APP_prop(1, 4, I) = RATE_APP_prop(1, 4, I) + reaction_rates(J)
                   else
                      ! For bimolecular reactions
@@ -894,7 +894,7 @@ contains
 
                if (product3_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product3_idx)) then
                   if (reactant2_idx2 == no_species) then
-                     !we then compute the rate of apperance of reactant1 removing the abundance of product3
+                     !we then compute the rate of appearance of reactant1 removing the abundance of product3
                      RATE_APP_prop(1, 5, I) = RATE_APP_prop(1, 5, I) + reaction_rates(J)
                   else
                      ! For bimolecular reactions
@@ -905,7 +905,7 @@ contains
 
                if (product4_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product4_idx)) then
                   if (reactant2_idx2 == no_species) then
-                     !we then compute the rate of apperance of reactant1 removing the abundance of product4
+                     !we then compute the rate of appearance of reactant1 removing the abundance of product4
                      RATE_APP_prop(1, 6, I) = RATE_APP_prop(1, 6, I) + reaction_rates(J)
                   else
                      ! For bimolecular reactions
@@ -916,7 +916,7 @@ contains
 
                if (product5_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product5_idx)) then
                   if (reactant2_idx2 == no_species) then
-                     !we then compute the rate of apperance of reactant1 removing the abundance of product5
+                     !we then compute the rate of appearance of reactant1 removing the abundance of product5
                      RATE_APP_prop(1, 7, I) = RATE_APP_prop(1, 7, I) + reaction_rates(J)
                   else
                      ! For bimolecular reactions
@@ -932,7 +932,7 @@ contains
                ! and are unimolecular reactions
                if (any(REACTION_COMPOUNDS_ID(1:3, J) == reactant1_idx)) then
                   if (reactant2_idx2 == no_species) then
-                     !we then compute the rate of apperance of reactant1 removing the abundance of reactant1
+                     !we then compute the rate of appearance of reactant1 removing the abundance of reactant1
                      RATE_APP_prop(2, 1, I) = RATE_APP_prop(2, 1, I) + reaction_rates(J)
                   else
                      ! For bimolecular reactions
@@ -942,7 +942,7 @@ contains
                end if
                if (product1_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product1_idx)) then
                   if (reactant2_idx2 == no_species) then
-                     !we then compute the rate of apperance of reactant2 removing the abundance of product1
+                     !we then compute the rate of appearance of reactant2 removing the abundance of product1
                      RATE_APP_prop(2, 3, I) = RATE_APP_prop(2, 3, I) + reaction_rates(J)
                   else
                      ! For bimolecular reactions
@@ -952,7 +952,7 @@ contains
                end if
                if (product2_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product2_idx)) then
                   if (reactant2_idx2 == no_species) then
-                     !we then compute the rate of apperance of reactant2 removing the abundance of product2
+                     !we then compute the rate of appearance of reactant2 removing the abundance of product2
                      RATE_APP_prop(2, 4, I) = RATE_APP_prop(2, 4, I) + reaction_rates(J)
                   else
                      ! For bimolecular reactions
@@ -963,7 +963,7 @@ contains
 
                if (product3_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product3_idx)) then
                   if (reactant2_idx2 == no_species) then
-                     !we then compute the rate of apperance of reactant2 removing the abundance of product3
+                     !we then compute the rate of appearance of reactant2 removing the abundance of product3
                      RATE_APP_prop(2, 5, I) = RATE_APP_prop(2, 5, I) + reaction_rates(J)
                   else
                      ! For bimolecular reactions
@@ -974,7 +974,7 @@ contains
 
                if (product4_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product4_idx)) then
                   if (reactant2_idx2 == no_species) then
-                     !we then compute the rate of apperance of reactant2 removing the abundance of product4
+                     !we then compute the rate of appearance of reactant2 removing the abundance of product4
                      RATE_APP_prop(2, 6, I) = RATE_APP_prop(2, 6, I) + reaction_rates(J)
                   else
                      ! For bimolecular reactions
@@ -985,7 +985,7 @@ contains
 
                if (product5_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product5_idx)) then
                   if (reactant2_idx2 == no_species) then
-                     !we then compute the rate of apperance of reactant2 removing the abundance of product5
+                     !we then compute the rate of appearance of reactant2 removing the abundance of product5
                      RATE_APP_prop(2, 7, I) = RATE_APP_prop(2, 7, I) + reaction_rates(J)
                   else
                      ! For bimolecular reactions
@@ -1111,7 +1111,7 @@ contains
 
          !---------------  Kooij (modified Arhenius) - formula = 3
          if (RATE_FORMULA(J) == 3) then
-            ! Check for temperature bounderies
+            ! Check for temperature boundaries
             if (actual_gas_temp < REACTION_TMIN(J)) then
                reaction_rates(J) = RATE_A(J)*((REACTION_TMIN(J)/300.0D0)**RATE_B(J))*exp(-RATE_C(J)/REACTION_TMIN(J))
             else if (actual_gas_temp > REACTION_TMAX(J)) then
@@ -1164,7 +1164,7 @@ contains
          if (RATE_FORMULA(J) == 4) then
             reaction_rates(J) = RATE_A(J)*RATE_B(J)*(0.62d0 + 0.4767d0*RATE_C(J)*((300.0D0/actual_gas_temp)**0.5))
 
-            ! Check for temperature bounderies
+            ! Check for temperature boundaries
             if (actual_gas_temp < REACTION_TMIN(J)) then
                reaction_rates(J) = RATE_A(J)*RATE_B(J)*(0.62d0 + 0.4767d0*RATE_C(J)*((300.0D0/REACTION_TMIN(J))**0.5))
             end if
@@ -1391,7 +1391,7 @@ contains
 
       ! Locals
       real(double_precision) :: ACTIV !< [no unit] ratio between the energy barrier (in K) and the temperature of the grain
-      real(double_precision) :: BARR !< Probability to cross the barrier (interrim calculation variable) TODO unit?
+      real(double_precision) :: BARR !< Probability to cross the barrier (interim calculation variable) TODO unit?
       real(double_precision) :: DIFF !< TODO description/units ???
       !  real(double_precision) :: ACTIVCR !< [no unit] ratio between the energy barrier (in K) and the peak temperature of the grain when hit by a cosmic ray
       !  real(double_precision) :: BARRCR !< TODO description/units ???
@@ -1457,7 +1457,7 @@ contains
       end do
       !!!!!!!!!!
 
-      ! Computing or storing the abundance of the main ice constituants, used for the Eley-Rideal calculations
+      ! Computing or storing the abundance of the main ice constituents, used for the Eley-Rideal calculations
       ab_tot = 0.0D+00
       ab_surf = 0.0D+00
       ab_mant = 0.0D+00
@@ -1774,7 +1774,7 @@ contains
 
                !---- If there is more than MLAY on the grain surface, then we take into account that only
                !     the upper layers can photodesorb: this is done by assigning a reducing factor to the rate coefficient
-               ! VW MARCH 2022 I DO NIT REMEBER WHEN AND WHY THIS WAS REMOVED
+               ! VW MARCH 2022 I DO NIT REMEMBER WHEN AND WHY THIS WAS REMOVED
                !        if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
 
                if (is_photodesorb == 0) reaction_rates(J) = 0.0D0
@@ -1806,7 +1806,7 @@ contains
 
                !---- If there is more than MLAY on the grain surface, then we take into account that only
                !     the upper layers can photodesorb: this is done by assigning a reducing factor to the rate coefficient
-               ! VW MARCH 2022 I DO NIT REMEBER WHEN AND WHY THIS WAS REMOVED
+               ! VW MARCH 2022 I DO NIT REMEMBER WHEN AND WHY THIS WAS REMOVED
                !if(SUMLAY.GE.MLAY) reaction_rates(J) = reaction_rates(J) * MLAY / SUMLAY
 
                if (is_photodesorb == 0) reaction_rates(J) = 0.0D0
@@ -2085,7 +2085,7 @@ contains
          !  (90) Non-diffusive chemistry
          !
          ! is_nondiffusive_chem == 1 Formalism from Jin & Garrod 2020
-         ! We duplicate the computation of the probablity reaction for reactions with
+         ! We duplicate the computation of the probability reaction for reactions with
          ! activation barriers. Although there is no diffusion in this process, we still
          ! compute the diffusion rates depending on the setting of parameters.in to
          ! compute the rates.
@@ -2180,7 +2180,7 @@ contains
                      ! If the reactants are in the mantle, the probability of desorption is set to zero. PROBABLY SHOULD BE CHANGED BECAUSE
                      ! WE HAVE THE SPUTTERING THAT CAN DESORB THESE SPECIIES
                      if (any(REACTION_COMPOUNDS_NAMES(:, j) (1:1) == 'K')) prob_deso = 0.0D+00
-                     ! Here the probablility of diffusion is only the nu*exp(-Eb/T) while in DIFFUSION_RATE this term is divided by
+                     ! Here the probability of diffusion is only the nu*exp(-Eb/T) while in DIFFUSION_RATE this term is divided by
                      ! nb_sites_per_grain so we multiply it here.
                      prob_diff = (DIFFUSION_RATE_1(J) + DIFFUSION_RATE_2(J))*nb_sites_per_grain
 

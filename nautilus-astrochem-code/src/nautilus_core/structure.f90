@@ -545,10 +545,10 @@ contains
       ! Inputs
       real(double_precision), intent(in) :: current_time !<[in] current time [s]
       real(double_precision), intent(in) :: final_time !<[in] Final output time of the current
-  !! loop occurence. The last sub-step must lead exactly to this time [s]
+  !! loop occurrence. The last sub-step must lead exactly to this time [s]
 
       ! Outputs
-      real(double_precision), intent(out) :: next_timestep !<[out] The next integration sub timestep withing an output integration step [s]
+      real(double_precision), intent(out) :: next_timestep !<[out] The next integration sub timestep within an output integration step [s]
 
       next_timestep = final_time - current_time
 
@@ -574,10 +574,10 @@ contains
    ! ! Inputs
 !  real(double_precision), intent(in) :: current_time !<[in] current time [s]
 !  real(double_precision), intent(in) :: final_time !<[in] Final output time of the current
-!  !! loop occurence. The last sub-step must lead exactly to this time [s]
+!  !! loop occurrence. The last sub-step must lead exactly to this time [s]
 
 !  ! Outputs
-!  real(double_precision), intent(out) :: next_timestep !<[out] The next integration sub timestep withing an output integration step [s]
+!  real(double_precision), intent(out) :: next_timestep !<[out] The next integration sub timestep within an output integration step [s]
 
 !  next_timestep = grid_cell_size**2 / maxval(diffusion_coefficient)
 

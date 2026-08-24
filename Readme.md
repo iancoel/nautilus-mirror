@@ -52,7 +52,7 @@ In the directory where the code is:
     cd ..
     ```
 
-    All the exectuable are now in `nautilus-astrochem-code/buildDir/src`, for example:
+    All the executable are now in `nautilus-astrochem-code/buildDir/src`, for example:
     `nautilus_code` is now available in `nautilus-astrochem-code/buildDir/src/nautilus_code`.
 
 ### Execution
@@ -70,7 +70,7 @@ Now, anywhere you want to run the code, you can simply:
 
 ### Execution - direnv
 
-To be able to use the code, without specifying the path everytime,
+To be able to use the code, without specifying the path every time,
 you can add the following to your `.envrc` file in your work directory:
 
 ```dotenv

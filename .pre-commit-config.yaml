@@ -31,10 +31,18 @@ repos:
       - id: check-yaml
         args: [ --allow-multiple-documents ]
 
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.3
+    hooks:
+      - id: codespell
+        args: [ --toml, .codespell.toml ]
+
   - repo: https://github.com/lycheeverse/lychee
     rev: lychee-v0.24.2
     hooks:
       - id: lychee
+        args: [ '--offline' ]
+
 
   # See https://mdformat.readthedocs.io/en/stable/users/plugins.html
   - repo: https://github.com/hukkin/mdformat

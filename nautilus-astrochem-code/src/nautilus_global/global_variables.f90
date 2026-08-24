@@ -21,7 +21,7 @@ module global_variables
    type(filenames_t) :: input_filenames !< Used to regroup the filenames of the inputs
    type(network_filenames_t) :: network_filenames !< Used to regroup the filenames of the inputs
 
-   ! Theses 3 parameters are only intended to easy the transition when one want to add a reactant or a
+   ! These 3 parameters are only intended to easy the transition when one want to add a reactant or a
    !! product (product are fairly easy, reactant are not). But some things needed to be modified in the
    !! code anyway when you want to add either a reactant or a product
    integer, parameter :: MAX_REACTANTS = 3 !< The maximum number of reactants for one reaction.
@@ -61,7 +61,7 @@ module global_variables
    real(double_precision) :: EVAPORATION_RATES_H2 !< evaporation rate for H2 [s-1]. We sum all
    !! the processes that are not time dependent. This is used for the encounter desorption process
    real(double_precision) :: EVAPORATION_RATES_TEMPO_H2 !< evaporation rate.Here we add to EVAPORATION_RATES_H2
-   !! the time depedent processes.
+   !! the time dependent processes.
    real(double_precision) :: ED_H2 !< Binding energy of H2 over itself
 
    ! Name of key species
@@ -118,7 +118,7 @@ module global_variables
    real(double_precision), allocatable, dimension(:) :: EVAPORATION_RATES !< dim(nb_species) evaporation rate for a given species [s-1]. We sum all
    !! the processes that are not time dependent.
    real(double_precision), allocatable, dimension(:) :: EVAPORATION_RATES_TEMPO !< dim(nb_species) evaporation rate.Here we add to EVAPORATION_RATES
-   !! the time depedent processes.
+   !! the time dependent processes.
    real(double_precision), allocatable, dimension(:) :: BINDING_ENERGY !< dim(nb_species) [K] Binding energy of a species to the surface (specific to each species). Parameter read in the file surface_parameters.in
    real(double_precision), allocatable, dimension(:) :: DIFFUSION_BARRIER !< dim(nb_species) [K] Potential energy barrier between adjacent surface potential energy wells.
    !! It is usually a fraction of the binding energy. This parameter is used to compute the rate for thermal hopping and the diffusion
@@ -127,7 +127,7 @@ module global_variables
    real(double_precision), allocatable, dimension(:) :: FORMATION_ENTHALPY !< dim(nb_species) Enthalpy of formation of the species
    !! (read in kcal/mol in the file surface_parameters.in and then converted into Kelvin/reaction via DHFSUM)
    real(double_precision), allocatable, dimension(:) :: VIBRATION_FREQUENCY !< dim(nb_species) Characteristic vibration frequency [s-1] of the adsorbed species  as from a harmonic oscillator hypothesis (Hasegawa & Herbst 1992)
-   real(double_precision), allocatable, dimension(:) :: ACC_RATES_PREFACTOR !< dim(nb_species) Interrim calculation variable for ACCRETION_RATES
+   real(double_precision), allocatable, dimension(:) :: ACC_RATES_PREFACTOR !< dim(nb_species) Interim calculation variable for ACCRETION_RATES
    !! that contain cross section, probability and constant needed for thermal motion
    real(double_precision), allocatable, dimension(:) :: TUNNELING_RATE_TYPE_2 !< dim(nb_species) Quantum tunneling diffusion rate [s-1] (Hasegawa & Herbst 1992) VIBRATION_FREQUENCY / nb_sites_per_grain.EXP(-2.DIFFUSION_BARRIER_THICKNESS / HBAR.(2.AMU.SMA.BOLTZ.EB)^1/2)
    integer, allocatable, dimension(:) :: SPECIES_CHARGE !< dim(nb_species) !< electric charge [in e-] for each species, 0 if neutral, positive or negative if ions.
@@ -163,7 +163,7 @@ module global_variables
    real(double_precision), allocatable, dimension(:) :: barr_nodiff !< dim(nb_reactions) This factor is computed for the
    ! non-diffusive chemistry. It is a complicated term that includes the probability of surface reaction
    ! and the branching ratio.
-   real(double_precision), allocatable, dimension(:) :: tab_nodiff !< dim(nb_reactions) paremeter tAB (equation 7 of the paper) to compute the non-diffusive chemistry
+   real(double_precision), allocatable, dimension(:) :: tab_nodiff !< dim(nb_reactions) parameter tAB (equation 7 of the paper) to compute the non-diffusive chemistry
    real(double_precision), allocatable, dimension(:) :: Rcomp_1 !< dim(nb_reactions) This is the completion rate for reactant 1
    real(double_precision), allocatable, dimension(:) :: Rcomp_2 !< dim(nb_reactions) This is the completion rate for reactant 2
    real(double_precision), allocatable, dimension(:, :, :) :: RATE_APP_prop !< dim(2,7,nb_reactions) This is the partial rate of appearance
@@ -220,8 +220,8 @@ module global_variables
    !! frequency (proper energy of a species when it is created on a grain) to the dissipation frequency (energy needed by the
    !! molecule to be evaporated from the grain surface). This ratio help to determine if a species evaporate after its formation
    !! on the grain surface. Since the dissipation frequency is usually unknown, this ratio is a free parameter. A common value is 1%.
-   real(double_precision) :: fraction_enthalpy1 ! Fraction of the enthalpy of reaction transfered to the product in case of 1 product for the chemical evaporation of Fredon et al.
-   real(double_precision) :: fraction_enthalpy2 ! Fraction of the enthalpy of reaction transfered to the product in case of 2 products for the chemical evaporation of Fredon et al.
+   real(double_precision) :: fraction_enthalpy1 ! Fraction of the enthalpy of reaction transferred to the product in case of 1 product for the chemical evaporation of Fredon et al.
+   real(double_precision) :: fraction_enthalpy2 ! Fraction of the enthalpy of reaction transferred to the product in case of 2 products for the chemical evaporation of Fredon et al.
 
    ! 1D variables
    integer :: spatial_resolution = 1 !< sample in 1D dimension for the physical structure. If 1, then we are in 0D, else, we are in 1D
@@ -282,9 +282,9 @@ module global_variables
    integer :: is_absorption_h2 !< H2 self-shielding from Lee & Herbst (1996) (1=activated)
    integer :: is_absorption_co !< CO self-shielding. (1: Lee & Herbst (1996), 2: Visser et al. (2009)
    integer :: is_absorption_n2 !< N2 self-shielding from Li et al. (2013) (1=activated)
-   integer :: is_photodesorb !< photodesorption processes flag (desactivated = 0)
-   integer :: is_radiolysis !< radiolysis processes processes flag (desactivated = 0)
-   integer :: is_er_cir !< Eley-Rideal and complex induced reaction mechanisms flag (desactivated = 0)
+   integer :: is_photodesorb !< photodesorption processes flag (deactivated = 0)
+   integer :: is_radiolysis !< radiolysis processes processes flag (deactivated = 0)
+   integer :: is_er_cir !< Eley-Rideal and complex induced reaction mechanisms flag (deactivated = 0)
    integer :: is_reac_diff = 1 !< Flag for the reaction-diffusion competition
    integer :: is_chem_des !< Flag for chemical desorption (0: Garrod 2007, 1: Minissale et al. 2016, 2: Fredon et al. 2018)
    integer :: is_compute_zeta !< Flag for Computation of zeta using equations 6 and 7 of Wakelam et al. (2021) (1=activated)
@@ -314,7 +314,7 @@ module global_variables
    end interface
 
    procedure(get_timestep_interface), pointer :: get_timestep !< Pointer that compute the next integration sub-step
-   !! (withing an output step) depending on the situation (1D or not, and the type of 1D)
+   !! (within an output step) depending on the situation (1D or not, and the type of 1D)
 
    abstract interface
       subroutine get_timestep_interface(current_time, final_time, next_timestep)
@@ -325,10 +325,10 @@ module global_variables
          ! Inputs
          real(double_precision), intent(in) :: current_time !<[in] current time [s]
          real(double_precision), intent(in) :: final_time !<[in] Final output time of the current
-         !! loop occurence. The last sub-step must lead exactly to this time [s]
+         !! loop occurrence. The last sub-step must lead exactly to this time [s]
 
          ! Outputs
-         real(double_precision), intent(out) :: next_timestep !<[out] The next integration sub timestep withing an output integration step [s]
+         real(double_precision), intent(out) :: next_timestep !<[out] The next integration sub timestep within an output integration step [s]
 
       end subroutine get_timestep_interface
    end interface
@@ -379,7 +379,7 @@ module global_variables
    !!\n          experimentation with this size may be necessary.
    !!\n          (When known, the correct required length is an optional
    !!\n          output, available in IWORK(17).)
-   integer :: nb_nonzeros_values !< number of non-zeros values in the jacobian. This is usefull for ODEPACK, to increase speed
+   integer :: nb_nonzeros_values !< number of non-zeros values in the jacobian. This is useful for ODEPACK, to increase speed
 
    ! 1D variables
    real(double_precision) :: NCO ! column density [cm-2] (for the self shielding)
@@ -394,10 +394,10 @@ module global_variables
    !! log   : Outputs times are log-spaced
    !! Ignored in the case of time evolving physical structure.
 
-   ! Variables to be used by routines to access 'actual' values of differents physical properties.
+   ! Variables to be used by routines to access 'actual' values of different physical properties.
    !! This might be not very clear but the thing is : get_temporal_derivatives and get_jacobian have fixed input/output because they are
    !! joined as external routines in dlsodes. We can't modify and add inputs in these routines unless we change routines in the ODEPACK
-   !! module (which is obviously not possible). Thus, we must access these values as global variable, even if this imply changing theses
+   !! module (which is obviously not possible). Thus, we must access these values as global variable, even if this imply changing these
    !! values inside a loop, which is not a proper thing to do in normal, correctly written code.
    real(double_precision) :: actual_gas_temp !< Gas temperature [K]
    real(double_precision) :: actual_dust_temp !< Dust temperature [K]

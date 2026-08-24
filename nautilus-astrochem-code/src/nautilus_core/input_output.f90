@@ -257,7 +257,7 @@ contains
 
             if (line /= '') then
                i = i + 1
-               ! BUG: Harcoded value for the number of prime elemt
+               ! BUG: Hardcoded value for the number of prime element
                read (line, '(A11,i3,13(I3))') gas_species_label(I), ICG1(I), (gas_species_composition(K, I), K=1, NB_PRIME_ELEMENTS)
 
             end if
@@ -642,7 +642,7 @@ contains
       write (10, '(a,i0,a)') 'is_nondiffusive_chem = ', is_nondiffusive_chem, &
          ' ! Flag for non-diffusive chemistry (0: none, 1: Jin & Garrod 2020, 2: Shingledecker et al. 2019)'
       write (10, '(a,i0,a)') 'is_er_cir = ', is_er_cir, &
-         ' ! Switch to turn on Eley-Rideal and Complex Induced Reaction mechanisms (default=0: desactivated)'
+         ' ! Switch to turn on Eley-Rideal and Complex Induced Reaction mechanisms (default=0: deactivated)'
       write (10, '(a,i0,a)') 'grain_tunneling_diffusion = ', GRAIN_TUNNELING_DIFFUSION, &
          ' ! 0=thermal; 1= QM for H and H2 only; 2=QM for all species depending on mass'
       write (10, '(a,i0,a)') 'conservation_type = ', CONSERVATION_TYPE, &
@@ -785,7 +785,7 @@ contains
 
       ! Output
       logical, intent(out) :: isParameter !< [out] a boolean to say whether or not there is a parameter on this line.
-!! i.e if there is an occurence of the separator in the input line
+!! i.e if there is an occurrence of the separator in the input line
       character(len=80), intent(out) :: id !< [out] the name of the parameter
       character(len=80), intent(out) :: value !< [out] a string that contains the value(s) associated with the parameter name.
 !!         Note that a special attention is given to the fact that the first character of 'value' must NOT be a 'space'

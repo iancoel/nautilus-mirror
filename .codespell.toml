@@ -1,0 +1,2 @@
+[tool.codespell]
+skip = 'Networks/**,doc/**,example_simulation/**,nautilus-astrochem-code/**,nautilus-astrochem/**,site/**'

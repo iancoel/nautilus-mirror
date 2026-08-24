@@ -478,7 +478,7 @@ contains
          else
             k = (l + r)/2
 
-            ! swaping indexes
+            ! swapping indexes
             tmp_index = index(k)
             index(k) = index(l + 1)
             index(l + 1) = tmp_index

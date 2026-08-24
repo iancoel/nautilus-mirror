@@ -413,7 +413,7 @@ contains
    end subroutine check
 
    pure function fstring_to_carray(string_f03) result(array_c)
-      ! > This function take a fortran string a make it a c-string, performing triming.
+      ! > This function take a fortran string a make it a c-string, performing trimming.
       ! > Used valgrind to check that `transfer` does not do invalid read or write.
       use, intrinsic :: iso_c_binding, only: c_char, c_null_char
 

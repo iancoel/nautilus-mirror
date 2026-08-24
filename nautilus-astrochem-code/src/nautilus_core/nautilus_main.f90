@@ -3,7 +3,7 @@
 !******************************************************************************
 !
 ! DESCRIPTION:
-!> @brief Module that contains all the main routines of nautilus. Usefull to
+!> @brief Module that contains all the main routines of nautilus. Useful to
 !! use them in several programs such as nautilus and unitary_tests for instance. \n\n
 !!
 !
@@ -493,7 +493,7 @@ contains
             end if
 
             ! Check that each gas neutral species has an ITYPE=99 reaction
-            no_itype = .true. !<There is no itype 99 reaction while we do not find a reactant of one reaction witht he correct ID
+            no_itype = .true. !<There is no itype 99 reaction while we do not find a reactant of one reaction with he correct ID
             do reaction = type_id_start(99), type_id_stop(99)
                if (any(REACTION_COMPOUNDS_ID(1:MAX_REACTANTS, reaction) == species)) then
                   no_itype = .false.
@@ -828,7 +828,7 @@ contains
       actual_gas_density = H_number_density(1)
       actual_zeta = CR_IONISATION_RATE_1D(1)
 
-      ! Write species name/index correspondance
+      ! Write species name/index correspondence
       call write_species()
 
       ! Initialize indices of reactants and products
@@ -1464,10 +1464,10 @@ contains
                      if (is_chem_des == 2 .and. index_nevap /= 0) then
 
                         SUM1 = ((120.0D0 - SPECIES_MASS(N4))**2.0D0/(120.0D0 + SPECIES_MASS(N4))**2.0D0)*DHFSUM/3.0d0/ATOMS
-                        ! Formalism for bare grains. The code automaticaly switches from one to the other
+                        ! Formalism for bare grains. The code automatically switches from one to the other
                         ! depending on the number of monolayers (4)
                         EVFRAC_CD2_bare(index_nevap) = exp(-BINDING_ENERGY(N4)/SUM1)
-                        ! For water ices, we use the recommandation from Minissale:
+                        ! For water ices, we use the recommendation from Minissale:
                         EVFRAC_CD2_water(index_nevap) = exp(-BINDING_ENERGY(N4)/SUM1)/10.0D0
 
                         ! Since Minissale formalism is based on experiments, we are using the

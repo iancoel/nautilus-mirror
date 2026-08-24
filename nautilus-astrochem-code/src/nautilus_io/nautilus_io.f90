@@ -13,7 +13,7 @@ module nautilus_io
    public
 contains
    subroutine init_output()
-      !< This subroutine initialize the ouptut backend
+      !< This subroutine initialize the output backend
       use global_variables
       use nautilus_netcdf_io, only: init_netcdf, close_netcdf, nautilus_output_shape
       type(nautilus_output_shape) :: output_shape
@@ -26,7 +26,7 @@ contains
 
    subroutine close_output()
       use global_variables, only: enable_netcdf_support
-      !< This subroutine close the ouptut backend
+      !< This subroutine close the output backend
       use nautilus_netcdf_io, only: close_netcdf
 
       if (enable_netcdf_support) call close_netcdf()

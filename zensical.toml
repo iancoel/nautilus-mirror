@@ -13,8 +13,10 @@ nav = [
     'dependencies.md',
     { 'Compilation/ Installation' = [
       'compilation-installation/index.md',
+      'compilation-installation/venv.md',
       'compilation-installation/build-options.md',
-      'compilation-installation/manual-compilation.md'
+      'compilation-installation/manual-compilation.md',
+      'compilation-installation/installation.md',
     ] },
     'usage.md',
     'documentation.md',

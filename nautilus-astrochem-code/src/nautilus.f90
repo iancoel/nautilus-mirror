@@ -186,7 +186,7 @@ program Gasgrain
    current_time = 0.0d0 ! In seconds
    call cpu_time(code_start_time)
 
-   ! loop on output times (sub-step can exists, especially for diffusion process occuring on shorted timescales)
+   ! loop on output times (sub-step can exists, especially for diffusion process occurring on shorted timescales)
    do output_idx = 1, NB_OUTPUTS
 
       output_timestep = output_times(output_idx) - current_time
