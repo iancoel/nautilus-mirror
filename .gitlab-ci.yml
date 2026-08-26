@@ -74,7 +74,7 @@ warm-🐍:
     policy: pull-push
     when: 'on_success'
   script:
-    - uv sync --no-install-project
+    - uv sync
   after_script:
     - uv cache prune --ci
   rules:
@@ -105,13 +105,13 @@ tests:nautilus-astrochem:
   coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
   artifacts:
     paths:
-      - coverage.xml
-      - report.xml
+      - nautilus-astrochem/coverage.xml
+      - nautilus-astrochem/report.xml
     reports:
-      junit: report.xml
+      junit: nautilus-astrochem/report.xml
       coverage_report:
         coverage_format: cobertura
-        path: coverage.xml
+        path: nautilus-astrochem/coverage.xml
 
 tests:nautilus-astrochem-code:
   stage: tests
@@ -122,13 +122,13 @@ tests:nautilus-astrochem-code:
   coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
   artifacts:
     paths:
-      - coverage.xml
-      - report.xml
+      - nautilus-astrochem-code/coverage.xml
+      - nautilus-astrochem-code/report.xml
     reports:
-      junit: report.xml
+      junit: nautilus-astrochem-code/report.xml
       coverage_report:
         coverage_format: cobertura
-        path: coverage.xml
+        path: nautilus-astrochem-code/coverage.xml
 
 
 run-nautilus_code:
