@@ -60,6 +60,12 @@ source = "uv-dynamic-versioning"
 nautilus-astrochem-code = { workspace = true }
 
 
+[tool.pytest.ini_options]
+filterwarnings = [
+    "ignore::DeprecationWarning:pyvalem.*",
+]
+
+
 [tool.uv-dynamic-versioning]
 vcs = "git"
 style = "pep440"
