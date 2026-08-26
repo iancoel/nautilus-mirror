@@ -37,8 +37,9 @@ def abundances(p: Annotated[NautilusPlotAbundances, tyro.conf.arg(name='')]):
     import matplotlib.pyplot as plt
     import xarray as xr
 
-    from nautilus_astrochem.utils.xarray_support import (
-        convert_to_proper_units,
+    from nautilus_astrochem.xarray import convert_to_proper_units
+
+    from .utils.xarray_support import (
         enable_grid,
         enable_pint_matplotlib_support,
         select_spatial,
@@ -87,8 +88,9 @@ def elemental_abundances(p: Annotated[NautilusPlotElementalAbundances, tyro.conf
     import pint_xarray  # ruff:ignore[unused-import]  # pyright: ignore[reportUnusedImport]
     import xarray as xr
 
-    from nautilus_astrochem.utils.xarray_support import (
-        convert_to_proper_units,
+    from nautilus_astrochem.xarray import convert_to_proper_units
+
+    from .utils.xarray_support import (
         enable_grid,
         enable_pint_matplotlib_support,
         select_elemental_species,
@@ -139,11 +141,11 @@ def reactions(p: Annotated[NautilusPlotReactions, tyro.conf.arg(name='')]):
     import pint_xarray  # ruff:ignore[unused-import]  # pyright: ignore[reportUnusedImport]
     import xarray as xr
 
-    from nautilus_astrochem.utils.xarray_support import (
-        convert_to_proper_units,
+    from nautilus_astrochem.xarray import convert_to_proper_units, get_species_rate
+
+    from .utils.xarray_support import (
         enable_grid,
         enable_pint_matplotlib_support,
-        get_species_rate,
         select_spatial,
     )
 

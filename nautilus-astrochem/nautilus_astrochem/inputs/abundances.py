@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, ClassVar, Self
 from pydantic import BaseModel, ConfigDict, model_validator
 from pyvalem.formula import FormulaParseError  # pyright: ignore [reportMissingTypeStubs]
 
-from nautilus_astrochem.utils.species import Species
+from .species import Species
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterator

@@ -1,8 +1,7 @@
-from . import cli, inputs, network, utils
+from . import cli, inputs, network
 
 __all__ = (
     'cli',
     'inputs',
     'network',
-    'utils',
 )
