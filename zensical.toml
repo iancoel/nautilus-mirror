@@ -86,6 +86,10 @@ features = [
   'content.tabs.link',            # Links content tabs
 ]
 
+[project.theme.font]
+text = 'Hanken Grotesk'
+code = 'JetBrains Mono'
+
 [project.theme.icon]
 repo = 'fontawesome/brands/git-alt'
 
