@@ -293,6 +293,10 @@ class NautilusPlotAbundances:
             logger.debug(f'Loading environment variable NAUTILUS_ASTROCHEM_BUFFER={buffer}')
             self.buffer = bool(buffer)
 
+        if (grid := os.getenv('NAUTILUS_ASTROCHEM_GRID')) is not None:
+            logger.debug(f'Loading environment variable NAUTILUS_ASTROCHEM_GRID={grid}')
+            self.grid = bool(grid)
+
 
 @dataclass
 class NautilusPlotElementalAbundances:
@@ -348,10 +352,16 @@ class NautilusPlotElementalAbundances:
         """Load environment variables."""
 
         if (filename := os.getenv('NAUTILUS_ASTROCHEM_FILENAME')) is not None:
+            logger.debug(f'Loading environment variable NAUTILUS_ASTROCHEM_FILENAME={filename}')
             self.filename = Path(filename)
 
         if (buffer := os.getenv('NAUTILUS_ASTROCHEM_BUFFER')) is not None:
+            logger.debug(f'Loading environment variable NAUTILUS_ASTROCHEM_BUFFER={buffer}')
             self.buffer = bool(buffer)
+
+        if (grid := os.getenv('NAUTILUS_ASTROCHEM_GRID')) is not None:
+            logger.debug(f'Loading environment variable NAUTILUS_ASTROCHEM_GRID={grid}')
+            self.grid = bool(grid)
 
 
 @dataclass
@@ -401,7 +411,13 @@ class NautilusPlotReactions:
         """Load environment variables."""
 
         if (filename := os.getenv('NAUTILUS_ASTROCHEM_FILENAME')) is not None:
+            logger.debug(f'Loading environment variable NAUTILUS_ASTROCHEM_FILENAME={filename}')
             self.filename = Path(filename)
 
         if (buffer := os.getenv('NAUTILUS_ASTROCHEM_BUFFER')) is not None:
+            logger.debug(f'Loading environment variable NAUTILUS_ASTROCHEM_BUFFER={buffer}')
             self.buffer = bool(buffer)
+
+        if (grid := os.getenv('NAUTILUS_ASTROCHEM_GRID')) is not None:
+            logger.debug(f'Loading environment variable NAUTILUS_ASTROCHEM_GRID={grid}')
+            self.grid = bool(grid)
