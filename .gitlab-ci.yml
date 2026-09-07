@@ -50,37 +50,10 @@ stages:
 default:
   interruptible: true
   image: ghcr.io/astral-sh/uv:python3.13-alpine
-  cache:
-    - key:
-        files:
-          - uv.lock
-      paths:
-        - $UV_CACHE_DIR
-      policy: pull
-
   before_script:
     - apk add --no-cache build-base git pkgconf samurai gfortran blas-dev netcdf-fortran-dev
     - uv venv --clear
     - uv pip install meson-python
-
-warm-🐍:
-  stage: setup
-  cache:
-    key:
-      files:
-        - uv.lock
-    paths:
-      - $UV_CACHE_DIR
-    policy: pull-push
-    when: 'on_success'
-  script:
-    - uv sync
-  after_script:
-    - uv cache prune --ci
-  rules:
-    - changes:
-        - uv.lock
-
 
 build:
   # Build wheel to validate compilation
