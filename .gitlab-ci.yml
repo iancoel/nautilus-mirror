@@ -131,8 +131,8 @@ packages:dist:
 packages:cibuildwheel:macOS:
   stage: packages
   image: ghcr.io/cirruslabs/macos-sonoma-base:latest
-  variables:
-    TART_EXECUTOR_HOST_DIR: 'true'
+  # variables:
+    # TART_EXECUTOR_HOST_DIR: 'true'
   cache: [ ]
   before_script:
     - brew install uv go-task
