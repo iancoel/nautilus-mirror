@@ -26,7 +26,7 @@ tasks:
       # Ensure Rosetta is installed
       - cmd: softwareupdate --install-rosetta --agree-to-license
       # Install intel flavor of brew
-      - cmd: NONINTERACTIVE=1 arch -x86_64 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+      # - cmd: NONINTERACTIVE=1 arch -x86_64 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
       - for: { var: PYTHON_VERSIONS }
         cmd: curl -o python-{{.ITEM}}-macos11.pkg "https://www.python.org/ftp/python/{{.ITEM}}/python-{{.ITEM}}-macos11.pkg"
@@ -56,10 +56,10 @@ tasks:
 
 
   cibuildwheel:macOS:
-    desc: Build wheels for macOS, both Intel and Apple Silicon.
+    desc: Build wheels for macOS on Apple Silicon.
     cmds:
       - cmd: uvx cibuildwheel --archs arm64 nautilus-astrochem-code
-      - cmd: uvx cibuildwheel --archs x86_64 nautilus-astrochem-code
+      #- cmd: uvx cibuildwheel --archs x86_64 nautilus-astrochem-code
 
   cibuildwheel:linux:auto64:
     platforms: [ linux/amd64 ]
