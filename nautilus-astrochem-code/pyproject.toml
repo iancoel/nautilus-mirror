@@ -61,6 +61,8 @@ setup = [
     "-Dpython.allow_limited_api=true",
     "-Denable_python=true",
     "--default-library=static",
+    # Remove ascii binaries
+    "-Denable_ascii_binaries=false",
     # Optimization, verbosity
     "--warnlevel=0",
     "-Dbuildtype=release",
