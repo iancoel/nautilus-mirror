@@ -1,0 +1,131 @@
+[build-system]
+build-backend = "mesonpy"
+requires = [ "meson-python>=0.20,<1", "ninja>=1.8.2", "uv-dynamic-versioning>=0.13" ]
+
+
+[project]
+name = "nautilus-astrochem-code"
+description = "Fortran simulation binaries for the NAUTILUS gas-grain chemistry code"
+readme = "Readme.md"
+license = "MIT"
+license-files = [ "LICENSE" ]
+authors = [
+    { name = "Valentine Wakelam", email = "valentine.wakelam@u-bordeaux.fr" },
+    { name = "Alexandre Mechineau", email = "alexandre.mechineau@u-bordeaux.fr" },
+]
+requires-python = ">=3.11"
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Fortran",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Typing :: Typed",
+]
+dynamic = [ "version" ]
+dependencies = [
+    "loguru>=0.7.3",
+    "tyro>=1.0.15",
+]
+
+[project.scripts]
+nautilus-astrochem-code = "nautilus_astrochem_code.cli:_invoke_nautilus_code"
+nautilus_code = "nautilus_astrochem_code.cli:_invoke_nautilus_code"
+nautilus_rates = "nautilus_astrochem_code.cli:_invoke_nautilus_rates"
+# ascii entrypoints
+# nautilus_outputs = "nautilus_astrochem_code.cli:_invoke_nautilus_outputs"
+# nautilus_select_outputs = "nautilus_astrochem_code.cli:_invoke_nautilus_select_outputs"
+# nautilus_major_reactions = "nautilus_astrochem_code.cli:_invoke_nautilus_major_reactions"
+# nautilus_trace_major = "nautilus_astrochem_code.cli:_invoke_nautilus_trace_major"
+
+
+[dependency-groups]
+dev = [
+    "meson-python>=0.20,<1",
+    "ninja>=1.8.2",
+    "uv-dynamic-versioning>=0.13",
+]
+
+
+[tool.meson-python]
+limited-api = true
+# editable-verbose = true  # TODO: check new version of meson-python
+
+[tool.meson-python.args]
+setup = [
+    # Flags to support python package
+    "-Dpython.allow_limited_api=true",
+    "-Denable_python=true",
+    "--default-library=static",
+    # Optimization, verbosity
+    "--warnlevel=0",
+    "-Dbuildtype=release",
+    # Only if debug needed: "plain", "debug", "debugoptimized", "release", "minsize", "custom"
+    # "-Dbuildtype=debugoptimized",
+    # "-Dverify=true"
+]
+install = [ "--tags=runtime,python-runtime" ]
+
+
+[tool.uv]
+default-groups = [ "dev" ]
+no-build-isolation-package = [ "nautilus-astrochem-code" ]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { git = { commit = true, tags = true } },
+    { file = "meson.{build,options}" },
+    { file = "**/*/meson.{build,options}" },
+    { file = "{src,subprojects}/**/*.{f90}" },
+]
+
+
+[tool.cibuildwheel]
+build = [ "cp311-*" ]  # abi3
+skip = [ "*_i686", "*_ppc64le", "*_s390x", "*_universal2", "cp3??t-*" ]
+build-verbosity = 3
+# Let's use a more recent version of the manylinux image for more modern compilers
+manylinux-x86_64-image = "manylinux_2_28"
+manylinux-aarch64-image = "manylinux_2_28"
+musllinux-x86_64-image = "musllinux_1_2"
+musllinux-aarch64-image = "musllinux_1_2"
+
+[tool.cibuildwheel.linux]
+config-settings.setup-args = "-Dopkd:blas=openblas"
+
+[tool.cibuildwheel.macos]
+archs = [ "x86_64", "arm64" ]
+config-settings.setup-args = "-Dopkd:blas=accelerate"
+
+[[tool.cibuildwheel.overrides]]
+select = "*-manylinux*"
+before-all = [ "yum install -y gcc-gfortran openblas-devel netcdf-devel netcdf-fortran-devel" ]
+
+[[tool.cibuildwheel.overrides]]
+select = "*-musllinux*"
+before-all = [ "apk add --no-cache gfortran openblas-dev netcdf-dev netcdf-fortran-dev" ]
+
+[[tool.cibuildwheel.overrides]]
+select = "*-macosx_arm64"
+environment = { MACOSX_DEPLOYMENT_TARGET = "14.0" }
+before-all = [
+    "brew install git pkgconf cmake gfortran netcdf netcdf-fortran",
+]
+
+[[tool.cibuildwheel.overrides]]
+select = "*-macosx_x86_64"
+environment = { MACOSX_DEPLOYMENT_TARGET = "14.0", PATH = "/usr/local/bin:$PATH", FC = "/usr/local/bin/gfortran", PKG_CONFIG = "/usr/local/bin/pkg-config" }
+before-all = [
+    "yes | /usr/local/bin/brew install git pkgconf cmake gfortran netcdf netcdf-fortran",
+]
+
+
+[tool.uv-dynamic-versioning]
+vcs = "git"
+style = "pep440"
+bump = true
+pattern = "default-unprefixed"
+fallback_version = "0.0.0"

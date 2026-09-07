@@ -1,0 +1,82 @@
+line-length = 120
+indent-width = 4
+preview = true
+extend-exclude = ['tests', 'notebooks']
+
+[format]
+quote-style = 'single'
+
+[lint]
+select = [
+    'ALL',
+    'B',
+    'E', # PyCodeStyle errors
+    'F', # Pyflakes rules
+    'W', # PyCodeStyle warnings
+    'UP', # Warn if certain things can change due to newer Python versions
+    # Imports
+    'I', # Sort imports properly
+    'TID', # Some good import practices
+    'FA', # Enforce from __future__ import annotations
+    'PTH', # Use pathlib instead of os.path
+    'TC', # Enforce importing certain types in a TYPE_CHECKING block
+    'NPY', # Some numpy-specific things
+    'TRY',
+    'PERF',
+    'FURB',
+    'FLY',
+    'SLOT',
+    'SIM', # Common simplification rules
+    'PT',
+    'PYI',
+    'I',
+    # Reddit
+    'C4', # Catch incorrect use of comprehensions, dict, list, etc.
+    'ISC', # Good use of string concatenation
+    'ICN', # Use common import conventions
+    'RET', # Good return practices
+    'TD', # Be diligent with TODO comments
+    #
+    'A', # detect shadowed builtins
+    'BLE', # disallow catch-all exceptions
+    'S', # disallow things like "exec"; also restricts "assert" but I just NOQA it when I really need it
+    #
+    'COM', # enforce trailing comma rules
+    'FBT', # detect boolean traps
+]
+ignore = [
+    'missing-trailing-comma', # redundant rule, trailing commas
+    'assert', # https://docs.astral.sh/ruff/rules/assert/
+    'CPY', # (flake8-copyright)[https://docs.astral.sh/ruff/rules/#flake8-copyright-cpy]
+    'import-outside-top-level', # https://docs.astral.sh/ruff/rules/import-outside-top-level
+    'compare-to-empty-string',
+    # To improve:
+    'D',
+    'DOC',
+]
+
+future-annotations = true
+
+[lint.flake8-tidy-imports]
+ban-relative-imports = 'parents'
+
+[lint.flake8-tidy-imports.banned-api]
+"attr".msg = 'Use `attrs`.'
+
+[lint.flake8-quotes]
+docstring-quotes = 'double'
+inline-quotes = 'single'
+
+[lint.flake8-annotations]
+suppress-none-returning = true
+
+[lint.pylint]
+allow-dunder-method-names = [
+    '__array__',
+]
+max-args = 7
+max-bool-expr = 6
+max-public-methods = 30
+
+[lint.pydocstyle]
+convention = 'numpy'

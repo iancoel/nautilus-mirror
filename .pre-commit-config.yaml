@@ -1,12 +1,101 @@
-repos:
-  - repo: https://github.com/PlasmaFAIR/fortitude-pre-commit
-    rev: v0.7.5
-    hooks:
-      - id: fortitude
-        args: [ '--fix' ]
+default_install_hook_types:
+  - pre-commit
+  - commit-msg
 
-  - repo: https://github.com/fortran-lang/fprettify
-    rev: v0.3.7
+update:
+  repos:
+    "https://github.com/lycheeverse/lychee":
+      exclude_tags: [ "nightly", "*-rc*", "*-dev*" ]
+
+repos:
+  - repo: builtin
     hooks:
-      - id: fprettify
-        args: ['-c', '.gitlab/linters/.fprettify.yaml']
+      - id: trailing-whitespace
+        args: [ --markdown-linebreak-ext=md ]
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: end-of-file-fixer
+      - id: check-symlinks
+      - id: destroyed-symlinks
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-shebang-scripts-are-executable
+      - id: check-executables-have-shebangs
+      - id: deny-filename-pattern
+        name: disallow spaces in filenames
+        args: [ '\s' ]
+      - id: check-toml
+      - id: check-json5
+        types: [ file ]
+        files: \.json$
+      - id: check-yaml
+        args: [ --allow-multiple-documents ]
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.4.3
+    hooks:
+      - id: codespell
+        args: [ --toml, .codespell.toml ]
+
+  - repo: https://github.com/lycheeverse/lychee
+    rev: lychee-v0.24.2
+    hooks:
+      - id: lychee
+        args: [ '--offline' ]
+
+
+  # See https://mdformat.readthedocs.io/en/stable/users/plugins.html
+  - repo: https://github.com/hukkin/mdformat
+    rev: 1.0.0
+    hooks:
+      - id: mdformat
+        additional_dependencies:
+          - mdformat-mkdocs[recommended-mdsf] @ git+https://github.com/KyleKing/mdformat-mkdocs.git
+
+
+  - repo: https://github.com/tombi-toml/tombi-pre-commit
+    rev: v1.4.1
+    hooks:
+      - id: tombi-format
+        args: [ "--offline" ]
+      - id: tombi-lint
+        args: [ "--offline" ]
+
+  # pyproject.toml
+  - repo: https://github.com/tox-dev/pyproject-fmt
+    rev: v2.28.0
+    hooks:
+      - id: pyproject-fmt
+        args: [ "--config", "pyproject-fmt.toml" ]
+  - repo: https://github.com/abravalheri/validate-pyproject
+    rev: "0.26"
+    hooks:
+      - id: validate-pyproject
+        # Optional extra validations from SchemaStore:
+        additional_dependencies: [ "validate-pyproject-schema-store[all]" ]
+
+  # commit
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.4.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [ commit-msg ]
+        args: [ ] # optional: list of Conventional Commits types to allow e.g. [feat, fix, ci, chore, test]
+
+  # Python
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.4
+    hooks:
+      - id: ruff-check
+        args: [ --fix, --exit-non-zero-on-fix ]
+      - id: ruff-format
+  - repo: https://github.com/DetachHead/basedpyright-prek-mirror
+    rev: 1.39.10
+    hooks:
+      - id: basedpyright
+
+  # LaTeX
+  - repo: https://github.com/WGUNDERWOOD/tex-fmt
+    rev: v0.5.7
+    hooks:
+      - id: tex-fmt

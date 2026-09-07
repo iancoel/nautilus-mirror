@@ -1,0 +1,138 @@
+module configuration
+   use numerical_types
+   implicit none(type, external)
+
+   public
+
+   type filenames_t
+      !< This structure represents the filenames of the nautilus inputs
+      character(len=:), allocatable :: parameters
+      character(len=:), allocatable :: abundances
+
+      character(len=:), allocatable :: structure_evolution !< providing the structure of the source evolving with time
+      character(len=:), allocatable :: oneD_static !< providing the 1D static physical structure of a source
+
+      character(len=:), allocatable :: netcdf_output
+   end type filenames_t
+
+   type network_filenames_t
+      ! < This structure represents the filenames of the chemistry network
+      character(len=:), allocatable :: element
+
+      character(len=:), allocatable :: gas_species
+      character(len=:), allocatable :: grain_species
+
+      character(len=:), allocatable :: gas_reactions
+      character(len=:), allocatable :: grain_reactions
+
+      character(len=:), allocatable :: surface_parameters
+   end type network_filenames_t
+
+contains
+   pure function get_default_filenames() result(filenames)
+      type(filenames_t) :: filenames
+
+      filenames = filenames_t( &
+                  parameters='parameters.in', &
+                  abundances='abundances.in', &
+                  structure_evolution='structure_evolution.dat', &
+                  oneD_static='1D_static.dat' &
+                  )
+   end function get_default_filenames
+
+   pure function get_default_network_filenames() result(filenames)
+      type(network_filenames_t) :: filenames
+
+      filenames = network_filenames_t( &
+                  element='element.in', &
+                  gas_species='gas_species.in', &
+                  grain_species='grain_species.in', &
+                  gas_reactions='gas_reactions.in', &
+                  grain_reactions='grain_reactions.in', &
+                  surface_parameters='surface_parameters.in' &
+                  )
+   end function get_default_network_filenames
+
+   pure function network_from_directory(dir, default) result(filenames)
+      character(len=*), intent(in) :: dir
+      type(network_filenames_t), intent(in), optional :: default
+      type(network_filenames_t), allocatable :: filenames
+
+      character(len=:), allocatable :: prefix
+      integer :: n
+
+      if (present(default)) then
+         filenames = default
+      else
+         filenames = get_default_network_filenames()
+      end if
+
+      n = len_trim(dir)
+      if (n == 0) then
+         prefix = ''
+      else if (dir(n:n) /= '/') then
+         prefix = trim(dir)//'/'
+      else
+         prefix = trim(dir)
+      end if
+
+      ! patch the filenames to take into account the directory
+      filenames%element = prefix//filenames%element
+
+      filenames%gas_species = prefix//filenames%gas_species
+      filenames%grain_species = prefix//filenames%grain_species
+
+      filenames%gas_reactions = prefix//filenames%gas_reactions
+      filenames%grain_reactions = prefix//filenames%grain_reactions
+
+      filenames%surface_parameters = prefix//filenames%surface_parameters
+   end function network_from_directory
+
+   ! CLI Parsing:
+   subroutine parse_command_arguments_files(input_filenames, network_filenames)
+      !< This subroutine allow to override file inputs using command line argument
+      type(filenames_t), intent(inout) :: input_filenames
+      type(network_filenames_t), intent(inout) :: network_filenames
+
+      integer :: i, argc
+      character(len=4096) :: arg, value
+
+      argc = command_argument_count()
+
+      do i = 1, argc
+         call get_command_argument(i, arg)
+
+         ! Allow to target a directory for the network files
+         if (starts_with(arg, '--network=')) then
+            value = arg(len('--network=') + 1:)
+            network_filenames = network_from_directory(value, network_filenames)
+
+            ! Allow to override `filenames_t` content.
+         else if (starts_with(arg, '--parameters=')) then
+            value = arg(len('--parameters=') + 1:)
+            input_filenames%parameters = trim(value)
+         else if (starts_with(arg, '--abundances=')) then
+            value = arg(len('--abundances=') + 1:)
+            input_filenames%abundances = trim(value)
+         else if (starts_with(arg, '--structure-evolution=')) then
+            value = arg(len('--structure-evolution=') + 1:)
+            input_filenames%structure_evolution = trim(value)
+         else if (starts_with(arg, '--1D-static=')) then
+            value = arg(len('--1D-static=') + 1:)
+            input_filenames%oneD_static = trim(value)
+         else if (starts_with(arg, '--output=')) then
+            value = arg(len('--output=') + 1:)
+            input_filenames%netcdf_output = trim(value)
+
+         else
+            print *, 'Warning: unknown argument: ', trim(arg)
+         end if
+      end do
+
+   end subroutine parse_command_arguments_files
+
+   pure logical function starts_with(str, prefix)
+      character(len=*), intent(in) :: str, prefix
+      starts_with = str(1:min(len(str), len(prefix))) == prefix
+   end function starts_with
+end module configuration

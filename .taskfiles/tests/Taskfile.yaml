@@ -1,0 +1,24 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+tasks:
+  pytest:
+    desc: Run `pytest`.
+    cmds:
+      - uv run pytest -v nautilus-astrochem-code {{.CLI_ARGS}}
+      - uv run pytest -v nautilus-astrochem {{.CLI_ARGS}}
+
+
+  coverage:
+    desc: Run `pytest` with coverage support.
+    cmds:
+      - uv run pytest -v --cov nautilus-astrochem-code {{.CLI_ARGS}}
+      - uv run pytest -v --cov nautilus-astrochem {{.CLI_ARGS}}
+
+  pytest:ci:
+    desc: Provide `pytest` command with reporting for gitlab.
+    cmd:
+      task: coverage
+      vars:
+        CLI_ARGS: --cov-report term --cov-report xml:coverage.xml --junitxml=report.xml

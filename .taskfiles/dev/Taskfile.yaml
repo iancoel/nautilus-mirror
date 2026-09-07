@@ -1,0 +1,47 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+tasks:
+  venv:
+    desc: Create a virtual environment supporting editable installs.
+    cmds:
+      - cmd: uv venv --clear
+      - cmd: uv pip install meson meson-python ninja uv-dynamic-versioning
+      - cmd: uv sync
+
+  meson:setup:
+    desc: Setup meson directory.
+    dir: '{{.nautilus_code}}'
+    status:
+      - test -d {{.build_dir}}
+    cmd: meson setup {{.build_dir}} --buildtype={{.build_type}}
+
+
+  meson:compile:
+    desc: Compile the Fortran code.
+    dir: '{{.nautilus_code}}'
+    deps:
+      - meson:setup
+    cmds:
+      - meson compile -C {{.build_dir}}
+
+  meson:compile:doc:
+    desc: Generate Doxygen documentation.
+    dir: '{{.nautilus_code}}'
+    deps:
+      - meson:setup
+    cmds:
+      - meson compile -C {{.build_dir}} doc
+      - cmd: echo "Documentation available at":" $(pwd)/{{.build_dir}}/doc_doxygen/html/index.html"
+
+  meson:reconfigure:
+    desc: Force Meson to reconfigure build directory.
+    dir: '{{.nautilus_code}}'
+    cmds:
+      - meson setup {{.build_dir}} --reconfigure --wipe  --buildtype={{.build_type}}
+
+
+  oras:registry:
+    desc: Run a local ORAS registry.
+    cmd: docker run -it --rm -p 5000:5000 ghcr.io/oras-project/registry:latest

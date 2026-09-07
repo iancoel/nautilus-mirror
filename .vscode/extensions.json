@@ -1,15 +1,10 @@
 {
     "recommendations": [
-        "mutantdino.resourcemonitor",
         "ahgood.shift-shift",
-        "zeshuaro.vscode-python-poetry",
-        "njpwerner.autodocstring",
-        "njqdev.vscode-python-typehint",
-        "bar.python-import-helper",
-        "ms-python.isort",
         "mkhl.direnv",
         "ms-vscode.live-server",
-        "gitlab.gitlab-workflow",
-        "redhat.vscode-yaml"
+        "redhat.vscode-yaml",
+        "mesonbuild.mesonbuild",
+        "fortran-lang.linter-gfortran"
     ]
 }

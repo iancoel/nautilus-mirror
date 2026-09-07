@@ -228,10 +228,10 @@ JHOCO        45    2000.    0.  Ruaud et al. (2015)       *  -51.90     /* Baulc
 JCH3O        31    4400.    0.  Wakelam 2017              *    4.25
 JCHOH        30    4634.    0.  CH2OH-H                   *  -25.00
 JHC3O        53    5250.    0.                            *  +68.80     /* M06-2X
-JH2C3O       54    5700.    0.                            *  +31.80     /* M06-2X 
-JHCCCHO      54    5700.    0.                            *  +31.80     /* M06-2X 
-Jc-C3H2O     54    5700.    0.                            *  +31.80     /* M06-2X 
-JC2H3CHO     56    5400.    0.   Wakelam 2017             *  +31.80     /* M06-2X 
+JH2C3O       54    5700.    0.                            *  +31.80     /* M06-2X
+JHCCCHO      54    5700.    0.                            *  +31.80     /* M06-2X
+Jc-C3H2O     54    5700.    0.                            *  +31.80     /* M06-2X
+JC2H3CHO     56    5400.    0.   Wakelam 2017             *  +31.80     /* M06-2X
 !S bearing species as added by Druard et Wakelam (2004)
 JCS2         76    3000.    0.   C+S2         CD2011      *  +27.95
 JS3          96    3300.    0.   S2+S         CD2011      *  +33.81
@@ -240,9 +240,9 @@ JS5         160    5500.    0.   S4+S         CD2011      *  +26.14
 JS6         192    6600.    0.   S5+S         CD2011      *  +24.36
 JS7         224    7700.    0.   S6+S         CD2011      *  +27.17
 JS8         256    8800.    0.   S7+S         CD2011      *  +24.95
-JH2S3        98    3850.    0.   H2+S3        CD2011      *   -3.35 
-JHCCS        57    3000.    0.   HCS+C        CD2011      * +140.30  
-JHC3S        69    4200.    0.   HCCS+C       CD2011      * +124.20 
+JH2S3        98    3850.    0.   H2+S3        CD2011      *   -3.35
+JHCCS        57    3000.    0.   HCS+C        CD2011      * +140.30
+JHC3S        69    4200.    0.   HCCS+C       CD2011      * +124.20
 JCH3SH       48    4000.    0.   Wakelam 2017             *   -5.45
 JCH3S        47    4200.    0.   Wakelam 2017             *  +34.42
 JCH2SH       47    3700.    0.   Wakelam 2017             *  +36.09
@@ -254,14 +254,14 @@ JHOCN        43    2850.    0.   HNCO                     *  -13.00
 JHONC        43    2850.    0.   HNCO                     * +235.60
 JNHCHO       44    3300.    0.   HNCO+H                   *   +0.72
 JHOCHN       44    3300.    0.   HNCO+H                   *  +76.00
-!JNHCHS       60    4600.    0.   HCNS+H                   *  +54.97  
+!JNHCHS       60    4600.    0.   HCNS+H                   *  +54.97
 JNH2CHS      61    5050.    0.   NHCHS+H                  *   +9.08
 JHSO         49    3050.    0.   SO+H                     *   -0.96
 JH2CCS       58    3450.    0.   HCCS+H                   *  +47.08
 JNH2CO       44    5106.    0.   NH2+CO                   *   -5.00
 JNH2CH2O     47    8590.    0.   NH2+CH2OH-H              *   +6.21
 JNH2CH2OH    48    9040.    0.   NH2+CH2OH                *  -45.17
-JNH2CH2S     63    6006.    0.   NH2+CH2SH-H              * +153.00  
+JNH2CH2S     63    6006.    0.   NH2+CH2SH-H              * +153.00
 JNH2CH2SH    64    6456.    0.   NH2+CH2SH                *  +14.00
 !3-Phase Model - everything below the ED water = ED water except for atoms
 KH            1     650.  520.   Ebfac=80%                *  +51.63
@@ -470,10 +470,10 @@ KHCOCO       57    5700.    0.   Ruaud et al. (2015)      * +21.75
 KHCOCHO      58    5700.    0.   Ruaud et al. (2015)      *  -56.67
 KHOCO        45    5700.    0.   Ruaud et al. (2015)      *  -51.9     /* Baulch 2005
 KCH3O        31    5700.    0.   CH2OH                    *    4.25
-KH2C3O       54    5700.    0.                            *  +31.8     /* M06-2X 
-KHCCCHO      54    5700.    0.                            *  +31.8     /* M06-2X 
-Kc-C3H2O     54    5700.    0.                            *  +31.8     /* M06-2X 
-KC2H3CHO     56    5900.    0.                            *  +31.8     /* M06-2X 
+KH2C3O       54    5700.    0.                            *  +31.8     /* M06-2X
+KHCCCHO      54    5700.    0.                            *  +31.8     /* M06-2X
+Kc-C3H2O     54    5700.    0.                            *  +31.8     /* M06-2X
+KC2H3CHO     56    5900.    0.                            *  +31.8     /* M06-2X
 KCS2         76    5700.    0.   C+S2         CD2011      *  +27.95
 KS3          96    5700.    0.   S2+S         CD2011      *  +33.81
 KS4         128    5700.    0.   S3+S         CD2011      *  +34.84
@@ -481,9 +481,9 @@ KS5         160    5700.    0.   S4+S         CD2011      *  +26.14
 KS6         192    6600.    0.   S5+S         CD2011      *  +24.36
 KS7         224    7700.    0.   S6+S         CD2011      *  +27.17
 KS8         256    8800.    0.   S7+S         CD2011      *  +24.95
-KH2S3        98    5700.    0.   H2+S3        CD2011      *   -3.35 
-KHCCS        57    5700.    0.   HCS+C        CD2011      * +140.3  
-KHC3S        69    5700.    0.   HCCS+C       CD2011      * +124.20 
+KH2S3        98    5700.    0.   H2+S3        CD2011      *   -3.35
+KHCCS        57    5700.    0.   HCS+C        CD2011      * +140.3
+KHC3S        69    5700.    0.   HCCS+C       CD2011      * +124.20
 KCH3SH       48    5700.    0.   CH3+HS                   *   -5.45
 KCH3S        47    5700.    0.   CH3+S                    *  +34.42
 KCH2SH       47    5700.    0.   CH2+HS                   *  +36.09
@@ -495,14 +495,14 @@ KHOCN        43    5700.    0.   HNCO                     *  -13.00
 KHONC        43    5700.    0.   HNCO                     * +235.60
 KNHCHO       44    5700.    0.   HNCO+H                   *   +0.72
 KHOCHN       44    5700.    0.   HNCO+H                   *  +76.00
-!KNHCHS       60    5700.    0.   HCNS+H                   *  +54.97  
+!KNHCHS       60    5700.    0.   HCNS+H                   *  +54.97
 KNH2CHS      61    5700.    0.   NHCHS+H                  *   +9.08
 KHSO         49    5700.    0.   SO+H                     *   -0.96
 KH2CCS       58    5700.    0.   HCCS+H                   *  +47.08
 KNH2CO       44    5700.    0.   NH2+CO                   *   -5.00
 KNH2CH2O     47    8590.    0.   NH2+CH2OH-H              *   +6.21
 KNH2CH2OH    48    9040.    0.   NH2+CH2OH                *  -45.17
-KNH2CH2S     63    6006.    0.   NH2+CH2SH-H              * +153.00  
+KNH2CH2S     63    6006.    0.   NH2+CH2SH-H              * +153.00
 KNH2CH2SH    64    6456.    0.   NH2+CH2SH                *  +14.00
 ! added from the last round on the C3Hx work (last paper on C3Hx - july 2016)
 JCH2CCH2     40    3000.    0.   Wakelam 2017             *  190.50
@@ -529,4 +529,3 @@ JNC3N        64    3999.    0.                            * -999.99
 KNC3N        64    5700.    0.                            * -999.99
 JCH3NCO      57    4700.    0.                            * -999.99
 KCH3NCO      57    5700.    0.                            * -999.99
-

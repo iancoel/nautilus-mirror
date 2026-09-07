@@ -1,0 +1,16 @@
+option(
+    'blas',
+    type: 'combo',
+    choices: [
+        'auto',
+        'none',
+        'openblas',
+        'mkl',
+        'accelerate',
+        'flexiblas',
+        'blis',
+        'netlib',
+    ],
+    value: 'auto',
+    description: 'BLAS implementation to use (or "none" to disable)',
+)

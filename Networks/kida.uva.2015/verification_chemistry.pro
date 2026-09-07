@@ -3,7 +3,7 @@
 ;
 ; Tests that are done:
 ;
-; test nb 1: check that all species in the gas-phase has an 
+; test nb 1: check that all species in the gas-phase has an
 ; equivalent in the grains J
 ; test nb 2: check that all J species have a K equivalent
 ; test nb 3: check that all J species have a binding energy (and only one)
@@ -81,7 +81,7 @@ all_Tmax=dblarr(nb_gas_reactions+nb_grain_reactions)
 all_inum=intarr(nb_gas_reactions+nb_grain_reactions)
 all_itype=intarr(nb_gas_reactions+nb_grain_reactions)
 
-aa=' ' 
+aa=' '
 n1=0
 n2=intarr(13)
 aa2=strarr(6)
@@ -110,14 +110,14 @@ for i=0,nb_grain_species-1 do begin
     grain_elements(*,i)=n2(*)
 endfor
 close,1
-  
+
 openr,1,activation_file
 readf,1,aa
 for i=0,nb_activations-1 do begin
 	readf,1,format='(a11,a11,15x,4a11,11x,e9.2)',aa2,d
     species_activation(*,i)=strcompress(aa2, /remove_all)
     energy_activation(i)=d
-endfor     
+endfor
 close,1
 
 openr,1,surface_file
@@ -158,7 +158,7 @@ close,1
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ; test nb 1:
-; check that all species in the gas-phase has an 
+; check that all species in the gas-phase has an
 ; equivalent in the grains J
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -249,7 +249,7 @@ for i=0,nb_ED-1 do begin
      if strmid(species_ED(i),0,1) ne '!' then begin
         iwhere=where(all_species eq species_ED(i), icount)
         if icount eq 0 then print,'Species ',species_ED(i),' does not exist'
-     endif   
+     endif
 endfor
 print,'--------------------------------------'
 
@@ -268,7 +268,7 @@ select_product(*)=' '
 
 for i=0,nb_grain_reactions-1 do begin
 	if itype_grain(i) eq 99 then select_product(i)=grain_reactions(2,i)
-endfor	
+endfor
 
 for i=0,nb_gas_species+nb_grain_species-1 do begin
      if strmid(all_species(i),0,1) ne 'J' and strmid(all_species(i),0,1) ne 'K' and all_charge(i) eq 0 $
@@ -299,7 +299,7 @@ all_elements(*,nb_gas_species:nb_gas_species+nb_grain_species-1)=grain_elements(
 
 for i=0,nb_grain_reactions-1 do begin
 	if itype_grain(i) eq 15 then select_reactant(i)=grain_reactions(0,i)
-endfor	
+endfor
 
 for i=0,nb_gas_species+nb_grain_species-1 do begin
     if strmid(all_species(i),0,1) eq 'J' then begin
@@ -312,7 +312,7 @@ select_reactant(*)=' '
 
 for i=0,nb_grain_reactions-1 do begin
 	if itype_grain(i) eq 16 then select_reactant(i)=grain_reactions(0,i)
-endfor	
+endfor
 
 for i=0,nb_gas_species+nb_grain_species-1 do begin
     if strmid(all_species(i),0,1) eq 'J' then begin
@@ -326,7 +326,7 @@ select_element=intarr(13)
 
 for i=0,nb_grain_reactions-1 do begin
 	if itype_grain(i) eq 17 or itype_grain(i) eq 18 then select_reactant(i)=grain_reactions(0,i)
-endfor	
+endfor
 
 for i=0,nb_gas_species+nb_grain_species-1 do begin
     select_element(*)=all_elements(*,i)
@@ -340,7 +340,7 @@ select_reactant(*)=' '
 
 for i=0,nb_grain_reactions-1 do begin
 	if itype_grain(i) eq 19 or itype_grain(i) eq 20 then select_reactant(i)=grain_reactions(0,i)
-endfor	
+endfor
 
 for i=0,nb_gas_species+nb_grain_species-1 do begin
     select_element(*)=all_elements(*,i)
@@ -354,7 +354,7 @@ select_reactant(*)=' '
 
 for i=0,nb_grain_reactions-1 do begin
 	if itype_grain(i) eq 66 then select_reactant(i)=grain_reactions(0,i)
-endfor	
+endfor
 
 for i=0,nb_gas_species+nb_grain_species-1 do begin
     if strmid(all_species(i),0,1) eq 'J' then begin
@@ -367,7 +367,7 @@ select_reactant(*)=' '
 
 for i=0,nb_grain_reactions-1 do begin
 	if itype_grain(i) eq 67 then select_reactant(i)=grain_reactions(0,i)
-endfor	
+endfor
 
 for i=0,nb_gas_species+nb_grain_species-1 do begin
     if strmid(all_species(i),0,1) eq 'J' then begin
@@ -392,7 +392,7 @@ select_reactant(*)=' '
 
 for i=0,nb_grain_reactions-1 do begin
 	if itype_grain(i) eq 40 then select_reactant(i)=grain_reactions(0,i)
-endfor	
+endfor
 
 for i=0,nb_gas_species+nb_grain_species-1 do begin
     if strmid(all_species(i),0,1) eq 'J' then begin
@@ -416,7 +416,7 @@ select_reactant(*)=' '
 
 for i=0,nb_grain_reactions-1 do begin
 	if itype_grain(i) eq 41 then select_reactant(i)=grain_reactions(0,i)
-endfor	
+endfor
 
 for i=0,nb_gas_species+nb_grain_species-1 do begin
     if strmid(all_species(i),0,1) eq 'K' then begin
@@ -440,7 +440,7 @@ select_reactant(*)=' '
 
 for i=0,nb_gas_reactions-1 do begin
 	if itype_gas(i) eq 1 or itype_gas(i) eq 2 then select_reactant(i)=gas_reactions(0,i)
-endfor	
+endfor
 
 for i=0,nb_gas_species+nb_grain_species-1 do begin
      if strmid(all_species(i),0,1) ne 'J' and strmid(all_species(i),0,1) ne 'K' and all_charge(i) eq 0 $
@@ -454,7 +454,7 @@ select_reactant(*)=' '
 
 for i=0,nb_gas_reactions-1 do begin
 	if itype_gas(i) eq 3 then select_reactant(i)=gas_reactions(0,i)
-endfor	
+endfor
 
 for i=0,nb_gas_species+nb_grain_species-1 do begin
      if strmid(all_species(i),0,1) ne 'J' and strmid(all_species(i),0,1) ne 'K' and all_charge(i) eq 0 $
@@ -506,14 +506,14 @@ charge_select(*)=0
          if icount eq 1 then begin
          	elements_select(*,j)=all_elements(*,iwhere)
          	charge_select(j)=all_charge(iwhere)
-         endif	
-     endfor    
-        
+         endif
+     endfor
+
      if total(elements_select(*,0:1)) ne total(elements_select(*,2:5)) then print,'Reaction ',i+1,' is not balance in elements.'
      if total(charge_select(0:1)) ne total(charge_select(2:5)) then print,'Reaction ',i+1,' is not balance in charges.'
-endfor     
+endfor
 print,'--------------------------------------'
-     
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ; test nb 13:
 ; check the balance (charges and elements) of reactions in the gas and grain reaction files
@@ -529,20 +529,20 @@ charge_select=intarr(6)
 for i=0,nb_gas_species-1 do begin
 elements_select(*,*)=0
 charge_select(*)=0
-	
+
 	if strmid(gas_reactions(0,i),0,1) ne '!' then begin
      for j=0,5 do begin
 	     iwhere=where(all_species eq gas_reactions(j,i), icount)
          if icount eq 1 then begin
          	elements_select(*,j)=all_elements(*,iwhere)
          	charge_select(j)=all_charge(iwhere)
-         endif	
-     endfor    
-        
+         endif
+     endfor
+
      if total(elements_select(*,0:1)) ne total(elements_select(*,2:5)) then print,'Reaction ',inum_gas(i),' is not balance in elements.'
      if total(charge_select(0:1)) ne total(charge_select(2:5)) then print,'Reaction ',inum_gas(i),' is not balance in charges.'
-    endif  
-endfor     
+    endif
+endfor
 
 print,'Check the balance (charges and elements) of reactions in the grain reaction files'
 
@@ -556,13 +556,13 @@ charge_select(*)=0
          if icount eq 1 then begin
          	elements_select(*,j)=all_elements(*,iwhere)
          	charge_select(j)=all_charge(iwhere)
-         endif	
-     endfor    
-        
+         endif
+     endfor
+
      if total(elements_select(*,0:1)) ne total(elements_select(*,2:5)) then print,'Reaction ',inum_grain(i),' is not balance in elements.'
      if total(charge_select(0:1)) ne total(charge_select(2:5)) then print,'Reaction ',inum_grain(i),' is not balance in charges.'
 	endif
-endfor     
+endfor
 
 print,'--------------------------------------'
 
@@ -592,7 +592,7 @@ for i=0,nb_grain_species-1 do begin
 endfor
 
 
-			
+
 print,'--------------------------------------'
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -634,7 +634,7 @@ for i=0,nb_gas_reactions-1 do begin
 	endfor
 	endif
 
-endfor	
+endfor
 
 for i=0,nb_grain_reactions-1 do begin
 	if strmid(grain_reactions(0,i),0,1) ne '!' then begin
@@ -649,7 +649,7 @@ for i=0,nb_grain_reactions-1 do begin
 		if grain_reactions(j+2,i) eq 'CR' or grain_reactions(j+2,i) eq 'CRP' or grain_reactions(j+2,i) eq 'Photon' or grain_reactions(j+2,i) eq '' then table_ids_products(j,nb_gas_reactions+i)=999
 	endfor
 	endif
-endfor	
+endfor
 
 order_table_ids_reactants=intarr(2,nb_gas_reactions+nb_grain_reactions)
 order_table_ids_products=intarr(4,nb_gas_reactions+nb_grain_reactions)
@@ -685,23 +685,23 @@ for i=0,nb_gas_reactions+nb_grain_reactions-1 do begin
 			order_Tmin=intarr(icount)
 			select_Tmax=dblarr(icount)
 			select_inum(*)=all_inum(iwhere)
-		
-			for j=0,icount-1 do if select_inum(j) ne select_inum(0) then print,'Reaction ',all_inum(i),' does not have the correct inum.'	
+
+			for j=0,icount-1 do if select_inum(j) ne select_inum(0) then print,'Reaction ',all_inum(i),' does not have the correct inum.'
 			select_Tmin(*)=all_Tmin(iwhere)
 			select_Tmax(*)=all_Tmax(iwhere)
 			order_Tmin=sort(select_Tmin)
-			for j=0,icount-2 do if select_Tmin(order_Tmin(j+1)) ne select_Tmax(order_Tmin(j))+1.D0 then print,'Trange of reaction ',all_inum(i),' is not good'	
-		endif	
+			for j=0,icount-2 do if select_Tmin(order_Tmin(j+1)) ne select_Tmax(order_Tmin(j))+1.D0 then print,'Trange of reaction ',all_inum(i),' is not good'
+		endif
 	endif
-		
-endfor	
+
+endfor
 
 print,'Check that the reactions with the same inum have the same reactants and products.'
 
 select_inum=0
 
 for i=0,nb_gas_reactions+nb_grain_reactions-1 do begin
-	if strmid(ids_ascii(i),0,8) ne '       0' then begin	
+	if strmid(ids_ascii(i),0,8) ne '       0' then begin
     	select_ids=ids_ascii(i)
 		select_inum=all_inum(i)
 		iwhere=where(all_inum eq select_inum, icount)
@@ -710,9 +710,9 @@ for i=0,nb_gas_reactions+nb_grain_reactions-1 do begin
 		endif
 	endif
 endfor
-			
+
 print,'--------------------------------------'
 
 
 
-end            
+end

@@ -1,0 +1,13 @@
+.git_archival.json  export-subst
+
+# sdist ignore
+example_simulation  export-ignore
+Networks            export-ignore
+doc                 export-ignore
+
+.vscode             export-ignore
+.devcontainer       export-ignore
+.gitlab             export-ignore
+# SCM syntax highlighting & preventing 3-way merges
+pixi.lock merge=binary linguist-language=YAML linguist-generated=true -diff
+uv.lock merge=binary linguist-language=YAML linguist-generated=true -diff

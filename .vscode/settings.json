@@ -13,7 +13,6 @@
     "npm.exclude": "",
     // Configure `Modern Fortran` extension.
     // Compiler
-    "cmake.generator": "Ninja",
     "fortran.fortls.disableAutoupdate": true,
     "fortran.fortls.excludeDirectories": [
         "build",
@@ -69,6 +68,8 @@
     "python.analysis.inlayHints.variableTypes": true,
     "python.analysis.typeEvaluation.strictDictionaryInference": false,
     "debugpy.showPythonInlineValues": true,
-    "cmake.languageSupport.enableFileAPI": true,
     "output.smartScroll.enabled": true,
+    "C_Cpp.default.configurationProvider": "mesonbuild.mesonbuild",
+    "fortran.linter.initialize": true,
+    "fortran.experimental.keepInitDiagnostics": true,
 }

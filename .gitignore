@@ -654,6 +654,14 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 .idea/
 
+.gitlab-ci-local
+wheelhouse
+
+build
+builddir
+buildDir
+
+!.vscode/.fprettify.yaml
 
 ############
 # Existing #
@@ -663,31 +671,24 @@ cython_debug/
 extract_ab
 filename
 nlso_tail.d
-nautilus_original/nautilus
-profiling/
-nautilus_code
-nautilus_outputs
-nautilus_select_outputs
+
 *.ab
-
 *.tmp
-
 *.bak
+
 example_simulation/*.pdf
 example_simulation/*.reaction
 example_simulation/*.percentage
 example_simulation/selected_output.dat
 example_simulation/selected_output.in
-
 example_simulation/abundances_save.in
 
-.gitlab-ci-local
 
-!.vscode/.fprettify.yaml
-
+# Profilage
 malt-*.json
 maqao-*
-
 profilage
-
-example_simulation_**
+.envrc.local
+# pixi environments
+.pixi/*
+!.pixi/config.toml

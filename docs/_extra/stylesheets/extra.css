@@ -1,0 +1,38 @@
+/* Always take the full screen for content, require scrolling to see the footer
+This stops the size of the nav from jumping around when you visit a page without
+a lot of content (i.e., an overview page). We don't apply this to sma screens
+because the nav is in a hamburger menu anyway
+*/
+@media screen and (min-width: 76.25em) {
+    .md-main {
+        min-height: 100vh;
+    }
+}
+
+/* See: https://mkdocstrings.github.io/recipes/#prevent-selection-of-prompts-and-output-in-python-code-blocks */
+.highlight .gp,
+.highlight .go {
+    /* Generic.Prompt, Generic.Output */
+    user-select: none;
+}
+
+/* Let long single-word nav titles (e.g. structure_evolution.dat) wrap
+instead of being clipped with an ellipsis */
+.md-nav__link {
+    overflow-wrap: anywhere;
+}
+
+/* Make horizontal rules (---) more visible */
+.md-typeset hr {
+    border-bottom-width: 0.1rem;
+    border-bottom-color: var(--md-default-fg-color--lighter);
+}
+
+
+/* Omit the first breadcrumb item, which is the "Introduction" */
+/*.md-path__list > .md-path__item:first-of-type {*/
+/*  display: none;*/
+/*}*/
+/*.md-path__list > .md-path__item:nth-of-type(2):before {*/
+/*  display: none;*/
+/*}*/

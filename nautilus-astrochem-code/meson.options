@@ -1,0 +1,27 @@
+option(
+    'verify',
+    type: 'boolean',
+    value: false,
+    description: 'Enable extra Fortran runtime/debug checks',
+)
+
+option(
+    'enable_python',
+    type: 'boolean',
+    value: false,
+    description: 'Build the python package',
+)
+
+option(
+    'enable_doxygen',
+    type: 'boolean',
+    value: false,
+    description: 'Build the doxygen documentation',
+)
+
+option(
+    'enable_ascii_binaries',
+    type: 'boolean',
+    value: true,
+    description: 'Build the binary for the original ASCII format',
+)
