@@ -258,4 +258,4 @@ on_error_fail = true
 auto_caption = true
 
 [project.plugins.markdown-exec]
-# See: https://zensical.org/docs/setup/extensions/markdown-exec/
+# See: https://zensical.org/docs/compatibility/mkdocs/plugins/#markdown-exec

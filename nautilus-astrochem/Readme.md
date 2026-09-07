@@ -1,26 +1,24 @@
 # Nautilus gas-grain code for astrochemistry
 
-![Python](https://img.shields.io/badge/python%3E=3.11-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
+![Stable Version](https://img.shields.io/pypi/v/nautilus_astrochem?style=for-the-badge&label=Stable)
+![Python Versions](https://img.shields.io/pypi/pyversions/nautilus_astrochem?style=for-the-badge&label=Python)
 
-Python CLI for the Nautilus gas-grain astrochemistry code.
+> Python CLI for the Nautilus gas-grain astrochemistry code.
 
-[![IN2P3](https://img.shields.io/badge/IN2P3-green.svg?style=for-the-badge&logo=gitlab&logoColor=white)](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus)
-[![view - IN2P3 Doc](https://img.shields.io/badge/doc-Public-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/pnautilus "Go to live project documentation")
-[![view - Documentation](https://img.shields.io/badge/Doc-2.0.1-blue?style=for-the-badge)](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus/-/package_files/22892/download "Go to project public documentation")
-[![Open in Dev Containers](https://img.shields.io/badge/Dev%20Containers-Open-green?style=for-the-badge&logo=linuxcontainers)](https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus)
-
-<!-- Reference badge devcontainer: https://code.visualstudio.com/docs/devcontainers/create-dev-container#_add-an-open-in-dev-container-badge -->
+[![](https://img.shields.io/badge/doc-Users-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/nautilus-doc/ "Science & Examples")
+[![](https://img.shields.io/badge/doc-IN2P3-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/pnautilus "Public documentation")
+[![](https://img.shields.io/badge/doc-Framagit-grey?style=for-the-badge)](https://wakelam.frama.io/nautilus "Private documentation")
 
 This package is part of the [Nautilus](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus) project.
 
-This package provides the `nautilus-astrochem` command, a front-end to the Fortran Nautilus code shipped by the
-companion package [`nautilus-astrochem-code`](https://pypi.org/project/nautilus-astrochem-code) (`nautilus_code`, `nautilus_rates_netcdf`),
+It provides the `nautilus-astrochem` command, a front-end to the Fortran Nautilus code shipped by the
+companion package [`nautilus-astrochem-code`](https://pypi.org/project/nautilus-astrochem-code),
 plus plotting and post-processing helpers built on xarray.
 
 ## Installation
 
 You can use classical tools like `pip` to install the package, in a virtual environment or system wide.
-However, system wide installation is not recommended, and virtual environments may make the use of the package
+However, system wide installation, using pip, is not recommended, and virtual environments may make the use of the package
 more difficult.
 
 The recommended way to install `nautilus-astrochem` is to use the [`uv`](https://docs.astral.sh/uv/).
@@ -29,11 +27,15 @@ This tool allows managing python installation, environment and global installed 
 After installing `uv`, you can install the package globally with:
 
 ```shell
-uv tool install nautilus-astrochem
+uv tool install nautilus-astrochem@latest
 ```
 
 `uv` will install the package in its own virtual environment, and make available the `nautilus-astrochem` command.
-The binaries from the `nautilus-astrochem-code` package are also made available.
+The binaries from the `nautilus-astrochem-code` package can also be made available.
+
+> [!tip]
+> You can specify a version of the package to install as such: `uv tool install nautilus-astrochem@<version>`.
+> `latest` will query PyPI for the latest version.
 
 ## Usage
 
@@ -51,9 +53,9 @@ nautilus-astrochem version           # Get version of the code
 ## Getting started
 
 To get started with `nautilus-astrochem`, we offer a repository
-[nautilus-examples](https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus-doc),
-with examples of use cases ready to run.
-You get access to the companion website [nautilus-examples Web](https://lab.pages.in2p3.fr/astrochem-tools/nautilus-doc//),
+[nautilus-doc](https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus-doc),
+with scientific documentation and examples of use cases ready to run.
+This repository is used to provide the [documentation website](https://lab.pages.in2p3.fr/astrochem-tools/nautilus-doc/),
 where the content of the documentation is available.
 
 ## Tab completion
@@ -111,4 +113,4 @@ nautilus-astrochem --tyro-write-completion bash ${completion_dir}/nautilus-astro
 
 ## Contact
 
-Requests or questions can be sent to valentine.wakelam@u-bordeaux.fr
+Requests or questions can be sent to valentine.wakelam@u-bordeaux.fr.

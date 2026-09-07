@@ -2,12 +2,12 @@
 title: Nautilus gas-grain code
 ---
 
-![Stable Version](https://img.shields.io/pypi/v/nautilus_astrochem?style=for-the-badge&label=Stable){ .off-glb .badge }
-![Python Versions](https://img.shields.io/pypi/pyversions/nautilus_astrochem?style=for-the-badge&label=Python){ .off-glb .badge }
+![Stable Version](https://img.shields.io/pypi/v/nautilus_astrochem?style=for-the-badge&label=Stable){ .off-glb }
+![Python Versions](https://img.shields.io/pypi/pyversions/nautilus_astrochem?style=for-the-badge&label=Python){ .off-glb }
 
-[![Meson](https://img.shields.io/badge/Meson%3E=3.11-%23007ACC.svg?style=for-the-badge&logo=meson&logoColor=white){ .badge }](https://mesonbuild.com/)
-![Fortran](https://img.shields.io/badge/Fortran-%23734F96.svg?style=for-the-badge&logo=fortran&logoColor=white){ .off-glb .badge }
-![Python](https://img.shields.io/badge/python%3E=3.11-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54){ .off-glb .badge }
+[![Meson](https://img.shields.io/badge/Meson%3E=3.11-%23007ACC.svg?style=for-the-badge&logo=meson&logoColor=white)](https://mesonbuild.com/){ .off-glb }
+![Fortran](https://img.shields.io/badge/Fortran-%23734F96.svg?style=for-the-badge&logo=fortran&logoColor=white){ .off-glb }
+![Python](https://img.shields.io/badge/python%3E=3.11-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54){ .off-glb }
 
 ---
 

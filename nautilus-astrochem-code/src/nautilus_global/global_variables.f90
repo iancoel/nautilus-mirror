@@ -15,6 +15,7 @@ module global_variables
 
    character(len=:), allocatable :: netcdf_filename !< If present, the name of the file to use with netcdf.
    logical :: enable_netcdf_support = .false. !< Will be set to `.true.` if `netcdf_filename` have been set.
+   !< This is not managed by parameters.in anymore
 
    logical :: silence_log_write = .false.
 
