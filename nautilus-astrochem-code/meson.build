@@ -67,5 +67,11 @@ endif
 subdir('nautilus_astrochem_code')
 # add fortran source
 subdir('src')
+
+
 # add doxygen doc
-subdir('doc')
+fs = import('fs')
+
+if fs.exists('doc/meson.build')
+    subdir('doc')
+endif
