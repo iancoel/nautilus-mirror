@@ -131,16 +131,13 @@ packages:dist:
 packages:cibuildwheel:macOS:
   stage: packages
   image: ghcr.io/cirruslabs/macos-sonoma-base:latest
-  # variables:
-    # TART_EXECUTOR_HOST_DIR: 'true'
   cache: [ ]
   before_script:
     - brew install uv go-task
     - task packaging:cibuildwheel:macOS:prepare
 
   script:
-    - task packaging:cibuildwheel:macOS
-
+    - uvx cibuildwheel --archs arm64 nautilus-astrochem-code
   after_script: [ ]
   artifacts:
     paths:
@@ -151,6 +148,46 @@ packages:cibuildwheel:macOS:
   rules:
     - if: $CI_COMMIT_TAG
     - if: $[[ inputs.debug_wheels ]] == true
+
+
+#packages:cibuildwheel:linux:
+#  stage: packages
+#  image: ghcr.io/cirruslabs/ubuntu:latest
+#  cache: [ ]
+#  variables:
+#    TART_EXECUTOR_SHELL: "/usr/bin/bash"
+#  before_script:
+#    - sudo snap install astral-uv --classic
+#    - sudo snap install task --classic
+#
+#    - sudo apt update
+#
+#    - sudo apt install -y ca-certificates curl
+#    - sudo install -m 0755 -d /etc/apt/keyrings
+#    - sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+#    - sudo chmod a+r /etc/apt/keyrings/docker.asc
+#
+#    - echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+#    - sudo apt update
+#    - sudo apt install -y docker-ce
+#    - sudo usermod -aG docker $USER
+#  script:
+#    # Running on aarch64
+#    - sg docker -c 'CIBW_ARCHS=auto64 uvx cibuildwheel --platform linux nautilus-astrochem-code'
+#
+#    # qemu for x86_64
+#    - sg docker -c 'docker run --privileged --rm tonistiigi/binfmt:qemu-v10.2.3-68 --install all'
+#    - sg docker -c 'CIBW_ARCHS=x86_64 uvx cibuildwheel --platform linux nautilus-astrochem-code'
+#  after_script: [ ]
+#  artifacts:
+#    paths:
+#      - wheelhouse/
+#    expire_in: 1 days
+#  tags:
+#    - tart-installed
+#  rules:
+#    - if: $CI_COMMIT_TAG
+#    - if: $[[ inputs.debug_wheels ]] == true
 
 
 pages:
@@ -175,6 +212,7 @@ publish-pypi:
   dependencies:
     - packages:dist
     - packages:cibuildwheel:macOS
+    # - packages:cibuildwheel:linux
   before_script: [ ]
   variables:
     UV_PUBLISH_USERNAME: __token__
