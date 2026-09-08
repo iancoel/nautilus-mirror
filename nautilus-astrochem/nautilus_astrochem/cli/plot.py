@@ -271,7 +271,7 @@ class NautilusPlotAbundances:
     ext: Literal['png', 'svg'] | str = 'png'  # ruff:ignore[redundant-literal-union]
     """Extension for the output files"""
 
-    grid: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
+    grid: Annotated[bool, tyro.conf.FlagCreatePairsOff] = True
     """Show the grid"""
     marker: str | None = None
     """Marker to use for the points"""
@@ -337,7 +337,7 @@ class NautilusPlotElementalAbundances:
     ext: Literal['png', 'svg'] | str = 'png'  # ruff:ignore[redundant-literal-union]
     """Extension for the output files"""
 
-    grid: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
+    grid: Annotated[bool, tyro.conf.FlagCreatePairsOff] = True
     """Show the grid"""
     marker: str | None = None
     """Marker to use for the points"""
@@ -396,7 +396,7 @@ class NautilusPlotReactions:
     ext: Literal['png', 'svg'] | str = 'png'  # ruff:ignore[redundant-literal-union]
     """Extension for the output files"""
 
-    grid: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
+    grid: Annotated[bool, tyro.conf.FlagCreatePairsOff] = True
     """Show the grid"""
     marker: str | None = None
     """Marker to use for the points"""
