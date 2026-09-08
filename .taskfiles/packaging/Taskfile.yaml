@@ -23,11 +23,6 @@ tasks:
   cibuildwheel:macOS:prepare:
     desc: Prepare macOS.
     cmds:
-      # Ensure Rosetta is installed
-      - cmd: softwareupdate --install-rosetta --agree-to-license
-      # Install intel flavor of brew
-      # - cmd: NONINTERACTIVE=1 arch -x86_64 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
       - for: { var: PYTHON_VERSIONS }
         cmd: curl -o python-{{.ITEM}}-macos11.pkg "https://www.python.org/ftp/python/{{.ITEM}}/python-{{.ITEM}}-macos11.pkg"
       - for: { var: PYTHON_VERSIONS }
@@ -52,7 +47,6 @@ tasks:
           EOF
       - for: { var: PYTHON_T_VERSIONS }
         cmd: sudo installer -pkg python-{{.ITEM}}-macos11.pkg -applyChoiceChangesXML ./choicechanges-{{.ITEM}}.plist -target /
-
 
 
   cibuildwheel:macOS:
