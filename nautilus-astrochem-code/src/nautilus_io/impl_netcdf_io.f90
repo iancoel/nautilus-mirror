@@ -39,7 +39,7 @@ module nautilus_netcdf_io
 
       integer :: species ! root
       integer :: reactions ! root
-      integer :: commit_sha ! root
+!      integer :: commit_sha ! root
 
       integer :: mol_column_density ! properties
    end type nautilus_netcdf_coordinate_ids
@@ -147,7 +147,7 @@ contains
       call fill_dataset_reactions_str(ncids%ncid, ncids%cvars%reactions)
       call fill_dataset_strings(ncids%properties%ncid, ncids%cvars%mol_column_density, mol_column_density_default)
       call fill_dataset_strings(ncids%ncid, ncids%cvars%elemental_species, element_name)
-      call check(nf90_put_var(ncids%ncid, ncids%cvars%commit_sha, fstring_to_carray(git_commit), start=[1, 1], count=[40, 1]))
+!      call check(nf90_put_var(ncids%ncid, ncids%cvars%commit_sha, fstring_to_carray(git_commit), start=[1, 1], count=[40, 1]))
 
       ! Fill network group coordinates and data
       call fill_network_group()
@@ -167,7 +167,7 @@ contains
       call check(nf90_def_dim(ncids%ncid, 'spatial', shapes%nb_spatial, ncids%cdims%spatial))
       call check(nf90_def_dim(ncids%ncid, 'species', shapes%nb_species, ncids%cdims%species))
       call check(nf90_def_dim(ncids%ncid, 'reactions', shapes%nb_reactions, ncids%cdims%reactions))
-      call check(nf90_def_dim(ncids%ncid, 'commit_sha', 1, ncids%cdims%commit_sha))
+!      call check(nf90_def_dim(ncids%ncid, 'commit_sha', 1, ncids%cdims%commit_sha))
       call check(nf90_def_dim(ncids%ncid, 'elemental_species', shapes%nb_elemental_species, ncids%cdims%elemental_species))
 
       ! Patch for unsupported NF90_STRING.
@@ -192,12 +192,12 @@ contains
       call check(nf90_def_var(ncids%ncid, 'reactions', NF90_CHAR, [ncids%cdims%str_reaction, ncids%cdims%reactions], ncids%cvars%reactions))
       call check(nf90_def_var_deflate(ncids%ncid, ncids%cvars%reactions, shuffle=1, deflate=1, deflate_level=4))
 
-      call check(nf90_def_var(ncids%ncid, 'commit_sha', NF90_CHAR, [ncids%cdims%str_40, ncids%cdims%commit_sha], ncids%cvars%commit_sha))
+!      call check(nf90_def_var(ncids%ncid, 'commit_sha', NF90_CHAR, [ncids%cdims%str_40, ncids%cdims%commit_sha], ncids%cvars%commit_sha))
 
       ! Allow xarray to treat the string as utf-8. No more b''-strings.
       call check(nf90_put_att(ncids%ncid, ncids%cvars%species, '_Encoding', 'UTF-8'))
       call check(nf90_put_att(ncids%ncid, ncids%cvars%reactions, '_Encoding', 'UTF-8'))
-      call check(nf90_put_att(ncids%ncid, ncids%cvars%commit_sha, '_Encoding', 'UTF-8'))
+!      call check(nf90_put_att(ncids%ncid, ncids%cvars%commit_sha, '_Encoding', 'UTF-8'))
       call check(nf90_put_att(ncids%ncid, ncids%cvars%elemental_species, '_Encoding', 'UTF-8'))
 
       ! Assign units to the coordinate variables.
