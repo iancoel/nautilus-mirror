@@ -33,7 +33,7 @@ uv tool install nautilus-astrochem@latest
 `uv` will install the package in its own virtual environment, and make available the `nautilus-astrochem` command.
 The binaries from the `nautilus-astrochem-code` package can also be made available.
 
-> [!tip]
+> [!TIP]
 > You can specify a version of the package to install as such: `uv tool install nautilus-astrochem@<version>`.
 > `latest` will query PyPI for the latest version.
 

@@ -15,7 +15,7 @@ It provides the compiled Fortran binaries of
 the [Nautilus gas-grain code](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus/-/tree/main/nautilus-astrochem-code)
 for astrochemistry: `nautilus_code` and `nautilus_rates_netcdf`.
 
-> [!important]
+> [!IMPORTANT]
 > You are not meant to call these binaries directly.
 > Install the [nautilus-astrochem](https://pypi.org/project/nautilus-astrochem) package instead:
 > it drives these binaries and adds plotting and post-processing.
@@ -46,6 +46,15 @@ Only `gfortran` with `netcdf-fortran` is tested for now.
 
 - on macOS: `sudo port install gcc14 netcdf-fortran` or `brew install gcc netcdf-fortran`
 - on Ubuntu: `apt install gfortran libnetcdff-dev`
+
+## License
+
+`nautilus-astrochem-code` is distributed under the MIT license (see [LICENSE](LICENSE)).
+That license covers the Nautilus sources only.
+
+The published wheels are built and repaired using `cibuildwheel`,
+they carry third-party libraries that keep their own license.
+
 
 ## Contact
 
