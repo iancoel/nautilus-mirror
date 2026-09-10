@@ -24,7 +24,7 @@
 In this repository we assume that you want to **edit the code**, for example, to implement new physical or chemical 
 processes or reaction types.
 > [!tip]
-  If you only need to run the existing code we recommend you start with the [nautilus-docs](https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus-docs) repository
+  If you only need to run the existing code we recommend you start with the [nautilus-doc](https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus-doc) repository
 
 ## Quickstart
 
@@ -49,8 +49,8 @@ uv sync # this compiles the code
 Run your first simulation:
 ```console
 cd example_simulation
-uv run nautilus_astrochem run
-uv run nautllus_astrochem plot abundances
+uv run nautilus-astrochem run
+uv run nautllus-astrochem plot abundances
 ```
 
 You can now modify the either:
