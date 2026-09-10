@@ -50,7 +50,7 @@ Run your first simulation:
 ```console
 cd example_simulation
 uv run nautilus-astrochem run
-uv run nautllus-astrochem plot abundances
+uv run nautilus-astrochem plot abundances
 ```
 
 You can now modify the either:
@@ -62,11 +62,11 @@ Compile the modified fortran code:
 uv sync
 ```
 
-Check your new result:
+Check your new results:
 ```console
 cd example_simulation
-uv run nautilus_astrochem run
-uv run nautllus_astrochem plot abundances
+uv run nautilus-astrochem run
+uv run nautilus-astrochem plot abundances
 ```
 
 ## Documentation
