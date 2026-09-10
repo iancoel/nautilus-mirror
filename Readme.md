@@ -50,7 +50,7 @@ Run your first simulation:
 ```console
 cd example_simulation
 uv run nautilus-astrochem run
-uv run nautilus-astrochem plot abundances
+uv run nautilus-astrochem plot abundances --species CO
 ```
 
 You can now modify the either:
@@ -66,7 +66,7 @@ Check your new results:
 ```console
 cd example_simulation
 uv run nautilus-astrochem run
-uv run nautilus-astrochem plot abundances
+uv run nautilus-astrochem plot abundances --species CO
 ```
 
 ## Documentation
