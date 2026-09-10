@@ -16,10 +16,17 @@ type ReactionKind = Literal['destruction', 'production']
 
 def convert_to_proper_units[D: (Dataset | DataArray)](d: D) -> D:
     """Convert time and spatial units to proper units."""
-    time = d['time'].pint.quantify().pint.to('yr')
-    spatial = d['spatial'].pint.quantify().pint.to('au')
+    import pint_xarray  # pyright: ignore[reportUnusedImport]  # ruff: ignore[unused-import]
 
-    return d.assign_coords(time=time, spatial=spatial)
+    if 'time' in d.dims:
+        time = d['time'].pint.quantify().pint.to('yr')
+        d = d.assign_coords(time=time)
+
+    if 'spatial' in d.dims:
+        spatial = d['spatial'].pint.quantify().pint.to('au')
+        d = d.assign_coords(spatial=spatial)
+
+    return d
 
 
 def sel_species_by_phase[T: (DataArray | Dataset)](d: T, phase: PhaseType) -> T:

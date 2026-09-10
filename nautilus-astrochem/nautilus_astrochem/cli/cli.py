@@ -10,10 +10,10 @@ from nautilus_astrochem_code import nautilus_code, nautilus_rates
 from tyro.extras import SubcommandApp
 
 from .clean import clean as app_clean
-from .extract import app_extract
 from .init import nautilus_init
 from .plot import app_plot
 from .version import nautilus_version
+from .write import app_write
 
 app = SubcommandApp()
 
@@ -29,12 +29,11 @@ def main():
 
     app.command(nautilus_code, name='run')  # pyright: ignore[reportCallIssue, reportArgumentType]
     app.command(nautilus_rates, name='run-rates')  # pyright: ignore[reportCallIssue, reportArgumentType]
-    app.command(app_clean, name='clean')  # pyright: ignore[reportCallIssue, reportArgumentType]
 
     app.command(app_plot, name='plot', help='Plot data from output.')
+    app.command(app_write, name='write', help='Write data to ascii.')
 
-    app.command(app_extract, name='extract', help='Extract data from output.')
-    # app.command(app_export, name='export', help='Export netcdf output to other format. [WIP]')  # ruff: ignore[commented-out-code]
+    app.command(app_clean, name='clean')  # pyright: ignore[reportCallIssue, reportArgumentType]
 
     app.command(nautilus_init, name='init')  # pyright: ignore[reportCallIssue, reportArgumentType]
     # app.command(app_network, name='network', help='Manage chemistry networks using OCI artifacts. [BETA]')  # ruff: ignore[commented-out-code]
