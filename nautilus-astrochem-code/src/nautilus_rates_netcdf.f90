@@ -42,12 +42,12 @@ contains
       class(inputs_t), intent(inout) :: self
       integer, intent(in) :: ncid
 
-      integer :: varid, grp_network_id, grp_properties_id
+      integer :: varid, grp_network_id, grp_physical_parameters_id
       integer :: nb_outputs, nb_spatial, nb_species, nb_reactions, nb_reactants, nb_products
 
       ! Get subgroup ids
       call check(nf90_inq_ncid(ncid, 'network', grp_network_id))
-      call check(nf90_inq_ncid(ncid, 'properties', grp_properties_id))
+      call check(nf90_inq_ncid(ncid, 'physical-parameters', grp_physical_parameters_id))
 
       ! Get shape from netcdf (reactants/products dims live in the `network` group)
       nb_outputs = get_len_dim(ncid, 'time')
@@ -76,8 +76,8 @@ contains
       call check(nf90_inq_varid(ncid, 'abundances', varid))
       call check(nf90_get_var(ncid, varid, self%abundances))
 
-      call check(nf90_inq_varid(grp_properties_id, 'H_number_density', varid))
-      call check(nf90_get_var(grp_properties_id, varid, self%H_number_density))
+      call check(nf90_inq_varid(grp_physical_parameters_id, 'H_number_density', varid))
+      call check(nf90_get_var(grp_physical_parameters_id, varid, self%H_number_density))
 
       call check(nf90_inq_varid(ncid, 'rates_coeff', varid))
       call check(nf90_get_var(ncid, varid, self%rates_coeff))

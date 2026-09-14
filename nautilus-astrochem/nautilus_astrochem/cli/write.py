@@ -61,7 +61,7 @@ def col_dens(p: Annotated[NautilusWriteColDens, tyro.conf.arg(name='')]) -> None
 
     # Load file content
     with xr.open_datatree(p.filename) as dt:
-        ds = dt['properties'].to_dataset()['col_dens']
+        ds = dt['physical-parameters'].to_dataset()['col_dens']
         ds = convert_to_proper_units(ds).load()
 
     for i, _ in tqdm(enumerate(ds.spatial.values)):
@@ -122,7 +122,7 @@ def struct(p: Annotated[NautilusWriteStruct, tyro.conf.arg(name='')]) -> None:
 
     # Load file content
     with xr.open_datatree(p.filename) as dt:
-        ds = dt['properties'].to_dataset()
+        ds = dt['physical-parameters'].to_dataset()
         ds = convert_to_proper_units(ds)
 
         for i, _ in tqdm(enumerate(ds.spatial.values)):
