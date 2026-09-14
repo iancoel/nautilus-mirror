@@ -48,7 +48,7 @@ module nautilus_netcdf_io
       ! `id` for the variables.
       integer :: elemental_abundances
       integer :: abundances
-      integer :: rates_coeff
+      integer :: rate_coeffs
    end type nautilus_netcdf_var_ids
 
    type nautilus_netcdf_network_ids
@@ -290,8 +290,8 @@ contains
       ! Define the variables used to stores values.
       !  Create the netCDF variables.
       ! https://docs.unidata.ucar.edu/netcdf-fortran/current/f90-variables.html
-      call define_real_var(ncids%ncid, 'rates_coeff', [ncids%cdims%reactions, ncids%cdims%spatial, ncids%cdims%time], &
-                           ncids%vars%rates_coeff)
+      call define_real_var(ncids%ncid, 'rate_coeffs', [ncids%cdims%reactions, ncids%cdims%spatial, ncids%cdims%time], &
+                           ncids%vars%rate_coeffs)
 
       call define_real_var(ncids%ncid, 'abundances', [ncids%cdims%species, ncids%cdims%spatial, ncids%cdims%time], &
                            ncids%vars%abundances)
@@ -354,7 +354,7 @@ contains
       ! Input
       integer, intent(in) :: index !<[in] The reference index of the current output
 
-      call check(nf90_put_var(ncids%ncid, ncids%vars%rates_coeff, &
+      call check(nf90_put_var(ncids%ncid, ncids%vars%rate_coeffs, &
                               reaction_rates_1D, &
                               start=[1, 1, index], &
                               count=[nb_reactions, spatial_resolution, 1]))

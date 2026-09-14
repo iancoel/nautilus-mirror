@@ -9,11 +9,11 @@ from loguru import logger
 from nautilus_astrochem_code import nautilus_code, nautilus_rates
 from tyro.extras import SubcommandApp
 
+from .ascii_write import app_ascii_write
 from .clean import clean as app_clean
 from .init import nautilus_init
 from .plot import app_plot
 from .version import nautilus_version
-from .write import app_write
 
 app = SubcommandApp()
 
@@ -31,7 +31,7 @@ def main():
     app.command(nautilus_rates, name='run-rates')  # pyright: ignore[reportCallIssue, reportArgumentType]
 
     app.command(app_plot, name='plot', help='Plot data from output.')
-    app.command(app_write, name='write', help='Write data to ascii.')
+    app.command(app_ascii_write, name='write-ascii', help='Write data to ascii.')
 
     app.command(app_clean, name='clean')  # pyright: ignore[reportCallIssue, reportArgumentType]
 

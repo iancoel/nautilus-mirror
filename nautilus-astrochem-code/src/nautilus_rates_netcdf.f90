@@ -27,7 +27,7 @@ module nautilus_rates_inputs
 
       real(double_precision), dimension(:, :, :), allocatable :: abundances !< abundances over time for each species. (nb_species, nb_spatial,nb_outputs)
       real(double_precision), dimension(:, :), allocatable :: H_number_density !< H_number_density (nb_spatial,nb_outputs)
-      real(double_precision), dimension(:, :, :), allocatable :: rates_coeff !< ( nb_reactions,nb_spatial, nb_outputs)
+      real(double_precision), dimension(:, :, :), allocatable :: rate_coeffs !< ( nb_reactions,nb_spatial, nb_outputs)
 
    contains
       procedure :: read_inputs
@@ -63,7 +63,7 @@ contains
       self%nb_spatial = nb_spatial
       allocate (self%abundances(nb_species, nb_spatial, nb_outputs))
       allocate (self%H_number_density(nb_spatial, nb_outputs))
-      allocate (self%rates_coeff(nb_reactions, nb_spatial, nb_outputs))
+      allocate (self%rate_coeffs(nb_reactions, nb_spatial, nb_outputs))
 
       self%network%shape%nb_species = nb_species
       self%network%shape%nb_reactions = nb_reactions
@@ -79,8 +79,8 @@ contains
       call check(nf90_inq_varid(grp_physical_parameters_id, 'H_number_density', varid))
       call check(nf90_get_var(grp_physical_parameters_id, varid, self%H_number_density))
 
-      call check(nf90_inq_varid(ncid, 'rates_coeff', varid))
-      call check(nf90_get_var(ncid, varid, self%rates_coeff))
+      call check(nf90_inq_varid(ncid, 'rate_coeffs', varid))
+      call check(nf90_get_var(ncid, varid, self%rate_coeffs))
 
       call check(nf90_inq_varid(grp_network_id, 'reaction_reactants', varid))
       call check(nf90_get_var(grp_network_id, varid, self%network%reactant_compounds_id))
@@ -407,7 +407,7 @@ contains
       do concurrent(i_r=1:nb_reactions)
          ! Perform reduction
          tmp = product(densities_species(inputs%network%reactant_compounds_id(:, i_r), :, :), dim=1)
-         reaction_fluxes(:, :, i_r) = inputs%rates_coeff(i_r, :, :)*tmp
+         reaction_fluxes(:, :, i_r) = inputs%rate_coeffs(i_r, :, :)*tmp
       end do
    end subroutine compute_reaction_fluxes
 

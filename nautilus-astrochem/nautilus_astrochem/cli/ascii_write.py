@@ -20,12 +20,12 @@ if TYPE_CHECKING:
     from xarray.core.dataarray import DataArray
     from xarray.core.dataset import Dataset
 
-app_write = SubcommandApp()
+app_ascii_write = SubcommandApp()
 
 
-@app_write.command
+@app_ascii_write.command
 def abundances(p: Annotated[NautilusWriteAbundances, tyro.conf.arg(name='')]) -> None:
-    """Export the abundances of a netcdf file to the old ascii format."""
+    """Write the abundances as ascii."""
 
     p.load_env()
     logger.debug(p)
@@ -49,8 +49,10 @@ def abundances(p: Annotated[NautilusWriteAbundances, tyro.conf.arg(name='')]) ->
         write_abundances(da.sel(species=species), p.output / f'{species}.ab')
 
 
-@app_write.command
+@app_ascii_write.command
 def col_dens(p: Annotated[NautilusWriteColDens, tyro.conf.arg(name='')]) -> None:
+    """Write the column density as ascii."""
+
     p.load_env()
     logger.debug(p)
 
@@ -68,8 +70,10 @@ def col_dens(p: Annotated[NautilusWriteColDens, tyro.conf.arg(name='')]) -> None
         write_col_dens(ds.isel(spatial=i), p.output / f'col_dens.{i + 1:06d}.out')
 
 
-@app_write.command
+@app_ascii_write.command
 def rates(p: Annotated[NautilusWriteRates, tyro.conf.arg(name='')]) -> None:
+    """Write the rates and the rate coefficients as ascii"""
+
     p.load_env()
     logger.debug(p)
 
@@ -88,12 +92,12 @@ def rates(p: Annotated[NautilusWriteRates, tyro.conf.arg(name='')]) -> None:
     reaction_id = network['reaction_id'].load()
     reaction_type = network['reaction_type'].load()
 
-    rates_coeff: DataArray = dt['rates_coeff'].load()  # pyright: ignore[reportAssignmentType]
+    rate_coeffs: DataArray = dt['rate_coeffs'].load()  # pyright: ignore[reportAssignmentType]
     rates: DataArray = dt['rates']['reaction_rates'].load()  # pyright: ignore[reportAssignmentType]
 
     for i, _ in tqdm(enumerate(dt.spatial.values)):
         write_rates(
-            rates_coeff.isel(spatial=i),
+            rate_coeffs.isel(spatial=i),
             rates.isel(spatial=i),
             reaction_lines,
             reaction_id,
@@ -103,14 +107,14 @@ def rates(p: Annotated[NautilusWriteRates, tyro.conf.arg(name='')]) -> None:
         )
 
 
-@app_write.command
+@app_ascii_write.command
 def major_reactions(p: Annotated[NautilusWriteMajorReactions, tyro.conf.arg(name='')]) -> None:
     """Show the major reaction for a given species."""
     p.load_env()
     logger.debug(p)
 
 
-@app_write.command
+@app_ascii_write.command
 def struct(p: Annotated[NautilusWriteStruct, tyro.conf.arg(name='')]) -> None:
     p.load_env()
     logger.debug(p)
@@ -250,27 +254,27 @@ def write_col_dens(da: DataArray, output: Path) -> None:
 
 
 def write_rates(
-    rates_coeff: DataArray,
+    rate_coeffs: DataArray,
     rates: DataArray,
     reaction_lines: DataArray,
     reaction_id: DataArray,
     reaction_type: DataArray,
     output_rates: Path,
-    output_rates_coeff: Path,
+    output_rate_coeffs: Path,
 ) -> None:
     """Write the rates of a species to a file."""
 
-    rates_coeff: DataArray = convert_to_proper_units(rates_coeff)
-    time = rates_coeff.time
+    rate_coeffs: DataArray = convert_to_proper_units(rate_coeffs)
+    time = rate_coeffs.time
 
     with (
         output_rates.open('w', encoding='utf-8') as f_rates,
-        output_rates_coeff.open('w', encoding='utf-8') as f_rates_coeff,
+        output_rate_coeffs.open('w', encoding='utf-8') as f_rate_coeffs,
     ):
         line = f'{"".ljust(85)}Time (year)  {"  ".join(f"{a:.4E}" for a in time.values)}\n'
 
         f_rates.write(line)
-        f_rates_coeff.write(line)
+        f_rate_coeffs.write(line)
 
         for idx, reaction_line in enumerate(reaction_lines):
             end_line = f' {reaction_id.values[idx]:4d} {reaction_type.values[idx]:2d}\n'
@@ -279,9 +283,9 @@ def write_rates(
                 f'  {"  ".join(f"{val:.4E}" for val in rates.isel(reactions=idx).values)}'
                 f'{end_line}'
             )
-            f_rates_coeff.write(
+            f_rate_coeffs.write(
                 f'{reaction_line.values}'
-                f'  {"  ".join(f"{val:.4E}" for val in rates_coeff.isel(reactions=idx).values)}'
+                f'  {"  ".join(f"{val:.4E}" for val in rate_coeffs.isel(reactions=idx).values)}'
                 f'{end_line}'
             )
 
