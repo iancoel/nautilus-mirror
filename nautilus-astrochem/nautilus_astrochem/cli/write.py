@@ -104,6 +104,13 @@ def rates(p: Annotated[NautilusWriteRates, tyro.conf.arg(name='')]) -> None:
 
 
 @app_write.command
+def major_reactions(p: Annotated[NautilusWriteMajorReactions, tyro.conf.arg(name='')]) -> None:
+    """Show the major reaction for a given species."""
+    p.load_env()
+    logger.debug(p)
+
+
+@app_write.command
 def struct(p: Annotated[NautilusWriteStruct, tyro.conf.arg(name='')]) -> None:
     p.load_env()
     logger.debug(p)
@@ -124,11 +131,11 @@ def struct(p: Annotated[NautilusWriteStruct, tyro.conf.arg(name='')]) -> None:
 
 @dataclass
 class NautilusWriteAbundances:
-    filename: Annotated[Path, tyro.conf.arg(aliases=['-f'])] = Path('output.nc')
-    """Optional path of the netCDF input file"""
-
     species: str | list[str] | None = None
     """Select species to export, if `None` all species are exported"""
+
+    filename: Annotated[Path, tyro.conf.arg(aliases=['-f'])] = Path('output.nc')
+    """Optional path of the netCDF input file"""
 
     output: Annotated[Path, tyro.conf.arg(aliases=['-o'])] = Path('ab')
     """Directory where to write the per species file"""
@@ -167,6 +174,31 @@ class NautilusWriteRates:
         """Load environment variables."""
         if (filename := os.getenv('NAUTILUS_ASTROCHEM_FILENAME')) is not None:
             self.filename = Path(filename)
+
+
+@dataclass
+class NautilusWriteMajorReactions:
+    species: str | list[str] | None = None
+    """Select species to export, if `None` all species are exported"""
+
+    percent: bool = True
+    """Show rates in percent."""
+
+    top: int | bool = 10
+    """Show only the top `top` reactions. If `False` all reactions are shown."""
+
+    filename: Annotated[Path, tyro.conf.arg(aliases=['-f'])] = Path('output.nc')
+    """Optional path of the netCDF input file"""
+
+    output: Annotated[Path, tyro.conf.arg(aliases=['-o'])] = Path('major_reactions')
+    """Directory where to write the file"""
+
+    def load_env(self):
+        """Load environment variables."""
+        if (filename := os.getenv('NAUTILUS_ASTROCHEM_FILENAME')) is not None:
+            self.filename = Path(filename)
+        if (output := os.getenv('NAUTILUS_ASTROCHEM_OUTPUT')) is not None:
+            self.output = Path(output)
 
 
 @dataclass
