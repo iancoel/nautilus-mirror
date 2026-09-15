@@ -6,13 +6,13 @@
 > Python CLI for the Nautilus gas-grain astrochemistry code.
 
 [![](https://img.shields.io/badge/doc-Users-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/nautilus-doc/ "Science & Examples")
-[![](https://img.shields.io/badge/doc-IN2P3-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/pnautilus "Public documentation")
+[![](https://img.shields.io/badge/doc-IN2P3-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/nautilus "Public documentation")
 [![](https://img.shields.io/badge/doc-Framagit-grey?style=for-the-badge)](https://wakelam.frama.io/nautilus "Private documentation")
 
-This package is part of the [Nautilus](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus) project.
+This package is part of the [Nautilus](https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus) project.
 
 It provides the compiled Fortran binaries of
-the [Nautilus gas-grain code](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus/-/tree/main/nautilus-astrochem-code)
+the [Nautilus gas-grain code](https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus/-/tree/main/nautilus-astrochem-code)
 for astrochemistry: `nautilus_code` and `nautilus_rates_netcdf`.
 
 > [!IMPORTANT]
@@ -54,7 +54,6 @@ That license covers the Nautilus sources only.
 
 The published wheels are built and repaired using `cibuildwheel`,
 they carry third-party libraries that keep their own license.
-
 
 ## Contact
 

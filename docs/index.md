@@ -2,20 +2,11 @@
 title: Nautilus gas-grain code
 ---
 
-![Stable Version](https://img.shields.io/pypi/v/nautilus_astrochem?style=for-the-badge&label=Stable){ .off-glb }
-![Python Versions](https://img.shields.io/pypi/pyversions/nautilus_astrochem?style=for-the-badge&label=Python){ .off-glb }
-
-[![Meson](https://img.shields.io/badge/Meson%3E=3.11-%23007ACC.svg?style=for-the-badge&logo=meson&logoColor=white)](https://mesonbuild.com/){ .off-glb }
-![Fortran](https://img.shields.io/badge/Fortran-%23734F96.svg?style=for-the-badge&logo=fortran&logoColor=white){ .off-glb }
-![Python](https://img.shields.io/badge/python%3E=3.11-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54){ .off-glb }
-
----
-
-[{{ icon_forge(forge='in2p3') }}](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus "Public git repository")
+[{{ icon_forge(forge='in2p3') }}](https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus "Public git repository")
 [{{ icon_forge(forge='framagit') }}](https://framagit.org/Wakelam/nautilus "Private git repository")
 
 [{{ icon_user_doc() }}](https://lab.pages.in2p3.fr/astrochem-tools/nautilus-doc/ "Science & Examples")
-[{{ icon_forge(forge='in2p3', is_doc=True) }}](https://lab.pages.in2p3.fr/astrochem-tools/pnautilus "Public documentation")
+[{{ icon_forge(forge='in2p3', is_doc=True) }}](https://lab.pages.in2p3.fr/astrochem-tools/nautilus "Public documentation")
 [{{ icon_forge(forge='framagit', is_doc=True) }}](https://wakelam.frama.io/nautilus "Private documentation")
 
 ---
@@ -43,7 +34,7 @@ This is the source repository for the Nautilus gas-grain astrochemistry code.
 
 You can find the code at the following forges:
 
-- [{{ icon_forge(forge='in2p3') }}](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus):
+- [{{ icon_forge(forge='in2p3') }}](https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus):
     Public
 - [{{ icon_forge(forge='framagit') }}](https://framagit.org/Wakelam/nautilus):
     Private, recommended to use ssh to authenticate.
@@ -67,7 +58,7 @@ You can fetch the code using the following command:
 /// tab | :fontawesome-brands-gitlab: IN2P3
 
 ```console
-$ git clone https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus.git
+$ git clone https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus.git
 $ cd nautilus
 ```
 ///
@@ -75,7 +66,7 @@ $ cd nautilus
 /// tab | :fontawesome-brands-gitlab: IN2P3 - SSH
 
 ```console
-$ git clone git@gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus.git
+$ git clone git@gitlab.in2p3.fr/LAB/astrochem-tools/nautilus.git
 $ cd nautilus
 ```
 ///
@@ -87,9 +78,3 @@ $ git clone git@framagit.org:Wakelam/nautilus.git
 $ cd nautilus
 ```
 ///
-
----
-
-## Contact
-
-Requests or questions can be sent to <valentine.wakelam@u-bordeaux.fr>

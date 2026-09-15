@@ -30,7 +30,7 @@ With it, we can provide fix and allow the user to test them before publishing th
 /// tab | :fontawesome-brands-gitlab: IN2P3
 
 ```console
-$ uvx git+https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus.git@am/dev#subdirectory=nautilus-astrochem
+$ uvx git+https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus.git@am/dev#subdirectory=nautilus-astrochem
 ```
 ///
 
