@@ -27,24 +27,23 @@ classifiers = [
 ]
 dynamic = [ "version" ]
 dependencies = [
-    "fortranformat>=2.0.3",
     "h5netcdf[h5py]>=1.8.1",
     "loguru>=0.7.3",
     "matplotlib>=3.10.9",
     "nautilus-astrochem-code",
     "numpy>=2.4.6",
-    "oras>=0.2.42",
     "pint-xarray>=0.6.1",
     "pydantic>=2.13.4",
     "pydantic-numpy>=8.0.1",
     "pyvalem>=2.8",
+    "tqdm>=4.70",
     "tyro>=1.0.13",
     "xarray>=2026.4",
 ]
 
 [project.urls]
-homepage = "https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus"
-repository = "https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus"
+homepage = "https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus"
+repository = "https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus"
 
 [project.scripts]
 nautilus-astrochem = "nautilus_astrochem.cli:main"

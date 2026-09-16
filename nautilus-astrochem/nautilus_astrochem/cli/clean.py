@@ -35,7 +35,7 @@ def clean(p: Annotated[NautilusClean, tyro.conf.arg(name='')]):
         '*.pdf',
         '*.sh.*',
     ]
-    directories = ['ab', 'struct']
+    directories = ['ab', 'col_dens', 'rates', 'struct']
 
     for pattern in file_patterns:
         for file in p.directory.glob(pattern):

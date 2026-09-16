@@ -76,7 +76,6 @@ reportUnknownParameterType = false
 reportUnknownVariableType = false
 reportUnusedCallResult = false
 allowedUntypedLibraries = [
-    "fortranformat",
     "oras",
     "pint_xarray",
 ]

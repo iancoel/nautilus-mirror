@@ -1,9 +1,9 @@
 [project]
 site_name = 'Nautilus gas-grain code for astrochemistry'
-site_url  = 'https://lab.pages.in2p3.fr/astrochem-tools/pnautilus'
+site_url  = 'https://lab.pages.in2p3.fr/astrochem-tools/nautilus'
 
 repo_name = 'Nautilus gas-grain code for astrochemistry'
-repo_url  = 'https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus'
+repo_url  = 'https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus'
 edit_uri  = 'edit/main/docs/'
 
 nav = [
@@ -37,7 +37,7 @@ extra_css        = [
 
 [[project.extra.social]]
 icon = 'fontawesome/brands/gitlab'
-link = 'https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus'
+link = 'https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus'
 name = 'nautilus-astrochem'
 
 [[project.extra.social]]

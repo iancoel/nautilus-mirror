@@ -41,14 +41,14 @@ module nautilus_netcdf_io
       integer :: reactions ! root
 !      integer :: commit_sha ! root
 
-      integer :: mol_column_density ! properties
+      integer :: mol_column_density ! physical_parameters
    end type nautilus_netcdf_coordinate_ids
 
    type nautilus_netcdf_var_ids
       ! `id` for the variables.
       integer :: elemental_abundances
       integer :: abundances
-      integer :: rates_coeff
+      integer :: rate_coeffs
    end type nautilus_netcdf_var_ids
 
    type nautilus_netcdf_network_ids
@@ -65,8 +65,8 @@ module nautilus_netcdf_io
       integer :: reaction_id
    end type nautilus_netcdf_network_ids
 
-   type nautilus_netcdf_properties_ids
-      ! `id` for the variables stored in the `properties` group.
+   type nautilus_netcdf_physical_parameters_ids
+      ! `id` for the variables stored in the `physical-parameters` group.
       integer :: ncid
 
       integer :: gas_temperature
@@ -78,7 +78,7 @@ module nautilus_netcdf_io
       integer :: CR_IONISATION_RATE_1D
 
       integer :: col_dens
-   end type nautilus_netcdf_properties_ids
+   end type nautilus_netcdf_physical_parameters_ids
 
    type nautilus_netcdf_ids
       integer :: ncid ! ncid of the netcdf file.
@@ -90,7 +90,7 @@ module nautilus_netcdf_io
       type(nautilus_netcdf_var_ids) :: vars ! Variables for the `root` group
       ! Variables of the other groups
       type(nautilus_netcdf_network_ids) :: network
-      type(nautilus_netcdf_properties_ids) :: properties
+      type(nautilus_netcdf_physical_parameters_ids) :: physical_parameters
    end type nautilus_netcdf_ids
 
    type(nautilus_netcdf_ids) :: ncids ! Internal state for the netcdf dimensions and variables, grouped by coordinates and data variables.
@@ -134,7 +134,7 @@ contains
       call define_main_group(shapes)
 
       call define_network_group(shapes)
-      call define_properties_group(shapes)
+      call define_physical_parameters_group(shapes)
 
       call define_variables()
 
@@ -145,7 +145,7 @@ contains
       call check(nf90_put_var(ncids%ncid, ncids%cvars%spatial, grid_sample))
       call fill_dataset_strings(ncids%ncid, ncids%cvars%species, species_name)
       call fill_dataset_reactions_str(ncids%ncid, ncids%cvars%reactions)
-      call fill_dataset_strings(ncids%properties%ncid, ncids%cvars%mol_column_density, mol_column_density_default)
+      call fill_dataset_strings(ncids%physical_parameters%ncid, ncids%cvars%mol_column_density, mol_column_density_default)
       call fill_dataset_strings(ncids%ncid, ncids%cvars%elemental_species, element_name)
 !      call check(nf90_put_var(ncids%ncid, ncids%cvars%commit_sha, fstring_to_carray(git_commit), start=[1, 1], count=[40, 1]))
 
@@ -250,8 +250,8 @@ contains
       call check(nf90_def_var(ncids%network%ncid, 'reaction_id', NF90_INT, [ncids%cdims%reactions], ncids%network%reaction_id))
    end subroutine define_network_group
 
-   subroutine define_properties_group(shapes)
-      ! Create the `properties` group and define its dimensions, coordinates and variables.
+   subroutine define_physical_parameters_group(shapes)
+      ! Create the `physical-parameters` group and define its dimensions, coordinates and variables.
       use netcdf, only: nf90_def_dim, nf90_def_var, nf90_put_att, nf90_def_var_deflate, nf90_def_grp
       use netcdf, only: NF90_CHAR
 
@@ -260,38 +260,38 @@ contains
       integer :: shared_dims(2)
 
       ! Create the group
-      call check(nf90_def_grp(ncids%ncid, 'properties', ncids%properties%ncid))
+      call check(nf90_def_grp(ncids%ncid, 'physical-parameters', ncids%physical_parameters%ncid))
 
       ! Create the dimensions
-      call check(nf90_def_dim(ncids%properties%ncid, 'mol_column_density', shapes%nb_mol_column_density, ncids%cdims%mol_column_density))
+      call check(nf90_def_dim(ncids%physical_parameters%ncid, 'mol_column_density', shapes%nb_mol_column_density, ncids%cdims%mol_column_density))
 
       ! Create the coordinates
-      call check(nf90_def_var(ncids%properties%ncid, 'mol_column_density', NF90_CHAR, &
+      call check(nf90_def_var(ncids%physical_parameters%ncid, 'mol_column_density', NF90_CHAR, &
                               [ncids%cdims%str_20, ncids%cdims%mol_column_density], &
                               ncids%cvars%mol_column_density))
 
       ! Allow xarray to treat the string as utf-8. No more b''-strings.
-      call check(nf90_put_att(ncids%properties%ncid, ncids%cvars%mol_column_density, '_Encoding', 'UTF-8'))
+      call check(nf90_put_att(ncids%physical_parameters%ncid, ncids%cvars%mol_column_density, '_Encoding', 'UTF-8'))
 
       shared_dims = [ncids%cdims%spatial, ncids%cdims%time]
 
-      call define_real_var(ncids%properties%ncid, 'gas_temperature', shared_dims, ncids%properties%gas_temperature, units='K')
-      call define_real_var(ncids%properties%ncid, 'dust_temperature', shared_dims, ncids%properties%dust_temperature, units='K')
-      call define_real_var(ncids%properties%ncid, 'H_number_density', shared_dims, ncids%properties%H_number_density, units='part/cm^3')
-      call define_real_var(ncids%properties%ncid, 'visual_extinction', shared_dims, ncids%properties%visual_extinction, units='mag')
-      call define_real_var(ncids%properties%ncid, 'CR_IONISATION_RATE_1D', shared_dims, ncids%properties%CR_IONISATION_RATE_1D, units='s^-1')
+      call define_real_var(ncids%physical_parameters%ncid, 'gas_temperature', shared_dims, ncids%physical_parameters%gas_temperature, units='K')
+      call define_real_var(ncids%physical_parameters%ncid, 'dust_temperature', shared_dims, ncids%physical_parameters%dust_temperature, units='K')
+      call define_real_var(ncids%physical_parameters%ncid, 'H_number_density', shared_dims, ncids%physical_parameters%H_number_density, units='part/cm^3')
+      call define_real_var(ncids%physical_parameters%ncid, 'visual_extinction', shared_dims, ncids%physical_parameters%visual_extinction, units='mag')
+      call define_real_var(ncids%physical_parameters%ncid, 'CR_IONISATION_RATE_1D', shared_dims, ncids%physical_parameters%CR_IONISATION_RATE_1D, units='s^-1')
 
-      call define_real_var(ncids%properties%ncid, 'col_dens', &
+      call define_real_var(ncids%physical_parameters%ncid, 'col_dens', &
                            [ncids%cdims%mol_column_density, ncids%cdims%spatial, ncids%cdims%time], &
-                           ncids%properties%col_dens, units='cm^-2')
-   end subroutine define_properties_group
+                           ncids%physical_parameters%col_dens, units='cm^-2')
+   end subroutine define_physical_parameters_group
 
    subroutine define_variables()
       ! Define the variables used to stores values.
       !  Create the netCDF variables.
       ! https://docs.unidata.ucar.edu/netcdf-fortran/current/f90-variables.html
-      call define_real_var(ncids%ncid, 'rates_coeff', [ncids%cdims%reactions, ncids%cdims%spatial, ncids%cdims%time], &
-                           ncids%vars%rates_coeff)
+      call define_real_var(ncids%ncid, 'rate_coeffs', [ncids%cdims%reactions, ncids%cdims%spatial, ncids%cdims%time], &
+                           ncids%vars%rate_coeffs)
 
       call define_real_var(ncids%ncid, 'abundances', [ncids%cdims%species, ncids%cdims%spatial, ncids%cdims%time], &
                            ncids%vars%abundances)
@@ -354,7 +354,7 @@ contains
       ! Input
       integer, intent(in) :: index !<[in] The reference index of the current output
 
-      call check(nf90_put_var(ncids%ncid, ncids%vars%rates_coeff, &
+      call check(nf90_put_var(ncids%ncid, ncids%vars%rate_coeffs, &
                               reaction_rates_1D, &
                               start=[1, 1, index], &
                               count=[nb_reactions, spatial_resolution, 1]))
@@ -370,15 +370,15 @@ contains
       ! Fill the variables
       call check(nf90_put_var(ncids%ncid, ncids%cvars%time, current_time, start=[index]))
 
-      call check(nf90_put_var(ncids%properties%ncid, ncids%properties%gas_temperature, gas_temperature, start=[1, index], &
+      call check(nf90_put_var(ncids%physical_parameters%ncid, ncids%physical_parameters%gas_temperature, gas_temperature, start=[1, index], &
                               count=[spatial_resolution, 1]))
-      call check(nf90_put_var(ncids%properties%ncid, ncids%properties%dust_temperature, dust_temperature, start=[1, index], &
+      call check(nf90_put_var(ncids%physical_parameters%ncid, ncids%physical_parameters%dust_temperature, dust_temperature, start=[1, index], &
                               count=[spatial_resolution, 1]))
-      call check(nf90_put_var(ncids%properties%ncid, ncids%properties%H_number_density, H_number_density, start=[1, index], &
+      call check(nf90_put_var(ncids%physical_parameters%ncid, ncids%physical_parameters%H_number_density, H_number_density, start=[1, index], &
                               count=[spatial_resolution, 1]))
-      call check(nf90_put_var(ncids%properties%ncid, ncids%properties%visual_extinction, visual_extinction, start=[1, index], &
+      call check(nf90_put_var(ncids%physical_parameters%ncid, ncids%physical_parameters%visual_extinction, visual_extinction, start=[1, index], &
                               count=[spatial_resolution, 1]))
-      call check(nf90_put_var(ncids%properties%ncid, ncids%properties%CR_IONISATION_RATE_1D, CR_IONISATION_RATE_1D, start=[1, index], &
+      call check(nf90_put_var(ncids%physical_parameters%ncid, ncids%physical_parameters%CR_IONISATION_RATE_1D, CR_IONISATION_RATE_1D, start=[1, index], &
                               count=[spatial_resolution, 1]))
 
       call check(nf90_put_var(ncids%ncid, ncids%vars%abundances, abundances, start=[1, 1, index], &
@@ -396,10 +396,10 @@ contains
       ! Input
       integer, intent(in) :: index !<[in] The reference index of the current output
 
-      call check(nf90_put_var(ncids%properties%ncid, ncids%properties%col_dens, NH_z, start=[1, 1, index], count=[1, spatial_resolution, 1]))
-      call check(nf90_put_var(ncids%properties%ncid, ncids%properties%col_dens, NH2_z, start=[2, 1, index], count=[1, spatial_resolution, 1]))
-      call check(nf90_put_var(ncids%properties%ncid, ncids%properties%col_dens, NCO_z, start=[3, 1, index], count=[1, spatial_resolution, 1]))
-      call check(nf90_put_var(ncids%properties%ncid, ncids%properties%col_dens, NN2_z, start=[4, 1, index], count=[1, spatial_resolution, 1]))
+      call check(nf90_put_var(ncids%physical_parameters%ncid, ncids%physical_parameters%col_dens, NH_z, start=[1, 1, index], count=[1, spatial_resolution, 1]))
+      call check(nf90_put_var(ncids%physical_parameters%ncid, ncids%physical_parameters%col_dens, NH2_z, start=[2, 1, index], count=[1, spatial_resolution, 1]))
+      call check(nf90_put_var(ncids%physical_parameters%ncid, ncids%physical_parameters%col_dens, NCO_z, start=[3, 1, index], count=[1, spatial_resolution, 1]))
+      call check(nf90_put_var(ncids%physical_parameters%ncid, ncids%physical_parameters%col_dens, NN2_z, start=[4, 1, index], count=[1, spatial_resolution, 1]))
    end subroutine write_H2_CO_col_dens
 
    ! Internal function to manage netcdf status code.

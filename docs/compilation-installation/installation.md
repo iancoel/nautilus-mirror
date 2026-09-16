@@ -62,14 +62,14 @@ If you want to test you're code and ensure the proper version is used, you can u
 /// tab | :fontawesome-brands-gitlab: IN2P3
 
 ```console
-$ uvx git+https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus.git@<your-branch>#subdirectory=nautilus-astrochem --help
+$ uvx git+https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus.git@<your-branch>#subdirectory=nautilus-astrochem --help
 ```
 ///
 
 /// tab | :fontawesome-brands-gitlab: IN2P3 - SSH
 
 ```console
-$ uvx git+ssh://git@gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus.git@<your-branch>#subdirectory=nautilus-astrochem --help
+$ uvx git+ssh://git@gitlab.in2p3.fr/LAB/astrochem-tools/nautilus.git@<your-branch>#subdirectory=nautilus-astrochem --help
 ```
 ///
 
