@@ -63,20 +63,6 @@ class StructureEvolution(BaseModel):
 
         return self
 
-    @model_validator(mode='after')
-    def validate_values(self) -> Self:
-        if np.any(self.density < 0):
-            msg = 'Density must be non-negative'
-            raise ValueError(msg)
-        if np.any(self.gas_temperature < 0):
-            msg = 'Gas temperature must be non-negative'
-            raise ValueError(msg)
-        if self.grain_temperature is not None and np.any(self.grain_temperature < 0):
-            msg = 'Grain temperature must be non-negative'
-            raise ValueError(msg)
-
-        return self
-
     def iter_values(self) -> Iterator[tuple[float, float, float, float, float | None]]:
         """Allow to iterate values grouped by time"""
         grain_temperature = (
