@@ -1085,16 +1085,13 @@ contains
                DIFFUSION_BARRIER(I) = REA2(J)
                FORMATION_ENTHALPY(I) = REA4(J)
 
-               ! VW April 2016  Changing this in order to compute the H2 diffusion barrier the same way as for the other
-               ! species since we do not have any idea of its real value contrary to H.
-               ! if ((species_name(I).NE.YJH).AND.(species_name(I).NE.YJH2).AND.&
-               if ((species_name(I) /= YJH) .and. &
-                   (DIFF_BINDING_RATIO_SURF >= 0.0d0) .and. (species_name(i) (1:1) == "J")) then
-                  DIFFUSION_BARRIER(I) = DIFF_BINDING_RATIO_SURF*BINDING_ENERGY(I)
-                  !elseif ((species_name(I).NE.YKH).AND.(species_name(I).NE.YKH2).AND.&
-               else if ((species_name(I) /= YKH) .and. &
-                        (DIFF_BINDING_RATIO_MANT >= 0.0d0) .and. (species_name(i) (1:1) == "K")) then
-                  DIFFUSION_BARRIER(I) = DIFF_BINDING_RATIO_MANT*BINDING_ENERGY(I)
+               ! If the Eb(K) is null, then we estimate
+               if (DIFFUSION_BARRIER(I) == 0.0d0) then
+                  if (species_name(i) (1:1) == "J") then
+                     DIFFUSION_BARRIER(I) = DIFF_BINDING_RATIO_SURF*BINDING_ENERGY(I)
+                  else if (species_name(i) (1:1) == "K") then
+                     DIFFUSION_BARRIER(I) = DIFF_BINDING_RATIO_MANT*BINDING_ENERGY(I)
+                  end if
                end if
             end if
          end do
