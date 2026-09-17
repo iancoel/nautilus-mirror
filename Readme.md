@@ -1,30 +1,19 @@
 # Nautilus gas-grain code for astrochemistry
 
-![Stable Version](https://img.shields.io/pypi/v/nautilus_astrochem?style=for-the-badge&label=Stable)
-<!--![Python Versions](https://img.shields.io/pypi/pyversions/nautilus_astrochem?style=for-the-badge&label=Python)-->
-
-![Fortran](https://img.shields.io/badge/Fortran-%23734F96.svg?style=for-the-badge&logo=fortran&logoColor=white)
-![Python](https://img.shields.io/badge/python%3E=3.11-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
-[![Meson](https://img.shields.io/badge/Meson%3E=3.11-%23007ACC.svg?style=for-the-badge&logo=meson&logoColor=white)](https://mesonbuild.com/)
-
 ---
 
-<!--[![](https://img.shields.io/badge/IN2P3-green.svg?style=for-the-badge&logo=gitlab&logoColor=white)](https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus "Public git repository")-->
-<!--[![](https://img.shields.io/badge/doc-Private-grey?style=for-the-badge)](https://framagit.org/Wakelam/nautilus "Private git repository")-->
-
-[![](https://img.shields.io/badge/doc-Users-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/nautilus-doc/ "Science & Examples")
-[![](https://img.shields.io/badge/doc-DEVELOPERS-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/pnautilus "Public documentation")
-<!--[![](https://img.shields.io/badge/doc-Framagit-grey?style=for-the-badge)](https://wakelam.frama.io/nautilus "Private documentation")-->
+[![](https://img.shields.io/badge/doc-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/nautilus-doc/ "Documentation")
 
 ---
-
 
 ## Introduction
 
-In this repository we assume that you want to **edit the code**, for example, to implement new physical or chemical 
+In this repository we assume that you want to **edit the code**, for example, to implement new physical or chemical
 processes or reaction types.
+
 > [!tip]
-  If you only need to run the existing code we recommend you start with the [nautilus-doc](https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus-doc) repository
+> If you only need to run the existing code we recommend you start with
+> the [nautilus-doc](https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus-doc) repository
 
 ## Quickstart
 
@@ -36,45 +25,77 @@ processes or reaction types.
 > ```
 
 Clone the repository:
+
 ```console
-git clone https://gitlab.in2p3.fr/LAB/astrochem-tools/pnautilus
+git clone https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus
 ```
 
 Compile the fortran code:
+
 ```console
-cd pnautilus
+cd nautilus
+# The following line seed the venv with expected packages (solve technical issues).
+uv venv --clear && uv pip install meson-python ninja uv-dynamic-versioning
 uv sync # this compiles the code
 ```
 
 Run your first simulation:
+
 ```console
 cd example_simulation
 uv run nautilus-astrochem run
 uv run nautilus-astrochem plot abundances --species CO
 ```
 
-You can now modify the either:
-- the fortran code in `nautilus-astrochem-code/src` or, 
-- the Python wrappers in `nautilus-astrochem/`
+You can now modify either:
+
+- the Fortran code in `nautilus-astrochem-code/src` or,
+- the Python wrappers in
+    - `nautilus-astrochem/nautilus-astrochem`
+    - `nautilus-astrochem-code/nautilus-astrochem-code`
+
+> [!NOTE]
+> The previous paragraph make a distinction between Fortran and Python source,
+> but behind the scene, everything is treated as Python packages.
 
 Compile the modified fortran code:
+
 ```console
 uv sync
 ```
 
 Check your new results:
+
 ```console
 cd example_simulation
 uv run nautilus-astrochem run
 uv run nautilus-astrochem plot abundances --species CO
+```
+
+## Using the code outside of this directory
+
+The previous steps supposed that you ran the code in subdirectories of `nautilus`.
+To use the code outside, the easiest way is to install it with `uv`,
+you are expected to give the path to the `nautilus-astrochem` directory:
+
+```console
+uv tool install nautilus-astrochem/
+```
+
+> [!important]
+> The `/` at the end is critical as we want to treat the name as a path and not a package name from PyPI.
+
+You can also specify the full path:
+
+```console
+uv tool install ~/Documents/nautilus/nautilus-astrochem/
 ```
 
 ## Documentation
 
 Follow the online documentation, to get started:
 
-- [![](https://img.shields.io/badge/doc-IN2P3-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/nautilus "Public documentation")
-- [![](https://img.shields.io/badge/doc-Framagit-grey?style=for-the-badge)](https://wakelam.frama.io/nautilus "Private documentation")
+- [![](https://img.shields.io/badge/doc-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/nautilus-doc "Documentation")
 
 ## Contact
 

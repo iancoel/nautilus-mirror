@@ -5,9 +5,7 @@
 
 > Python CLI for the Nautilus gas-grain astrochemistry code.
 
-[![](https://img.shields.io/badge/doc-Users-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/nautilus-doc/ "Science & Examples")
-[![](https://img.shields.io/badge/doc-IN2P3-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/nautilus "Public documentation")
-[![](https://img.shields.io/badge/doc-Framagit-grey?style=for-the-badge)](https://wakelam.frama.io/nautilus "Private documentation")
+[![](https://img.shields.io/badge/doc-Users-green?style=for-the-badge)](https://lab.pages.in2p3.fr/astrochem-tools/nautilus-doc/ "Documentation")
 
 This package is part of the [Nautilus](https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus) project.
 
