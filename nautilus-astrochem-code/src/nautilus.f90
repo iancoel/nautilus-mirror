@@ -189,9 +189,6 @@ program Gasgrain
    ! loop on output times (sub-step can exists, especially for diffusion process occurring on shorted timescales)
    do output_idx = 1, NB_OUTPUTS
 
-
-
-
       output_timestep = output_times(output_idx) - current_time
 
       call get_timestep(current_time=current_time, final_time=output_times(output_idx), next_timestep=integration_timestep)
