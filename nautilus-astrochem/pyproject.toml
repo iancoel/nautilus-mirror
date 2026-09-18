@@ -44,6 +44,8 @@ dependencies = [
 [project.urls]
 homepage = "https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus"
 repository = "https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus"
+docs = "https://lab.pages.in2p3.fr/astrochem-tools/nautilus-doc"
+issues = "https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus/-/work_items"
 
 [project.scripts]
 nautilus-astrochem = "nautilus_astrochem.cli:main"
