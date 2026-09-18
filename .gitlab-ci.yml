@@ -62,12 +62,12 @@ build:
     - uv build --package nautilus-astrochem-code --wheel
   after_script:
     - apk add patchelf
-    - uvx auditwheel repair dist/*.whl
+    - uvx auditwheel repair -w wheelhouse-ci dist/*.whl
   artifacts:
     expire_in: 1 days
     untracked: true
     paths:
-      - wheelhouse/
+      - wheelhouse-ci/
 
 tests:nautilus-astrochem:
   stage: tests
@@ -112,7 +112,7 @@ run-nautilus_code:
     - ls -l dist
   script:
     - cd example_simulation
-    - uvx ../wheelhouse/*.whl
+    - uvx ../wheelhouse-ci/*.whl
 
 
 packages:dist:
