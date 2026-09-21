@@ -23,7 +23,7 @@ def setup_loguru():
 
 
 def _invoke_nautilus_code():  # pyright: ignore[reportUnusedFunction]
-    from .binaries.nautilus_code import NautilusCode, nautilus_code
+    from .binaries.nautilus_code import NautilusCode
 
     setup_loguru()
 
@@ -36,11 +36,11 @@ def _invoke_nautilus_code():  # pyright: ignore[reportUnusedFunction]
     p.subprocess = False
     p._allow_sideload = True  # ruff: ignore[private-member-access]  # pyright: ignore[reportPrivateUsage]
 
-    nautilus_code(p)
+    p.call()
 
 
 def _invoke_nautilus_rates():  # pyright: ignore[reportUnusedFunction]
-    from .binaries.nautilus_rates import NautilusRates, nautilus_rates
+    from .binaries.nautilus_rates import NautilusRates
 
     setup_loguru()
 
@@ -53,7 +53,7 @@ def _invoke_nautilus_rates():  # pyright: ignore[reportUnusedFunction]
     p.subprocess = False
     p._allow_sideload = True  # ruff: ignore[private-member-access]  # pyright: ignore[reportPrivateUsage]
 
-    nautilus_rates(p)
+    p.call()
 
 
 def _invoke_nautilus_outputs():  # pyright: ignore[reportUnusedFunction]

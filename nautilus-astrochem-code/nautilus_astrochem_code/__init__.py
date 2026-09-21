@@ -2,6 +2,8 @@
 Provides access to the `nautilus_code` and `nautilus_rates` command.
 Also expose their input class.
 
+User should use the `.call()` methods.
+
 User should not need to import anything from this module or its submodules.
 """
 
