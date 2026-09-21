@@ -57,6 +57,9 @@ class NautilusRates:
     _allow_sideload: tyro.conf.Suppress[bool] = False
     """Internal attributes to allow sideloading the binary."""
 
+    def call(self):
+        nautilus_rates(self)
+
     def load_env(self):
         """Load environment variables."""
         import os
