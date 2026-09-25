@@ -50,6 +50,28 @@ def abundances(p: Annotated[NautilusWriteAbundances, tyro.conf.arg(name='')]) ->
 
 
 @app_ascii_write.command
+def abundances_initial(p: Annotated[NautilusWriteAbundancesInitial, tyro.conf.arg(name='')]):
+    """Write the abundances form an output file so that they can be used as an `abundances.in`."""
+    from nautilus_astrochem.inputs.abundances import generate_abundances_content
+
+    p.load_env()
+    logger.debug(p)
+
+    check_output_file_exists(p.filename)
+
+    # Load file content
+    with xr.open_dataset(p.filename) as ds:
+        da = ds['abundances'].isel(time=p.time, spatial=p.spatial, drop=True)
+
+        da = convert_to_proper_units(da).load()
+
+    logger.debug(da)
+
+    with p.output.open('w') as f:
+        f.writelines(generate_abundances_content(da.to_series().items()))  # pyright: ignore[reportArgumentType]
+
+
+@app_ascii_write.command
 def col_dens(p: Annotated[NautilusWriteColDens, tyro.conf.arg(name='')]) -> None:
     """Write the column density as ascii."""
 
@@ -145,6 +167,27 @@ class NautilusWriteAbundances:
 
     output: Annotated[Path, tyro.conf.arg(aliases=['-o'])] = Path('ab')
     """Directory where to write the per species file"""
+
+    def load_env(self):
+        """Load environment variables."""
+        if (filename := os.getenv('NAUTILUS_ASTROCHEM_FILENAME')) is not None:
+            self.filename = Path(filename)
+        if (output := os.getenv('NAUTILUS_ASTROCHEM_OUTPUT')) is not None:
+            self.output = Path(output)
+
+
+@dataclass
+class NautilusWriteAbundancesInitial:
+    filename: Annotated[Path, tyro.conf.arg(aliases=['-f'])] = Path('output.nc')
+    """Optional path of the netCDF input file"""
+
+    output: Annotated[Path, tyro.conf.arg(aliases=['-o'])] = Path('abundances.tmp')
+    """Name of the file to write the abundances like `abundances.in`."""
+
+    time: Annotated[int, tyro.conf.arg(aliases=['-t'])] = -1
+    """Index of the desired time"""
+    spatial: Annotated[int, tyro.conf.arg(aliases=['-s'])] = -1
+    """Index of the desired spatial point"""
 
     def load_env(self):
         """Load environment variables."""

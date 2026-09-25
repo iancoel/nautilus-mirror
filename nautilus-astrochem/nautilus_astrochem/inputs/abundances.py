@@ -11,7 +11,7 @@ from pyvalem.formula import FormulaParseError  # pyright: ignore [reportMissingT
 from .species import Species
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Iterator
+    from collections.abc import Generator, Iterable, Iterator
     from io import TextIOWrapper
 
 
@@ -62,7 +62,7 @@ class Abundances(BaseModel):
         """
 
         with tempfile.NamedTemporaryFile(encoding='utf-8', mode='w', delete_on_close=False, delete=delete) as fp:
-            fp.writelines(generate_abundances_content(self))
+            fp.writelines(generate_abundances_content(self.map.items()))
             fp.close()
 
             yield Path(fp.name)
@@ -74,11 +74,11 @@ class Abundances(BaseModel):
             return parse_abundances_content(f)
 
 
-def generate_abundances_content(ab: Abundances) -> Iterator[str]:
+def generate_abundances_content(ab: Iterable[tuple[str, float]]) -> Iterator[str]:
     yield """! Abundances in relative abundances with respect to Hydrogen
 """
 
-    yield from (f'{key:13} = {val:.3E} !\n' for key, val in ab.map.items())
+    yield from (f'{key:13} = {val:.3E} !\n' for key, val in ab)
 
 
 def parse_abundances_content(f: TextIOWrapper) -> Abundances:
