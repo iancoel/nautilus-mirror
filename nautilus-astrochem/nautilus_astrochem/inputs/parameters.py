@@ -54,7 +54,7 @@ computed_hocuk: computes the dust temperature using the approximation from Hocuk
     """Switch to turn on the photodesorption of ices"""
     is_radiolysis: bool = True
     """Switch to turn on the radiolysis of ices"""
-    is_chem_des: Literal[0, 1, 2, 3] = 1
+    is_chem_des: Literal[0, 1, 2, 3] = 3
     """Flag for chemical desorption (0: no desorption, 1: Garrod 2007, 2: Minissale et al. 2016, 3: Fredon et al. 2018)"""  # ruff: ignore[line-too-long]
     is_nondiffusive_chem: Literal[0, 1, 2] = 0
     """Flag for non-diffusive chemistry (0: none, 1: Jin & Garrod 2020, 2: Shingledecker et al. 2019)"""
@@ -188,9 +188,9 @@ class GrainParameters(BaseModel):
     """[no unit] The ratio of the surface-molecule bond frequency to the frequency at
 which energy is lost to the grain surface. Used for the RRK (Rice Ramsperger-Kessel) desorption mechanism
 (see Garrod el al. 2007 for more). Assumed to be 1% by default."""
-    fraction_enthalpy1: float = 1e-1
+    fraction_enthalpy1: float = 8e-2
     """Fraction of the enthalpy of reaction transferred to the product in case of 1 product for the chemical
-evaporation of Fredon et al."""
+evaporation of Fredon et al. See Wakelam & Tu (2026)"""
     fraction_enthalpy2: float = 2e-1
     """Fraction of the enthalpy of reaction transferred to the products in case of 2 products for the chemical
 evaporation of Fredon et al."""
