@@ -689,6 +689,10 @@ malt-*.json
 maqao-*
 profilage
 .envrc.local
+
 # pixi environments
 .pixi/*
 !.pixi/config.toml
+
+# taskfile
+.task

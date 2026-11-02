@@ -18,3 +18,5 @@ tasks:
     desc: Build manual
     dir: doc/manual
     cmd: tectonic main.tex
+    sources:
+      - '**/*.tex'
