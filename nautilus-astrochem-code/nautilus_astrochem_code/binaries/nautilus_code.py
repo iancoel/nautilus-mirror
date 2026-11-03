@@ -83,6 +83,12 @@ class NautilusCode:
     ascii: Annotated[bool, OutputMode, tyro.conf.FlagCreatePairsOff] = False
     """Force the output to use ASCII [env: NAUTILUS_ASTROCHEM_ASCII]"""
 
+    silent: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
+    """Allow to silence progression messages"""
+
+    no_solver_for_test: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
+    """Allow to silence progression messages"""
+
     dry: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
     subprocess: tyro.conf.Suppress[bool] = True
     _allow_sideload: tyro.conf.Suppress[bool] = False
@@ -112,5 +118,7 @@ class NautilusCode:
             f'--structure-evolution={struct_evol}' if (struct_evol := self.structure_evolution) else None,
             f'--1D-static={one_d_static} ' if (one_d_static := self.oneD_static) else None,
             f'--output={self.output}' if self.ascii is False else None,
+            '--silent' if self.silent else None,
+            '--no-solver-for-test' if self.no_solver_for_test else None,
         )
         return list(filter(None, args))

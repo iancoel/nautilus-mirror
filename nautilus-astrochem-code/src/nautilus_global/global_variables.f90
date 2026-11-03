@@ -9,7 +9,7 @@
 
 module global_variables
    use, intrinsic :: iso_fortran_env
-   use configuration, only: filenames_t, network_filenames_t, get_default_filenames, get_default_network_filenames
+   use configuration, only: filenames_t, network_filenames_t, get_default_filenames, get_default_network_filenames, behavior_flags_t, get_default_behavior_flags
    use numerical_types
    implicit none(type, external)
 
@@ -19,10 +19,9 @@ module global_variables
    logical :: enable_netcdf_support = .false. !< Will be set to `.true.` if `netcdf_filename` have been set.
    !< This is not managed by parameters.in anymore
 
-   logical :: silence_log_write = .false.
-
    type(filenames_t) :: input_filenames !< Used to regroup the filenames of the inputs
    type(network_filenames_t) :: network_filenames !< Used to regroup the filenames of the inputs
+   type(behavior_flags_t) :: behavior_flags !< Used to regroup flag to control behavior of logs, testing,...
 
    ! These 3 parameters are only intended to easy the transition when one want to add a reactant or a
    !! product (product are fairly easy, reactant are not). But some things needed to be modified in the

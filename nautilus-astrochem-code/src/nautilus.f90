@@ -270,9 +270,11 @@ program Gasgrain
             NN2 = NN2_z(x_i)
             NCO = NCO_z(x_i)
 
-            call integrate_chemical_scheme(delta_t=output_timestep, temp_abundances=abundances(1:nb_species, x_i), & ! Inputs
-                                           itol=itol, atol=ABSOLUTE_TOLERANCE, itask=itask, iopt=iopt, mf=mf, & ! Inputs
-                                           istate=istate) ! Output
+            if (.not. behavior_flags%no_solver_for_test) then
+               call integrate_chemical_scheme(delta_t=output_timestep, temp_abundances=abundances(1:nb_species, x_i), & ! Inputs
+                                              itol=itol, atol=ABSOLUTE_TOLERANCE, itask=itask, iopt=iopt, mf=mf, & ! Inputs
+                                              istate=istate) ! Output
+            end if
 
             reaction_rates_1D(1:nb_reactions, x_i) = reaction_rates(1:nb_reactions)
 
@@ -292,7 +294,7 @@ program Gasgrain
             sumlaysurfsave = sumlaysurfsave*GTODN/nb_sites_per_grain
             sumlaymantsave = sumlaymantsave*GTODN/nb_sites_per_grain
             !    where(abundances <= 1.d-99) abundances=1.d-99
-            if (.not. silence_log_write) then
+            if (.not. behavior_flags%silence_log_write) then
                write (*, '(a,4x,i4,4x,a)') " ---- Spatial point = ", x_i, "----"
                write (*, '(2x,a)') "Physical parameters :"
                write (*, '(4x,a19,ES13.6,1x,a6,4x,a19,ES13.6,1x,a6)') "Density = ", actual_gas_density, "[cm-3]", &
@@ -333,7 +335,7 @@ program Gasgrain
 
       call cpu_time(code_current_time)
 
-      if (.not. silence_log_write) then
+      if (.not. behavior_flags%silence_log_write) then
          call display_progress(output_idx, code_start_time, code_current_time)
       end if
 

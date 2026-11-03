@@ -657,8 +657,10 @@ contains
       ! Initialize file names
       input_filenames = get_default_filenames()
       network_filenames = get_default_network_filenames()
+      behavior_flags = get_default_behavior_flags()
+
       ! Override default using cli args
-      call parse_command_arguments_files(input_filenames, network_filenames)
+      call parse_command_arguments_files(input_filenames, network_filenames, behavior_flags)
 
       ! Initializing global time
       current_time = 0.0d0

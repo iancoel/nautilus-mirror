@@ -28,6 +28,12 @@ module configuration
       character(len=:), allocatable :: surface_parameters
    end type network_filenames_t
 
+   type behavior_flags_t
+      logical :: silence_log_write = .false. !< (Flag: --silence)
+      logical :: no_solver_for_test = .false. !< (Flag) Allows disabling the call to the solver,
+      !< to quickly validate the IO of the code
+   end type behavior_flags_t
+
 contains
    pure function get_default_filenames() result(filenames)
       type(filenames_t) :: filenames
@@ -52,6 +58,12 @@ contains
                   surface_parameters='surface_parameters.in' &
                   )
    end function get_default_network_filenames
+
+   pure function get_default_behavior_flags() result(behavior_flags)
+      type(behavior_flags_t) :: behavior_flags
+
+      behavior_flags = behavior_flags_t(silence_log_write=.false., no_solver_for_test=.false.)
+   end function get_default_behavior_flags
 
    pure function network_from_directory(dir, default_network_filenames) result(filenames)
       character(len=*), intent(in) :: dir
@@ -89,10 +101,13 @@ contains
    end function network_from_directory
 
    ! CLI Parsing:
-   subroutine parse_command_arguments_files(input_filenames, network_filenames)
+   subroutine parse_command_arguments_files(input_filenames, network_filenames, behavior_flags)
       !< This subroutine allow to override file inputs using command line argument
+      !      use global_variables, only: silence_log_write, no_solver_for_test
+
       type(filenames_t), intent(inout) :: input_filenames
       type(network_filenames_t), intent(inout) :: network_filenames
+      type(behavior_flags_t), intent(inout) :: behavior_flags
 
       integer :: i, argc
       character(len=4096) :: arg, val
@@ -123,6 +138,13 @@ contains
          else if (starts_with(arg, '--output=')) then
             val = arg(len('--output=') + 1:)
             input_filenames%netcdf_output = trim(val)
+
+         else if (arg == '--silent') then
+            behavior_flags%silence_log_write = .true.
+
+            ! Custom flag for test
+         else if (arg == '--no-solver-for-test') then
+            behavior_flags%no_solver_for_test = .true.
 
          else
             print *, 'Warning: unknown argument: ', trim(arg)
