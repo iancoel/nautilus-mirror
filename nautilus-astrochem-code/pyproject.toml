@@ -1,6 +1,6 @@
 [build-system]
 build-backend = "mesonpy"
-requires = [ "meson-python>=0.20,<1", "ninja>=1.8.2", "uv-dynamic-versioning>=0.13" ]
+requires = [ "meson-python>=0.22,<1", "ninja>=1.8.2", "uv-dynamic-versioning>=0.13" ]
 
 
 [project]
@@ -50,7 +50,7 @@ nautilus_trace_major = "nautilus_astrochem_code.cli:_invoke_nautilus_trace_major
 
 [dependency-groups]
 dev = [
-    "meson-python>=0.20,<1",
+    "meson-python>=0.22,<1",
     "ninja>=1.8.2",
     "uv-dynamic-versioning>=0.13",
 ]
@@ -58,7 +58,7 @@ dev = [
 
 [tool.meson-python]
 limited-api = true
-# editable-verbose = true  # TODO: check new version of meson-python
+editable-verbose = true
 
 [tool.meson-python.args]
 setup = [
