@@ -15,4 +15,5 @@ module numerical_types
    implicit none(type, external)
    ! To be used as `real(simple_precision) :: arg` or `real(double_precision) :: arg`.
 
+   public
 end module numerical_types

@@ -89,18 +89,18 @@ contains
       call check(nf90_get_var(grp_network_id, varid, self%network%product_compounds_id))
    end subroutine read_inputs
 
-   function get_len_dim(ncid, dim_name) result(len)
+   function get_len_dim(ncid, dim_name) result(length)
       use nautilus_netcdf_io, only: check
       use netcdf, only: nf90_inq_dimid, nf90_inquire_dimension
 
       integer, intent(in) :: ncid
       character(*), intent(in) :: dim_name
 
-      integer :: len
+      integer :: length
       integer :: dimid
 
       call check(nf90_inq_dimid(ncid, dim_name, dimid))
-      call check(nf90_inquire_dimension(ncid, dimid, len=len))
+      call check(nf90_inquire_dimension(ncid, dimid, len=length))
    end function get_len_dim
 end module nautilus_rates_inputs
 

@@ -1,6 +1,7 @@
 module ode_solver
    implicit none(type, external)
 
+   public
 contains
 
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

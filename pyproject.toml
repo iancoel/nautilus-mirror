@@ -39,8 +39,8 @@ nautilus-astrochem-code = [ "meson", "meson-python", "uv-dynamic-versioning", "n
 
 [tool.uv.workspace]
 members = [
-    "nautilus-astrochem-code",
     "nautilus-astrochem",
+    "nautilus-astrochem-code",
 ]
 
 

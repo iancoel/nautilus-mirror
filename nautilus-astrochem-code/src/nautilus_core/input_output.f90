@@ -15,6 +15,7 @@
 module input_output
    implicit none(type, external)
 
+   public
 contains
 
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -40,7 +41,7 @@ contains
       character(len=200) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error !< to store the state of a read instruction
+      integer :: err !< to store the state of a read instruction
 
       logical :: isDefined
 
@@ -71,8 +72,8 @@ contains
 
          j = 0
          do
-            read (10, '(a)', iostat=error) line
-            if (error /= 0) exit
+            read (10, '(a)', iostat=err) line
+            if (err /= 0) exit
 
             ! We get only what is on the left of an eventual comment parameter
             comment_position = index(line, comment_character)
@@ -105,8 +106,8 @@ contains
 
          j = 0
          do
-            read (10, '(a)', iostat=error) line
-            if (error /= 0) exit
+            read (10, '(a)', iostat=err) line
+            if (err /= 0) exit
 
             ! We get only what is on the left of an eventual comment parameter
             comment_position = index(line, comment_character)
@@ -222,7 +223,7 @@ contains
       character(len=80) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error !< to store the state of a read instruction
+      integer :: err !< to store the state of a read instruction
 
       logical :: isDefined
 
@@ -244,8 +245,8 @@ contains
 
          i = 0
          do
-            read (10, '(a)', iostat=error) line
-            if (error /= 0) exit
+            read (10, '(a)', iostat=err) line
+            if (err /= 0) exit
 
             ! We get only what is on the left of an eventual comment parameter
             comment_position = index(line, comment_character)
@@ -278,8 +279,8 @@ contains
 
          i = 0
          do
-            read (10, '(a)', iostat=error) line
-            if (error /= 0) exit
+            read (10, '(a)', iostat=err) line
+            if (err /= 0) exit
 
             ! We get only what is on the left of an eventual comment parameter
             comment_position = index(line, comment_character)
@@ -339,10 +340,10 @@ contains
       character(len=80) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error !< to store the state of a read instruction
+      integer :: err !< to store the state of a read instruction
 
       logical :: isParameter, isDefined
-      character(len=80) :: identificator, value
+      character(len=80) :: identificator, val
 !------------------------------------------------------------------------------
 
       inquire (file=input_filenames%parameters, exist=isDefined)
@@ -351,8 +352,8 @@ contains
          open (10, file=input_filenames%parameters, status='old')
 
          do
-            read (10, '(a)', iostat=error) line
-            if (error /= 0) exit
+            read (10, '(a)', iostat=err) line
+            if (err /= 0) exit
 
             ! We get only what is on the left of an eventual comment parameter
             comment_position = index(line, comment_character)
@@ -362,172 +363,172 @@ contains
                line = line(1:comment_position - 1)
             end if
 
-            call get_parameter_value(line, isParameter, identificator, value)
+            call get_parameter_value(line, isParameter, identificator, val)
 
             if (isParameter) then
                select case (identificator)
                   ! Solver
                case ('relative_tolerance')
-                  read (value, '(e12.6)') RELATIVE_TOLERANCE
+                  read (val, '(e12.6)') RELATIVE_TOLERANCE
                case ('absolute_tolerance')
-                  read (value, '(e12.6)') ABSOLUTE_TOLERANCE
+                  read (val, '(e12.6)') ABSOLUTE_TOLERANCE
 
                   !Switches
                case ('is_3_phase')
-                  read (value, '(i2)') is_3_phase
+                  read (val, '(i2)') is_3_phase
 
                case ('is_compute_zeta')
-                  read (value, '(i2)') is_compute_zeta
+                  read (val, '(i2)') is_compute_zeta
 
                case ('is_dust_1D')
-                  read (value, '(i2)') is_dust_1D
+                  read (val, '(i2)') is_dust_1D
 
                case ('is_grain_reactions')
-                  read (value, '(i2)') IS_GRAIN_REACTIONS
+                  read (val, '(i2)') IS_GRAIN_REACTIONS
 
                case ('is_h2_adhoc_form')
-                  read (value, '(i2)') IS_H2_ADHOC_FORM
+                  read (val, '(i2)') IS_H2_ADHOC_FORM
 
                case ('preliminary_test')
-                  read (value, '(i2)') IS_TEST
+                  read (val, '(i2)') IS_TEST
 
                case ('is_absorption_h2')
-                  read (value, '(i2)') is_absorption_h2
+                  read (val, '(i2)') is_absorption_h2
 
                case ('is_absorption_co')
-                  read (value, '(i2)') is_absorption_co
+                  read (val, '(i2)') is_absorption_co
 
                case ('is_absorption_n2')
-                  read (value, '(i2)') is_absorption_n2
+                  read (val, '(i2)') is_absorption_n2
 
                case ('is_photodesorb')
-                  read (value, '(i2)') is_photodesorb
+                  read (val, '(i2)') is_photodesorb
 
                case ('is_radiolysis')
-                  read (value, '(i2)') is_radiolysis
+                  read (val, '(i2)') is_radiolysis
 
                case ('is_chem_des')
-                  read (value, '(i2)') is_chem_des
+                  read (val, '(i2)') is_chem_des
 
                case ('is_nondiffusive_chem')
-                  read (value, '(i2)') is_nondiffusive_chem
+                  read (val, '(i2)') is_nondiffusive_chem
 
                case ('is_er_cir')
-                  read (value, '(i2)') is_er_cir
+                  read (val, '(i2)') is_er_cir
 
                case ('grain_tunneling_diffusion')
-                  read (value, '(i2)') GRAIN_TUNNELING_DIFFUSION
+                  read (val, '(i2)') GRAIN_TUNNELING_DIFFUSION
 
                case ('conservation_type')
-                  read (value, '(i2)') CONSERVATION_TYPE
+                  read (val, '(i2)') CONSERVATION_TYPE
 
                case ('structure_type')
-                  read (value, *) STRUCTURE_TYPE
+                  read (val, *) STRUCTURE_TYPE
 
                   ! 1D definitions
                case ('spatial_resolution')
-                  read (value, '(i4)') spatial_resolution
+                  read (val, '(i4)') spatial_resolution
 
                   ! Gas phase
                case ('initial_gas_density')
-                  read (value, '(e12.6)') initial_gas_density
+                  read (val, '(e12.6)') initial_gas_density
 
                case ('initial_gas_temperature')
-                  read (value, '(e12.6)') initial_gas_temperature
+                  read (val, '(e12.6)') initial_gas_temperature
 
                case ('initial_visual_extinction')
-                  read (value, '(e12.6)') INITIAL_VISUAL_EXTINCTION
+                  read (val, '(e12.6)') INITIAL_VISUAL_EXTINCTION
 
                case ('initial_cr_ionisation_rate')
-                  read (value, '(e12.6)') INITIAL_CR_IONISATION_RATE
+                  read (val, '(e12.6)') INITIAL_CR_IONISATION_RATE
 
                case ('uv_flux')
-                  read (value, '(e12.6)') UV_FLUX
+                  read (val, '(e12.6)') UV_FLUX
 
                   ! Grain
                case ('initial_dust_temperature')
-                  read (value, '(e12.6)') initial_dust_temperature
+                  read (val, '(e12.6)') initial_dust_temperature
 
                case ('initial_dtg_mass_ratio')
-                  read (value, '(e12.6)') initial_dtg_mass_ratio
+                  read (val, '(e12.6)') initial_dtg_mass_ratio
 
                case ('sticking_coeff_neutral')
-                  read (value, '(e12.6)') sticking_coeff_neutral
+                  read (val, '(e12.6)') sticking_coeff_neutral
 
                case ('sticking_coeff_positive')
-                  read (value, '(e12.6)') sticking_coeff_positive
+                  read (val, '(e12.6)') sticking_coeff_positive
 
                case ('sticking_coeff_negative')
-                  read (value, '(e12.6)') sticking_coeff_negative
+                  read (val, '(e12.6)') sticking_coeff_negative
 
                case ('grain_density')
-                  read (value, '(e12.6)') GRAIN_DENSITY
+                  read (val, '(e12.6)') GRAIN_DENSITY
 
                case ('grain_radius')
-                  read (value, '(e12.6)') GRAIN_RADIUS
+                  read (val, '(e12.6)') GRAIN_RADIUS
 
                case ('diffusion_barrier_thickness')
-                  read (value, '(e12.6)') DIFFUSION_BARRIER_THICKNESS
+                  read (val, '(e12.6)') DIFFUSION_BARRIER_THICKNESS
 
                case ('surface_site_density')
-                  read (value, '(e12.6)') SURFACE_SITE_DENSITY
+                  read (val, '(e12.6)') SURFACE_SITE_DENSITY
 
                case ('diff_binding_ratio_surf')
-                  read (value, '(e12.6)') DIFF_BINDING_RATIO_SURF
+                  read (val, '(e12.6)') DIFF_BINDING_RATIO_SURF
 
                case ('diff_binding_ratio_mant')
-                  read (value, '(e12.6)') DIFF_BINDING_RATIO_MANT
+                  read (val, '(e12.6)') DIFF_BINDING_RATIO_MANT
 
                case ('chemical_barrier_thickness')
-                  read (value, '(e12.6)') CHEMICAL_BARRIER_THICKNESS
+                  read (val, '(e12.6)') CHEMICAL_BARRIER_THICKNESS
 
                case ('cr_peak_grain_temp')
-                  read (value, '(e12.6)') CR_PEAK_GRAIN_TEMP
+                  read (val, '(e12.6)') CR_PEAK_GRAIN_TEMP
 
                case ('cr_peak_duration')
-                  read (value, '(e12.6)') CR_PEAK_DURATION
+                  read (val, '(e12.6)') CR_PEAK_DURATION
 
                case ('Fe_ionisation_rate')
-                  read (value, '(e12.6)') FE_IONISATION_RATE
+                  read (val, '(e12.6)') FE_IONISATION_RATE
 
                case ('vib_to_dissip_freq_ratio')
-                  read (value, '(e12.6)') VIB_TO_DISSIP_FREQ_RATIO
+                  read (val, '(e12.6)') VIB_TO_DISSIP_FREQ_RATIO
 
                case ('fraction_enthalpy1')
-                  read (value, '(e12.6)') fraction_enthalpy1
+                  read (val, '(e12.6)') fraction_enthalpy1
 
                case ('fraction_enthalpy2')
-                  read (value, '(e12.6)') fraction_enthalpy2
+                  read (val, '(e12.6)') fraction_enthalpy2
 
                case ('ED_H2')
-                  read (value, '(e12.6)') ED_H2
+                  read (val, '(e12.6)') ED_H2
 
                   ! Outputs
                case ('nb_outputs')
-                  read (value, '(i4)') NB_OUTPUTS
+                  read (val, '(i4)') NB_OUTPUTS
 
                case ('start_time')
-                  read (value, '(e12.6)') START_TIME
+                  read (val, '(e12.6)') START_TIME
 
                case ('stop_time')
-                  read (value, '(e12.6)') STOP_TIME
+                  read (val, '(e12.6)') STOP_TIME
 
                case ('output_type')
-                  read (value, *) OUTPUT_TYPE
+                  read (val, *) OUTPUT_TYPE
 
                   ! Initial abundances
                case ('minimum_initial_abundance')
-                  read (value, '(e12.6)') MINIMUM_INITIAL_ABUNDANCE
+                  read (val, '(e12.6)') MINIMUM_INITIAL_ABUNDANCE
 
                case ('is_structure_evolution')
-                  read (value, '(i2)') IS_STRUCTURE_EVOLUTION
+                  read (val, '(i2)') IS_STRUCTURE_EVOLUTION
 
                case ('grain_temperature_type')
-                  read (value, *) GRAIN_TEMPERATURE_TYPE
+                  read (val, *) GRAIN_TEMPERATURE_TYPE
 
                case default
                   write (*, *) 'Warning: An unknown parameter has been found'
-                  write (*, *) "identificator='", trim(identificator), "' ; value(s)='", trim(value), "'"
+                  write (*, *) "identificator='", trim(identificator), "' ; value(s)='", trim(val), "'"
                end select
             end if
          end do
@@ -777,7 +778,7 @@ contains
 !> @warning The first character of the parameter value MUST NOT be a string. All spaces will be truncated
 !
 !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-   subroutine get_parameter_value(line, isParameter, id, value)
+   subroutine get_parameter_value(line, isParameter, id, val)
       use, intrinsic :: iso_fortran_env
 
       ! Input
@@ -787,8 +788,8 @@ contains
       logical, intent(out) :: isParameter !< [out] a boolean to say whether or not there is a parameter on this line.
 !! i.e if there is an occurrence of the separator in the input line
       character(len=80), intent(out) :: id !< [out] the name of the parameter
-      character(len=80), intent(out) :: value !< [out] a string that contains the value(s) associated with the parameter name.
-!!         Note that a special attention is given to the fact that the first character of 'value' must NOT be a 'space'
+      character(len=80), intent(out) :: val !< [out] a string that contains the value(s) associated with the parameter name.
+!!         Note that a special attention is given to the fact that the first character of 'val' must NOT be a 'space'
 
       ! Local
       character(len=1), parameter :: SEP = '=' ! the separator of a parameter line
@@ -810,7 +811,7 @@ contains
             id_first_char = id_first_char + 1
             first_character = line(id_first_char:id_first_char)
          end do
-         value = line(id_first_char:)
+         val = line(id_first_char:)
       else
          isParameter = .false.
       end if
@@ -845,10 +846,10 @@ contains
       character(len=80) :: line
       character(len=1), parameter :: comment_character = '!' ! character that will indicate that the rest of the line is a comment
       integer :: comment_position ! the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error ! to store the state of a read instruction
+      integer :: err ! to store the state of a read instruction
 
       logical :: isParameter, isDefined
-      character(len=80) :: identificator, value
+      character(len=80) :: identificator, val
 
       filename = input_filenames%abundances
 
@@ -868,8 +869,8 @@ contains
          open (10, file=filename, status='old')
          i = 1
          do
-            read (10, '(a)', iostat=error) line
-            if (error /= 0) exit
+            read (10, '(a)', iostat=err) line
+            if (err /= 0) exit
 
             ! We get only what is on the left of an eventual comment parameter
             comment_position = index(line, comment_character)
@@ -879,10 +880,10 @@ contains
                line = line(1:comment_position - 1)
             end if
 
-            call get_parameter_value(line, isParameter, identificator, value)
+            call get_parameter_value(line, isParameter, identificator, val)
 
             if (isParameter) then
-               read (value, '(e12.6)') temp_abundances(I)
+               read (val, '(e12.6)') temp_abundances(I)
                read (identificator, *) temp_names(I)
                i = i + 1
             end if
@@ -892,14 +893,14 @@ contains
 
 ! We check if all species in abundances.in exists in the simulation
       do j = 1, nb_lines
-         error = 1
+         err = 1
          do i = 1, nb_species
             if (temp_names(j) == species_name(i)) then
-               error = 0 ! The species exist
+               err = 0 ! The species exist
             end if
          end do
 
-         if (error == 1) then
+         if (err == 1) then
             write (*, *) j
             write (*, *) temp_names
             write (Error_Unit, *) 'Input species "', trim(temp_names(j)), '" in "', trim(filename), &
@@ -951,7 +952,7 @@ contains
       character(len=80) :: line
       character(len=1), parameter :: comment_character = '!' ! character that will indicate that the rest of the line is a comment
       integer :: comment_position ! the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error ! to store the state of a read instruction
+      integer :: err ! to store the state of a read instruction
 
       logical :: isDefined
 
@@ -996,8 +997,8 @@ contains
          open (10, file=filename, status='old')
          i = 1
          do
-            read (10, '(a)', iostat=error) line
-            if (error /= 0) exit
+            read (10, '(a)', iostat=err) line
+            if (err /= 0) exit
 
             ! We get only what is on the left of an eventual comment parameter
             comment_position = index(line, comment_character)

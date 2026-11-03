@@ -21,6 +21,7 @@ module nautilus_main
 
    implicit none(type, external)
 
+   public
 contains
 
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1002,7 +1003,7 @@ contains
       character(len=200) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error !< to store the state of a read instruction
+      integer :: err !< to store the state of a read instruction
 
       logical :: isDefined
 
@@ -1050,8 +1051,8 @@ contains
          open (10, file=filename, status='old')
          i = 0
          do
-            read (10, '(a)', iostat=error) line
-            if (error /= 0) exit
+            read (10, '(a)', iostat=err) line
+            if (err /= 0) exit
 
             ! We get only what is on the left of an eventual comment parameter
             comment_position = index(line, comment_character)

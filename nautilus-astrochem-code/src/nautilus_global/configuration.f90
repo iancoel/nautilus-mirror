@@ -53,16 +53,16 @@ contains
                   )
    end function get_default_network_filenames
 
-   pure function network_from_directory(dir, default) result(filenames)
+   pure function network_from_directory(dir, default_network_filenames) result(filenames)
       character(len=*), intent(in) :: dir
-      type(network_filenames_t), intent(in), optional :: default
+      type(network_filenames_t), intent(in), optional :: default_network_filenames
       type(network_filenames_t), allocatable :: filenames
 
       character(len=:), allocatable :: prefix
       integer :: n
 
-      if (present(default)) then
-         filenames = default
+      if (present(default_network_filenames)) then
+         filenames = default_network_filenames
       else
          filenames = get_default_network_filenames()
       end if
@@ -95,7 +95,7 @@ contains
       type(network_filenames_t), intent(inout) :: network_filenames
 
       integer :: i, argc
-      character(len=4096) :: arg, value
+      character(len=4096) :: arg, val
 
       argc = command_argument_count()
 
@@ -104,25 +104,25 @@ contains
 
          ! Allow to target a directory for the network files
          if (starts_with(arg, '--network=')) then
-            value = arg(len('--network=') + 1:)
-            network_filenames = network_from_directory(value, network_filenames)
+            val = arg(len('--network=') + 1:)
+            network_filenames = network_from_directory(val, network_filenames)
 
             ! Allow to override `filenames_t` content.
          else if (starts_with(arg, '--parameters=')) then
-            value = arg(len('--parameters=') + 1:)
-            input_filenames%parameters = trim(value)
+            val = arg(len('--parameters=') + 1:)
+            input_filenames%parameters = trim(val)
          else if (starts_with(arg, '--abundances=')) then
-            value = arg(len('--abundances=') + 1:)
-            input_filenames%abundances = trim(value)
+            val = arg(len('--abundances=') + 1:)
+            input_filenames%abundances = trim(val)
          else if (starts_with(arg, '--structure-evolution=')) then
-            value = arg(len('--structure-evolution=') + 1:)
-            input_filenames%structure_evolution = trim(value)
+            val = arg(len('--structure-evolution=') + 1:)
+            input_filenames%structure_evolution = trim(val)
          else if (starts_with(arg, '--1D-static=')) then
-            value = arg(len('--1D-static=') + 1:)
-            input_filenames%oneD_static = trim(value)
+            val = arg(len('--1D-static=') + 1:)
+            input_filenames%oneD_static = trim(val)
          else if (starts_with(arg, '--output=')) then
-            value = arg(len('--output=') + 1:)
-            input_filenames%netcdf_output = trim(value)
+            val = arg(len('--output=') + 1:)
+            input_filenames%netcdf_output = trim(val)
 
          else
             print *, 'Warning: unknown argument: ', trim(arg)

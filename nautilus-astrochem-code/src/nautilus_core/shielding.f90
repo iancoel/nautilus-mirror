@@ -15,6 +15,7 @@ module shielding
    use numerical_types
    implicit none(type, external)
 
+   public
    integer, parameter :: NL1 = 105
    integer, parameter :: NL2 = 52
    integer, parameter :: NL3 = 43

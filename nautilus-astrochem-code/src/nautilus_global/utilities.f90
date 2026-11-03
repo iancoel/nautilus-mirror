@@ -39,7 +39,7 @@ contains
       integer, intent(out) :: nb_lines !< [out] the number of line of the input file
 
       ! Local
-      integer :: error
+      integer :: err
       logical :: test
       character(len=80) :: line
       character(len=1) :: comment_character !< character that will indicate that the rest of the line is a comment
@@ -64,11 +64,11 @@ contains
       end if
       open (15, file=filename, status='old')
 
-      error = 0
+      err = 0
       do
-         read (15, '(a)', iostat=error) line
+         read (15, '(a)', iostat=err) line
 
-         if (error /= 0) then
+         if (err /= 0) then
             exit
          end if
 
@@ -111,7 +111,7 @@ contains
       character(len=200) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error !< to store the state of a read instruction
+      integer :: err !< to store the state of a read instruction
 
       logical :: isDefined
 
@@ -123,9 +123,9 @@ contains
          ! We get the first data line (without taking into account commented or blanck lines)
          line = ''
          do while (line == '')
-            read (10, '(a)', iostat=error) line
+            read (10, '(a)', iostat=err) line
 
-            if (error /= 0) exit
+            if (err /= 0) exit
 
             ! We get only what is on the left of an eventual comment parameter
             comment_position = index(line, comment_character)

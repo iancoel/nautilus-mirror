@@ -12,6 +12,7 @@ module structure
    use numerical_types
    implicit none(type, external)
 
+   public
    integer :: structure_sample !< the number of points from structure_evolution.dat, about the time evolution of the physical structure properties
 
    real(double_precision), allocatable, dimension(:) :: structure_time !< dim(structure_sample) time [s] read from structure_evolution.dat
@@ -52,7 +53,7 @@ contains
       character(len=80) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
       integer :: comment_position !< the index of the comment character on the line. if zero, there is none on the current string
-      integer :: error !< to store the state of a read instruction
+      integer :: err !< to store the state of a read instruction
       integer :: nb_columns
 
       integer :: i !< loop index
@@ -108,8 +109,8 @@ contains
          open (10, file=filename, status='old')
          i = 1
          do
-            read (10, '(a)', iostat=error) line
-            if (error /= 0) exit
+            read (10, '(a)', iostat=err) line
+            if (err /= 0) exit
 
             ! We get only what is on the left of an eventual comment parameter
             comment_position = index(line, comment_character)
@@ -611,7 +612,7 @@ contains
       character(len=:), allocatable :: filename
       character(len=200) :: line
       character(len=1), parameter :: comment_character = '!' !< character that will indicate that the rest of the line is a comment
-      integer :: error !< to store the state of a read instruction
+      integer :: err !< to store the state of a read instruction
 
       real(double_precision), dimension(:), allocatable :: tmp_grid !< Distance [cm] /!\ But read column is in AU
       real(double_precision), dimension(:), allocatable :: tmp_density !< Gas density [g/cm^3]
@@ -638,8 +639,8 @@ contains
          open (10, file=filename, status='old')
          i = 0
          do
-            read (10, '(a)', iostat=error) line
-            if (error /= 0) exit
+            read (10, '(a)', iostat=err) line
+            if (err /= 0) exit
 
             if (line(1:1) /= comment_character) then
                i = i + 1
@@ -707,14 +708,15 @@ contains
          open (10, file=filename, status='old')
          i = 0
          do
-            read (10, '(a)', iostat=error) line
-            if (error /= 0) exit
+            read (10, '(a)', iostat=err) line
+            if (err /= 0) exit
 
             if (line(1:1) /= comment_character) then
                i = i + 1
-               read (line, *, iostat=error) tmp_grid(i), tmp_density(i), tmp_gas_temperature(i), tmp_av(i),&
+               read (line, *, iostat=err) tmp_grid(i), tmp_density(i), tmp_gas_temperature(i), tmp_av(i),&
                    & tmp_grain_temperature(i), tmp_GTODN_1D(i), tmp_AV_NH_1D(i), tmp_grain_radius_1D(i), &
                     & tmp_CR_IONISATION_RATE_1D(i)
+               if (err /= 0) stop
             end if
          end do
 
