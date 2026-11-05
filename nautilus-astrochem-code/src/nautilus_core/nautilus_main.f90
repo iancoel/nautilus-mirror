@@ -1113,6 +1113,8 @@ contains
             ! --------- Set quantum rates
             TUNNELING_RATE_TYPE_2(I) = VIBRATION_FREQUENCY(I)* &
                                        exp(-2.0d0*DIFFUSION_BARRIER_THICKNESS/H_BARRE*sqrt(2.0d0*AMU*SMA*K_B*DIFFUSION_BARRIER(I)))
+            TUNNELING_RATE_TYPE_2_H(I) = VIBRATION_FREQUENCY(I)* &
+                                         exp(-2.0d0*DIFFUSION_BARRIER_THICKNESS/H_BARRE*sqrt(2.0d0*AMU*K_B*DIFFUSION_BARRIER(I)))
          end if
       end do
 
@@ -1129,7 +1131,7 @@ contains
          end do
 
          ! === ITYPE 14 (surface reactions) and 30 (Eley-Rideal) - SURFACE REACTIONS
-         if (REACTION_TYPE(J) == 14 .or. REACTION_TYPE(J) == 30 .or. REACTION_TYPE(J) == 89 .or. REACTION_TYPE(J) == 90) then
+         if (REACTION_TYPE(J) == 14 .or. REACTION_TYPE(J) == 21 .or. REACTION_TYPE(J) == 30 .or. REACTION_TYPE(J) == 89 .or. REACTION_TYPE(J) == 90) then
             NPATH = 0
 
             ! ------ Check for branching

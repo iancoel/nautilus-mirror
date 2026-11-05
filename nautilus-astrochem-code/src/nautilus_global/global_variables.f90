@@ -132,6 +132,7 @@ module global_variables
    real(double_precision), allocatable, dimension(:) :: ACC_RATES_PREFACTOR !< dim(nb_species) Interim calculation variable for ACCRETION_RATES
    !! that contain cross section, probability and constant needed for thermal motion
    real(double_precision), allocatable, dimension(:) :: TUNNELING_RATE_TYPE_2 !< dim(nb_species) Quantum tunneling diffusion rate [s-1] (Hasegawa & Herbst 1992) VIBRATION_FREQUENCY / nb_sites_per_grain.EXP(-2.DIFFUSION_BARRIER_THICKNESS / HBAR.(2.AMU.SMA.BOLTZ.EB)^1/2)
+   real(double_precision), allocatable, dimension(:) :: TUNNELING_RATE_TYPE_2_H !< dim(nb_species) Mass set to 1 (reaction 21)
    integer, allocatable, dimension(:) :: SPECIES_CHARGE !< dim(nb_species) !< electric charge [in e-] for each species, 0 if neutral, positive or negative if ions.
 
    ! Arrays about reactions
@@ -155,7 +156,7 @@ module global_variables
    real(double_precision), allocatable, dimension(:) :: SURF_REACT_PROBA !< dim(nb_reactions) probability for the surface reactions to
   !! happen upon an encounter. The probability is unity for exothermic reactions without activation energy and has to be computed
   !! otherwise. See equation 6 from Hasewaga, Herbst & Leung (1992).
-   real(double_precision), allocatable, dimension(:) :: SURF_REACT_PROBA_H
+   real(double_precision), allocatable, dimension(:) :: SURF_REACT_PROBA_H !< dim(nb_reactions) Mass set to 1 (reaction 21)
 
    integer, allocatable, dimension(:) :: REACTION_TYPE !< dim(nb_reactions) For each reaction, what is its type (cosmic ray evaporation, etc...)
    integer, allocatable, dimension(:) :: RATE_FORMULA !< dim(nb_reactions) The index tracing the formula used for each specific
@@ -498,6 +499,9 @@ contains
       allocate (TUNNELING_RATE_TYPE_2(nb_species))
       TUNNELING_RATE_TYPE_2(1:nb_species) = 0.0d0
 
+      allocate (TUNNELING_RATE_TYPE_2_H(nb_species))
+      TUNNELING_RATE_TYPE_2_H(1:nb_species) = 0.0d0
+
       allocate (SPECIES_CHARGE(nb_species))
       SPECIES_CHARGE(1:nb_species) = 0
 
@@ -583,7 +587,7 @@ contains
       SURF_REACT_PROBA(1:nb_reactions) = 0.0d0
 
       allocate (SURF_REACT_PROBA_H(nb_reactions))
-      SURF_REACT_PROBA_H(1:nb_reactions) = 0.d0
+      SURF_REACT_PROBA_H(1:nb_reactions) = 0.0d0
 
       allocate (REACTION_TYPE(nb_reactions))
       REACTION_TYPE(1:nb_reactions) = 0

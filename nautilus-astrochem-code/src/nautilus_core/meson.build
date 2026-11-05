@@ -7,6 +7,7 @@ sources = [
     'ode_solver.f90',
     'shielding.f90',
     'structure.f90',
+    'chemistry-14-21.f90',
 ]
 
 nautilus_core_lib = library(
