@@ -86,8 +86,8 @@ class NautilusCode:
     silent: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
     """Allow to silence progression messages"""
 
-    no_solver_for_test: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
-    """Allow to silence progression messages"""
+    _no_solver_for_test: tyro.conf.Suppress[bool] = False
+    """TEST: Allow skipping the solver step to test file creation"""
 
     dry: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
     subprocess: tyro.conf.Suppress[bool] = True
@@ -107,8 +107,14 @@ class NautilusCode:
         if (ascii := os.getenv('NAUTILUS_ASTROCHEM_ASCII')) is not None:  # ruff: ignore[builtin-variable-shadowing]
             self.ascii = bool(ascii)
 
+        if (silent := os.getenv('NAUTILUS_ASTROCHEM_SILENT')) is not None:
+            self.silent = bool(silent)
+
         if (dry := os.getenv('NAUTILUS_ASTROCHEM_DRY')) is not None:
             self.dry = bool(dry)
+
+        if (no_solver_for_test := os.getenv('NAUTILUS_ASTROCHEM_NO_SOLVER_FOR_TEST')) is not None:
+            self._no_solver_for_test = bool(no_solver_for_test)
 
     def as_cmd_list(self) -> list[str]:
         args = (
@@ -119,6 +125,6 @@ class NautilusCode:
             f'--1D-static={one_d_static} ' if (one_d_static := self.oneD_static) else None,
             f'--output={self.output}' if self.ascii is False else None,
             '--silent' if self.silent else None,
-            '--no-solver-for-test' if self.no_solver_for_test else None,
+            '--no-solver-for-test' if self._no_solver_for_test else None,
         )
         return list(filter(None, args))

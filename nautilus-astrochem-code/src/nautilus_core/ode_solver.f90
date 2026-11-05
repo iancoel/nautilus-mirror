@@ -1035,6 +1035,7 @@ contains
       real(double_precision) :: activ
       real(double_precision) :: barr
       real(double_precision) :: tunneling_rate
+      real(double_precision) :: rate_d
 
       T300 = actual_gas_temp/300.0d0
       TI = 1.0d00/actual_gas_temp
@@ -1269,23 +1270,37 @@ contains
             end if
 
             ! VW Oct 2017 - Reduced network
-            !---------------  New formula - formula = 7
-            if (RATE_FORMULA(J) == 7) then
-               if (behavior_flags%enable_rate_d .eqv. .false.) then
-                  print *, 'Support for 4 column rates not enabled'
-                  stop 7
-               end if
-               reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*RATE_D(J)/(RATE_D(J) + exp(RATE_C(J)/actual_gas_temp))
+            !---------------  New formula - formula = 7 -> 10,11,12
+            if (RATE_FORMULA(J) == 10 .or. RATE_FORMULA(J) == 11 .or. RATE_FORMULA(J) == 12) then
+               select case (RATE_FORMULA(J))
+               case (10)
+                  rate_d = 0.5
+               case (11)
+                  rate_d = 1.0
+               case (12)
+                  rate_d = 2.0
+               case default
+                  error stop
+               end select
+
+               reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*RATE_D/(RATE_D + exp(RATE_C(J)/actual_gas_temp))
             end if
 
             ! VW Oct 2017 - Reduced network
-            !---------------  New formula - formula = 8
-            if (RATE_FORMULA(J) == 8) then
-               if (behavior_flags%enable_rate_d .eqv. .false.) then
-                  print *, 'Support for 4 column rates not enabled'
-                  stop 8
-               end if
-               reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*exp(RATE_C(J)/actual_gas_temp)/(RATE_D(J) + exp(RATE_C(J)/actual_gas_temp))
+            !---------------  New formula - formula = 8 -> 20,21,22
+            if (RATE_FORMULA(J) == 20 .or. RATE_FORMULA(J) == 21 .or. RATE_FORMULA(J) == 22) then
+               select case (RATE_FORMULA(J) - 10)
+               case (10)
+                  rate_d = 0.5
+               case (11)
+                  rate_d = 1.0
+               case (12)
+                  rate_d = 2.0
+               case default
+                  error stop
+               end select
+
+               reaction_rates(J) = RATE_A(J)*(T300**RATE_B(J))*exp(RATE_C(J)/actual_gas_temp)/(RATE_D + exp(RATE_C(J)/actual_gas_temp))
             end if
          end do
       end if

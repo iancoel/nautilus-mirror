@@ -47,15 +47,15 @@ contains
 
 ! Variables for the unordered reaction file
       character(len=11), dimension(MAX_COMPOUNDS, nb_gas_phase_reactions) :: SYMBOLUO1
-      real(double_precision), dimension(nb_gas_phase_reactions) :: AUO1, BUO1, CUO1, DUO1
+      real(double_precision), dimension(nb_gas_phase_reactions) :: AUO1, BUO1, CUO1
       integer, dimension(nb_gas_phase_reactions) :: itypeUO1, Tmin1, Tmax1, FORMULA1, NUM1
 
       character(len=11), dimension(MAX_COMPOUNDS, nb_surface_reactions) :: SYMBOLUO2
-      real(double_precision), dimension(nb_surface_reactions) :: AUO2, BUO2, CUO2, DUO2
+      real(double_precision), dimension(nb_surface_reactions) :: AUO2, BUO2, CUO2
       integer, dimension(nb_surface_reactions) :: itypeUO2, Tmin2, Tmax2, FORMULA2, NUM2
 
       character(len=11), dimension(MAX_COMPOUNDS, nb_reactions) :: SYMBOLUO
-      real(double_precision), dimension(nb_reactions) :: AUO, BUO, CUO, DUO
+      real(double_precision), dimension(nb_reactions) :: AUO, BUO, CUO
       integer, dimension(nb_reactions) :: itypeUO, TminUO, TmaxUO, FORMULAUO, NUMUO
 
       character(len=80) :: line_format !< format of one line of gas_reaction.in or grain_reaction.in
@@ -63,7 +63,6 @@ contains
 
       ! By default: 3 rates column
       nb_col = 3
-      if (behavior_flags%enable_rate_d .eqv. .true.) nb_col = 4 ! Flags enable 4 columns format
 
       ! Definition of the line format, common to gas_reaction.in and grain_reaction.in
       write (line_format, '(a,i0,a,i0,a,i0,a)') '(', MAX_REACTANTS, 'A11,1x,', MAX_PRODUCTS, 'A11,', nb_col, 'D11.3,23x,I3,2i7,i3,i6)'
@@ -90,13 +89,8 @@ contains
 
             if (line /= '') then
                j = j + 1
-               if (behavior_flags%enable_rate_d .eqv. .true.) then
-                  read (line, line_format) (SYMBOLUO1(I, J), I=1, MAX_COMPOUNDS), AUO1(J), BUO1(J), CUO1(J), DUO1(J), &
-                     ITYPEUO1(J), Tmin1(j), Tmax1(j), FORMULA1(J), NUM1(J)
-               else
-                  read (line, line_format) (SYMBOLUO1(I, J), I=1, MAX_COMPOUNDS), AUO1(J), BUO1(J), CUO1(J), &
-                     ITYPEUO1(J), Tmin1(j), Tmax1(j), FORMULA1(J), NUM1(J)
-               end if
+               read (line, line_format) (SYMBOLUO1(I, J), I=1, MAX_COMPOUNDS), AUO1(J), BUO1(J), CUO1(J), &
+                  ITYPEUO1(J), Tmin1(j), Tmax1(j), FORMULA1(J), NUM1(J)
 
             end if
          end do
@@ -130,14 +124,8 @@ contains
             if (line /= '') then
                j = j + 1
 
-               if (behavior_flags%enable_rate_d .eqv. .true.) then
-                  read (line, line_format) (SYMBOLUO2(I, J), I=1, MAX_COMPOUNDS), AUO2(J), BUO2(J), CUO2(J), DUO2(J), &
-                     ITYPEUO2(J), Tmin2(j), Tmax2(j), FORMULA2(J), NUM2(J)
-               else
-                  read (line, line_format) (SYMBOLUO2(I, J), I=1, MAX_COMPOUNDS), AUO2(J), BUO2(J), CUO2(J), &
-                     ITYPEUO2(J), Tmin2(j), Tmax2(j), FORMULA2(J), NUM2(J)
-               end if
-
+               read (line, line_format) (SYMBOLUO2(I, J), I=1, MAX_COMPOUNDS), AUO2(J), BUO2(J), CUO2(J), &
+                  ITYPEUO2(J), Tmin2(j), Tmax2(j), FORMULA2(J), NUM2(J)
             end if
          end do
          close (10)
@@ -155,7 +143,6 @@ contains
          AUO(I) = AUO1(I)
          BUO(I) = BUO1(I)
          CUO(I) = CUO1(I)
-         if (behavior_flags%enable_rate_d .eqv. .true.) DUO(I) = DUO1(I)
          ITYPEUO(I) = ITYPEUO1(I)
          TminUO(I) = Tmin1(I)
          TmaxUO(I) = Tmax1(I)
@@ -170,7 +157,6 @@ contains
          AUO(nb_gas_phase_reactions + I) = AUO2(I)
          BUO(nb_gas_phase_reactions + I) = BUO2(I)
          CUO(nb_gas_phase_reactions + I) = CUO2(I)
-         if (behavior_flags%enable_rate_d .eqv. .true.) DUO(nb_gas_phase_reactions + I) = DUO2(I)
          ITYPEUO(nb_gas_phase_reactions + I) = ITYPEUO2(I)
          TminUO(nb_gas_phase_reactions + I) = Tmin2(I)
          TmaxUO(nb_gas_phase_reactions + I) = Tmax2(I)
@@ -187,7 +173,6 @@ contains
                RATE_A(jk) = AUO(j)
                RATE_B(jk) = BUO(j)
                RATE_C(jk) = CUO(j)
-               if (behavior_flags%enable_rate_d .eqv. .true.) RATE_D(jk) = DUO(j)
                REACTION_TYPE(jk) = itypeuo(j)
                REACTION_TMIN(jk) = dble(TminUO(j))
                REACTION_TMAX(jk) = dble(TmaxUO(j))

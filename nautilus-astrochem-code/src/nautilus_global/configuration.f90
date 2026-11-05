@@ -32,8 +32,6 @@ module configuration
       logical :: silence_log_write = .false. !< (Flag: --silence)
       logical :: no_solver_for_test = .false. !< (Flag) Allows disabling the call to the solver,
       !< to quickly validate the IO of the code
-
-      logical :: enable_rate_d = .false. !< Enable support for 4 column rates
    end type behavior_flags_t
 
 contains
@@ -64,7 +62,7 @@ contains
    pure function get_default_behavior_flags() result(behavior_flags)
       type(behavior_flags_t) :: behavior_flags
 
-      behavior_flags = behavior_flags_t(silence_log_write=.false., no_solver_for_test=.false., enable_rate_d=.false.)
+      behavior_flags = behavior_flags_t(silence_log_write=.false., no_solver_for_test=.false.)
    end function get_default_behavior_flags
 
    pure function network_from_directory(dir, default_network_filenames) result(filenames)
@@ -143,8 +141,6 @@ contains
 
          else if (arg == '--silent') then
             behavior_flags%silence_log_write = .true.
-         else if (arg == '--enable-rate-d') then
-            behavior_flags%enable_rate_d = .true.
          else if (arg == '--no-solver-for-test') then
             ! Custom flag for test
             behavior_flags%no_solver_for_test = .true.
