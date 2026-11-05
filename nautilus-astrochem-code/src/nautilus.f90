@@ -126,12 +126,6 @@ program Gasgrain
 
    call initialisation()
 
-   ! Patch netcdf output:
-   if (allocated(input_filenames%netcdf_output) .and. input_filenames%netcdf_output /= '') then
-      netcdf_filename = input_filenames%netcdf_output
-      enable_netcdf_support = .true.
-   end if
-
    call initialize_work_arrays()
 
    if (is_structure_evolution == 0) then

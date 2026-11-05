@@ -661,6 +661,11 @@ contains
 
       ! Override default using cli args
       call parse_command_arguments_files(input_filenames, network_filenames, behavior_flags)
+      ! Patch netcdf output:
+      if (allocated(input_filenames%netcdf_output) .and. input_filenames%netcdf_output /= '') then
+         netcdf_filename = input_filenames%netcdf_output
+         enable_netcdf_support = .true.
+      end if
 
       ! Initializing global time
       current_time = 0.0d0
