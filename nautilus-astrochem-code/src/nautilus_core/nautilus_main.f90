@@ -92,9 +92,9 @@ contains
             if (abs(INITIAL_ELEMENTAL_ABUNDANCE(K) - (temp_abundances(INDH2)*2.0D0 + temp_abundances(INDH))/ &
                     INITIAL_ELEMENTAL_ABUNDANCE(K)) >= 0.01d0) then
                write (Error_unit, '(a,a,a,es10.2e2,a,a,a,a,a,es10.2e2)') 'H is too depleted on the grains: initial &
-                  &        Y(', trim(species_name(K)), ') =', INITIAL_ELEMENTAL_ABUNDANCE(K), ' ; Y(', &
-                  &       trim(species_name(INDH2)), ')*2 + Y(', trim(species_name(INDH)), ') =', &
-                  &          temp_abundances(INDH2)*2.0d0 + temp_abundances(INDH)
+                     &        Y(', trim(species_name(K)), ') =', INITIAL_ELEMENTAL_ABUNDANCE(K), ' ; Y(', &
+                     &       trim(species_name(INDH2)), ')*2 + Y(', trim(species_name(INDH)), ') =', &
+                     &          temp_abundances(INDH2)*2.0d0 + temp_abundances(INDH)
             end if
          end if
          if (species_name(PRIME_ELEMENT_IDX(K)) == YHE) then
@@ -275,7 +275,7 @@ contains
                call exit(14)
             else if (nb_destruction_reactions == 1) then
                write (12, '(a,a,a,i0,a)') 'Warning: ', trim(species_name(species)), ' have only one destruction reaction (number ', &
-                  &REACTION_ID(destruction_reaction_id), '):'
+                     &REACTION_ID(destruction_reaction_id), '):'
 
                ! We construct the reaction string display
                reaction_line = trim(REACTION_COMPOUNDS_NAMES(1, destruction_reaction_id))
@@ -302,7 +302,7 @@ contains
                call exit(14)
             else if (nb_production_reactions == 1) then
                write (12, '(a,a,a,i0,a)') 'Warning: ', trim(species_name(species)), ' have only one production reaction (number ', &
-                  &REACTION_ID(production_reaction_id), '):'
+                     &REACTION_ID(production_reaction_id), '):'
 
                ! We construct the reaction string display
                reaction_line = trim(REACTION_COMPOUNDS_NAMES(1, production_reaction_id))
@@ -438,7 +438,7 @@ contains
                      write (Error_Unit, '(a,i0,a)') 'Error: The reactions with ID=', REACTION_ID(reaction), &
                         ' have overlapping temperature ranges'
                      write (Error_Unit, '(a,4(es10.3e2,a))') 'range1 = [', REACTION_TMIN(reaction), ';', REACTION_TMAX(reaction), &
-                        &   '] ; range2 = [', REACTION_TMIN(reaction2), ':', REACTION_TMAX(reaction2), ']'
+                           &   '] ; range2 = [', REACTION_TMIN(reaction2), ':', REACTION_TMAX(reaction2), ']'
                      call exit(17)
                   end if
 
@@ -1025,23 +1025,24 @@ contains
       ! --- Evaluate sticking coeff and accretion rate factor for each species
       STICK = 0.0d0
       do I = 1, nb_species
-         if (SPECIES_CHARGE(I) == 0) then
-            STICK = sticking_coeff_neutral
-         else if (SPECIES_CHARGE(I) > 0) then
-            STICK = sticking_coeff_positive
-         else ! (SPECIES_CHARGE(I).LT.0)
+
+         ! Set stick coeff depending on its charge, Ranges (:-1), (0), (1:) cover every integer value
+         ! allow(missing-default-case)
+         select case (SPECIES_CHARGE(I))
+         case (:-1)
             STICK = sticking_coeff_negative
-         end if
-         !         if (species_name(I).EQ.YH2)      STICK=0.d0
-         !         if (species_name(I).EQ.YHE)      STICK=0.d0
-         !         if (species_name(I).EQ.YH)       STICK=0.d0
-         if (species_name(I) == YHEP) STICK = 0.0d0
-         if (species_name(I) == 'e-         ') STICK = 0.0d0
-         if (species_name(I) == 'H+         ') STICK = 0.0d0
-         if (species_name(I) == YGRAIN) STICK = 0.0d0
-         if (species_name(I) == 'GRAIN-     ') STICK = 0.0d0
-         !         if (species_name(I).EQ.'H-')     STICK=0.d0
-         !         if (species_name(I).EQ.'H2+')    STICK=0.d0
+         case (0)
+            STICK = sticking_coeff_neutral
+         case (1:)
+            STICK = sticking_coeff_positive
+         end select
+
+         ! Enforce stick charge for the following species
+         ! allow(missing-default-case)
+         select case (species_name(I))
+         case ('He+', 'e-', 'H+', 'GRAIN0', 'GRAIN-')
+            STICK = 0.0d0
+         end select
 
          if (I > nb_gaseous_species) STICK = 0.0d0
          STICK_SPEC(i) = STICK
@@ -1049,7 +1050,6 @@ contains
       end do
 
       ! Read in molecular information for surface rates=======================
-
       ! Reading list of species for gas phase
       filename = network_filenames%surface_parameters
       inquire (file=filename, exist=isDefined)
@@ -1094,12 +1094,15 @@ contains
                FORMATION_ENTHALPY(I) = REA4(J)
 
                ! If the Eb(K) is null, then we estimate
+
                if (DIFFUSION_BARRIER(I) == 0.0d0) then
-                  if (species_name(i) (1:1) == "J") then
+                  ! allow(missing-default-case)
+                  select case (species_name(i) (1:1))
+                  case ('J')
                      DIFFUSION_BARRIER(I) = DIFF_BINDING_RATIO_SURF*BINDING_ENERGY(I)
-                  else if (species_name(i) (1:1) == "K") then
+                  case ('K')
                      DIFFUSION_BARRIER(I) = DIFF_BINDING_RATIO_MANT*BINDING_ENERGY(I)
-                  end if
+                  end select
                end if
             end if
          end do
@@ -1124,12 +1127,11 @@ contains
       end do
 
       ! === Cycle all reactions
+      branching_ratio(:) = 1.0d0
+      reactant_1_idx(:) = idx_fake_species
+      reactant_2_idx(:) = idx_fake_species
       do J = 1, nb_reactions
-
-         branching_ratio(J) = 1.0d0
-         reactant_1_idx(J) = 0
-         reactant_2_idx(J) = 0
-
+         ! Store the index of the species for the first 2 reactants.
          do I = 1, nb_species
             if (REACTION_COMPOUNDS_NAMES(1, J) == species_name(I)) reactant_1_idx(J) = I
             if (REACTION_COMPOUNDS_NAMES(2, J) == species_name(I)) reactant_2_idx(J) = I
@@ -1146,17 +1148,17 @@ contains
                        (REACTION_COMPOUNDS_NAMES(2, J) == REACTION_COMPOUNDS_NAMES(2, K))) .or. &
                       ((REACTION_COMPOUNDS_NAMES(2, J) == REACTION_COMPOUNDS_NAMES(1, K)) .and. &
                        (REACTION_COMPOUNDS_NAMES(1, J) == REACTION_COMPOUNDS_NAMES(2, K)))) then
-                     if (REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'J          ' .and. &
+                     if (REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'J' .and. &
                          REACTION_COMPOUNDS_NAMES(5, K) == '           ') NPATH = NPATH + 1
-                     if (REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'J          ' .and. &
-                         REACTION_COMPOUNDS_NAMES(5, K) (:1) == 'J          ') NPATH = NPATH + 1
-                     if (REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'K          ') NPATH = NPATH + 1
+                     if (REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'J' .and. &
+                         REACTION_COMPOUNDS_NAMES(5, K) (:1) == 'J') NPATH = NPATH + 1
+                     if (REACTION_COMPOUNDS_NAMES(4, K) (:1) == 'K') NPATH = NPATH + 1
                   end if
                end if
             end do
 
-            if ((REACTION_COMPOUNDS_NAMES(1, J) == 'JH2        ') .and. (REACTION_COMPOUNDS_NAMES(2, J) == 'JH2        ') .and. &
-                (REACTION_COMPOUNDS_NAMES(4, J) == 'JH2        ') .and. (REACTION_COMPOUNDS_NAMES(5, J) == 'H2         ')) NPATH = 1
+            if ((REACTION_COMPOUNDS_NAMES(1, J) == 'JH2') .and. (REACTION_COMPOUNDS_NAMES(2, J) == 'JH2') .and. &
+                (REACTION_COMPOUNDS_NAMES(4, J) == 'JH2') .and. (REACTION_COMPOUNDS_NAMES(5, J) == 'H2')) NPATH = 1
 
             ! ------ Branching ratio
             if (NPATH == 0) then
