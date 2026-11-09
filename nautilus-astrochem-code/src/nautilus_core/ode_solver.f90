@@ -1496,12 +1496,12 @@ contains
          ab_tot = ab_tot + Y(j)
          if (species_name(j) (1:1) == "J") ab_surf = ab_surf + Y(j)
          if (species_name(j) (1:1) == "K") ab_mant = ab_mant + Y(j)
-         if (species_name(J) == 'JCO        ') abCO = Y(J)
-         if (species_name(J) == 'JH2O       ') abH2O = Y(J)
-         if (species_name(J) == 'JNH3       ') abNH3 = Y(J)
-         if (species_name(J) == 'JCO2       ') abCO2 = Y(J)
-         if (species_name(J) == 'JCH4       ') abCH4 = Y(J)
-         if (species_name(J) == 'JCH3OH     ') abCH3OH = Y(J)
+         if (species_name(J) == 'JCO') abCO = Y(J)
+         if (species_name(J) == 'JH2O') abH2O = Y(J)
+         if (species_name(J) == 'JNH3') abNH3 = Y(J)
+         if (species_name(J) == 'JCO2') abCO2 = Y(J)
+         if (species_name(J) == 'JCH4') abCH4 = Y(J)
+         if (species_name(J) == 'JCH3OH') abCH3OH = Y(J)
       end do
 
       ! Abundance of molecules that can be contained in one monolayer
@@ -1745,7 +1745,7 @@ contains
             ! Special cases when Eley-Rideal and complex induced reactions are activated. The computation depends on the ice composition
             if (is_er_cir /= 0) then
 
-               if (REACTION_COMPOUNDS_NAMES(1, J) == "C          " .and. REACTION_COMPOUNDS_NAMES(4, J) == "JC         ") then
+               if (REACTION_COMPOUNDS_NAMES(1, J) == "C" .and. REACTION_COMPOUNDS_NAMES(4, J) == "JC") then
                   if (ab_surf <= ab_lay) then
                      ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))* &
                                                           (1.0D+00 - (abH2O + abCO2 + abNH3 + abCH3OH + abCH4)/ab_lay)
@@ -1755,7 +1755,7 @@ contains
                   end if
                end if
 
-               if (REACTION_COMPOUNDS_NAMES(1, J) == "CH         " .and. REACTION_COMPOUNDS_NAMES(4, J) == "JCH        ") then
+               if (REACTION_COMPOUNDS_NAMES(1, J) == "CH" .and. REACTION_COMPOUNDS_NAMES(4, J) == "JCH") then
                   if (ab_surf <= ab_lay) then
                      ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))* &
                                                           (1.0D+00 - (abH2O + abNH3 + abCH3OH)/ab_lay)
@@ -1765,7 +1765,7 @@ contains
                   end if
                end if
 
-               if (REACTION_COMPOUNDS_NAMES(1, J) == "O          " .and. REACTION_COMPOUNDS_NAMES(4, J) == "JO         ") then
+               if (REACTION_COMPOUNDS_NAMES(1, J) == "O" .and. REACTION_COMPOUNDS_NAMES(4, J) == "JO") then
                   if (ab_surf <= ab_lay) then
                      ACCRETION_RATES(reactant_1_idx(J)) = ACCRETION_RATES(reactant_1_idx(J))*(1.0D+00 - abCO/ab_lay)
                   else
@@ -2282,42 +2282,42 @@ contains
       ! TODO are extra spaces in names really necessary? Test that.
       !------ Photodesorption of CO2: photodesorbs as either CO2 or CO
       if (actual_dust_temp <= 3.5E+01) then
-         if (product1 == 'CO2        ') then
+         if (product1 == 'CO2') then
             reaction_rates(J) = reaction_rates(J)*1.2E-03*(1.0d0 - exp(-SUMLAY/2.9E+00))/RATE_A(J)
          end if
-         if ((product1 == 'CO         ' .and. product2 == 'O          ') .or. &
-             (product1 == 'O          ' .and. product2 == 'CO         ')) then
+         if ((product1 == 'CO' .and. product2 == 'O') .or. &
+             (product1 == 'O' .and. product2 == 'CO')) then
             reaction_rates(J) = reaction_rates(J)*1.1E-03*(1.0d0 - exp(-SUMLAY/4.6E+00))/RATE_A(J)
          end if
       else if (actual_dust_temp > 3.5E+01) then
-         if (product1 == 'CO2        ') then
+         if (product1 == 'CO2') then
             reaction_rates(J) = reaction_rates(J)*2.2E-03*(1.0d0 - exp(-SUMLAY/5.8E+00))/RATE_A(J)
          end if
-         if ((product1 == 'CO         ' .and. product2 == 'O          ') .or. &
-             (product1 == 'O          ' .and. product2 == 'CO         ')) then
+         if ((product1 == 'CO' .and. product2 == 'O') .or. &
+             (product1 == 'O' .and. product2 == 'CO')) then
             reaction_rates(J) = reaction_rates(J)*2.2E-04*SUMLAY/RATE_A(J)
          end if
       end if
       !------ Photodesorption of CO
-      if (reactant1 == 'JCO        ' .and. product1 == 'CO         ') then
+      if (reactant1 == 'JCO' .and. product1 == 'CO') then
          reaction_rates(J) = reaction_rates(J)*(2.7E-03 - 1.7E-04*(actual_dust_temp - 15E+00))/RATE_A(J)
       end if
       !------ Photodesorption of N2
-      if (reactant1 == 'JN2        ' .and. product1 == 'N2         ') then
+      if (reactant1 == 'JN2' .and. product1 == 'N2') then
          reaction_rates(J) = reaction_rates(J)*4.0E-04/RATE_A(J)
       end if
       !------ Photodesorption of CH3OH
-      if (reactant1 == 'JCH3OH     ' .and. product1 == 'CH3OH      ') then
+      if (reactant1 == 'JCH3OH' .and. product1 == 'CH3OH') then
          reaction_rates(J) = reaction_rates(J)*2.1E-03/RATE_A(J)
       end if
       !------ Photodesorption of H2O
-      if (reactant1 == 'JH2O       ') then
+      if (reactant1 == 'JH2O') then
          LTD = 6.0E-01 + 2.4E-02*actual_dust_temp
          fH2O = 4.2E-01 + 2.0E-03*actual_dust_temp
          reaction_rates(J) = reaction_rates(J)*1.0E-03*(1.3E+00 + 3.2E-02*actual_dust_temp) &
                             & *(1.0d0 - exp(-SUMLAY/LTD))*fH2O/RATE_A(J)
-         if ((product1 == 'OH         ' .and. product2 == 'H          ') .or. &
-             (product1 == 'H          ' .and. product2 == 'OH         ')) then
+         if ((product1 == 'OH' .and. product2 == 'H') .or. &
+             (product1 == 'H' .and. product2 == 'OH')) then
             reaction_rates(J) = reaction_rates(J)*(1.0E+00 - fH2O)/fH2O
          end if
       end if

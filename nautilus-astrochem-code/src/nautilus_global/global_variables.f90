@@ -70,19 +70,19 @@ module global_variables
    real(double_precision) :: ED_H2 !< Binding energy of H2 over itself
 
    ! Name of key species
-   character(len=11) :: YH = 'H          ' !< Gas phase Hydrogen
-   character(len=11) :: YN2 = 'N2         ' !< Gas phase N2
-   character(len=11) :: YJH = 'JH         ' !< Hydrogen on grains
-   character(len=11) :: YH2 = 'H2         ' !< Gas phase Dihydrogen
-   character(len=11) :: YJH2 = 'JH2        ' !< Dihydrogen on grains
-   character(len=11) :: YJO = 'JO         ' !< Oxygen on grains
-   character(len=11) :: YHE = 'He         ' !< Gas phase Helium
-   character(len=11) :: YHEP = 'He+        ' !< Gas phase Helium+
-   character(len=11) :: YE = 'e-         ' !< Gas phase electrons
-   character(len=11) :: YGRAIN = 'GRAIN0     ' !< Grain
-   character(len=11) :: YCO = 'CO         ' !< Gas phase CO
-   character(len=11) :: YKH = 'KH         ' !< Hydrogen on grains
-   character(len=11) :: YKH2 = 'KH2        ' !< Dihydrogen on grains
+   character(len=11) :: YH = 'H' !< Gas phase Hydrogen
+   character(len=11) :: YN2 = 'N2' !< Gas phase N2
+   character(len=11) :: YJH = 'JH' !< Hydrogen on grains
+   character(len=11) :: YH2 = 'H2' !< Gas phase Dihydrogen
+   character(len=11) :: YJH2 = 'JH2' !< Dihydrogen on grains
+   character(len=11) :: YJO = 'JO' !< Oxygen on grains
+   character(len=11) :: YHE = 'He' !< Gas phase Helium
+   character(len=11) :: YHEP = 'He+' !< Gas phase Helium+
+   character(len=11) :: YE = 'e-' !< Gas phase electrons
+   character(len=11) :: YGRAIN = 'GRAIN0' !< Grain
+   character(len=11) :: YCO = 'CO' !< Gas phase CO
+   character(len=11) :: YKH = 'KH' !< Hydrogen on grains
+   character(len=11) :: YKH2 = 'KH2' !< Dihydrogen on grains
 
    integer :: INDCO !< Index corresponding to CO in nb_species length arrays
    integer :: INDN2 !< Index corresponding to N2 in nb_species length arrays
