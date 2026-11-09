@@ -100,11 +100,18 @@ def read_csr_matrix(d: Dataset, kind: ReactionKind, species: str) -> DataArray:
     return data.expand_dims({'species': d['species'].isel(species=species_idx)}, axis=0)
 
 
-def get_species_rate(d: DataTree, kind: ReactionKind, species: str, n: int, *, percent: bool) -> DataArray:
+def get_species_rate(
+    d: DataTree, kind: ReactionKind, species: str, *, n: int, percent: bool, no_swapping: bool
+) -> DataArray:
     """Get reaction rates for a species, select using `max`"""
 
     # Get rates of the reactions matching the species.
     rates = read_csr_matrix(d['rates'], kind, species)  # pyright: ignore[reportArgumentType]
+
+    # Drop surface/mantle swapping reactions (JX -> KX, type 40; KX -> JX, type 41).
+    if no_swapping is True:
+        reaction_type = d['network'].reaction_type.sel(reactions=rates.reactions)
+        rates = rates.sel(reactions=~reaction_type.isin([40, 41]))
 
     # Sort rates to get the order of the reactions.
     reactions = rates.reactions.sortby(rates.max(['species', 'time', 'spatial'])).tail(reactions=n)[::-1]

@@ -171,7 +171,14 @@ def reactions(p: Annotated[NautilusPlotReactions, tyro.conf.arg(name='')]):
     global_ymin = float('inf')
 
     for _i, kind in enumerate(['production', 'destruction']):
-        rates = get_species_rate(d, kind, p.species, p.n, percent=p.percent)  # pyright: ignore[reportArgumentType]
+        rates = get_species_rate(
+            d,
+            kind,  # pyright: ignore[reportArgumentType]
+            p.species,
+            n=p.n,
+            percent=not p.no_percent,
+            no_swapping=not p.with_swapping_reactions,
+        )
         rates = convert_to_proper_units(rates)
         cached_rates[kind] = rates
         global_ymax = max(global_ymax, rates.max().item())
@@ -181,10 +188,10 @@ def reactions(p: Annotated[NautilusPlotReactions, tyro.conf.arg(name='')]):
     for _i, kind in enumerate(['production', 'destruction']):
         rates = cached_rates[kind]
 
-        if p.percent is True:
+        if p.no_percent is False:
             rates.attrs['units'] = '%'
 
-        if p.percent is True:
+        if p.no_percent is False:
             ylim = (global_ymin / 2, global_ymax * 2) if p.yscale == 'log' else (0, 100)
         elif p.yscale == 'log':
             ylim = (global_ymin / 2, global_ymax * 2)
@@ -380,8 +387,11 @@ class NautilusPlotReactions:
     n: Annotated[int, tyro.conf.arg(aliases=['-n'])] = 5
     """Number of major reactions to display"""
 
-    percent: bool = True
-    """Plot the rates as percentages"""
+    no_percent: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
+    """Plot the rates as raw values instead of percentages"""
+
+    with_swapping_reactions: Annotated[bool, tyro.conf.FlagCreatePairsOff] = False
+    """Include reaction of type 40 or 41, JX -> KX or KX -> JX"""
 
     col: Literal['spatial', 'species'] = 'spatial'
     """Faceting to use for columns"""
