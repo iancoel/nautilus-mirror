@@ -884,17 +884,13 @@ contains
 
       ILAB = 1
       do J = 1, nb_species
-         KSUM = 0
-         ! ------ Calculate species' elemental_mass
-         ! KSUM = SUM(species_composition(:, J))
-         do K = 1, NB_PRIME_ELEMENTS
-            KSUM = KSUM + species_composition(K, J)
-         end do
+         ! ------ Calculate number of atoms in species
+         KSUM = sum(species_composition(:, J))
 
          ! ------ Check for atomic species
          if ((KSUM == 1) .and. (SPECIES_CHARGE(J) == 0) .and. &
-             (species_name(J) (:1) /= 'J          ') .and. (species_name(J) (:1) /= 'K          ') .and. &
-             (species_name(J) (:1) /= 'X          ')) then
+             (species_name(J) (:1) /= 'J') .and. (species_name(J) (:1) /= 'K') .and. &
+             (species_name(J) (:1) /= 'X')) then
             if (ILAB > NB_PRIME_ELEMENTS) then
                write (Error_unit, *) '***More fundamental elements than NB_PRIME_ELEMENTS***'
                call exit(3)

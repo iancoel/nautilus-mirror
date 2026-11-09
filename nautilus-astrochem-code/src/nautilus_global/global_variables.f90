@@ -107,10 +107,12 @@ module global_variables
    ! Arrays about species
    character(len=11), allocatable, dimension(:) :: species_name !< dim(nb_species)
    integer, allocatable, dimension(:, :) :: species_composition !< dim(NB_PRIME_ELEMENTS,nb_species) number of atom of each element composition the given species.
+   integer, allocatable, dimension(:) :: species_charge !< dim(nb_species) !< electric charge [in e-] for each species, 0 if neutral, positive or negative if ions.
+   real(double_precision), allocatable, dimension(:) :: species_mass !< dim(nb_species) Species mass [a.m.u]
+
    real(double_precision), allocatable, dimension(:, :) :: abundances !< dim(nb_species,spatial_resolution) Species abundances (relative to H) [number ratio]
    real(double_precision), allocatable, dimension(:, :) :: elemental_abundance_s !< dim(NB_PRIME_ELEMENTS,spatial_resolution)
 
-   real(double_precision), allocatable, dimension(:) :: SPECIES_MASS !< dim(nb_species) Species mass [a.m.u]
    real(double_precision), allocatable, dimension(:) :: STICK_SPEC !< dim(nb_species) Species sticking probability
    real(double_precision), allocatable, dimension(:) :: THERMAL_HOPING_RATE !< dim(nb_species) Diffusion rate by thermal hopping [s-1]:
    !! 1/time required for an adsorbed particle to sweep over a number of sites equivalent to the whole grain surface
@@ -133,7 +135,6 @@ module global_variables
    !! that contain cross section, probability and constant needed for thermal motion
    real(double_precision), allocatable, dimension(:) :: TUNNELING_RATE_TYPE_2 !< dim(nb_species) Quantum tunneling diffusion rate [s-1] (Hasegawa & Herbst 1992) VIBRATION_FREQUENCY / nb_sites_per_grain.EXP(-2.DIFFUSION_BARRIER_THICKNESS / HBAR.(2.AMU.SMA.BOLTZ.EB)^1/2)
    real(double_precision), allocatable, dimension(:) :: TUNNELING_RATE_TYPE_2_H !< dim(nb_species) Mass set to 1 (reaction 21)
-   integer, allocatable, dimension(:) :: SPECIES_CHARGE !< dim(nb_species) !< electric charge [in e-] for each species, 0 if neutral, positive or negative if ions.
 
    ! Arrays about reactions
    character(len=11), allocatable, dimension(:, :) :: REACTION_COMPOUNDS_NAMES !< dim(MAX_COMPOUNDS,nb_reactions). Empty string means no species

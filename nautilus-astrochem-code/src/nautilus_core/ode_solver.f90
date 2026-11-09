@@ -88,12 +88,7 @@ contains
       do IDUMMY = 1, nb_species
          call get_jacobian(n=dummy_n, t=dummy_t, y=dummyy, j=idummy, ian=dummy_ian, jan=dummy_jan, pdj=dummypdj)
 
-         NUMBERJAC = 0
-         do i = 1, nb_species
-            if (dummypdj(i) /= 0.0d0) then
-               NUMBERJAC = NUMBERJAC + 1
-            end if
-         end do
+         NUMBERJAC = count(dummypdj /= 0.0d0)
 
          if (NUMBERJAC > max_nonzeros) then
             max_nonzeros = NUMBERJAC
