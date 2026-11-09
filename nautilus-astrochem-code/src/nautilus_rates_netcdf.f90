@@ -187,11 +187,12 @@ contains
       integer, dimension(:), allocatable :: last_reaction_reactant, last_reaction_product !< (nb_species, )
 
       integer :: i_r, i_s, j
-      integer :: nb_species, nb_reactants, nb_products
+      integer :: nb_species, nb_reactants, nb_products, idx_fake_species
 
       nb_reactants = network%shape%nb_reactants
       nb_products = network%shape%nb_products
       nb_species = network%shape%nb_species
+      idx_fake_species = nb_species + 1
 
       ! First step, for each species, identify the number of reactions.
       ! Allocate counters
@@ -211,7 +212,7 @@ contains
          do j = 1, nb_reactants
             i_s = network%reactant_compounds_id(j, i_r)
 
-            if (i_s == nb_species + 1) cycle
+            if (i_s == idx_fake_species) cycle
             if (last_reaction_reactant(i_s) == i_r) cycle
 
             nb_reaction_per_species_reactant(i_s) = nb_reaction_per_species_reactant(i_s) + 1
@@ -221,7 +222,7 @@ contains
          do j = 1, nb_products
             i_s = network%product_compounds_id(j, i_r)
 
-            if (i_s == nb_species + 1) cycle
+            if (i_s == idx_fake_species) cycle
             if (last_reaction_product(i_s) == i_r) cycle
 
             nb_reaction_per_species_product(i_s) = nb_reaction_per_species_product(i_s) + 1
@@ -234,8 +235,8 @@ contains
       output%production%cumsum_reactions_per_species = cumsum(nb_reaction_per_species_product)
 
       ! Set number total number of non zeros reactions
-      output%destruction%n_non_zeros = output%destruction%cumsum_reactions_per_species(nb_species + 1)
-      output%production%n_non_zeros = output%production%cumsum_reactions_per_species(nb_species + 1)
+      output%destruction%n_non_zeros = output%destruction%cumsum_reactions_per_species(idx_fake_species)
+      output%production%n_non_zeros = output%production%cumsum_reactions_per_species(idx_fake_species)
    end subroutine compute_species_bucket_sizes
 
    subroutine fill_species_buckets(network, output)
@@ -247,11 +248,12 @@ contains
       integer :: i_r, i_s, j, i_b
 
       integer :: nb_reactants, nb_products
-      integer :: nb_species
+      integer :: nb_species, idx_fake_species
 
       nb_reactants = network%shape%nb_reactants
       nb_products = network%shape%nb_products
       nb_species = network%shape%nb_species
+      idx_fake_species = nb_species + 1
 
       ! Make a copy of the arrays
       species_reactant_idx = output%destruction%cumsum_reactions_per_species
@@ -271,7 +273,7 @@ contains
          do j = 1, nb_reactants
             i_s = network%reactant_compounds_id(j, i_r)
 
-            if (i_s == nb_species + 1) cycle
+            if (i_s == idx_fake_species) cycle
             if (last_reaction_reactant(i_s) == i_r) cycle
 
             ! Get index for the species
@@ -286,7 +288,7 @@ contains
          do j = 1, nb_products
             i_s = network%product_compounds_id(j, i_r)
 
-            if (i_s == nb_species + 1) cycle
+            if (i_s == idx_fake_species) cycle
             if (last_reaction_product(i_s) == i_r) cycle
 
             ! Get index for the species
@@ -413,17 +415,18 @@ contains
 
    subroutine compute_densities_species(inputs, densities_species)
       ! transforming abundances to densities.
-      ! `no_species` densities is set to `1`.
+      ! `idx_fake_species` densities is set to `1`.
       type(inputs_t), intent(in) :: inputs
 
       real(double_precision), dimension(:, :, :), allocatable, intent(out) :: densities_species !< (nb_species + 1, nb_spatial, nb_outputs)
 
-      integer :: nb_species, nb_spatial, nb_outputs
+      integer :: nb_species, nb_spatial, nb_outputs, idx_fake_species
       integer :: i_x, i_t
 
       nb_species = inputs%network%shape%nb_species
       nb_spatial = inputs%nb_spatial
       nb_outputs = inputs%nb_outputs
+      idx_fake_species = nb_species + 1
 
       ! Allocate `densities_species`.
       if (allocated(densities_species)) deallocate (densities_species)
@@ -434,8 +437,8 @@ contains
          densities_species(1:nb_species, i_x, i_t) = inputs%abundances(:, i_x, i_t)*inputs%H_number_density(i_x, i_t)
       end do
 
-      ! Set densities of `no_species` to `1`.
-      densities_species(nb_species + 1, :, :) = 1.0d0
+      ! Set densities of the fake species to `1`.
+      densities_species(idx_fake_species, :, :) = 1.0d0
    end subroutine compute_densities_species
 
    subroutine write_outputs(ncid, reaction_fluxes, species_rates)

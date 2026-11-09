@@ -208,7 +208,7 @@ program nautilus_major_reactions
          tmp = 1.d0
          do i = 1, MAX_REACTANTS
             ! Skip if blanck species
-            if (REACTION_COMPOUNDS_ID(i, reaction) /= nb_species + 1) then
+            if (REACTION_COMPOUNDS_ID(i, reaction) /= idx_fake_species) then
                tmp = tmp*abundances_out(output_id, REACTION_COMPOUNDS_ID(i, reaction), user_1D_id)*density(user_1D_id, output_ID)
             end if
          end do
@@ -219,7 +219,7 @@ program nautilus_major_reactions
          tmp = 1.d0
          do i = 1, MAX_REACTANTS
             ! Skip if blanck species
-            if (REACTION_COMPOUNDS_ID(i, reaction) /= nb_species + 1) then
+            if (REACTION_COMPOUNDS_ID(i, reaction) /= idx_fake_species) then
                tmp = tmp*abundances_out(output_id, REACTION_COMPOUNDS_ID(i, reaction), user_1D_id)*density(user_1D_id, output_ID)
             end if
          end do

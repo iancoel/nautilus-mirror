@@ -45,6 +45,9 @@ module global_variables
    integer :: nb_surface_reactions !< number of reactions on the grain surface
    integer :: nb_species_for_gas !< number of species involved in gas phase reactions (can be gas or grain phase elements)
    integer :: nb_gas_phase_reactions !< number of reactions in gas phase
+
+   integer :: idx_fake_species !< index of the fake species
+
    real(double_precision), parameter :: MINIMUM_RATE_COEFFICIENT = 1.0D-50 !< Minimum rate coefficient (Below, coefficients are forced to 0)
    real(double_precision), parameter :: K_B = 1.3806488d-16 !< Boltzmann constant in CGS (cm^2 g s^⁻2 K-1)
    real(double_precision), parameter :: PLANCK_CONSTANT = 6.62565d-27 !< Planck constant in CGS (erg.s or g cm2 s-1)
@@ -437,8 +440,8 @@ contains
       call get_linenumber(filename=network_filenames%grain_reactions, nb_lines=nb_surface_reactions)
 
       nb_species = nb_species_for_gas + nb_species_for_grain ! The total number of species, sum of species in gas and grain
+      idx_fake_species = nb_species + 1
       nb_reactions = nb_gas_phase_reactions + nb_surface_reactions ! The total number of reactions, sum of species in gas and grain
-
    end subroutine get_array_sizes
 
    !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

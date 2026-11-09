@@ -20,12 +20,8 @@ contains
       ! Locals
       integer :: I, J, L
 
-      integer :: no_species
-
-      no_species = nb_species + 1
-
       ! By default, non existing reactants (dummy species) will be assigned (nb_species+1)
-      REACTION_COMPOUNDS_ID(1:MAX_COMPOUNDS, 1:nb_reactions) = no_species
+      REACTION_COMPOUNDS_ID(1:MAX_COMPOUNDS, 1:nb_reactions) = idx_fake_species
 
       do I = 1, nb_reactions
          do J = 1, nb_species
@@ -167,8 +163,6 @@ contains
       real(double_precision), intent(out), dimension(nb_species) :: PDJ !<[out] J-th column of df/dy
 
       ! Locals
-      integer :: no_species
-
       real(double_precision), allocatable, dimension(:), save :: PDJ2
       integer :: i
       integer :: reactant1_idx, reactant2_idx, reactant3_idx, product1_idx, product2_idx, product3_idx, product4_idx, product5_idx
@@ -177,8 +171,6 @@ contains
       ! Temp values to increase speed
       real(double_precision) :: H_number_density_squared ! H_number_density*H_number_density, to gain speed
       real(double_precision) :: tmp_value ! To optimize speed, temporary variable is created to avoid multiple calculation of the same thing
-
-      no_species = nb_species + 1 ! Index corresponding to no species (meaning that there is no 3rd reactant for instance
 
       H_number_density_squared = actual_gas_density*actual_gas_density
 
@@ -204,7 +196,7 @@ contains
             !! abundants reactions.
 
             ! One reactant only
-            if (reactant2_idx == no_species) then
+            if (reactant2_idx == idx_fake_species) then
                if (reactant1_idx == J) then
                   tmp_value = reaction_rates(reaction_idx)
                   PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
@@ -216,7 +208,7 @@ contains
                end if
 
                ! Two bodies reaction
-            else if ((reactant3_idx == no_species)) then
+            else if ((reactant3_idx == idx_fake_species)) then
                if ((reactant1_idx == J) .and. (REACTION_TYPE(reaction_idx) /= 90)) then
                   tmp_value = reaction_rates(reaction_idx)*Y(reactant2_idx)*actual_gas_density
                   PDJ2(product1_idx) = PDJ2(product1_idx) + tmp_value
@@ -588,9 +580,9 @@ contains
 
       end do
 
-      IA(nb_species + 1) = k
+      IA(idx_fake_species) = k
 
-      NNZ = IA(nb_species + 1) - 1
+      NNZ = IA(idx_fake_species) - 1
       iwork(30 + 1:30 + nb_species + 1) = IA(1:nb_species + 1)
       iwork(31 + nb_species + 1:31 + nb_species + NNZ) = JA(1:NNZ)
 
@@ -620,7 +612,6 @@ contains
       real(double_precision), intent(out), dimension(nb_species) :: YDOT !<[out] derivative of the abundances
 
       ! Locals
-      integer :: no_species
       real(double_precision), allocatable, dimension(:), save :: YD2
       real(double_precision), allocatable, dimension(:), save :: YDTMP1, YDTMP2
       integer :: I, j
@@ -639,8 +630,6 @@ contains
       YDTMP2 = 0.0d0
 
       call set_dependant_rates(y)
-
-      no_species = nb_species + 1
 
       ydot(1:nb_species) = 0.0d0
 
@@ -666,10 +655,10 @@ contains
          ! Reaction type 90 is the non-diffusive surface chemistry computed differently from the classic diffusive one
          if (REACTION_TYPE(i) /= 90) then
             ! One reactant only
-            if (reactant2_idx == no_species) then
+            if (reactant2_idx == idx_fake_species) then
                RATE = reaction_rates(I)*Y(reactant1_idx)
             else
-               if (reactant3_idx == no_species) then
+               if (reactant3_idx == idx_fake_species) then
                   ! Two bodies reactions
                   RATE = reaction_rates(I)*Y(reactant1_idx)*Y(reactant2_idx)*actual_gas_density
                else
@@ -684,30 +673,30 @@ contains
 
             ! We store the rate of appearance for each species computed from all types of reactions except 40, 41 and 90
             RATE_APP(product1_idx) = RATE_APP(product1_idx) + RATE
-            if (product2_idx /= no_species) RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
-            if (product3_idx /= no_species) RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
-            if (product4_idx /= no_species) RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
-            if (product5_idx /= no_species) RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
+            if (product2_idx /= idx_fake_species) RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
+            if (product3_idx /= idx_fake_species) RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
+            if (product4_idx /= idx_fake_species) RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
+            if (product5_idx /= idx_fake_species) RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
 
             YD2(product1_idx) = YD2(product1_idx) + RATE
-            if (product2_idx /= no_species) YD2(product2_idx) = YD2(product2_idx) + RATE
-            if (product3_idx /= no_species) YD2(product3_idx) = YD2(product3_idx) + RATE
-            if (product4_idx /= no_species) YD2(product4_idx) = YD2(product4_idx) + RATE
-            if (product5_idx /= no_species) YD2(product5_idx) = YD2(product5_idx) + RATE
+            if (product2_idx /= idx_fake_species) YD2(product2_idx) = YD2(product2_idx) + RATE
+            if (product3_idx /= idx_fake_species) YD2(product3_idx) = YD2(product3_idx) + RATE
+            if (product4_idx /= idx_fake_species) YD2(product4_idx) = YD2(product4_idx) + RATE
+            if (product5_idx /= idx_fake_species) YD2(product5_idx) = YD2(product5_idx) + RATE
 
             YD2(reactant1_idx) = YD2(reactant1_idx) - RATE
-            if (reactant2_idx /= no_species) YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
-            if (reactant3_idx /= no_species) YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
+            if (reactant2_idx /= idx_fake_species) YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
+            if (reactant3_idx /= idx_fake_species) YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
 
             YDTMP1(product1_idx) = YDTMP1(product1_idx) + RATE
-            if (product2_idx /= no_species) YDTMP1(product2_idx) = YDTMP1(product2_idx) + RATE
-            if (product3_idx /= no_species) YDTMP1(product3_idx) = YDTMP1(product3_idx) + RATE
-            if (product4_idx /= no_species) YDTMP1(product4_idx) = YDTMP1(product4_idx) + RATE
-            if (product5_idx /= no_species) YDTMP1(product5_idx) = YDTMP1(product5_idx) + RATE
+            if (product2_idx /= idx_fake_species) YDTMP1(product2_idx) = YDTMP1(product2_idx) + RATE
+            if (product3_idx /= idx_fake_species) YDTMP1(product3_idx) = YDTMP1(product3_idx) + RATE
+            if (product4_idx /= idx_fake_species) YDTMP1(product4_idx) = YDTMP1(product4_idx) + RATE
+            if (product5_idx /= idx_fake_species) YDTMP1(product5_idx) = YDTMP1(product5_idx) + RATE
 
             YDTMP2(reactant1_idx) = YDTMP2(reactant1_idx) - RATE
-            if (reactant2_idx /= no_species) YDTMP2(reactant2_idx) = YDTMP2(reactant2_idx) - RATE
-            if (reactant3_idx /= no_species) YDTMP2(reactant3_idx) = YDTMP2(reactant3_idx) - RATE
+            if (reactant2_idx /= idx_fake_species) YDTMP2(reactant2_idx) = YDTMP2(reactant2_idx) - RATE
+            if (reactant3_idx /= idx_fake_species) YDTMP2(reactant3_idx) = YDTMP2(reactant3_idx) - RATE
 
          end if
 
@@ -747,20 +736,20 @@ contains
             RATE = reaction_rates(I)*Y(reactant1_idx)
 
             RATE_APP(product1_idx) = RATE_APP(product1_idx) + RATE
-            if (product2_idx /= no_species) RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
-            if (product3_idx /= no_species) RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
-            if (product4_idx /= no_species) RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
-            if (product5_idx /= no_species) RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
+            if (product2_idx /= idx_fake_species) RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
+            if (product3_idx /= idx_fake_species) RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
+            if (product4_idx /= idx_fake_species) RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
+            if (product5_idx /= idx_fake_species) RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
 
             YD2(product1_idx) = YD2(product1_idx) + RATE
-            if (product2_idx /= no_species) YD2(product2_idx) = YD2(product2_idx) + RATE
-            if (product3_idx /= no_species) YD2(product3_idx) = YD2(product3_idx) + RATE
-            if (product4_idx /= no_species) YD2(product4_idx) = YD2(product4_idx) + RATE
-            if (product5_idx /= no_species) YD2(product5_idx) = YD2(product5_idx) + RATE
+            if (product2_idx /= idx_fake_species) YD2(product2_idx) = YD2(product2_idx) + RATE
+            if (product3_idx /= idx_fake_species) YD2(product3_idx) = YD2(product3_idx) + RATE
+            if (product4_idx /= idx_fake_species) YD2(product4_idx) = YD2(product4_idx) + RATE
+            if (product5_idx /= idx_fake_species) YD2(product5_idx) = YD2(product5_idx) + RATE
 
             YD2(reactant1_idx) = YD2(reactant1_idx) - RATE
-            if (reactant2_idx /= no_species) YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
-            if (reactant3_idx /= no_species) YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
+            if (reactant2_idx /= idx_fake_species) YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
+            if (reactant3_idx /= idx_fake_species) YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
 
          end do
 
@@ -771,28 +760,28 @@ contains
             reactant3_idx = REACTION_COMPOUNDS_ID(3, i)
 
             product1_idx = REACTION_COMPOUNDS_ID(4, i)
-            if (product2_idx /= no_species) product2_idx = REACTION_COMPOUNDS_ID(5, i)
-            if (product3_idx /= no_species) product3_idx = REACTION_COMPOUNDS_ID(6, i)
-            if (product4_idx /= no_species) product4_idx = REACTION_COMPOUNDS_ID(7, i)
-            if (product5_idx /= no_species) product5_idx = REACTION_COMPOUNDS_ID(8, i)
+            if (product2_idx /= idx_fake_species) product2_idx = REACTION_COMPOUNDS_ID(5, i)
+            if (product3_idx /= idx_fake_species) product3_idx = REACTION_COMPOUNDS_ID(6, i)
+            if (product4_idx /= idx_fake_species) product4_idx = REACTION_COMPOUNDS_ID(7, i)
+            if (product5_idx /= idx_fake_species) product5_idx = REACTION_COMPOUNDS_ID(8, i)
 
             RATE = reaction_rates(I)*Y(reactant1_idx)
 
             RATE_APP(product1_idx) = RATE_APP(product1_idx) + RATE
-            if (product2_idx /= no_species) RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
-            if (product3_idx /= no_species) RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
-            if (product4_idx /= no_species) RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
-            if (product5_idx /= no_species) RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
+            if (product2_idx /= idx_fake_species) RATE_APP(product2_idx) = RATE_APP(product2_idx) + RATE
+            if (product3_idx /= idx_fake_species) RATE_APP(product3_idx) = RATE_APP(product3_idx) + RATE
+            if (product4_idx /= idx_fake_species) RATE_APP(product4_idx) = RATE_APP(product4_idx) + RATE
+            if (product5_idx /= idx_fake_species) RATE_APP(product5_idx) = RATE_APP(product5_idx) + RATE
 
             YD2(product1_idx) = YD2(product1_idx) + RATE
-            if (product2_idx /= no_species) YD2(product2_idx) = YD2(product2_idx) + RATE
-            if (product3_idx /= no_species) YD2(product3_idx) = YD2(product3_idx) + RATE
-            if (product4_idx /= no_species) YD2(product4_idx) = YD2(product4_idx) + RATE
-            if (product5_idx /= no_species) YD2(product5_idx) = YD2(product5_idx) + RATE
+            if (product2_idx /= idx_fake_species) YD2(product2_idx) = YD2(product2_idx) + RATE
+            if (product3_idx /= idx_fake_species) YD2(product3_idx) = YD2(product3_idx) + RATE
+            if (product4_idx /= idx_fake_species) YD2(product4_idx) = YD2(product4_idx) + RATE
+            if (product5_idx /= idx_fake_species) YD2(product5_idx) = YD2(product5_idx) + RATE
 
             YD2(reactant1_idx) = YD2(reactant1_idx) - RATE
-            if (reactant2_idx /= no_species) YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
-            if (reactant3_idx /= no_species) YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
+            if (reactant2_idx /= idx_fake_species) YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
+            if (reactant3_idx /= idx_fake_species) YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
 
          end do
       end if
@@ -811,9 +800,9 @@ contains
             product4_idx = REACTION_COMPOUNDS_ID(7, i)
             product5_idx = REACTION_COMPOUNDS_ID(8, i)
 
-            if (reactant1_idx == no_species) stop '`reactant1_idx` is oob'
-            if (reactant2_idx == no_species) stop '`reactant2_idx` is oob'
-            if (product1_idx == no_species) stop '`product1_idx` is oob'
+            if (reactant1_idx == idx_fake_species) stop '`reactant1_idx` is oob'
+            if (reactant2_idx == idx_fake_species) stop '`reactant2_idx` is oob'
+            if (product1_idx == idx_fake_species) stop '`product1_idx` is oob'
 
             Rcomp_1(I) = BARR_nodiff(I)/(1.0D0/RATE_APP(reactant2_idx) + tAB_nodiff(I))
             Rcomp_2(I) = BARR_nodiff(I)/(1.0D0/RATE_APP(reactant1_idx) + tAB_nodiff(I))
@@ -828,14 +817,14 @@ contains
             !if (is_nondiffusive_chem == 0) RATE = 0.D0
 
             YD2(product1_idx) = YD2(product1_idx) + RATE
-            if (product2_idx /= no_species) YD2(product2_idx) = YD2(product2_idx) + RATE
-            if (product3_idx /= no_species) YD2(product3_idx) = YD2(product3_idx) + RATE
-            if (product4_idx /= no_species) YD2(product4_idx) = YD2(product4_idx) + RATE
-            if (product5_idx /= no_species) YD2(product5_idx) = YD2(product5_idx) + RATE
+            if (product2_idx /= idx_fake_species) YD2(product2_idx) = YD2(product2_idx) + RATE
+            if (product3_idx /= idx_fake_species) YD2(product3_idx) = YD2(product3_idx) + RATE
+            if (product4_idx /= idx_fake_species) YD2(product4_idx) = YD2(product4_idx) + RATE
+            if (product5_idx /= idx_fake_species) YD2(product5_idx) = YD2(product5_idx) + RATE
 
             YD2(reactant1_idx) = YD2(reactant1_idx) - RATE
-            if (reactant2_idx /= no_species) YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
-            if (reactant3_idx /= no_species) YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
+            if (reactant2_idx /= idx_fake_species) YD2(reactant2_idx) = YD2(reactant2_idx) - RATE
+            if (reactant3_idx /= idx_fake_species) YD2(reactant3_idx) = YD2(reactant3_idx) - RATE
 
             ! After computing the rates, we have to compute the parts of the appearance rates of that depend on the species
             ! abundances involved in the reaction
@@ -858,7 +847,7 @@ contains
                   ! Then we look at the reactions producing reactant1 in which the reactant2
                   ! is a reactant and are unimolecular reactions
                   if (any(REACTION_COMPOUNDS_ID(1:3, J) == reactant2_idx)) then
-                     if (reactant2_idx2 == no_species) then
+                     if (reactant2_idx2 == idx_fake_species) then
                         !we then compute the rate of appearance of reactant1 removing the abundance of reactant2
                         RATE_APP_prop(1, 2, I) = RATE_APP_prop(1, 2, I) + reaction_rates(J)
                      else
@@ -869,7 +858,7 @@ contains
                   end if
                   if (any(REACTION_COMPOUNDS_ID(1:3, J) == product1_idx)) then
                      ! Then we look at the reactions producing reactant1 in which product1 is a reactant
-                     if (reactant2_idx2 == no_species) then
+                     if (reactant2_idx2 == idx_fake_species) then
                         !we then compute the rate of appearance of reactant1 removing the abundance of product1
                         RATE_APP_prop(1, 3, I) = RATE_APP_prop(1, 3, I) + reaction_rates(J)
                      else
@@ -878,9 +867,9 @@ contains
                                                  actual_gas_density/Y(product1_idx)
                      end if
                   end if
-                  if (product2_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product2_idx)) then
+                  if (product2_idx /= idx_fake_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product2_idx)) then
                      ! Then we look at the reactions producing reactant1 in which product2 is a reactant
-                     if (reactant2_idx2 == no_species) then
+                     if (reactant2_idx2 == idx_fake_species) then
                         !we then compute the rate of appearance of reactant1 removing the abundance of product2
                         RATE_APP_prop(1, 4, I) = RATE_APP_prop(1, 4, I) + reaction_rates(J)
                      else
@@ -890,8 +879,8 @@ contains
                      end if
                   end if
 
-                  if (product3_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product3_idx)) then
-                     if (reactant2_idx2 == no_species) then
+                  if (product3_idx /= idx_fake_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product3_idx)) then
+                     if (reactant2_idx2 == idx_fake_species) then
                         !we then compute the rate of appearance of reactant1 removing the abundance of product3
                         RATE_APP_prop(1, 5, I) = RATE_APP_prop(1, 5, I) + reaction_rates(J)
                      else
@@ -901,8 +890,8 @@ contains
                      end if
                   end if
 
-                  if (product4_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product4_idx)) then
-                     if (reactant2_idx2 == no_species) then
+                  if (product4_idx /= idx_fake_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product4_idx)) then
+                     if (reactant2_idx2 == idx_fake_species) then
                         !we then compute the rate of appearance of reactant1 removing the abundance of product4
                         RATE_APP_prop(1, 6, I) = RATE_APP_prop(1, 6, I) + reaction_rates(J)
                      else
@@ -912,8 +901,8 @@ contains
                      end if
                   end if
 
-                  if (product5_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product5_idx)) then
-                     if (reactant2_idx2 == no_species) then
+                  if (product5_idx /= idx_fake_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product5_idx)) then
+                     if (reactant2_idx2 == idx_fake_species) then
                         !we then compute the rate of appearance of reactant1 removing the abundance of product5
                         RATE_APP_prop(1, 7, I) = RATE_APP_prop(1, 7, I) + reaction_rates(J)
                      else
@@ -929,7 +918,7 @@ contains
                   ! Then we look at the reactions producing reactant2 in which the reactant1 is a reactant
                   ! and are unimolecular reactions
                   if (any(REACTION_COMPOUNDS_ID(1:3, J) == reactant1_idx)) then
-                     if (reactant2_idx2 == no_species) then
+                     if (reactant2_idx2 == idx_fake_species) then
                         !we then compute the rate of appearance of reactant1 removing the abundance of reactant1
                         RATE_APP_prop(2, 1, I) = RATE_APP_prop(2, 1, I) + reaction_rates(J)
                      else
@@ -938,8 +927,8 @@ contains
                                                  actual_gas_density/Y(reactant1_idx)
                      end if
                   end if
-                  if (product1_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product1_idx)) then
-                     if (reactant2_idx2 == no_species) then
+                  if (product1_idx /= idx_fake_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product1_idx)) then
+                     if (reactant2_idx2 == idx_fake_species) then
                         !we then compute the rate of appearance of reactant2 removing the abundance of product1
                         RATE_APP_prop(2, 3, I) = RATE_APP_prop(2, 3, I) + reaction_rates(J)
                      else
@@ -948,8 +937,8 @@ contains
                                                  actual_gas_density/Y(product1_idx)
                      end if
                   end if
-                  if (product2_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product2_idx)) then
-                     if (reactant2_idx2 == no_species) then
+                  if (product2_idx /= idx_fake_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product2_idx)) then
+                     if (reactant2_idx2 == idx_fake_species) then
                         !we then compute the rate of appearance of reactant2 removing the abundance of product2
                         RATE_APP_prop(2, 4, I) = RATE_APP_prop(2, 4, I) + reaction_rates(J)
                      else
@@ -959,8 +948,8 @@ contains
                      end if
                   end if
 
-                  if (product3_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product3_idx)) then
-                     if (reactant2_idx2 == no_species) then
+                  if (product3_idx /= idx_fake_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product3_idx)) then
+                     if (reactant2_idx2 == idx_fake_species) then
                         !we then compute the rate of appearance of reactant2 removing the abundance of product3
                         RATE_APP_prop(2, 5, I) = RATE_APP_prop(2, 5, I) + reaction_rates(J)
                      else
@@ -970,8 +959,8 @@ contains
                      end if
                   end if
 
-                  if (product4_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product4_idx)) then
-                     if (reactant2_idx2 == no_species) then
+                  if (product4_idx /= idx_fake_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product4_idx)) then
+                     if (reactant2_idx2 == idx_fake_species) then
                         !we then compute the rate of appearance of reactant2 removing the abundance of product4
                         RATE_APP_prop(2, 6, I) = RATE_APP_prop(2, 6, I) + reaction_rates(J)
                      else
@@ -981,8 +970,8 @@ contains
                      end if
                   end if
 
-                  if (product5_idx /= no_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product5_idx)) then
-                     if (reactant2_idx2 == no_species) then
+                  if (product5_idx /= idx_fake_species .and. any(REACTION_COMPOUNDS_ID(1:3, J) == product5_idx)) then
+                     if (reactant2_idx2 == idx_fake_species) then
                         !we then compute the rate of appearance of reactant2 removing the abundance of product5
                         RATE_APP_prop(2, 7, I) = RATE_APP_prop(2, 7, I) + reaction_rates(J)
                      else
