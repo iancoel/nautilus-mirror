@@ -69,7 +69,7 @@ class NautilusCode:
     parameters: Path = Path('parameters.in')
     """Path to a parameters file"""
 
-    network: Path = Path()
+    network: Path = Path('network')
     """Optional path to a network directory"""
 
     structure_evolution: Annotated[Path | None, SpatialMode, tyro.conf.DisallowNone] = None
