@@ -6,6 +6,13 @@ option(
 )
 
 option(
+    'native',
+    type: 'boolean',
+    value: false,
+    description: 'Tune for the build machine (-march=native); disable for portable binaries/wheels',
+)
+
+option(
     'enable_python',
     type: 'boolean',
     value: false,
@@ -22,6 +29,6 @@ option(
 option(
     'enable_ascii_binaries',
     type: 'boolean',
-    value: true,
+    value: false,
     description: 'Build the binary for the original ASCII format',
 )

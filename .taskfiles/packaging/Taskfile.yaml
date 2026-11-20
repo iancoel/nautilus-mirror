@@ -65,7 +65,8 @@ tasks:
     platforms: [ linux ]
     env:
       CIBW_ARCHS: "aarch64"
-      CIBW_CONFIG_SETTINGS: "setup-args=-Db_lto=false" # compile-args=-j4
+      # Replaces [tool.cibuildwheel.linux] config-settings: repeat blas/native here. # compile-args=-j4
+      CIBW_CONFIG_SETTINGS: "setup-args=-Db_lto=false setup-args=-Dopkd:blas=openblas setup-args=-Dnative=false"
       CIBW_CONTAINER_ENGINE: "docker; create_args: --ulimit stack=67108864"
     cmds:
       - cmd: docker run --privileged --rm tonistiigi/binfmt:qemu-v10.2.3-68 --uninstall qemu-*
