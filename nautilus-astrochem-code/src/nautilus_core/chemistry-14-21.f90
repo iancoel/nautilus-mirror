@@ -2,13 +2,15 @@ module ode_solver_chemistry
    implicit none(type, external)
    public
 contains
-   subroutine chemistry_type_14_21(J, SURF_REACT_PROBA_14_21, TUNNELING_RATE_14_21)
+   subroutine chemistry_type_14_21(J, SURF_REACT_PROBA_14_21, TUNNELING_RATE_14_21, SUMLAY, sumlaymant)
       !< Treat reaction of type 14 or 21, Set `SURF_REACT_PROBA` to 14: `SURF_REACT_PROBA` or 21: `SURF_REACT_PROBA_H`
 
       use global_variables
       integer, intent(in) :: J
       real(double_precision), dimension(:), intent(in) :: SURF_REACT_PROBA_14_21
       real(double_precision), dimension(:), intent(in) :: TUNNELING_RATE_14_21
+      real(double_precision), intent(in) :: SUMLAY !< Total number of layers on the grain surface
+      real(double_precision), intent(in) :: sumlaymant !< Number of monolayers in the mantle
 
       real(double_precision) :: ACTIV !< [no unit] ratio between the energy barrier (in K) and the temperature of the grain
       real(double_precision) :: BARR !< Probability to cross the barrier (interim calculation variable) TODO unit?
@@ -19,8 +21,6 @@ contains
       integer :: IMOD2 !< modify rate flag for reactant 2
 
       real(double_precision) :: tunneling_rate
-      real(double_precision) :: sumlaymant
-      real(double_precision) :: SUMLAY !< Total number of layers on the grain surface
       real(double_precision) :: prob_reac, prob_deso, prob_diff
 
       ! These are used to identify if the reactants are H or H2

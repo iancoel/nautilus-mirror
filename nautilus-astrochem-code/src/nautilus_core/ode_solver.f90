@@ -1929,7 +1929,7 @@ contains
          !-------------------------------------------------------------
          if (type_id_stop(14) /= 0) then
             do J = type_id_start(14), type_id_stop(14)
-               call chemistry_type_14_21(J, SURF_REACT_PROBA, TUNNELING_RATE_TYPE_2)
+               call chemistry_type_14_21(J, SURF_REACT_PROBA, TUNNELING_RATE_TYPE_2, SUMLAY, sumlaymant)
             end do
          end if
          !-------------------------------------------------------------
@@ -1938,7 +1938,7 @@ contains
          !-------------------------------------------------------------
          if (type_id_stop(21) /= 0) then
             do J = type_id_start(21), type_id_stop(21)
-               call chemistry_type_14_21(J, SURF_REACT_PROBA_H, TUNNELING_RATE_TYPE_2_H)
+               call chemistry_type_14_21(J, SURF_REACT_PROBA_H, TUNNELING_RATE_TYPE_2_H, SUMLAY, sumlaymant)
             end do
          end if
 
