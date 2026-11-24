@@ -13,7 +13,7 @@ def clean(p: Annotated[NautilusClean, tyro.conf.arg(name='')]):
     """Clean intermediary files from a nautilus simulation.
     Only if `parameters.in` exist.
     """
-    logger.debug(p)
+    logger.trace(p)
 
     def guard():
         """Ensure that the current directory is safe to be processed."""

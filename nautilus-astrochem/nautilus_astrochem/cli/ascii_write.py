@@ -324,12 +324,12 @@ def write_rates(
         for idx, reaction_line in enumerate(reaction_lines):
             end_line = f' {reaction_id.values[idx]:4d} {reaction_type.values[idx]:2d}\n'
             f_rate_coeffs.write(
-                f'{reaction_line.values}'
+                f'{reaction_line.values}'  # pyright: ignore[reportImplicitStringConcatenation]
                 f'  {"  ".join(f"{val:.4E}" for val in rate_coeffs.isel(reactions=idx).values)}'
                 f'{end_line}'
             )
             f_rates.write(
-                f'{reaction_line.values}'
+                f'{reaction_line.values}'  # pyright: ignore[reportImplicitStringConcatenation]
                 f'  {"  ".join(f"{val:.4E}" for val in rates.isel(reactions=idx).values)}'
                 f'{end_line}'
             )

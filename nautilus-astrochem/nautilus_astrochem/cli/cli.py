@@ -13,6 +13,7 @@ from .ascii_write import app_ascii_write
 from .clean import clean as app_clean
 from .completion import app_completion
 from .init import nautilus_init
+from .network import app_network
 from .plot import app_plot
 from .version import nautilus_version
 
@@ -37,7 +38,7 @@ def main():
     app.command(app_clean, name='clean')  # pyright: ignore[reportCallIssue, reportArgumentType]
 
     app.command(nautilus_init, name='init')  # pyright: ignore[reportCallIssue, reportArgumentType]
-    # app.command(app_network, name='network', help='Manage chemistry networks using OCI artifacts. [BETA]')  # ruff: ignore[commented-out-code]
+    app.command(app_network, name='network')
 
     app.command(app_completion(app), name='completion')  # pyright: ignore[reportCallIssue, reportArgumentType]
 

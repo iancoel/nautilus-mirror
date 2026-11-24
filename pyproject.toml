@@ -78,5 +78,6 @@ reportUnusedCallResult = false
 allowedUntypedLibraries = [
     "oras",
     "pint_xarray",
+    "pooch",
 ]
 strictGenericNarrowing = true

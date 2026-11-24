@@ -1,0 +1,5 @@
+extend = '../../../ruff.toml'
+
+# tyro resolves dataclass annotations at runtime
+[lint.flake8-type-checking]
+runtime-evaluated-decorators = ['dataclasses.dataclass']

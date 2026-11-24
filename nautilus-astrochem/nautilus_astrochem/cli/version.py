@@ -11,7 +11,7 @@ def nautilus_version(p: Annotated[NautilusVersion, tyro.conf.arg(name='')]):
     """Print the version of the package."""
     import importlib.metadata
 
-    logger.debug(p)
+    logger.trace(p)
 
     version = importlib.metadata.version('nautilus-astrochem')
 

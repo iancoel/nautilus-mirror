@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 import tyro
 from loguru import logger
 
+from nautilus_astrochem.datasets.network import NetworkVersion
 from nautilus_astrochem.inputs import (
     FeaturesFlags,
     Parameters,
@@ -16,7 +17,7 @@ from nautilus_astrochem.inputs import (
 
 def nautilus_init(p: Annotated[NautilusInit, tyro.conf.arg(name='')]):
     """Initialize a nautilus simulation, with default parameters. [BETA]"""
-    logger.debug(p)
+    logger.trace(p)
 
     if p.directory.exists() and not p.force:
         msg = f'Directory {p.directory} already exists.'
@@ -49,6 +50,7 @@ class NautilusInit:
     directory: Annotated[Path, tyro.conf.arg(aliases=['-d'])] = Path('example_simulation')
     kind: Literal['0D', '0D+T', '1D'] = '0D'
     """Kind of simulation"""
+    network_version: Annotated[NetworkVersion | None, tyro.conf.EnumChoicesFromValues] = None
 
     force: bool = False
     """Do not check if the directory already exists."""

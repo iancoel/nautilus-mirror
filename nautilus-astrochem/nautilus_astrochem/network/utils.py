@@ -1,15 +1,20 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from pathlib import Path
 
 
 @dataclass
 class NautilusNetwork:
-    """Represent a nautilus network."""
+    """Represent a nautilus network.
+
+    We assume that all network file are stored in a common directory.
+    Moreover, the name of each file is not customizable.
+    """
 
     name: str
     """Name of the network."""
@@ -40,6 +45,19 @@ class NautilusNetwork:
     def activation_energies_refs(self) -> Path:
         return self.path / 'activation_energies_refs.in'
 
-    @classmethod
-    def from_path(cls, name: str, path: Path) -> Self:
-        return cls(name=name, path=path)
+    @property
+    def files(self) -> Iterator[Path]:
+        """Iterate over all files in the network."""
+        yield self.gas_species
+        yield self.grain_species
+
+        yield self.gas_reactions
+        yield self.grain_reactions
+
+        yield self.surface_parameters
+        yield self.activation_energies_refs
+
+    @property
+    def exists(self) -> bool:
+        """Check if all network file exists."""
+        return all(p.exists() for p in self.files)
