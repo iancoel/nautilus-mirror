@@ -1,3 +1,11 @@
+> This is an unofficial mirror of the Nautilus project,
+> maintained solely to facilitate access to its source code.
+> All credits belong to the original authors.
+>
+> Original repository:
+> https://gitlab.in2p3.fr/LAB/astrochem-tools/nautilus
+
+
 # Nautilus gas-grain code for astrochemistry
 
 ---
